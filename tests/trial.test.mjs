@@ -76,7 +76,7 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修
   const end = nextMatchAfter('infinite_sage', pub + DAY) + COUNTERPARTY_DELAY_MS
   s = transition(parseProduct(JSON.stringify(s)), { type: 'tick' }, end).state
   s = transition(s, { type: 'cultivate', action: { type: 'claim', id: c.id } }, end).state
-  assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500 - 4_125)
+  assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500 - 6_875)
   assert.equal(s.balance, rich.balance - 40_000)
 })
 test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召唤蟠桃全部转给传承人', () => {

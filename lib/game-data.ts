@@ -34,7 +34,7 @@ export const TRIAL_USDT = 5000
 export const VALID_USER_MIN_PEACH = 50
 /** 召唤周期时长：小时 */
 export const MATCH_WINDOW_HOURS = 1
-export const PLATFORM_PROFIT_FEE = 0.03
+export const PLATFORM_PROFIT_FEE = 0.05
 export const INHERITANCE_FEE_PCT = PLATFORM_PROFIT_FEE * 100
 /** 同行奖励：只有一代——自己直接邀请的同行者，10%，返 USDT。同行者再邀请的人只计入部族 */
 export const COMPANION_REWARD = { generation1: 10 } as const
