@@ -6,6 +6,7 @@ import { contractDay, money } from '@/lib/cultivation-preview'
 import { durationText } from '@/lib/summon-preview'
 import { dailyTodos, type DailyKind, type DailyTodo } from '@/lib/home'
 import { HomeHero } from './home-hero'
+import { monkeyLines } from '@/lib/home-voice'
 import { useProduct } from './product-provider'
 import { useWallet } from './wallet-gate'
 
@@ -25,9 +26,13 @@ export function HomeView() {
   // 没连接钱包：四行照常显示但都是灰的，最上面提示连接
   const todos = (ready && state ? dailyTodos(state, now) : []).map(t => guest ? { ...t, status: 'none' as const, live: false, cta: undefined, until: undefined, amountCents: undefined, warn: false, title: GUEST_ROWS[t.kind][0], sub: GUEST_ROWS[t.kind][1] } : t)
   const open = todos.filter(t => t.status === 'todo').length
+  // 小石猴替你盯着的事：按真实待办来说话；深夜没事的时候他在打瞌睡
+  const real = ready && state ? dailyTodos(state, now) : []
+  const hour = new Date(now + 8 * 3600000).getUTCHours()
+  const says = ready ? monkeyLines(real, now, guest).map(s => s.mood === 'happy' && (hour < 6 || hour >= 23) ? { ...s, mood: 'sleepy' as const } : s) : []
   return <div className="home-page">
     <h1 className="sr-only">AI 悟空 · 今日待办</h1>
-    <HomeHero />
+    <HomeHero says={says} onConnect={wallet.connect} />
     <section className="home-panel" aria-labelledby="home-title">
       <header className="home-head">
         <div><p className="home-date">{ready ? `${contractDay(now)}日 · ${weekday(now)}` : ' '}</p><h2 id="home-title" className="home-title">今日待办</h2></div>

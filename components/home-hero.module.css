@@ -3,7 +3,7 @@
   isolation: isolate;
   /* 占掉待办面板以外的所有高度：屏幕高就多露一点画面，屏幕矮就少一点 */
   flex: 1 1 auto;
-  min-height: 150px;
+  min-height: 190px;
   width: 100%;
   overflow: hidden;
   background: #050506;
@@ -15,14 +15,72 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* 只露出画面最上面的悟空与云海 */
-  object-position: center top;
+  /* 露出画面最下面那块裂开的石头：小石猴就是从这里出来的 */
+  object-position: 50% 100%;
+  /* 往上提一点，让石头落在气泡和待办标题之间；底下空出来的一条被渐隐盖住 */
+  transform: translateY(-15%);
+  filter: brightness(.7) saturate(.95);
 }
 
-/* 云雾向下渐隐，垫在待办标题后面，画面和面板连成一体 */
+/* 上面压暗给钱包和铃铛留底，下面渐隐，垫在待办标题后面 */
 .fade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(5 5 6 / 30%) 0%, rgb(5 5 6 / 0%) 22%, rgb(5 5 6 / 8%) 48%, rgb(5 5 6 / 72%) 78%, rgb(5 5 6 / 100%) 100%);
+  background: linear-gradient(180deg, rgb(5 5 6 / 62%) 0%, rgb(5 5 6 / 12%) 34%, rgb(5 5 6 / 6%) 56%, rgb(5 5 6 / 72%) 76%, rgb(5 5 6 / 100%) 85%);
   pointer-events: none;
+}
+
+/* 小石猴：蹲在右边，脚踩在待办面板上沿之上 */
+.monkey {
+  position: absolute;
+  right: max(2px, calc(50% - 236px));
+  bottom: 52px;
+  height: min(calc(100% - 58px), 250px);
+  aspect-ratio: 916 / 1099;
+  z-index: 2;
+}
+
+/* 他说的话：在左边，钱包和铃铛下面 */
+.say {
+  position: absolute;
+  left: max(12px, calc(50% - 228px));
+  right: calc(min(calc(100% - 58px), 250px) * .70 + 10px);
+  top: calc(62px + env(safe-area-inset-top));
+  bottom: 84px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  max-width: 250px;
+}
+
+.bubble {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px 12px 12px 4px;
+  border: 1px solid #c59b5299;
+  background: #120d06e0;
+  box-shadow: 0 8px 22px #000a;
+  font-family: var(--font-display), 'Noto Serif SC', serif;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+  color: #fff1cf;
+  min-height: 44px;
+}
+
+a.bubble,
+button.bubble {
+  border-color: #ffcf5c;
+  box-shadow: 0 8px 22px #000a, 0 0 14px #ffcf5c33;
+}
+
+.go {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  color: #ffcf5c;
 }
