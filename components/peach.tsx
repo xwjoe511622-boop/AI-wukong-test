@@ -1,3 +1,4 @@
+import { PEACH_ICON } from '@/lib/game-data'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
@@ -9,7 +10,7 @@ export function formatPeach(n: number): string {
 export function PeachIcon({ size = 14, className }: { size?: number; className?: string }) {
   return (
     <Image
-      src="/assets/peach.png"
+      src={PEACH_ICON}
       alt=""
       aria-hidden
       width={size}
@@ -48,7 +49,7 @@ export function PeachAmount({
       <span className={cn(textSize, 'text-gold')}>
         {sign}{prefix}{formatPeach(value)}
       </span>
-      <Image src="/assets/peach.png" alt="蟠桃" width={px} height={px} style={{ width: px, height: px }} className="shrink-0 object-contain" />
+      <Image src={PEACH_ICON} alt="蟠桃" width={px} height={px} style={{ width: px, height: px }} className="shrink-0 object-contain" />
     </span>
   )
 }

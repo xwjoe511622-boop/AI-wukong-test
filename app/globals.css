@@ -1287,3 +1287,14 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .closed-note { margin-top: 6px; text-align: center; font-size: 12px; color: #8f8778; }
 .transfer-balance { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #ffcf5c66; background: linear-gradient(180deg, #4a3712, #261b0a); font-size: 12px; color: #ffe9c2; }
 .asset-divider span { white-space: nowrap; flex-shrink: 0; }
+
+/* 预热期：体验资产用青玉色，和真实资产的金色分开 */
+.asset-divider { flex-wrap: wrap; row-gap: 4px; }
+.asset-divider em { overflow: visible; white-space: normal; line-height: 1.5; }
+.asset-cols.is-trial { background: linear-gradient(180deg, #0f1c1f66, #0a121466); }
+.asset-cols.is-trial .asset-name { color: #9fdcd3; }
+.asset-cols.is-trial .asset-number { color: #cdeee8; }
+.asset-cols.is-trial .asset-main + .asset-main { border-left-color: #6fbfb440; }
+.asset-divider span, .trial-tag { border-color: #6fbfb480; background: #10282899; color: #9fdcd3; }
+.unit.is-trial { color: #9fdcd3 !important; }
+.asset-name.is-usdt svg { filter: drop-shadow(0 2px 6px #ffcf5c66); }

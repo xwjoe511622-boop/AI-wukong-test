@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Check, Loader2, RefreshCw, Wallet } from 'lucide-react'
 import { DEPOSIT_CHAIN, DEPOSIT_LIVE, sendDeposit, walletUsdtCents, type DepositStep } from '@/lib/deposit'
 import { money } from '@/lib/cultivation-preview'
+import { PREHEAT } from '@/lib/game-data'
 import { shortAddress } from '@/lib/wallet'
 import { useProduct } from './product-provider'
 import { ProfileButton } from './profile-ui'
@@ -58,7 +59,7 @@ export function DepositPanel() {
     <label htmlFor="deposit-amount" className="asset-label">充值数量</label>
     <div className="asset-field"><input id="deposit-amount" value={amount} onChange={e => { setAmount(e.target.value); if (phase.kind !== 'working') setPhase({ kind: 'idle' }) }} inputMode="decimal" placeholder="0.00" className="num" disabled={working} /><span className="unit">USDT</span><button type="button" disabled={working || !balance} onClick={() => setAmount(((balance ?? 0) / 100).toFixed(2))}>全部</button></div>
     {Number.isFinite(cents) && balance !== null && cents > balance && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">钱包里的 USDT 不够这个数量。</p>}
-    <p className="mt-3 text-[12px] leading-5 text-[var(--profile-muted)]">USDT 从你的钱包直接转入平台，链上确认后到账。需要钱包里有少量 BNB 作为矿工费。</p>
+    <p className="mt-3 text-[12px] leading-5 text-[var(--profile-muted)]">USDT 从你的钱包直接转入平台，链上确认后到账。需要钱包里有少量 BNB 作为矿工费。{PREHEAT ? '充值进来的是真实 USDT，单独显示，和体验 USDT 分开。' : ''}</p>
 
     {at >= 0 && <ol className="deposit-steps" aria-label="充值进度">{STEPS.map(([key, label], i) => <li key={key} data-state={i < at ? 'done' : i === at ? 'now' : 'todo'}><span>{i < at ? <Check className="size-3.5" aria-hidden /> : i === at ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : i + 1}</span>{label}</li>)}</ol>}
     {phase.kind === 'working' && <p role="status" className="mt-2 text-center text-xs text-[var(--gold-200)]">{phase.step === 'wallet' ? '请在钱包里确认这笔转账…' : '已发出，等待链上确认…'}</p>}

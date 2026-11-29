@@ -16,10 +16,10 @@ const now = Date.parse('2026-09-19T10:00:00+08:00')
 const initial = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef')
 const other = '0x' + 'ab'.repeat(20)
 
-test('体验版：赠送 1000 蟠桃和 10000 USDT、七阶段全部开放、时间加速为 1 天', () => {
+test('体验版：赠送 500 蟠桃和 5000 USDT、七阶段全部开放、时间加速为 1 天', () => {
   assert.equal(TRIAL_MODE, true)
-  assert.equal(initial.balance, 100_000)
-  assert.equal(initial.usdt, 1_000_000)
+  assert.equal(initial.balance, 50_000)
+  assert.equal(initial.usdt, 500_000)
   assert.ok(LEVELS.every(l => l.isOpen && l.runDays === 1))
   assert.deepEqual(LEVELS.map(l => l.cycleDays), [1, 3, 5, 8, 11, 15, 20])
   assert.ok(Object.values(RULES).every(r => r.days === 1))
@@ -48,17 +48,23 @@ test('体验版没有秒级加速：召唤按钟点匹配，修炼后要等满�
   assert.notEqual(done.contracts[0].finishedAt, undefined)
   assert.equal(transition(s, { type: 'trial-summon', stage: 'stone_spirit' }, pub).state, s)
 })
+/** 第七阶段修炼值 5500 USDT 起，赠送的 5000 体验 USDT 不够；这两个流程测试先把余额补足 */
+const rich = { ...initial, balance: 100_000, usdt: 1_000_000 }
+test('赠送的 5000 体验 USDT 不够召唤第七阶段，第六阶段可以', () => {
+  assert.equal(transition(initial, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state, initial)
+  assert.equal(transition(initial, { type: 'summon', action: { type: 'join', stage: 'destiny_sage', now } }, now).state.entries.length, 1)
+})
 test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修炼扣满整个周期的 300，一天后传承返 USDT', () => {
   const round = roundFor('infinite_sage', now)
   const pub = matchAt({ key: round.key, deadline: round.deadline })
-  let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
+  let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
   // 点召唤时只暂扣召唤蟠桃 100
-  assert.equal(s.balance, initial.balance - 10_000)
-  assert.equal(s.usdt, initial.usdt)
+  assert.equal(s.balance, rich.balance - 10_000)
+  assert.equal(s.usdt, rich.usdt)
   s = transition(s, { type: 'tick' }, pub + 15_000).state
-  assert.equal(s.usdt, initial.usdt)
+  assert.equal(s.usdt, rich.usdt)
   s = payAndEnter(s, pub)
-  assert.equal(s.usdt, initial.usdt - 550_000)
+  assert.equal(s.usdt, rich.usdt - 550_000)
   let c = s.contracts.find(item => item.id.startsWith('summon-'))
   // 体验版每只悟空只点一次修炼：这一次扣 15 × 20 = 300 蟠桃，算整个周期
   const at = pub + COUNTERPARTY_DELAY_MS + 1000
@@ -70,21 +76,21 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修
   const end = nextMatchAfter('infinite_sage', pub + DAY) + COUNTERPARTY_DELAY_MS
   s = transition(parseProduct(JSON.stringify(s)), { type: 'tick' }, end).state
   s = transition(s, { type: 'cultivate', action: { type: 'claim', id: c.id } }, end).state
-  assert.equal(s.usdt, initial.usdt - 550_000 + 550_000 + 137_500 - 4_125)
-  assert.equal(s.balance, initial.balance - 40_000)
+  assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500 - 4_125)
+  assert.equal(s.balance, rich.balance - 40_000)
 })
 test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召唤蟠桃全部转给传承人', () => {
   const round = roundFor('infinite_sage', now)
   const pub = matchAt({ key: round.key, deadline: round.deadline })
-  let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
+  let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
   s = transition(s, { type: 'transfer', currency: 'usdt', amountCents: 900_000, address: other }, now).state
   s = transition(s, { type: 'tick' }, pub + 15_000).state
   assert.equal(transition(s, { type: 'trade-pay', id: s.trades[0].id }, pub).state, s)
   s = transition(s, { type: 'tick' }, pub + PAYMENT_WINDOW_MS).state
   assert.equal(s.entries[0].status, 'forfeited')
   assert.equal(s.trades[0].status, 'overdue')
-  assert.equal(s.contracts.length, initial.contracts.length)
-  assert.equal(s.balance, initial.balance - 10_000)
+  assert.equal(s.contracts.length, rich.contracts.length)
+  assert.equal(s.balance, rich.balance - 10_000)
   assert.equal(s.usdt, 100_000)
   assert.deepEqual(parseProduct(JSON.stringify(parseProduct(JSON.stringify(s)))), parseProduct(JSON.stringify(s)))
 })
@@ -179,7 +185,7 @@ test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给�
   assert.equal(s.trades.find(t => t.id === second.id).status, 'awaiting_confirm')
 })
 
-test('预热期：体验资产不能转账，真实蟠桃由团队转入后可以互转；充值关闭，购买的是体验蟠桃', () => {
+test('预热期：体验资产不能转账，真实蟠桃由团队转入后可以互转；充值进真实 USDT，购买的是体验蟠桃', () => {
   const to = '0x1111111111111111111111111111111111111111'
   // 体验蟠桃、体验 USDT 都转不出去
   for (const currency of ['peach', 'usdt']) {
@@ -199,8 +205,12 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   assert.equal(s.usdt, initial.usdt)
   assert.deepEqual(s.records.slice(0, 2).map(r => [r.kind, r.amountCents, r.currency]), [['transfer_out', -3_000, 'real'], ['transfer_in', 10_000, 'real']])
   assert.equal(parseProduct(JSON.stringify(s)).realPeach, 7_000)
-  // 充值关闭
-  assert.equal(transition(s, { type: 'deposit', amountCents: 1_000, txHash: '0xabc' }, now).state, s)
+  // 充值进来的是真实 USDT，体验 USDT 不变；真实 USDT 不能转账
+  const dep = transition(s, { type: 'deposit', amountCents: 1_000, txHash: '0xabc' }, now).state
+  assert.equal(dep.realUsdt, 1_000)
+  assert.equal(dep.usdt, s.usdt)
+  assert.equal(dep.records[0].currency, 'real_usdt')
+  assert.equal(transition(dep, { type: 'transfer-to', currency: 'real_usdt', amountCents: 500, uid: to }, now).state, dep)
   // 购买蟠桃：体验 USDT 换体验蟠桃，真实蟠桃不变
   const bought = transition(s, { type: 'buy-peach', amountCents: 5_000 }, now + 2).state
   assert.equal(bought.balance, s.balance + 5_000)

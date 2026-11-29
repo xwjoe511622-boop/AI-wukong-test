@@ -7,7 +7,7 @@ export const PEACH_UNIT_TEXT = '1蟠桃 = 1 USDT'
 /**
  * 两个独立版本，打包或启动时用环境变量选择，互不混用：
  * - 正式版（默认）：按正式规则运行，周期 1/3/5/8/12/15/20 天，第七阶段未开放，不赠送余额。
- * - 体验版（NEXT_PUBLIC_WUKONG_TRIAL=1）：赠送 1000 蟠桃、10000 USDT，七个阶段全部开放，并且时间加速——
+ * - 体验版（NEXT_PUBLIC_WUKONG_TRIAL=1）：赠送 500 蟠桃、5000 USDT，七个阶段全部开放，并且时间加速——
  *   正式版的整个修炼周期压缩为真实的 1 天、修炼 1 次，这一次扣满正式周期的全部修炼蟠桃。
  *   页面上的周期、每日修炼、消耗等一律显示正式版数值，不出现「体验版 / 正式版」字样（顶部偶尔浮出的提示除外）。
  */
@@ -17,15 +17,19 @@ export const EDITION = TRIAL_MODE ? '体验版' : '正式版'
  * 预热期（= 体验版）：账户里同时有两套资产。
  * - 体验资产：体验蟠桃、体验 USDT，系统赠送，用来走召唤、修炼、支付结算和传承；有效用户与奖励也按体验资产算。不能转账。
  * - 真实蟠桃：由团队转给用户，单独显示；用户之间可以互转，预热期不参与召唤和修炼。
- * 充值在预热期关闭；购买蟠桃是用体验 USDT 买体验蟠桃。
+ * - 真实 USDT：从钱包充值进来，单独显示；预热期只是放着，不参与召唤、购买和转账。
+ * 购买蟠桃是用体验 USDT 买体验蟠桃。
  */
 export const PREHEAT = TRIAL_MODE
 /** 页面上怎么称呼召唤、修炼用的那两种资产 */
 export const PEACH_NAME = PREHEAT ? '体验蟠桃' : '蟠桃'
 export const USDT_NAME = PREHEAT ? '体验 USDT' : 'USDT'
+/** 蟠桃图标：预热期召唤、修炼用的体验蟠桃是青玉色，真实蟠桃是原本的粉金色 */
+export const REAL_PEACH_ICON = '/assets/peach.png'
+export const PEACH_ICON = PREHEAT ? '/assets/peach-trial.png' : REAL_PEACH_ICON
 export const TRIAL_CYCLE_DAYS = 1
-export const TRIAL_PEACH = 1000
-export const TRIAL_USDT = 10000
+export const TRIAL_PEACH = 500
+export const TRIAL_USDT = 5000
 /** 个人账号持有不少于 50 个蟠桃才算有效用户 */
 export const VALID_USER_MIN_PEACH = 50
 /** 召唤周期时长：小时 */

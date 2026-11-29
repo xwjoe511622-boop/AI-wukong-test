@@ -107,13 +107,14 @@ export const PAGES: Record<string, string> = {
   '确认无误，转出': 'Send', '返回修改': 'Edit', '购买数量': 'Amount', '→ 到账': '→ You get', '确认购买': 'Buy', '最近记录': 'Recent', '暂无记录': 'No activity', '充值、转账和购买蟠桃的记录会显示在这里。': 'Deposits, transfers and purchases show up here.',
   '承接人逾期未支付 · 次日优先匹配': 'Successor overdue · Priority tomorrow', '对方暂扣的召唤蟠桃已转给你；这只悟空次日优先匹配新的承接人，到时会再通知你。': "Their summon fee is yours. Your Wukong gets priority matching tomorrow — we'll notify you.", '查看资产明细': 'View Activity',
   // 预热期：真实蟠桃 + 体验资产
-  '体验': 'Trial', '体验蟠桃': 'Trial Peach', '体验 USDT': 'Trial USDT', '体验资产': 'Trial assets', '用于召唤与修炼 · 不可转账': 'Summon & train · No transfers', '团队转入': 'From the team:', '（演示数据）。': ' (demo data).', '可转账': 'Transferable',
+  '体验': 'Trial', '体验蟠桃': 'Trial Peach', '体验 USDT': 'Trial USDT', '体验资产': 'Trial assets', '用于目前预热期的召唤与修炼 · 不可转账': 'For pre-launch summons & training · No transfers', '充值到账': 'From deposits', '真实资产': 'Real assets', '充值进来的是真实 USDT，单独显示，和体验 USDT 分开。': ' Deposits are real USDT, shown separately from Trial USDT.', '预热期只有蟠桃可以转账。': 'Only Peaches can be sent during pre-launch.', '团队转入': 'From the team:', '（演示数据）。': ' (demo data).', '可转账': 'Transferable',
   '我的资产：体验蟠桃': 'My Trial Peaches', '我的资产：体验 USDT': 'My Trial USDT', '充值，预热期暂未开放': 'Deposit — not open during pre-launch', '充值在预热期暂未开放': 'Deposits are not open during pre-launch', '充值暂未开放': 'Deposits not open yet',
   '转的是蟠桃，转给其他玩家的钱包地址。体验蟠桃和体验 USDT 不能转账。': "Send Peaches to another player's wallet address. Trial Peaches and Trial USDT can't be sent.", '可转蟠桃': 'Peaches available',
   '用体验 USDT 购买体验蟠桃，1 体验蟠桃 = 1 体验 USDT，立即到账。': 'Buy Trial Peaches with Trial USDT. 1 Trial Peach = 1 Trial USDT. Instant.', '演示：模拟团队转入 100 蟠桃': 'Demo: simulate 100 Peaches from the team',
-  '体验蟠桃不足：召唤需暂扣': 'Not enough Trial Peaches: need', '体验 USDT 不足：本轮修炼值': 'Not enough Trial USDT: need', '我的体验资产': 'My trial assets', '可用体验 USDT': 'Trial USDT available', '体验 USDT 不足，还差': 'Short by', '。预热期暂未开放充值。': ' Trial USDT. Deposits are not open yet.',
+  '体验蟠桃不足：召唤需暂扣': 'Not enough Trial Peaches: need', '体验 USDT 不足：本轮修炼值': 'Not enough Trial USDT: need', '我的体验资产': 'My trial assets', '可用体验 USDT': 'Trial USDT available', '体验 USDT 不足，还差': 'Short by', '体验 USDT。': 'Trial USDT.',
   '体验蟠桃不足，': 'Not enough Trial Peaches. ', '资产类别': 'Asset type', '预热期暂未开放充值。': 'Deposits are not open during pre-launch.', '体验资产不能转账，只有蟠桃可以转。': "Trial assets can't be sent — only Peaches.", '体验 USDT 余额不足。': 'Not enough Trial USDT.', '体验 USDT 余额不足，无法购买。': 'Not enough Trial USDT.',
   // 充值
+  'USDT 从你的钱包直接转入平台，链上确认后到账。需要钱包里有少量 BNB 作为矿工费。充值进来的是真实 USDT，单独显示，和体验 USDT 分开。': 'USDT moves straight from your wallet to the app and is credited once confirmed on-chain. Keep a little BNB for gas. Deposits are real USDT, shown separately from Trial USDT.',
   '点一下开启声音': 'Tap for sound',
   '钱包 USDT 余额 · BSC': 'Wallet USDT · BSC','钱包确认': 'Wallet',  '链上确认': 'On-chain', '到账': 'Credited', '刷新钱包余额': 'Refresh wallet balance', '充值数量': 'Amount', '钱包里的 USDT 不够这个数量。': 'Not enough USDT in your wallet.',
   'USDT 从你的钱包直接转入平台，链上确认后到账。需要钱包里有少量 BNB 作为矿工费。': 'USDT moves straight from your wallet to the app and is credited once confirmed on-chain. Keep a little BNB for gas.',

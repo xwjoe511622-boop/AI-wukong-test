@@ -17,11 +17,11 @@ const toCents = (value: string) => /^\d+(\.\d{1,2})?$/.test(value.trim()) ? Math
 
 /**
  * 我的资产：余额、充值、转账、购买蟠桃。全部是平台内记账。
- * 预热期：充值按钮保留但按不动；转账只转真实蟠桃；购买蟠桃是用体验 USDT 买体验蟠桃。
+ * 预热期：充值进来的是真实 USDT；转账只转真实蟠桃；购买蟠桃是用体验 USDT 买体验蟠桃。
  */
 export function ProfileWallet({ initialMode }: { initialMode?: string }) {
   const { state, ready, act, notice } = useProduct()
-  const [mode, setMode] = useState<Mode>(MODES.some(([id]) => id === initialMode) && !(PREHEAT && initialMode === 'deposit') ? initialMode as Mode : 'buy')
+  const [mode, setMode] = useState<Mode>(MODES.some(([id]) => id === initialMode) ? initialMode as Mode : 'buy')
   const [currency, setCurrency] = useState<Currency>(PREHEAT ? 'real' : 'usdt')
   const [amount, setAmount] = useState('')
   const [uid, setUid] = useState('')
@@ -41,8 +41,7 @@ export function ProfileWallet({ initialMode }: { initialMode?: string }) {
   return <div className="flex flex-col gap-4">
     <ProfilePageHeader title="我的资产" />
     <AssetCard />
-    <div role="tablist" aria-label="操作" className="quick-actions">{MODES.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={mode === id} disabled={PREHEAT && id === 'deposit'} onClick={() => pick(id)} className={`${mode === id ? 'btn-gold' : 'btn-ghost-gold'} ornate-short ${PREHEAT && id === 'deposit' ? 'is-closed' : ''}`}>{label}</button>)}</div>
-    {PREHEAT && <p className="closed-note !-mt-2">充值在预热期暂未开放</p>}
+    <div role="tablist" aria-label="操作" className="quick-actions">{MODES.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={mode === id} onClick={() => pick(id)} className={`${mode === id ? 'btn-gold' : 'btn-ghost-gold'} ornate-short`}>{label}</button>)}</div>
     <section className="profile-surface" aria-label={MODES.find(([id]) => id === mode)?.[1]}>
       {mode === 'deposit' && <DepositPanel />}
 

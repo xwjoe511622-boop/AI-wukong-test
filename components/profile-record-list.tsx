@@ -13,15 +13,15 @@ export function ProfileRecordList({ title, kind }: { title: string; kind: string
   const [filter, setFilter] = useState(kind)
   const [page, setPage] = useState(0)
   // 预热期：体验资产和真实蟠桃的明细分开看
-  const [scope, setScope] = useState<'trial' | 'real'>('trial')
+  const [scope, setScope] = useState<'trial' | 'real'>('real')
   const split = PREHEAT && kind === 'all'
   const { data, error, mutate } = useProfileList('records', split && scope === 'real' ? 'real' : filter, page)
   return <div className="flex flex-col gap-5"><ProfilePageHeader title={title} subtitle="蟠桃与 USDT 的每一笔进出，时间为北京时间。" />
-    {split && <div role="tablist" aria-label="资产类别" className="relation-tabs">{([['trial', '体验资产'], ['real', '蟠桃']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={scope === id} onClick={() => { setScope(id); setPage(0) }}>{label}</button>)}</div>}
+    {split && <div role="tablist" aria-label="资产类别" className="relation-tabs">{([['real', '真实资产'], ['trial', '体验资产']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={scope === id} onClick={() => { setScope(id); setPage(0) }}>{label}</button>)}</div>}
     {kind === 'all' && !(split && scope === 'real') && <div role="group" aria-label="明细类型" className="relation-filter">{ledgerFilters.map(([id, label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0) }}>{label}</button>)}</div>}
     {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => mutate()}>重试</ProfileButton></div> : !data ? <p role="status" className="text-sm">正在读取记录…</p> : !data.records.length ? <ProfileEmpty title="尚无此类记录">有了记录会显示在这里。</ProfileEmpty> : <ul className="ornate-list">{data.records.map(r => { const Icon = LEDGER_ICONS[r.kind] ?? Coins; return <li key={r.id} className="ornate-row">
       <span className={`ornate-node ${r.amountCents > 0 ? 'is-in' : ''}`} aria-hidden><Icon className="size-4" /></span>
-      <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><h2 className="font-display text-sm text-[var(--gold-100)]">{LEDGER_LABELS[r.kind] ?? '资产变动'}</h2><ProfileAmount cents={r.amountCents} signed size="sm" currency={r.currency} /></div><p className="mt-1.5 text-[13px] leading-5 text-[var(--profile-muted)]"><PeachText>{r.description}</PeachText></p><time dateTime={r.createdAt} className="mt-1.5 block text-[12px] text-[var(--profile-muted)]/80">{profileTime(r.createdAt)}</time></div>
+      <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><h2 className="font-display text-sm text-[var(--gold-100)]">{LEDGER_LABELS[r.kind] ?? '资产变动'}</h2><ProfileAmount cents={r.amountCents} signed size="sm" currency={r.currency} /></div><p className="mt-1.5 text-[13px] leading-5 text-[var(--profile-muted)]"><PeachText real={r.currency === 'real'}>{r.description}</PeachText></p><time dateTime={r.createdAt} className="mt-1.5 block text-[12px] text-[var(--profile-muted)]/80">{profileTime(r.createdAt)}</time></div>
     </li> })}</ul>}
     <ProfilePager page={page} hasMore={data?.hasMore ?? false} onPage={setPage} />
   </div>
