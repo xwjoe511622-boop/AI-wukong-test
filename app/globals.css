@@ -1306,3 +1306,11 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .stone-monkey-zzz { position: absolute; left: 70%; top: 10%; font: 700 16px/1 Georgia, serif; color: #ffe9c2; pointer-events: none; animation: stone-zzz 2.6s ease-in-out infinite; }
 @keyframes stone-zzz { 0% { opacity: 0; transform: translate(0, 8px) scale(.7); } 40% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -22px) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .stone-monkey-shard, .stone-monkey-zzz { animation: none; } }
+
+/* 首页固定成一屏：整页钉住，不滚动、不回弹；待办多时只有清单在自己的框里滑 */
+.home-page { position: fixed; inset: 0; height: auto; min-height: 0; overscroll-behavior: none; touch-action: none; }
+.home-panel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.home-head { flex: none; }
+.home-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.home-list::-webkit-scrollbar { display: none; }
+.home-list > li { flex: none; }

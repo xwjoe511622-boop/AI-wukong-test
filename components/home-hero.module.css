@@ -3,7 +3,7 @@
   isolation: isolate;
   /* 占掉待办面板以外的所有高度：屏幕高就多露一点画面，屏幕矮就少一点 */
   flex: 1 1 auto;
-  min-height: 190px;
+  min-height: 224px;
   width: 100%;
   overflow: hidden;
   background: #050506;
@@ -52,7 +52,7 @@
   top: calc(62px + env(safe-area-inset-top));
   bottom: 84px;
   /* 气泡的底边贴着他头顶那一线：屏幕再高，话也是从他嘴边冒出来的 */
-  bottom: min(calc(52px + min(100cqh - 58px, 250px) * .64), calc(100cqh - 150px));
+  bottom: max(82px, min(calc(52px + min(100cqh - 58px, 250px) * .64), calc(100cqh - 150px)));
   z-index: 3;
   display: flex;
   align-items: flex-end;
