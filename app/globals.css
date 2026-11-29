@@ -1314,3 +1314,12 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .home-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .home-list::-webkit-scrollbar { display: none; }
 .home-list > li { flex: none; }
+
+/* 仙境里活的人物：盖在原来那张立绘的位置上，画出来之后原图隐去 */
+.realm-hero-breathe { position: relative; }
+.living-character { position: absolute; left: 0; bottom: 0; width: 100%; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; filter: drop-shadow(0 22px 26px #000d) drop-shadow(0 0 28px color-mix(in srgb, var(--realm-aura) 45%, transparent)); }
+.living-character canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 点他时说的话：气泡在他头的左上方 */
+.realm-say { position: absolute; z-index: 6; left: 14px; top: 16px; max-width: min(58%, 230px); padding: 9px 12px; border-radius: 16px 16px 16px 5px; border: 1px solid #c59b5299; background: #120d06e6; box-shadow: 0 8px 22px #000a; font-family: var(--font-display), 'Noto Serif SC', serif; font-size: 13.5px; line-height: 1.55; color: #fff1cf; pointer-events: none; animation: realm-say-in .22s ease-out; }
+@keyframes realm-say-in { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .realm-say { animation: none; } }

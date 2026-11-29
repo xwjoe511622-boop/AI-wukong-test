@@ -1,10 +1,13 @@
 'use client'
 
 import Image from 'next/image'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { starText, type WukongLevel } from '@/lib/game-data'
 import { useSound } from '@/lib/sound'
 import type { SoundName } from '@/lib/sound-engine'
+import { REALM_LINES } from '@/lib/realm-voice'
+import { useLang } from './lang-provider'
+import { LivingCharacter, RIGS } from './living-character'
 
 const MOTES = 16
 
@@ -27,6 +30,29 @@ export function RealmCardHero({ level }: { level: WukongLevel }) {
   const kind = MOTE_KIND[level.id] ?? 'ring'
   const { play } = useSound()
   const soundedRef = useRef(false)
+  // 已开放、且做了骨架的人物是活的：会呼吸眨眼、跟着手指看，点他会说一句
+  const rig = level.isOpen ? RIGS[level.id] : undefined
+  const lines = REALM_LINES[level.id]
+  const { lang } = useLang()
+  const [alive, setAlive] = useState(false)
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null)
+  const [shown, setShown] = useState(0)
+  const bag = useRef<number[]>([])
+  const speak = () => {
+    if (!lines?.length) return
+    if (!bag.current.length) bag.current = lines.map((_, i) => i).sort(() => Math.random() - .5)
+    const line = lines[bag.current.pop()!]
+    setSaid(old => ({ text: line[lang === 'en' ? 1 : 0], n: (old?.n ?? 0) + 1 }))
+  }
+  // 字一个个出来；说完停一会儿收起
+  useEffect(() => {
+    if (!said) return
+    setShown(0)
+    const typing = setInterval(() => setShown(n => { if (n >= said.text.length) { clearInterval(typing); return n } return n + 1 }), lang === 'en' ? 22 : 45)
+    const hide = setTimeout(() => setSaid(null), 2400 + said.text.length * (lang === 'en' ? 45 : 110))
+    return () => { clearInterval(typing); clearTimeout(hide) }
+  }, [said]) // eslint-disable-line react-hooks/exhaustive-deps
+  const talking = !!said && shown < said.text.length
 
   // 人物显形的同一刻播放该仙境入场音，只触发一次
   const reveal = () => {
@@ -90,10 +116,13 @@ export function RealmCardHero({ level }: { level: WukongLevel }) {
               preload
               sizes="(max-width: 480px) 100vw, 448px"
               className="realm-hero-art"
+              style={alive ? { opacity: 0 } : undefined}
               onLoad={reveal}
             />
+            {rig && <LivingCharacter rig={rig} talking={talking} onPoke={speak} onReady={() => setAlive(true)} />}
           </div>
         </div>
+        {said && <p key={said.n} className="realm-say" data-no-i18n aria-live="polite">{said.text.slice(0, shown)}</p>}
         <div className="realm-hero-ground" aria-hidden="true" />
         <div className="realm-hero-vignette" aria-hidden="true" />
       </div>
