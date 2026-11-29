@@ -306,7 +306,7 @@ const SEEDS: StageSeed[] = [
     characterImage: '/assets/characters/infinite_sage.png',
     realmCover: '/assets/realms/infinite_sage.webp',
     roomCover: '/assets/room-sage.png',
-    cultivationAsset: 'qitian',
+    cultivationAsset: 'wuji',
     summonStartHour: 17,
     accent: '#9b8cff',
     tier: '无极仙境',
