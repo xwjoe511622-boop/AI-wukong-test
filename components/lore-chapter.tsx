@@ -16,8 +16,8 @@ export function WukongStory() {
     <BrandLogo className="mx-auto mb-4 w-52" />
     <p className="font-latin text-[12px] tracking-wide text-[var(--gold-400)]">AI WUKONG · DIGITAL LIFE</p>
     <h2 id="wukong-story-title" className="mt-3 font-display text-xl font-bold leading-9 text-[var(--gold-100)]">他不是一张图，<br /><span className="text-gold">是一个被养出来的 AI 演员。</span></h2>
-    <p className="mt-4 text-sm text-[var(--gold-200)]">神话梦工厂</p>
-    <p className="mt-2 text-xs leading-6 text-stone-300">每个神话角色都是一个 AI 演员。你养他，他出演。</p>
+    <p className="mt-4 text-sm text-[var(--gold-200)]">AI 短剧梦工厂</p>
+    <p className="mt-2 text-xs leading-6 text-stone-300">每一只悟空都是一个 AI 演员。你养他，他出演。</p>
     <p className="mt-3 text-[12px] tracking-wide text-[var(--gold-200)]">召唤 · 修炼 · 成长 · 传承</p>
     <Link href="/me/encyclopedia" className="btn-ghost-gold mt-5 inline-flex min-h-11 w-full items-center justify-center text-xs">翻开悟空百科</Link>
   </section>

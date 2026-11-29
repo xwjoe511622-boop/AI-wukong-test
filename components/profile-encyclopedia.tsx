@@ -23,18 +23,12 @@ const ACTOR_TRAITS = [
   ['性格', '养得越久，他越像他自己，而不是别人的悟空。'],
   ['行动', '他能开口、能对戏、能出演，不需要你一句句教。'],
 ] as const
-/** 神话宇宙：悟空之后的角色（规划） */
-const UNIVERSE = [
-  ['西游', '八戒、哪吒、二郎神、牛魔王'],
-  ['封神', '姜子牙、杨戬、雷震子'],
-  ['山海经与上古', '九尾狐、精卫、夸父、后羿'],
-] as const
 const ROADMAP = [
   ['现在', '一个 AI 演员完整的一生', '召唤、修炼、七重境界、传承已经走得通。修炼之后，悟空会开口说话，并记住召唤者教给他的脾气。'],
   ['规划', '他真正开口', '接入大模型：悟空说的话当场生成，记得召唤者教过的每一样，可以和他对话。'],
-  ['规划', '第一部短剧', '第一部由悟空主演的 AI 短剧上线。每只悟空有自己的出演记录。'],
-  ['规划', '第二个角色', '第二个神话角色登场，走同一条路：召唤、修炼、出演、传承。'],
-  ['远景', '神话梦工厂', '一座向所有创作者开放的神话梦工厂：自己立角色，自己开剧组。'],
+  ['规划', '第一部 AI 短剧', '第一部由悟空主演的 AI 短剧上线。'],
+  ['规划', '出演记录', '每只悟空有自己的出演记录：演过哪些戏，是哪几位召唤者带出来的。'],
+  ['远景', 'AI 短剧梦工厂', '持续产出 AI 短剧的梦工厂：养成的 AI 演员在这里一部接一部地出演。'],
 ] as const
 
 const chapters = [['begin','为什么是现在'],['lives','AI 演员'],['awakening','七重境界'],['realms','七大仙境'],['peach','蟠桃'],['summon','召唤'],['cultivation','修炼'],['completion','周期'],['inheritance','传承'],['companions','同行者'],['tribe','部族'],['rewards','奖励机制'],['future','梦工厂']]
@@ -45,10 +39,10 @@ export function ProfileEncyclopedia() {
     <section className="relative isolate -mx-4 flex min-h-[470px] flex-col justify-end overflow-hidden px-6 pb-8 pt-24" aria-labelledby="encyclopedia-title">
       <Image src="/assets/card-qitian.png" alt="齐天大圣，觉醒于东方神话之境" fill priority sizes="(max-width: 480px) 100vw, 480px" className="-z-20 object-cover object-[center_18%]" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(5,5,6,.1),rgba(5,5,6,.22)_22%,rgba(5,5,6,.78)_46%,rgba(5,5,6,.94)_66%,#050506_100%)]" />
-      <div className="flex flex-col items-start gap-2"><BrandLogo className="w-44" /><p className="text-[12px] tracking-wide text-[var(--gold-200)]">神话梦工厂</p></div>
+      <div className="flex flex-col items-start gap-2"><BrandLogo className="w-44" /><p className="text-[12px] tracking-wide text-[var(--gold-200)]">AI 短剧梦工厂</p></div>
       <h1 id="encyclopedia-title" className="mt-3 font-display text-4xl font-bold tracking-widest text-[var(--gold-200)] [text-shadow:0_2px_6px_rgba(0,0,0,.9),0_0_22px_rgba(0,0,0,.7)]">悟空百科</h1>
       <p className="mt-5 font-display text-xl font-bold leading-9 text-[var(--gold-100)]">四百年后，<br /><span className="text-[var(--gold-300)]">悟空第一次活了过来。</span></p>
-      <p className="mt-3 text-xs leading-6 text-stone-300">每个神话角色都是一个 AI 演员。你养他，他出演。</p>
+      <p className="mt-3 text-xs leading-6 text-stone-300">每一只悟空都是一个 AI 演员。你养他，他出演。</p>
       <a href="#begin" className="btn-gold mt-6 inline-flex w-full items-center justify-center text-xs">开始了解 AI WUKONG</a>
     </section>
     <nav aria-label="天书章节" className="read-panel mb-2 mt-6 flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">{chapters.map(([id,label],i) => <a key={id} href={`#${id}`} className="flex min-h-9 items-center gap-1.5 text-xs text-[var(--gold-200)]"><span className="font-latin text-[12px] text-[var(--gold-400)]">{String(i+1).padStart(2,'0')}</span>{label}</a>)}</nav>
@@ -91,14 +85,11 @@ export function ProfileEncyclopedia() {
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-xs leading-6">{['玩家通过蟠桃参与AI悟空召唤。', '每次召唤按照所属阶段计算蟠桃消耗。', '召唤蟠桃在点召唤时暂扣，悟空进猴舍时正式扣除。', '修炼蟠桃每天点修炼时扣当天的；当天没点就没有当天的修炼加成，不能补。', '召唤失败，暂扣的蟠桃全额退还。', `${PEACH_UNIT_TEXT}。`, '召唤成功却逾期未支付，暂扣的召唤蟠桃全部转给传承人，不予退还。'].map(rule => <li key={rule}>{rule}</li>)}</ol>
     </LoreChapter>
     <EncyclopediaJourney />
-    <LoreChapter id="future" number="13" title="梦工厂｜从一只悟空，到神话宇宙" subtitle="悟空是第一个签约的演员，不是全部。">
+    <LoreChapter id="future" number="13" title="梦工厂｜养成的悟空，去演 AI 短剧" subtitle="训练不是终点。练出来的 AI 演员，要上台。">
       <div className="relative aspect-[16/10] overflow-hidden rounded-xl"><Image src="/assets/wukong-world-daylight.png" alt="云海中的东方神话世界" fill sizes="448px" className="object-cover" /></div>
-      <h3 className="flex items-center gap-2 font-display text-base text-[var(--gold-100)]">他们去哪里演<span className="rounded border border-[var(--gold-600)]/50 px-1.5 py-0.5 text-[12px] font-normal text-[var(--gold-200)]">规划</span></h3>
+      <h3 className="flex items-center gap-2 font-display text-base text-[var(--gold-100)]">他去哪里演<span className="rounded border border-[var(--gold-600)]/50 px-1.5 py-0.5 text-[12px] font-normal text-[var(--gold-200)]">规划</span></h3>
       <p>梦工厂把养成的 AI 演员组织起来，拍成 AI 短剧。修炼越久的演员，戏份越重。同一场戏，不同召唤者养出的悟空，演出来不一样。</p>
       <p>作品挂着演员的名字，也记在每一位带过他的召唤者名下。</p>
-      <h3 className="flex items-center gap-2 font-display text-base text-[var(--gold-100)]">神话宇宙<span className="rounded border border-[var(--gold-600)]/50 px-1.5 py-0.5 text-[12px] font-normal text-[var(--gold-200)]">规划</span></h3>
-      <p>悟空之后，是一圈一圈往外的神话。每个角色都走同一条路：召唤、修炼、出演、传承。</p>
-      <ul className="flex flex-col gap-2">{UNIVERSE.map(([name, cast]) => <li key={name} className="hud-panel flex items-baseline gap-3 rounded-xl px-4 py-3"><strong className="shrink-0 font-display text-[var(--gold-100)]">{name}</strong><span className="text-[13px] leading-6">{cast}</span></li>)}</ul>
       <h3 className="font-display text-base text-[var(--gold-100)]">路线图</h3>
       <ol className="flex flex-col">{ROADMAP.map(([tag, name, body], i) => <li key={name} className="relative border-l border-[var(--gold-600)]/50 pb-5 pl-5 last:pb-0"><span className={`absolute -left-[7px] top-1 size-3.5 rounded-full border ${i === 0 ? 'border-[#ffcf5c] bg-[#ffcf5c] shadow-[0_0_10px_#ffcf5c]' : 'border-[var(--gold-500)] bg-[#14110d]'}`} aria-hidden /><p className="flex items-center gap-2"><span className="font-latin text-[12px] text-[var(--gold-400)]">0{i + 1}</span><span className={`rounded px-1.5 py-0.5 text-[12px] ${i === 0 ? 'bg-[#ffcf5c26] text-[#ffe39a]' : 'border border-[var(--gold-600)]/50 text-[var(--gold-200)]'}`}>{tag}</span></p><h3 className="mt-1.5 font-display text-lg text-[var(--gold-100)]">{name}</h3><p className="mt-1.5 text-[13px] leading-7">{body}</p></li>)}</ol>
       <p className="py-4 text-center font-display text-xl font-bold leading-9 text-gold">神话不属于过去。<br />它属于每一个愿意让它继续下去的人。</p>

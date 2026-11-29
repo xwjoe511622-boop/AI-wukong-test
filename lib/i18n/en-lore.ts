@@ -1,6 +1,12 @@
 /** 悟空百科 */
 const N = '([\\d.,]+)'
 export const LORE: Record<string, string> = {
+  '梦工厂｜养成的悟空，去演 AI 短剧': 'The Studio | Trained Wukong go on to star in AI short dramas', '训练不是终点。练出来的 AI 演员，要上台。': 'Training is not the end. A trained AI actor belongs on stage.', '他去哪里演': 'Where he performs',
+  '每一只悟空都是一个 AI 演员。你养他，他出演。': 'Every Wukong is an AI actor. You raise him. He performs.',
+  '第一部 AI 短剧': 'The first AI short drama', '第一部由悟空主演的 AI 短剧上线。': 'The first AI short drama starring Wukong.', '出演记录': 'A list of roles', '每只悟空有自己的出演记录：演过哪些戏，是哪几位召唤者带出来的。': 'Every Wukong keeps a record: the roles he played and the Summoners who raised him.',
+  'AI 短剧梦工厂': 'AI Short-Drama Studio', '持续产出 AI 短剧的梦工厂：养成的 AI 演员在这里一部接一部地出演。': 'A studio that keeps making AI short dramas, where trained AI actors star in one after another.',
+  '每一只悟空都是一个 AI 演员：有记忆，有性格，会行动。由一位位召唤者接力训练，再去出演 AI 短剧。': 'Every Wukong is an AI actor with memory, character and action — trained by one Summoner after another, then sent to star in AI short dramas.',
+  'AI WUKONG · AI 短剧梦工厂：每一只悟空都是一个 AI 演员。召唤、修炼、传承，由一位位召唤者接力训练。': 'AI WUKONG · AI Short-Drama Studio: every Wukong is an AI actor. Summon, train and pass it on — trained by one Summoner after another.',
   // ── 神话梦工厂（新版叙事）──
   '神话梦工厂': 'Myth Studio', '为什么是现在': 'Why Now', 'AI 演员': 'AI Actors', '梦工厂': 'The Studio', '每个神话角色都是一个 AI 演员。你养他，他出演。': 'Every legend is an AI actor. You raise it. It performs.',
   '他不再是一个被讲述的角色，而是一个会自己往下演的演员。': 'No longer a character being told — an actor who carries on by himself.',
