@@ -77,7 +77,7 @@ export function HomeHero({ says, hour, onConnect }: { says: MonkeySay[]; hour: n
       <video ref={videoRef} className={styles.video} src="/videos/wukong-background.mp4" poster="/videos/wukong-poster.jpg" autoPlay muted loop playsInline preload="auto" disablePictureInPicture controls={false} aria-hidden="true" />
       <div className={styles.fade} />
       <div className={styles.monkey}><StoneMonkey mood={poke ? 'calm' : current?.mood ?? 'calm'} talking={talking} onPoke={onPoke} /></div>
-      {text && <div className={styles.say} data-no-i18n aria-live="polite">
+      {text && <div key={text} className={styles.say} data-no-i18n aria-live="polite">
         {!poke && current?.href ? <Link href={current.href} className={styles.bubble} aria-label={text}>{body}</Link>
           : !poke && current?.connect ? <button type="button" className={styles.bubble} onClick={onConnect} aria-label={text}>{body}</button>
           : <p className={styles.bubble}>{body}</p>}

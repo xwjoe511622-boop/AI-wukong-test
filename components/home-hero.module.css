@@ -7,6 +7,7 @@
   width: 100%;
   overflow: hidden;
   background: #050506;
+  container-type: size;
 }
 
 .video {
@@ -40,34 +41,65 @@
   z-index: 2;
 }
 
-/* 他说的话：在左边，钱包和铃铛下面 */
+/* 他说的话：一个对话气泡，在他头的左上方，尖角朝着他；收窄到不挡尾巴 */
 .say {
   position: absolute;
   left: max(12px, calc(50% - 228px));
-  right: calc(min(calc(100% - 58px), 250px) * .70 + 10px);
+  /* 猴子宽 = 高 × 0.83，尾巴在他左边那一截：气泡的右边停在尾巴之前 */
+  right: 216px;
+  /* 屏幕矮时猴子变小，气泡跟着变宽（按画面高度算，老浏览器用上一行兜底） */
+  right: calc(min(100cqh - 58px, 250px) * .80 + 8px);
   top: calc(62px + env(safe-area-inset-top));
   bottom: 84px;
+  /* 气泡的底边贴着他头顶那一线：屏幕再高，话也是从他嘴边冒出来的 */
+  bottom: min(calc(52px + min(100cqh - 58px, 250px) * .64), calc(100cqh - 150px));
   z-index: 3;
   display: flex;
-  align-items: flex-start;
-  max-width: 250px;
+  align-items: flex-end;
+  justify-content: flex-end;
 }
 
 .bubble {
   position: relative;
   display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 12px 12px 12px 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 9px 12px;
+  border-radius: 16px 16px 5px 16px;
   border: 1px solid #c59b5299;
-  background: #120d06e0;
+  background: #120d06e6;
   box-shadow: 0 8px 22px #000a;
   font-family: var(--font-display), 'Noto Serif SC', serif;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.55;
   text-align: left;
   color: #fff1cf;
-  min-height: 44px;
+  animation: bubble-in .22s ease-out;
+}
+
+/* 尖角：从气泡右下角伸向他的嘴边 */
+.bubble::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  bottom: 7px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-top: inherit;
+  border-right: inherit;
+  border-top-right-radius: 3px;
+  transform: rotate(45deg) skew(8deg, 8deg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(4px) scale(.96); transform-origin: 100% 100%; }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble { animation: none; }
 }
 
 a.bubble,
