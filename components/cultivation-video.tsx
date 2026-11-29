@@ -3,19 +3,24 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { LockKeyhole } from 'lucide-react'
+import { LockKeyhole, VolumeX } from 'lucide-react'
+import { useSound } from '@/lib/sound'
 import { RULES } from '@/lib/cultivation-preview'
 import type { Stage } from '@/lib/game-data'
 
 /**
  * 修炼之境的画面。active = 今天已经修炼：画面循环播放、灵气上升；
  * 还没修炼时画面静止、压暗，像在等你运功。刚修炼的那一刻金光一闪。
+ * 动画带原声：跟着站内的声音开关走。浏览器不允许自动出声时先静音播放，并提示点一下开启声音。
  */
 export function CultivationVideo({ stage, locked, empty, active = true, idleText }: { stage: Stage; locked: boolean; empty: boolean; active?: boolean; idleText?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [flash, setFlash] = useState(0)
+  // 浏览器拦下了带声音的自动播放：先静音播，等用户点一下
+  const [blocked, setBlocked] = useState(false)
+  const { muted: siteMuted } = useSound()
   const wasActive = useRef(active)
   useEffect(() => {
     if (active && !wasActive.current) setFlash(n => n + 1)
@@ -31,11 +36,23 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
     const resume = () => {
       if (!active) { video.pause(); try { video.currentTime = 0 } catch {} return }
       if (document.hidden || preference.matches) { video.pause(); return }
-      video.muted = true
-      void video.play().catch(() => { if (!disposed) setLoaded(false) })
+      const sound = !siteMuted
+      // 已经在带声音播放就不用再动
+      if (!video.paused && video.muted === !sound) return
+      video.muted = !sound
+      video.volume = 0.7
+      void video.play().then(() => { if (!disposed) setBlocked(false) }).catch(() => {
+        if (disposed) return
+        if (!sound) { setLoaded(false); return }
+        // 不允许自动出声：退回静音播放，下一次点击页面时再试
+        video.muted = true
+        setBlocked(true)
+        void video.play().catch(() => { if (!disposed) setLoaded(false) })
+      })
     }
     document.addEventListener('visibilitychange', resume)
     document.addEventListener('pointerdown', resume)
+    document.addEventListener('click', resume)
     document.addEventListener('keydown', resume)
     video.addEventListener('canplay', resume)
     preference.addEventListener('change', resume)
@@ -44,12 +61,13 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
       disposed = true
       document.removeEventListener('visibilitychange', resume)
       document.removeEventListener('pointerdown', resume)
+      document.removeEventListener('click', resume)
       document.removeEventListener('keydown', resume)
       video.removeEventListener('canplay', resume)
       preference.removeEventListener('change', resume)
       video.pause()
     }
-  }, [stage, locked, active])
+  }, [stage, locked, active, siteMuted])
   return <div className={`cultivation-stage ${locked ? '' : active ? 'is-active' : 'is-idle'}`}>
     <Image src={poster} alt={`${rule.name}的${rule.realm}修炼之境`} fill priority sizes="(max-width:480px) 100vw, 448px" className={`object-cover ${locked ? 'brightness-[.3] grayscale' : ''}`} />
     {!locked && <video ref={videoRef} src={rule.cultivationVideo} poster={poster} autoPlay={active} muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" preload="auto" aria-hidden tabIndex={-1} onPlaying={() => { setFailed(false); setLoaded(true) }} onLoadedData={() => { if (!active) setLoaded(true) }} onError={() => setFailed(true)} className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${loaded && !failed ? 'opacity-100' : 'opacity-0'}`} />}
@@ -62,6 +80,7 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
       {active && <div className="stage-aura" aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ left: `${6 + (i * 37) % 88}%`, animationDelay: `${(i * 0.53) % 4.2}s`, animationDuration: `${3.6 + (i % 4) * 0.7}s` }} />)}</div>}
       {flash > 0 && <div key={flash} className="stage-flash" aria-hidden />}
+      {active && blocked && !siteMuted && <span className="stage-sound"><VolumeX className="size-3.5" aria-hidden />点一下开启声音</span>}
       {!active && <p className="stage-idle">{idleText ?? '今日尚未修炼 · 静候运功'}</p>}
       <span className="absolute bottom-3 left-3 font-display text-xs tracking-wide text-amber-100/90">{rule.realm} · 修炼之境</span>
 

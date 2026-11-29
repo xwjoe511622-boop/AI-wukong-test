@@ -161,3 +161,5 @@
 .room-door.is-due .room-opening img { animation: none; filter: brightness(.5) saturate(.55); }
 .room-door.is-due .room-dust { display: none; }
 @media (prefers-reduced-motion: reduce) { .house-card.is-done { animation: none; } }
+
+.stage-sound { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid #c59b5280; background: #000000a6; font-size: 12px; color: #ffe9c2; pointer-events: none; }
