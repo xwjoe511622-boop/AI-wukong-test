@@ -7,10 +7,10 @@ import { lockedItems, lockedTotal } from '@/lib/locked'
 import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME, VALID_USER_MIN_PEACH } from '@/lib/game-data'
 
 /**
- * 真实 USDT 的图标：放 USDT 官方图标文件的路径（如 '/assets/usdt.png'）。
- * 文件还没提供时留空，先用通用的金色钱币图标占位。
+ * 真实 USDT 的图标（来自开源图标库 cryptocurrency-icons，CC0）。体验 USDT 不用这个图标。
+ * 留空时用通用的金色钱币图标占位。
  */
-const USDT_ICON: string | null = null
+const USDT_ICON: string | null = '/assets/usdt.svg'
 import { useProduct } from './product-provider'
 
 const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -37,7 +37,7 @@ export function AssetCard() {
           <p className="asset-note is-on">可转账</p>
         </Link>
         <Link href="/me/wallet?mode=deposit" className="asset-main" aria-label="我的资产：USDT">
-          <p className="asset-name is-usdt">{USDT_ICON ? <Image src={USDT_ICON} alt="" width={24} height={24} className="!filter-none" /> : <CircleDollarSign className="size-[22px] text-[#f3c969]" aria-hidden />}USDT</p>
+          <p className="asset-name is-usdt">{USDT_ICON ? <Image src={USDT_ICON} alt="" width={24} height={24} unoptimized className="!size-6 !filter-none" /> : <CircleDollarSign className="size-[22px] text-[#f3c969]" aria-hidden />}USDT</p>
           <p className="asset-number">{state ? fmt(realUsdt) : '—'}</p>
           <p className="asset-note">充值到账</p>
         </Link>
