@@ -32,7 +32,7 @@ export function HomeView() {
   const says = ready ? monkeyLines(real, now, guest).map(s => s.mood === 'happy' && (hour < 6 || hour >= 23) ? { ...s, mood: 'sleepy' as const } : s) : []
   return <div className="home-page">
     <h1 className="sr-only">AI 悟空 · 今日待办</h1>
-    <HomeHero says={says} onConnect={wallet.connect} />
+    <HomeHero says={says} hour={hour} onConnect={wallet.connect} />
     <section className="home-panel" aria-labelledby="home-title">
       <header className="home-head">
         <div><p className="home-date">{ready ? `${contractDay(now)}日 · ${weekday(now)}` : ' '}</p><h2 id="home-title" className="home-title">今日待办</h2></div>
