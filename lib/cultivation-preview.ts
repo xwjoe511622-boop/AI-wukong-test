@@ -15,7 +15,7 @@ export const ROOMS = Object.fromEntries(LEVELS.map(level => [level.id, { room: `
 /** 一只悟空的生命周期记录。契约功能已取消；contractedAt 仅为兼容旧存档保留，不再参与任何判断。 */
 /* principal 为修炼值（USDT 分），不占用蟠桃余额；蟠桃仅用于召唤与每日修炼。 */
 /* completed = 实际点过修炼的次数；trainedDays = 点过的是第几天（从 0 起）。漏掉的那天不能补，也没有当天的修炼加成。 */
-export type Contract = { id: string; stage: Stage; principal: number; started: number; completed: number; trainedDays?: number[]; contractedAt?: number; trainingCompletedAt?: number; finishedAt?: number }
+export type Contract = { id: string; stage: Stage; principal: number; started: number; completed: number; trainedDays?: number[]; /** 悟空问的话，召唤者回了哪个字：键是第几天（从 0 起），0 = 第一个字，1 = 第二个字 */ answers?: Record<string, 0 | 1>; contractedAt?: number; trainingCompletedAt?: number; finishedAt?: number }
 export type HistoryEntry = Contract & { claimedAt: number }
 export type PreviewState = { version: 2; balance: number; contracts: Contract[]; history: HistoryEntry[] }
 export type Phase = '修炼中' | '待完成修炼' | '修炼圆满' | '等待传承' | '传承中' | '传承完成'
@@ -152,10 +152,10 @@ export function createPreview(now = Date.now()): PreviewState {
 export function isPreview(value: unknown): value is PreviewState {
   if (!value || typeof value !== 'object') return false
   const s = value as PreviewState
-  const valid = (c: Contract) => c && typeof c.id === 'string' && Object.hasOwn(RULES, c.stage) && Number.isSafeInteger(c.principal) && c.principal >= 0 && Number.isFinite(c.started) && Number.isInteger(c.completed) && c.completed >= 0 && c.completed <= RULES[c.stage].days && (c.finishedAt === undefined || Number.isFinite(c.finishedAt)) && (c.trainedDays === undefined || (Array.isArray(c.trainedDays) && c.trainedDays.length === c.completed && c.trainedDays.every(i => Number.isInteger(i) && i >= 0 && i < RULES[c.stage].days) && new Set(c.trainedDays).size === c.trainedDays.length)) && (c.contractedAt === undefined || (Number.isFinite(c.contractedAt) && c.contractedAt >= c.started)) && (c.trainingCompletedAt === undefined || (Number.isFinite(c.trainingCompletedAt) && c.trainingCompletedAt >= c.started))
+  const valid = (c: Contract) => c && typeof c.id === 'string' && Object.hasOwn(RULES, c.stage) && Number.isSafeInteger(c.principal) && c.principal >= 0 && Number.isFinite(c.started) && Number.isInteger(c.completed) && c.completed >= 0 && c.completed <= RULES[c.stage].days && (c.finishedAt === undefined || Number.isFinite(c.finishedAt)) && (c.trainedDays === undefined || (Array.isArray(c.trainedDays) && c.trainedDays.length === c.completed && c.trainedDays.every(i => Number.isInteger(i) && i >= 0 && i < RULES[c.stage].days) && new Set(c.trainedDays).size === c.trainedDays.length)) && (c.contractedAt === undefined || (Number.isFinite(c.contractedAt) && c.contractedAt >= c.started)) && (c.trainingCompletedAt === undefined || (Number.isFinite(c.trainingCompletedAt) && c.trainingCompletedAt >= c.started)) && (c.answers === undefined || (!!c.answers && typeof c.answers === 'object' && !Array.isArray(c.answers) && Object.entries(c.answers).every(([day, v]) => /^\d+$/.test(day) && (v === 0 || v === 1))))
   return s.version === 2 && Number.isSafeInteger(s.balance) && s.balance >= 0 && Array.isArray(s.contracts) && Array.isArray(s.history) && s.contracts.every(valid) && s.history.every(c => valid(c) && Number.isFinite(c.claimedAt)) && new Set([...s.contracts, ...s.history].map(c => c.id)).size === s.contracts.length + s.history.length
 }
-export type Action = { type: 'train'; ids: string[]; accelerate: boolean; expected: number } | { type: 'claim'; id: string } | { type: 'scenario'; id: string; scenario: Phase } | { type: 'reset' } | { type: 'empty' } | { type: 'poor' }
+export type Action = { type: 'train'; ids: string[]; accelerate: boolean; expected: number } | { type: 'claim'; id: string } | { type: 'answer'; id: string; day: number; pick: 0 | 1 } | { type: 'scenario'; id: string; scenario: Phase } | { type: 'reset' } | { type: 'empty' } | { type: 'poor' }
 export function transition(state: PreviewState, action: Action, now: number): { state: PreviewState; message: string } {
   if (action.type === 'reset') return { state: createPreview(now), message: '演示存档已重置' }
   if (action.type === 'empty') return { state: { ...state, contracts: [] }, message: '当前悟空已清空，演示历史保留' }
@@ -170,6 +170,11 @@ export function transition(state: PreviewState, action: Action, now: number): { 
   }
   const c = state.contracts.find(c => c.id === action.id)
   if (!c) return { state, message: '这只悟空已归档' }
+  if (action.type === 'answer') {
+    // 回它一个字：只有修炼过的那天才能回，回了不能改；不影响蟠桃和修炼值
+    if (!trainedDays(c).includes(action.day) || c.answers?.[action.day] !== undefined || (action.pick !== 0 && action.pick !== 1)) return { state, message: '' }
+    return { state: { ...state, contracts: state.contracts.map(item => item.id === c.id ? { ...item, answers: { ...item.answers, [action.day]: action.pick } } : item) }, message: '' }
+  }
   if (action.type === 'claim') {
     if (phase(c, now) !== '传承完成') return { state, message: '需修炼周期结束、承接人完成支付结算后方可确认' }
     return { state: { ...state, contracts: state.contracts.filter(item => item.id !== c.id), history: [{ ...c, claimedAt: now }, ...state.history] }, message: '已确认传承所得（USDT），本次传承已归档' }

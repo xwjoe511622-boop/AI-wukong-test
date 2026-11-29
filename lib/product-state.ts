@@ -382,6 +382,12 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!trade || trade.status !== 'awaiting_confirm') return { state, message: '需等承接人完成支付结算后，才能确认收款完成传承。' }
     return productTransition(state, { type: 'trade-confirm', id: trade.id }, now)
   }
+  if (operation.type === 'answer') {
+    // 回悟空一个字：只改它的脾气，不动蟠桃，也不记资产明细
+    const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
+    const result = cultivate(input, operation, now)
+    return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
+  }
   if (operation.type !== 'train') return { state, message: '当前操作不可用。' }
   const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
   const result = cultivate(input, operation, now)

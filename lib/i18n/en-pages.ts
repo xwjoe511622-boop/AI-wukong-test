@@ -181,6 +181,8 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['团队转入 ([\\d.,]+) 蟠桃（演示数据）。', 'Team sent you $1 Peaches (demo data).'], ['演示：团队已转入 ([\\d.,]+) 蟠桃。', 'Demo: team sent $1 Peaches.'],
   ['购买 ([\\d.,]+) 体验蟠桃，支付 ([\\d.,]+) 体验 USDT。', 'Bought $1 Trial Peaches for $2 Trial USDT.'], ['购买到账 ([\\d.,]+) 体验蟠桃，已显示在「我的资产」。', '$1 Trial Peaches added.'], ['已购买 ([\\d.,]+) 体验蟠桃。', 'Bought $1 Trial Peaches.'],
   ['(明日 )?(\\d\\d:\\d\\d) 系统自动匹配，不需要再操作。召唤成功后 (\\d+) 小时内完成支付结算。', (m) => `Auto-match at ${m[2]}${m[1] ? ' tomorrow' : ''}. Nothing more to do. If matched, pay within ${m[3]}h.`],
+  ['经过 (\\d+) 位召唤者', 'Trained by $1 summoners'],
+  ['(\\d+)天 (\\d\\d:\\d\\d:\\d\\d)', '$1d $2'],
   // 交易
   ['(.+?) · 匹配于 (.+?)（北京时间）', '$1 · Matched $2 (UTC+8)'], ['(传承人|承接人)钱包地址', '$1 wallet'],
   [`立即支付 ${N} USDT`, 'Pay $1 USDT'], [`确认已收到 ${N} USDT`, 'Confirm $1 USDT'], ['已支付，等待传承人核实到账并确认。确认后 (.+?) 自动进入猴舍。', 'Paid. Once the keeper confirms, $1 moves into the Den.'],

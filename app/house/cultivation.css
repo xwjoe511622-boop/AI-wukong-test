@@ -163,3 +163,22 @@
 @media (prefers-reduced-motion: reduce) { .house-card.is-done { animation: none; } }
 
 .stage-sound { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid #c59b5280; background: #000000a6; font-size: 12px; color: #ffe9c2; pointer-events: none; }
+
+/* 修炼之后悟空说的话 */
+.slip-title { margin-right: 6px; padding: 1px 7px; border-radius: 4px; border: 1px solid #c59b5280; background: #3a280c99; font-size: 12px; font-weight: 400; color: #ffd98a; vertical-align: 1px; }
+.slip-say { position: relative; padding: 14px 14px 12px 16px; border-radius: 12px; border: 1px solid #c59b5266; background: linear-gradient(180deg, #2a1f0dcc, #130e07cc); }
+.slip-say::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: linear-gradient(#ffe39a, #b9862c); }
+.slip-say.is-new { animation: slip-say-in .7s .5s both; }
+@keyframes slip-say-in { from { opacity: 0; transform: translateY(8px); } }
+.slip-say-line { font-family: var(--font-display); font-size: 15px; line-height: 1.7; color: #fff1cf; }
+.slip-say-line::before { content: '「'; margin-left: -.5em; color: #c59b52; } .slip-say-line::after { content: '」'; color: #c59b52; }
+html[lang=en] .slip-say-line::before { content: '“'; margin-left: 0; } html[lang=en] .slip-say-line::after { content: '”'; }
+.slip-say-ask { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #c59b5240; font-size: 13px; line-height: 1.6; color: #e5d5b1; }
+.slip-say-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.slip-say-pick button { min-height: 44px; border-radius: 10px; border: 1px solid #ffcf5c99; background: linear-gradient(180deg, #4a3712, #261b0a); font-family: var(--font-display); font-size: 18px; letter-spacing: .1em; color: #ffe9c2; }
+html[lang=en] .slip-say-pick button { font-size: 14px; letter-spacing: 0; }
+.slip-say-pick button:active { transform: scale(.97); background: linear-gradient(180deg, #6a4e18, #3a290d); }
+.slip-say-reply { margin-top: 8px; font-size: 13px; line-height: 1.6; color: #e5d5b1; }
+.slip-say-reply span { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 4px; border: 1px solid #ffcf5c80; font-family: var(--font-display); color: #ffd98a; }
+.slip-journal q { quotes: none; }
+@media (prefers-reduced-motion: reduce) { .slip-say.is-new { animation: none; } }

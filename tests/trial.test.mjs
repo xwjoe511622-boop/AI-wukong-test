@@ -217,3 +217,41 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   assert.equal(bought.usdt, s.usdt - 5_000)
   assert.equal(bought.realPeach, 7_000)
 })
+
+test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气，不动蟠桃和 USDT', () => {
+  const { speech, temper, prior } = require('../lib/wukong-voice.ts')
+  const round = roundFor('wukong', now)
+  const pub = matchAt({ key: round.key, deadline: round.deadline })
+  let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'wukong', now } }, now).state
+  s = transition(s, { type: 'tick' }, pub + 15_000).state
+  s = payAndEnter(s, pub)
+  let c = s.contracts.find(item => item.id.startsWith('summon-'))
+  // 还没修炼：不说话，也回不了
+  assert.equal(speech(c, 0), null)
+  assert.equal(transition(s, { type: 'cultivate', action: { type: 'answer', id: c.id, day: 0, pick: 0 } }, pub).state, s)
+  const at = pub + COUNTERPARTY_DELAY_MS + 5_000
+  s = transition(s, { type: 'cultivate', action: { type: 'train', ids: [c.id], accelerate: false, expected: RULES.wukong.daily } }, at).state
+  c = s.contracts.find(item => item.id === c.id)
+  const said = speech(c, 0)
+  assert.ok(said.line[0] && said.line[1])
+  // 第一天一定会问一句，有两个字可选；同一只悟空同一天说的话固定不变
+  assert.equal(said.question.options.length, 2)
+  assert.equal(said.answer, null)
+  assert.deepEqual(speech(c, 0), said)
+  const before = temper(c)
+  const answered = transition(s, { type: 'cultivate', action: { type: 'answer', id: c.id, day: 0, pick: 1 } }, at + 1).state
+  const next = answered.contracts.find(item => item.id === c.id)
+  assert.equal(next.answers[0], 1)
+  assert.equal(answered.balance, s.balance)
+  assert.equal(answered.usdt, s.usdt)
+  assert.equal(answered.records.length, s.records.length)
+  assert.equal(speech(next, 0).answer, 1)
+  assert.ok(speech(next, 0).reply[0])
+  // 选第二个字：那一项 −1；另一项不变
+  const after = temper(next)
+  assert.equal(after.bold + after.kind, before.bold + before.kind - 1)
+  // 回过就不能改
+  assert.equal(transition(answered, { type: 'cultivate', action: { type: 'answer', id: c.id, day: 0, pick: 0 } }, at + 2).state, answered)
+  assert.ok(prior(c).keepers >= 0 && prior(c).keepers <= 3)
+  assert.equal(parseProduct(JSON.stringify(answered)).contracts.find(item => item.id === c.id).answers[0], 1)
+})
