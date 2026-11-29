@@ -13,7 +13,7 @@ import { LangProvider } from '@/components/lang-provider'
 
 export const metadata: Metadata = {
   title: 'AI WUKONG · AI悟空数字生命',
-  description: 'AI WUKONG：每一只悟空都是一个 AI 智能体。召唤、修炼、传承，让东方神话由参与的人共同写下去。',
+  description: 'AI WUKONG · 神话梦工厂：每个神话角色都是一个 AI 演员。召唤、修炼、传承，由一位位召唤者接力训练。',
   generator: 'v0.app',
 }
 
