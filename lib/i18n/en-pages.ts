@@ -113,6 +113,8 @@ export const PAGES: Record<string, string> = {
   '用体验 USDT 购买体验蟠桃，1 体验蟠桃 = 1 体验 USDT，立即到账。': 'Buy Trial Peaches with Trial USDT. 1 Trial Peach = 1 Trial USDT. Instant.', '演示：模拟团队转入 100 蟠桃': 'Demo: simulate 100 Peaches from the team',
   '体验蟠桃不足：召唤需暂扣': 'Not enough Trial Peaches: need', '体验 USDT 不足：本轮修炼值': 'Not enough Trial USDT: need', '我的体验资产': 'My trial assets', '可用体验 USDT': 'Trial USDT available', '体验 USDT 不足，还差': 'Short by', '体验 USDT。': 'Trial USDT.',
   '体验蟠桃不足，': 'Not enough Trial Peaches. ', '资产类别': 'Asset type', '预热期暂未开放充值。': 'Deposits are not open during pre-launch.', '体验资产不能转账，只有蟠桃可以转。': "Trial assets can't be sent — only Peaches.", '体验 USDT 余额不足。': 'Not enough Trial USDT.', '体验 USDT 余额不足，无法购买。': 'Not enough Trial USDT.',
+  '召唤成功后支付修炼值': 'Value to pay if matched', '我的体验蟠桃': 'My Trial Peaches', '我的体验 USDT': 'My Trial USDT', '我的蟠桃': 'My Peaches', '我的 USDT': 'My USDT',
+  '体验蟠桃不足，无法参与本次召唤。': 'Not enough Trial Peaches to summon.', '体验 USDT 不足以支付本轮修炼值。': 'Not enough Trial USDT to cover this round.', 'USDT 不足以支付本轮修炼值。': 'Not enough USDT to cover this round.',
   // 充值
   'USDT 从你的钱包直接转入平台，链上确认后到账。需要钱包里有少量 BNB 作为矿工费。充值进来的是真实 USDT，单独显示，和体验 USDT 分开。': 'USDT moves straight from your wallet to the app and is credited once confirmed on-chain. Keep a little BNB for gas. Deposits are real USDT, shown separately from Trial USDT.',
   '点一下开启声音': 'Tap for sound',
@@ -178,6 +180,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['钱包 USDT 余额 · (.+)', 'Wallet USDT · $1'], ['充值到账 ([\\d.,]+) USDT。?', 'Deposited $1 USDT'], ['从钱包 (.+?) 充值 ([\\d.,]+) USDT（BSC）(；演示，未发生真实转账)?。', (m) => `Deposited ${m[2]} USDT from ${m[1]} (BSC)${m[3] ? ' — demo, no real transfer' : ''}.`],
   ['团队转入 ([\\d.,]+) 蟠桃（演示数据）。', 'Team sent you $1 Peaches (demo data).'], ['演示：团队已转入 ([\\d.,]+) 蟠桃。', 'Demo: team sent $1 Peaches.'],
   ['购买 ([\\d.,]+) 体验蟠桃，支付 ([\\d.,]+) 体验 USDT。', 'Bought $1 Trial Peaches for $2 Trial USDT.'], ['购买到账 ([\\d.,]+) 体验蟠桃，已显示在「我的资产」。', '$1 Trial Peaches added.'], ['已购买 ([\\d.,]+) 体验蟠桃。', 'Bought $1 Trial Peaches.'],
+  ['(明日 )?(\\d\\d:\\d\\d) 系统自动匹配，不需要再操作。召唤成功后 (\\d+) 小时内完成支付结算。', (m) => `Auto-match at ${m[2]}${m[1] ? ' tomorrow' : ''}. Nothing more to do. If matched, pay within ${m[3]}h.`],
   // 交易
   ['(.+?) · 匹配于 (.+?)（北京时间）', '$1 · Matched $2 (UTC+8)'], ['(传承人|承接人)钱包地址', '$1 wallet'],
   [`立即支付 ${N} USDT`, 'Pay $1 USDT'], [`确认已收到 ${N} USDT`, 'Confirm $1 USDT'], ['已支付，等待传承人核实到账并确认。确认后 (.+?) 自动进入猴舍。', 'Paid. Once the keeper confirms, $1 moves into the Den.'],
