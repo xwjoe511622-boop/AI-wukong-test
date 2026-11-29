@@ -11,6 +11,7 @@ import { ProfileInvite } from './profile-invite'
 import { AssetCard } from './asset-card'
 import { ProfileMenu } from './profile-ui'
 import { needsMyAction } from '@/lib/trade'
+import { PREHEAT } from '@/lib/game-data'
 
 /**
  * 「我的」只放账户相关的四块：资产、进行中的交易（有才显示）、团队、记录与服务。
@@ -33,7 +34,7 @@ export function MeView() {
       <div className="mb-2 flex items-center justify-between"><h2 id="me-assets" className="profile-heading">我的资产</h2><Link href="/me/ledger" className="profile-inline-link">资产明细<ChevronRight className="size-3" /></Link></div>
       <AssetCard />
       <div className="quick-actions mt-3">
-        <Link href="/me/wallet?mode=deposit" className="btn-gold ornate-short">充值</Link>
+        {PREHEAT ? <button type="button" disabled aria-label="充值，预热期暂未开放" className="btn-gold ornate-short is-closed">充值</button> : <Link href="/me/wallet?mode=deposit" className="btn-gold ornate-short">充值</Link>}
         <Link href="/me/wallet?mode=transfer" className="btn-gold ornate-short">转账</Link>
         <Link href="/me/wallet?mode=buy" className="btn-gold ornate-short">购买蟠桃</Link>
       </div>

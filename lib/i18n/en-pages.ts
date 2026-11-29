@@ -106,6 +106,13 @@ export const PAGES: Record<string, string> = {
   '转哪种资产': 'Asset', '转账资产': 'Asset', '对方钱包地址': 'Recipient address', '0x 开头的钱包地址': '0x… wallet address', '转账数量': 'Amount', '请核对：向': 'Sending to', '转出': ':', '（北京时间）系统自动匹配': ' (UTC+8) auto-match', '。转出后无法撤回。': '. This cannot be undone.',
   '确认无误，转出': 'Send', '返回修改': 'Edit', '购买数量': 'Amount', '→ 到账': '→ You get', '确认购买': 'Buy', '最近记录': 'Recent', '暂无记录': 'No activity', '充值、转账和购买蟠桃的记录会显示在这里。': 'Deposits, transfers and purchases show up here.',
   '承接人逾期未支付 · 次日优先匹配': 'Successor overdue · Priority tomorrow', '对方暂扣的召唤蟠桃已转给你；这只悟空次日优先匹配新的承接人，到时会再通知你。': "Their summon fee is yours. Your Wukong gets priority matching tomorrow — we'll notify you.", '查看资产明细': 'View Activity',
+  // 预热期：真实蟠桃 + 体验资产
+  '体验': 'Trial', '体验蟠桃': 'Trial Peach', '体验 USDT': 'Trial USDT', '体验资产': 'Trial assets', '用于召唤与修炼 · 不可转账': 'Summon & train · No transfers', '团队转入': 'From the team:', '（演示数据）。': ' (demo data).', '可转账': 'Transferable',
+  '我的资产：体验蟠桃': 'My Trial Peaches', '我的资产：体验 USDT': 'My Trial USDT', '充值，预热期暂未开放': 'Deposit — not open during pre-launch', '充值在预热期暂未开放': 'Deposits are not open during pre-launch', '充值暂未开放': 'Deposits not open yet',
+  '转的是蟠桃，转给其他玩家的钱包地址。体验蟠桃和体验 USDT 不能转账。': "Send Peaches to another player's wallet address. Trial Peaches and Trial USDT can't be sent.", '可转蟠桃': 'Peaches available',
+  '用体验 USDT 购买体验蟠桃，1 体验蟠桃 = 1 体验 USDT，立即到账。': 'Buy Trial Peaches with Trial USDT. 1 Trial Peach = 1 Trial USDT. Instant.', '演示：模拟团队转入 100 蟠桃': 'Demo: simulate 100 Peaches from the team',
+  '体验蟠桃不足：召唤需暂扣': 'Not enough Trial Peaches: need', '体验 USDT 不足：本轮修炼值': 'Not enough Trial USDT: need', '我的体验资产': 'My trial assets', '可用体验 USDT': 'Trial USDT available', '体验 USDT 不足，还差': 'Short by', '。预热期暂未开放充值。': ' Trial USDT. Deposits are not open yet.',
+  '体验蟠桃不足，': 'Not enough Trial Peaches. ', '资产类别': 'Asset type', '预热期暂未开放充值。': 'Deposits are not open during pre-launch.', '体验资产不能转账，只有蟠桃可以转。': "Trial assets can't be sent — only Peaches.", '体验 USDT 余额不足。': 'Not enough Trial USDT.', '体验 USDT 余额不足，无法购买。': 'Not enough Trial USDT.',
   // 充值
   '点一下开启声音': 'Tap for sound',
   '钱包 USDT 余额 · BSC': 'Wallet USDT · BSC','钱包确认': 'Wallet',  '链上确认': 'On-chain', '到账': 'Credited', '刷新钱包余额': 'Refresh wallet balance', '充值数量': 'Amount', '钱包里的 USDT 不够这个数量。': 'Not enough USDT in your wallet.',
@@ -168,6 +175,8 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['承接人在 (\\d+) 小时内未完成支付结算，这笔交易已作废', 'The successor did not pay within $1h. This trade is void.'],
   ['预计 (.+?) 随下一轮召唤匹配', 'Match expected $1'], ['预计 (.+?) 匹配', 'Match expected $1'],
   ['钱包 USDT 余额 · (.+)', 'Wallet USDT · $1'], ['充值到账 ([\\d.,]+) USDT。?', 'Deposited $1 USDT'], ['从钱包 (.+?) 充值 ([\\d.,]+) USDT（BSC）(；演示，未发生真实转账)?。', (m) => `Deposited ${m[2]} USDT from ${m[1]} (BSC)${m[3] ? ' — demo, no real transfer' : ''}.`],
+  ['团队转入 ([\\d.,]+) 蟠桃（演示数据）。', 'Team sent you $1 Peaches (demo data).'], ['演示：团队已转入 ([\\d.,]+) 蟠桃。', 'Demo: team sent $1 Peaches.'],
+  ['购买 ([\\d.,]+) 体验蟠桃，支付 ([\\d.,]+) 体验 USDT。', 'Bought $1 Trial Peaches for $2 Trial USDT.'], ['购买到账 ([\\d.,]+) 体验蟠桃，已显示在「我的资产」。', '$1 Trial Peaches added.'], ['已购买 ([\\d.,]+) 体验蟠桃。', 'Bought $1 Trial Peaches.'],
   // 交易
   ['(.+?) · 匹配于 (.+?)（北京时间）', '$1 · Matched $2 (UTC+8)'], ['(传承人|承接人)钱包地址', '$1 wallet'],
   [`立即支付 ${N} USDT`, 'Pay $1 USDT'], [`确认已收到 ${N} USDT`, 'Confirm $1 USDT'], ['已支付，等待传承人核实到账并确认。确认后 (.+?) 自动进入猴舍。', 'Paid. Once the keeper confirms, $1 moves into the Den.'],

@@ -1,6 +1,6 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
-import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, VALID_USER_MIN_PEACH } from './game-data'
+import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, shortAddress } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -9,8 +9,10 @@ import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type Rew
 // 正式版与体验版各用各的存档，互不影响
 export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v9' : 'wukong-official-v9'
 export type DemoMember = MemberRecord & { generation: number }
-export type Currency = 'peach' | 'usdt'
-export const CURRENCY_LABEL: Record<Currency, string> = { peach: '蟠桃', usdt: 'USDT' }
+/** peach、usdt：召唤和修炼用的资产（预热期是体验资产）；real：真实蟠桃，预热期由团队转入，可以互转 */
+export type Currency = 'peach' | 'usdt' | 'real'
+export const CURRENCY_LABEL: Record<Currency, string> = { peach: PEACH_NAME, usdt: USDT_NAME, real: '蟠桃' }
+const balanceKey = (currency: Currency) => currency === 'usdt' ? 'usdt' as const : currency === 'real' ? 'realPeach' as const : 'balance' as const
 /** 个人地址：由玩家 ID 派生的演示地址，用于接收蟠桃与 USDT */
 export const walletAddress = (playerId: string) => { const hex = playerId.replace(/[^0-9a-f]/gi, '').toLowerCase() || '0'; return `0x${hex.repeat(Math.ceil(40 / hex.length)).slice(0, 40)}` }
 /** 头像只接受缩小后的图片 data URL，限制大小以免撑爆本地存档 */
@@ -26,7 +28,10 @@ export type ProductState = {
   /** 自己设置的头像（缩小后的图片 data URL）；未设置时显示默认图标 */
   avatar?: string;
   /** balance = 蟠桃（分）；usdt = USDT 余额（分） */
-  balance: number; usdt: number; entries: Entry[]; offset: number; demoOutcome: 'success' | 'refunded';
+  balance: number; usdt: number;
+  /** 真实蟠桃（分）：预热期由团队转入，可以在用户之间互转，不参与召唤和修炼。旧存档没有这一项，按 0 算 */
+  realPeach?: number;
+  entries: Entry[]; offset: number; demoOutcome: 'success' | 'refunded';
   contracts: ReturnType<typeof createPreview>['contracts']; history: ReturnType<typeof createPreview>['history'];
   records: AccountRecord[]; rewards: RewardRecord[]; members: DemoMember[]; demoSettlements: string[];
   /** 承接人与传承人交易：召唤成功后的支付结算（承接人）与传承时的收款（传承人） */
@@ -92,7 +97,7 @@ export function createProduct(now: number, playerId: string, seed: ProductSeed =
   return { version: 6, playerId, inviteCode: `WK${playerId.replace(/^0x/i, '').replaceAll('-', '').slice(0, 16).toUpperCase()}`, balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
 }
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
-  return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency === 'usdt' ? { currency } : {}) }, ...state.records] }
+  return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency !== 'peach' ? { currency } : {}) }, ...state.records] }
 }
 /** 加一条站内通知；同一件事只通知一次，最多保留 60 条 */
 function notify(state: ProductState, id: string, title: string, body: string, at: number, href: string): ProductState {
@@ -312,13 +317,14 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的购买数量，最多两位小数。' }
-    if (state.usdt < action.amountCents) return { state, message: 'USDT 余额不足，无法购买。' }
+    if (state.usdt < action.amountCents) return { state, message: `${USDT_NAME} 余额不足，无法购买。` }
     let next: ProductState = { ...state, usdt: state.usdt - action.amountCents, balance: state.balance + action.amountCents }
-    next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} 蟠桃，支付 ${money(action.amountCents)} USDT（1蟠桃 = 1 USDT）。`, now, 'usdt')
-    next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} 蟠桃，已显示在「我的资产」。`, now)
-    return { state: next, message: `已购买 ${money(action.amountCents)} 蟠桃。` }
+    next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} ${PEACH_NAME}，支付 ${money(action.amountCents)} ${USDT_NAME}。`, now, 'usdt')
+    next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} ${PEACH_NAME}，已显示在「我的资产」。`, now)
+    return { state: next, message: `已购买 ${money(action.amountCents)} ${PEACH_NAME}。` }
   }
   if (action.type === 'deposit') {
+    if (PREHEAT) return { state, message: '预热期暂未开放充值。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
     // 同一笔链上转账只入账一次
     if (state.records.some(r => r.id === `deposit-${action.txHash}`)) return { state, message: '' }
@@ -329,29 +335,36 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'transfer-to') {
     const label = CURRENCY_LABEL[action.currency]
-    const key = action.currency === 'usdt' ? 'usdt' as const : 'balance' as const
+    const key = balanceKey(action.currency)
     const uid = action.uid.trim()
     if (!label) return { state, message: '不支持的资产类型。' }
+    if (PREHEAT && action.currency !== 'real') return { state, message: '体验资产不能转账，只有蟠桃可以转。' }
     if (!isAddress(uid)) return { state, message: '请输入对方的钱包地址（0x 开头，共 42 位）。' }
     if (uid.toLowerCase() === state.playerId.toLowerCase()) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    if (state[key] < action.amountCents) return { state, message: `${label} 余额不足。` }
-    return { state: record({ ...state, [key]: state[key] - action.amountCents }, 'transfer_out', -action.amountCents, `转给 ${shortAddress(uid)}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 ${shortAddress(uid)} 转出 ${money(action.amountCents)} ${label}。` }
+    const have = state[key] ?? 0
+    if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
+    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 ${shortAddress(uid)}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 ${shortAddress(uid)} 转出 ${money(action.amountCents)} ${label}。` }
   }
   if (action.type === 'transfer' || action.type === 'demo-receive') {
     const label = CURRENCY_LABEL[action.currency]
-    const key = action.currency === 'usdt' ? 'usdt' as const : 'balance' as const
+    const key = balanceKey(action.currency)
     if (!label) return { state, message: '不支持的资产类型。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
     if (action.type === 'demo-receive') {
-      if (state[key] + action.amountCents > 1e12) return { state, message: '超出演示余额上限。' }
-      return { state: record({ ...state, [key]: state[key] + action.amountCents }, 'transfer_in', action.amountCents, `演示：个人地址收到 ${money(action.amountCents)} ${label}。`, now, action.currency), message: `演示：已接收 ${money(action.amountCents)} ${label}。` }
+      const have = state[key] ?? 0
+      if (have + action.amountCents > 1e12) return { state, message: '超出演示余额上限。' }
+      // 真实蟠桃：演示「团队转入」。接上后端后由后台发放，这里只是让页面能看到有余额时的样子
+      const text = action.currency === 'real' ? `团队转入 ${money(action.amountCents)} 蟠桃（演示数据）。` : `演示：个人地址收到 ${money(action.amountCents)} ${label}。`
+      return { state: record({ ...state, [key]: have + action.amountCents }, 'transfer_in', action.amountCents, text, now, action.currency), message: action.currency === 'real' ? `演示：团队已转入 ${money(action.amountCents)} 蟠桃。` : `演示：已接收 ${money(action.amountCents)} ${label}。` }
     }
+    if (action.currency === 'real') return { state, message: '不支持的资产类型。' }
     const address = action.address.trim()
     if (!isWalletAddress(address)) return { state, message: '请输入有效的接收地址（0x 开头，共 42 位）。' }
     if (address.toLowerCase() === walletAddress(state.playerId)) return { state, message: '不能转给自己的地址。' }
-    if (state[key] < action.amountCents) return { state, message: `${label}余额不足。` }
-    return { state: record({ ...state, [key]: state[key] - action.amountCents }, 'transfer_out', -action.amountCents, `转出 ${money(action.amountCents)} ${label} 至 ${address.slice(0, 8)}…${address.slice(-6)}（当前版本不产生真实转账）。`, now, action.currency), message: `已转出 ${money(action.amountCents)} ${label}。` }
+    const have = state[key] ?? 0
+    if (have < action.amountCents) return { state, message: `${label}余额不足。` }
+    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转出 ${money(action.amountCents)} ${label} 至 ${address.slice(0, 8)}…${address.slice(-6)}（当前版本不产生真实转账）。`, now, action.currency), message: `已转出 ${money(action.amountCents)} ${label}。` }
   }
   // 未知或已下线的操作（例如旧版本的加速召唤）一律不处理
   if (action.type !== 'cultivate') return { state, message: '当前操作不可用。' }
@@ -384,6 +397,7 @@ export function parseProduct(raw: string): ProductState {
   if (!Array.isArray(data.rewards) || !data.rewards.every((r: RewardRecord) => typeof r.id === 'string' && ['companion', 'tribe'].includes(r.rewardType) && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isSafeInteger(r.sourceProfitCents) && Number.isFinite(r.rewardRate) && Number.isFinite(Date.parse(r.createdAt)))) throw new Error('奖励格式无效')
   if (!Array.isArray(data.demoSettlements) || !data.demoSettlements.every((id: unknown) => typeof id === 'string')) throw new Error('结算格式无效')
   if (!Array.isArray(data.trades) || !data.trades.every(isTrade)) throw new Error('交易格式无效')
+  if (data.realPeach !== undefined && !(Number.isSafeInteger(data.realPeach) && data.realPeach >= 0 && data.realPeach <= 1e12)) delete data.realPeach
   if (data.avatar !== undefined && !isAvatar(data.avatar)) delete data.avatar
   // 旧存档没有站内通知
   if (!Array.isArray(data.notifications) || !data.notifications.every((n: Notice) => n && typeof n.id === 'string' && typeof n.title === 'string' && typeof n.body === 'string' && Number.isFinite(n.at) && typeof n.href === 'string')) data.notifications = []

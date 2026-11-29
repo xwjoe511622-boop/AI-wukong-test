@@ -1,15 +1,16 @@
 'use client'
 
+import { PREHEAT } from '@/lib/game-data'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ChevronRight, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-export function ProfileAmount({ cents, size = 'md', signed = false, currency = 'peach' }: { cents: number; size?: 'sm' | 'md' | 'lg'; signed?: boolean; currency?: 'peach' | 'usdt' }) {
+export function ProfileAmount({ cents, size = 'md', signed = false, currency = 'peach' }: { cents: number; size?: 'sm' | 'md' | 'lg'; signed?: boolean; currency?: 'peach' | 'usdt' | 'real' }) {
   const text = (Math.abs(cents) / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   const iconSize = size === 'lg' ? 24 : size === 'md' ? 17 : 13
-  return <span className={cn('profile-amount', `profile-amount-${size}`)}><span>{cents < 0 ? '−' : signed ? '+' : ''}{text}</span>{currency === 'usdt' ? <span className="unit !ml-0">USDT</span> : <Image src="/assets/peach.png" alt="蟠桃" width={iconSize} height={iconSize} style={{ width: iconSize, height: iconSize }} />}</span>
+  return <span className={cn('profile-amount', `profile-amount-${size}`)}><span>{cents < 0 ? '−' : signed ? '+' : ''}{text}</span>{currency === 'usdt' ? <span className="unit !ml-0">USDT</span> : <Image src="/assets/peach.png" alt="蟠桃" width={iconSize} height={iconSize} style={{ width: iconSize, height: iconSize }} />}{PREHEAT && currency !== 'real' && <i className="trial-tag">体验</i>}</span>
 }
 export function ProfileButton({ size = 'medium', secondary = false, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { size?: 'small' | 'medium' | 'large'; secondary?: boolean }) {
   return <button type="button" {...props} className={cn(secondary ? 'btn-ghost-gold' : 'btn-gold', 'profile-button', size === 'large' && 'w-full', size === 'small' && 'ornate-short btn-compact justify-self-start self-start', className)} />

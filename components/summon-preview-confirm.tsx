@@ -1,5 +1,6 @@
 'use client'
 
+import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Check } from 'lucide-react'
@@ -39,7 +40,7 @@ export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onCl
     </dl> : <p className="text-xs text-[var(--gold-200)]">本阶段召唤与修炼均不消耗蟠桃。</p>}
     {!!level.lifecycleCost && <p className="mt-2 text-xs leading-5 text-[var(--gold-200)]/80">修炼要每天自己点：当天没点，就没有当天的修炼加成，过后不能补；一天都没点，按原修炼值传承。召唤成功却逾期未支付，暂扣的召唤蟠桃全部转给传承人。</p>}
 
-    <h3 className="confirm-heading">我的余额</h3>
+    <h3 className="confirm-heading">{PREHEAT ? '我的体验资产' : '我的余额'}</h3>
     <dl className="cultivation-facts"><div><dt>蟠桃</dt><dd><PeachValue cents={balance} size="sm" muted /></dd></div><div><dt>USDT</dt><dd><UsdtValue cents={usdt} size="sm" muted /></dd></div></dl>
 
     <p className="mt-4 text-[12px] leading-5 text-[var(--gold-200)]/80">{tomorrow ? '明日 ' : ''}{level.summonStartTime}（北京时间）系统自动匹配并公布结果，不需要再操作；参与不等于召唤成功。成功后须在 {PAYMENT_WINDOW_HOURS} 小时内向传承人完成支付结算。传承所得为预计值，以实际修炼天数、匹配和到账为准。</p>

@@ -1266,3 +1266,24 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .deposit-steps li[data-state=now] { color: #ffe9c2; } .deposit-steps li[data-state=now] span { border-color: #ffcf5c; color: #ffcf5c; box-shadow: 0 0 10px #ffcf5c66; }
 .deposit-steps li[data-state=done] { color: #e5d5b1; } .deposit-steps li[data-state=done] span { border-color: #c59b52; background: #c59b52; color: #1a1206; }
 .deposit-steps li[data-state=done]::before, .deposit-steps li[data-state=now]::before { background: #c59b52; }
+
+/* ═══ 预热期：真实蟠桃 + 体验资产 ═══ */
+.asset-real { display: flex; align-items: center; gap: 10px; padding: 14px 12px 13px 16px; }
+.asset-real img { width: 34px; height: 34px; flex-shrink: 0; filter: drop-shadow(0 2px 8px #ff783c99); }
+.asset-real .asset-name { height: auto; font-size: 15px; }
+.asset-real .asset-note { display: block; margin-top: 2px; }
+.asset-real .asset-number { margin-top: 0; font-size: clamp(24px, 7.2vw, 30px); }
+.asset-divider { display: flex; align-items: baseline; gap: 8px; padding: 7px 16px; border-top: 1px solid #e3c07a40; border-bottom: 1px solid #e3c07a26; background: #00000059; font-size: 12px; color: #b7afa0; }
+.asset-divider span { padding: 1px 8px; border-radius: 999px; border: 1px solid #8fb7d680; font-family: var(--font-display); color: #b9d6ea; background: #1c2a3399; }
+.asset-divider em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+.asset-cols.is-trial .asset-name { font-size: 13px; letter-spacing: .04em; color: #d9c9a3; }
+.asset-cols.is-trial .asset-name.is-usdt { font-family: var(--font-display); font-size: 13px; }
+.asset-cols.is-trial .asset-number { font-size: clamp(19px, 5.6vw, 23px); color: #e9dcc0; text-shadow: none !important; }
+.asset-cols.is-trial .asset-main { padding-top: 11px; padding-bottom: 10px; }
+/* 金额旁的「体验」小标 */
+.trial-tag { display: inline-flex; align-items: center; margin-left: 4px; padding: 0 5px; height: 16px; border-radius: 4px; border: 1px solid #8fb7d680; background: #1c2a3399; font-family: 'Noto Sans SC', sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0; line-height: 1; color: #b9d6ea; vertical-align: middle; white-space: nowrap; }
+/* 预热期暂未开放的按钮：留在原位，但按不动 */
+.is-closed, .is-closed:disabled { filter: grayscale(1) brightness(.62); opacity: .75; cursor: not-allowed; }
+.closed-note { margin-top: 6px; text-align: center; font-size: 12px; color: #8f8778; }
+.transfer-balance { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #ffcf5c66; background: linear-gradient(180deg, #4a3712, #261b0a); font-size: 12px; color: #ffe9c2; }
+.asset-divider span { white-space: nowrap; flex-shrink: 0; }

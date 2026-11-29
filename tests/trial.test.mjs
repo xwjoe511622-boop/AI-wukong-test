@@ -178,3 +178,32 @@ test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给�
   s = transition(s, { type: 'tick' }, again + COUNTERPARTY_DELAY_MS + 1000).state
   assert.equal(s.trades.find(t => t.id === second.id).status, 'awaiting_confirm')
 })
+
+test('预热期：体验资产不能转账，真实蟠桃由团队转入后可以互转；充值关闭，购买的是体验蟠桃', () => {
+  const to = '0x1111111111111111111111111111111111111111'
+  // 体验蟠桃、体验 USDT 都转不出去
+  for (const currency of ['peach', 'usdt']) {
+    const r = transition(initial, { type: 'transfer-to', currency, amountCents: 100, uid: to }, now)
+    assert.equal(r.state, initial)
+    assert.match(r.message, /体验资产不能转账/)
+  }
+  // 没有真实蟠桃时转不了
+  assert.equal(transition(initial, { type: 'transfer-to', currency: 'real', amountCents: 100, uid: to }, now).state, initial)
+  // 团队转入 100 真实蟠桃，再转出 30
+  let s = transition(initial, { type: 'demo-receive', currency: 'real', amountCents: 10_000 }, now).state
+  assert.equal(s.realPeach, 10_000)
+  assert.equal(s.balance, initial.balance)
+  s = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 3_000, uid: to }, now + 1).state
+  assert.equal(s.realPeach, 7_000)
+  assert.equal(s.balance, initial.balance)
+  assert.equal(s.usdt, initial.usdt)
+  assert.deepEqual(s.records.slice(0, 2).map(r => [r.kind, r.amountCents, r.currency]), [['transfer_out', -3_000, 'real'], ['transfer_in', 10_000, 'real']])
+  assert.equal(parseProduct(JSON.stringify(s)).realPeach, 7_000)
+  // 充值关闭
+  assert.equal(transition(s, { type: 'deposit', amountCents: 1_000, txHash: '0xabc' }, now).state, s)
+  // 购买蟠桃：体验 USDT 换体验蟠桃，真实蟠桃不变
+  const bought = transition(s, { type: 'buy-peach', amountCents: 5_000 }, now + 2).state
+  assert.equal(bought.balance, s.balance + 5_000)
+  assert.equal(bought.usdt, s.usdt - 5_000)
+  assert.equal(bought.realPeach, 7_000)
+})

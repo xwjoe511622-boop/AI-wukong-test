@@ -1,5 +1,6 @@
 'use client'
 
+import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
 import { useLang } from './lang-provider'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -54,7 +55,7 @@ export function HouseView() {
         : dues.length > 0 ? <div className="house-card-foot is-due">
           <p className="flex items-center justify-between gap-2 text-[13px] text-[#f3d6a8]"><span>今日待修炼 <strong className="num text-base text-[#ffd27a]">{dues.length}</strong> 只</span>{firstDue && <Link href={`/house/room/${firstDue.stage}`} className="flex items-center text-[13px] text-[var(--gold-200)] underline underline-offset-4">逐只去修炼<ChevronRight className="size-3.5" aria-hidden /></Link>}</p>
           <div className="mt-3"><HoldButton onDone={trainAll} disabled={short} label={`按住一键修炼 ${dues.length} 只，消耗 ${cost / 100} 蟠桃`}>按住一键修炼{cost > 0 && <> · 消耗 <PeachValue cents={cost} size="sm" /></>}</HoldButton></div>
-          <p className={`mt-2 text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></> : '按住不放，运功完成后一次修炼全部；没修炼的那天没有修炼加成。'}</p>
+          <p className={`mt-2 text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? <>{PREHEAT ? '体验蟠桃不足，' : '蟠桃不足，'}<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></> : '按住不放，运功完成后一次修炼全部；没修炼的那天没有修炼加成。'}</p>
         </div>
         : summary.byPhase.修炼中 > 0 ? <p className="house-card-foot is-ok"><Check className="size-4" aria-hidden />今日修炼已完成{done > 0 && cost === 0 ? '' : ''}</p>
         : <p className="house-card-foot text-center text-[13px] text-[var(--gold-200)]">没有修炼中的悟空，等待传承。</p>}

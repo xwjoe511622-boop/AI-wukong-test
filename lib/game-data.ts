@@ -13,6 +13,16 @@ export const PEACH_UNIT_TEXT = '1蟠桃 = 1 USDT'
  */
 export const TRIAL_MODE = process.env.NEXT_PUBLIC_WUKONG_TRIAL === '1'
 export const EDITION = TRIAL_MODE ? '体验版' : '正式版'
+/**
+ * 预热期（= 体验版）：账户里同时有两套资产。
+ * - 体验资产：体验蟠桃、体验 USDT，系统赠送，用来走召唤、修炼、支付结算和传承；有效用户与奖励也按体验资产算。不能转账。
+ * - 真实蟠桃：由团队转给用户，单独显示；用户之间可以互转，预热期不参与召唤和修炼。
+ * 充值在预热期关闭；购买蟠桃是用体验 USDT 买体验蟠桃。
+ */
+export const PREHEAT = TRIAL_MODE
+/** 页面上怎么称呼召唤、修炼用的那两种资产 */
+export const PEACH_NAME = PREHEAT ? '体验蟠桃' : '蟠桃'
+export const USDT_NAME = PREHEAT ? '体验 USDT' : 'USDT'
 export const TRIAL_CYCLE_DAYS = 1
 export const TRIAL_PEACH = 1000
 export const TRIAL_USDT = 10000
