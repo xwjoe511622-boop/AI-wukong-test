@@ -12,6 +12,7 @@ import { useSound } from '@/lib/sound'
 import { useCultivationPreview } from './cultivation-preview-provider'
 import { HoldButton } from './hold-button'
 import { RoomEntry } from './room-entry'
+import { TestTrainee } from './test-trainee'
 import { PeachValue, PeachText, UsdtValue } from './peach-value'
 
 /**
@@ -39,6 +40,8 @@ export function HouseView() {
 
   return <div className="house-overview flex flex-col gap-5">
     <h1 className="sr-only">猴舍</h1>
+
+    <TestTrainee />
 
     {/* ① 我的猴舍总览 */}
     <section aria-labelledby="house-title" className={`house-card ${done ? 'is-done' : ''}`}>

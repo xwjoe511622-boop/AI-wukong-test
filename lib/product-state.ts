@@ -1,6 +1,6 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
-import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
+import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, shortAddress } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -75,6 +75,8 @@ export type ProductAction =
   /** 演示：我是传承人，承接人逾期未支付 */
   | { type: 'demo-counterparty-overdue'; id: string }
   | { type: 'demo-match'; contractId: string }
+  /** 仅预览页的测试入口：立刻送一只这个阶段、还没修炼的悟空，并补上这次修炼要用的蟠桃 */
+  | { type: 'demo-trainee'; stage: Contract['stage'] }
 // 初始猴舍：除无极大圣外每个仙境各一只，刚完成第一天修炼。
 const STARTER_STAGES = ['stone_spirit', 'spirit_monkey', 'wukong', 'battle_wukong', 'great_sage', 'destiny_sage'] as const
 function starterContracts(now: number): Contract[] {
@@ -291,6 +293,12 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const trade = state.trades.find(t => t.id === action.id)
     if (trade?.role !== 'receiver' || trade.status !== 'awaiting_payment') return { state, message: '这笔交易当前不需要对方操作。' }
     return { state: payerOverdue(state, trade, now), message: `仅演示：承接人逾期未支付，召唤蟠桃已转给你，${LEVEL_BY_ID[trade.stage].name}次日优先匹配。` }
+  }
+  if (action.type === 'demo-trainee') {
+    if (!PREVIEW_ONLY || !Object.hasOwn(RULES, action.stage)) return { state, message: '' }
+    const rule = RULES[action.stage]
+    const contract: Contract = { id: `demo-${action.stage}-${now}`, stage: action.stage, principal: rule.rangeMin * 100, started: now, completed: 0, trainedDays: [] }
+    return { state: { ...state, balance: state.balance + rule.daily, contracts: [...state.contracts, contract] }, message: `仅测试：送来一只待修炼的${rule.name}` }
   }
   if (action.type === 'demo-match') {
     const c = state.contracts.find(item => item.id === action.contractId)

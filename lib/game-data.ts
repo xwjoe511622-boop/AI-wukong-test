@@ -28,6 +28,8 @@ export const USDT_NAME = PREHEAT ? '体验 USDT' : 'USDT'
 export const REAL_PEACH_ICON = '/assets/peach.png'
 export const PEACH_ICON = PREHEAT ? '/assets/peach-trial.png' : REAL_PEACH_ICON
 export const TRIAL_CYCLE_DAYS = 1
+/** 只在 Claude 这边的预览页里为真（预览打包时写入）；v0 / 线上网站打包时没有这个变量，相关入口整个不存在 */
+export const PREVIEW_ONLY = process.env.NEXT_PUBLIC_WUKONG_PREVIEW === '1'
 export const TRIAL_PEACH = 500
 export const TRIAL_USDT = 5000
 /** 个人账号持有不少于 50 个蟠桃才算有效用户 */
