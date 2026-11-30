@@ -31,11 +31,7 @@ export function MeView() {
     {/* 资产 */}
     <section aria-labelledby="me-assets">
       <div className="mb-2 flex items-center justify-between"><h2 id="me-assets" className="profile-heading">我的资产</h2><Link href="/me/ledger" className="profile-inline-link">资产明细<ChevronRight className="size-3" /></Link></div>
-      <AssetCard actions={<>
-        <Link href="/me/wallet?mode=deposit" className="btn-gold ornate-short">充值</Link>
-        <Link href="/me/wallet?mode=transfer" className="btn-gold ornate-short">转账</Link>
-        <Link href="/me/wallet?mode=buy" className="btn-gold ornate-short">购买蟠桃</Link>
-      </>} />
+      <AssetCard actions />
     </section>
 
     {/* 进行中的交易：有才显示 */}

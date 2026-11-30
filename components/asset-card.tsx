@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { ChevronRight, CircleDollarSign } from 'lucide-react'
 import { lockedItems, lockedTotal } from '@/lib/locked'
 import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME, VALID_USER_MIN_PEACH } from '@/lib/game-data'
@@ -13,6 +13,7 @@ import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME, VALID_USER
  */
 const USDT_ICON: string | null = '/assets/usdt.svg'
 import { useProduct } from './product-provider'
+import { WALLET_MODES, WalletDialog, type WalletMode } from './wallet-dialog'
 
 const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -22,10 +23,14 @@ const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFr
  * 有暂扣时在底部直接显示暂扣多少，点进去看每一笔。
  */
 /**
- * actions：充值、转账、购买蟠桃这一排按钮。预热期它们动的全是真实资产（充值充的是 USDT，购买是用 USDT 买蟠桃，转账转的是蟠桃），
- * 所以紧贴在真实资产下面；体验资产下面没有按钮——体验蟠桃不是买的，是用户通过邀请码进来时就有的。
+ * actions：带上充值、转账、购买蟠桃这一排按钮，点了弹出对应的表单（弹框），办完关掉还在原页面。
+ * 预热期它们动的全是真实资产（充值充的是 USDT，购买是用 USDT 买蟠桃，转账转的是蟠桃），所以紧贴在真实资产下面；
+ * 体验资产下面没有按钮——体验蟠桃不是买的，是用户通过邀请码进来时就有的。
+ * openMode：一进来就打开哪个弹框（从别处的「去充值」之类链接过来时用）。
  */
-export function AssetCard({ actions }: { actions?: ReactNode } = {}) {
+export function AssetCard({ actions = false, openMode }: { actions?: boolean; openMode?: WalletMode } = {}) {
+  const [mode, setMode] = useState<WalletMode | null>(openMode ?? null)
+  const buttons = actions && <div className="asset-actions">{WALLET_MODES.map(([id, label]) => <button type="button" key={id} onClick={() => setMode(id)} className="btn-gold ornate-short" aria-haspopup="dialog">{label}</button>)}</div>
   const { state } = useProduct()
   const balance = state?.balance ?? 0
   const usdt = state?.usdt ?? 0
@@ -47,7 +52,7 @@ export function AssetCard({ actions }: { actions?: ReactNode } = {}) {
           <p className="asset-note">充值到账</p>
         </Link>
       </div>
-      {actions && <div className="asset-actions">{actions}</div>}
+      {buttons}
       <p className="asset-divider"><span>体验资产</span><em>用于目前预热期的召唤与修炼 · 不可转账</em></p>
     </>}
     <div className={`asset-cols ${PREHEAT ? 'is-trial' : ''}`}>
@@ -62,7 +67,8 @@ export function AssetCard({ actions }: { actions?: ReactNode } = {}) {
         <p className="asset-note">可用余额</p>
       </Link>
     </div>
-    {!PREHEAT && actions && <div className="asset-actions">{actions}</div>}
+    {!PREHEAT && buttons}
+    {mode && <WalletDialog mode={mode} onMode={setMode} onClose={() => setMode(null)} />}
     <Link href="/me/locked" className="asset-locked"><span>暂扣中</span><strong>{fmt(locked)}</strong><Image src={PEACH_ICON} alt="蟠桃" width={20} height={20} /><em>查看<ChevronRight className="size-3.5" aria-hidden /></em></Link>
   </div>
 }

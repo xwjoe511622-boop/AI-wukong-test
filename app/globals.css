@@ -1489,3 +1489,8 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 /* 资产卡里的操作：按钮跟着各自的资产走——充值、转账在真实资产下面，购买体验蟠桃在体验资产下面 */
 .asset-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 2px 14px 12px; }
 .asset-actions > :is(a, button) { --cap: 36px; min-width: 0; min-height: 42px; padding: 1px 0 0; font-family: var(--font-display); font-size: 13px; letter-spacing: .04em; }
+
+/* 充值 / 转账 / 购买蟠桃的弹框 */
+.wallet-sheet { padding: 22px 18px 20px; border-radius: 14px; text-align: left; }
+.wallet-sheet-close { position: absolute; right: 10px; top: 10px; z-index: 2; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; border: 1px solid #c59b5266; background: #0006; color: var(--gold-100); }
+.wallet-sheet h2 { padding-right: 40px; }
