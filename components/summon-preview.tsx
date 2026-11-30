@@ -154,7 +154,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
       <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12px] ${!product.guest && canReserve && (shortPeach || shortUsdt) ? 'text-[#f0a58a]' : 'text-[var(--gold-200)]/85'}`}>
         {product.guest ? <>连接钱包后即可召唤<button type="button" onClick={wallet.connect} className="underline underline-offset-2">连接钱包</button></> : matching ? (matching === 'soon' ? '不需要操作，结果会立即揭晓' : '请留在此页，结果马上揭晓') : error ? error : product.notice && !entry ? product.notice
           : entry ? null
-          : canReserve && shortPeach ? <>{PREHEAT ? '体验蟠桃不足：召唤需暂扣 ' : '蟠桃不足：召唤需暂扣 '}{peachText(lockCents)}，余额 {peachText(state.balance)}<PeachIcon size={11} /><Link href="/me/wallet?mode=buy" className="underline underline-offset-2">购买蟠桃</Link></>
+          : canReserve && shortPeach ? <>{PREHEAT ? '体验蟠桃不足：召唤需暂扣 ' : '蟠桃不足：召唤需暂扣 '}{peachText(lockCents)}，余额 {peachText(state.balance)}<PeachIcon size={11} />{!PREHEAT && <Link href="/me/wallet?mode=buy" className="underline underline-offset-2">购买蟠桃</Link>}</>
           : canReserve && shortUsdt ? <>{PREHEAT ? '体验 USDT 不足：本轮修炼值 ' : 'USDT 不足：本轮修炼值 '}{peachText(cost)}，余额 {peachText(usdt)}{!PREHEAT && <Link href="/me/wallet?mode=deposit" className="underline underline-offset-2">去充值</Link>}</>
           : canReserve ? `${round.tomorrow ? '明日 ' : ''}${level.summonStartTime} 自动匹配`
           : '可继续参与其他仙境的召唤'}

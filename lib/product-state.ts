@@ -330,6 +330,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的购买数量，最多两位小数。' }
+    // 预热期：买的是真实蟠桃，花的是充值进来的真实 USDT。体验蟠桃不是买的——用户通过邀请码进来时就有，和这里无关
+    if (PREHEAT) {
+      const have = state.realUsdt ?? 0
+      if (have < action.amountCents) return { state, message: 'USDT 余额不足，请先充值。' }
+      let next: ProductState = { ...state, realUsdt: have - action.amountCents, realPeach: (state.realPeach ?? 0) + action.amountCents }
+      next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} 蟠桃，支付 ${money(action.amountCents)} USDT。`, now, 'real_usdt')
+      next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} 蟠桃，已显示在「我的资产」。`, now, 'real')
+      return { state: next, message: `已购买 ${money(action.amountCents)} 蟠桃。` }
+    }
     if (state.usdt < action.amountCents) return { state, message: `${USDT_NAME} 余额不足，无法购买。` }
     let next: ProductState = { ...state, usdt: state.usdt - action.amountCents, balance: state.balance + action.amountCents }
     next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} ${PEACH_NAME}，支付 ${money(action.amountCents)} ${USDT_NAME}。`, now, 'usdt')

@@ -22,11 +22,10 @@ const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFr
  * 有暂扣时在底部直接显示暂扣多少，点进去看每一笔。
  */
 /**
- * realActions：真实资产的操作（充值、转账），紧贴在真实资产下面；
- * trialActions：体验资产的操作（购买体验蟠桃），紧贴在体验资产下面。
- * 按钮跟着各自的资产走，一看就知道哪个按钮动的是哪一种资产。
+ * actions：充值、转账、购买蟠桃这一排按钮。预热期它们动的全是真实资产（充值充的是 USDT，购买是用 USDT 买蟠桃，转账转的是蟠桃），
+ * 所以紧贴在真实资产下面；体验资产下面没有按钮——体验蟠桃不是买的，是用户通过邀请码进来时就有的。
  */
-export function AssetCard({ realActions, trialActions }: { realActions?: ReactNode; trialActions?: ReactNode } = {}) {
+export function AssetCard({ actions }: { actions?: ReactNode } = {}) {
   const { state } = useProduct()
   const balance = state?.balance ?? 0
   const usdt = state?.usdt ?? 0
@@ -48,7 +47,7 @@ export function AssetCard({ realActions, trialActions }: { realActions?: ReactNo
           <p className="asset-note">充值到账</p>
         </Link>
       </div>
-      {realActions && <div className="asset-actions">{realActions}</div>}
+      {actions && <div className="asset-actions">{actions}</div>}
       <p className="asset-divider"><span>体验资产</span><em>用于目前预热期的召唤与修炼 · 不可转账</em></p>
     </>}
     <div className={`asset-cols ${PREHEAT ? 'is-trial' : ''}`}>
@@ -63,7 +62,7 @@ export function AssetCard({ realActions, trialActions }: { realActions?: ReactNo
         <p className="asset-note">可用余额</p>
       </Link>
     </div>
-    {(trialActions || (!PREHEAT && realActions)) && <div className={`asset-actions ${PREHEAT ? 'is-trial' : ''}`}>{!PREHEAT && realActions}{trialActions}</div>}
+    {!PREHEAT && actions && <div className="asset-actions">{actions}</div>}
     <Link href="/me/locked" className="asset-locked"><span>暂扣中</span><strong>{fmt(locked)}</strong><Image src={PEACH_ICON} alt="蟠桃" width={20} height={20} /><em>查看<ChevronRight className="size-3.5" aria-hidden /></em></Link>
   </div>
 }

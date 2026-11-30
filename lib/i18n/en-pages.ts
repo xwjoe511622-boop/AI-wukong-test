@@ -77,7 +77,7 @@ export const PAGES: Record<string, string> = {
   '修炼值': 'Value', '修炼进度': 'Progress', '今日还没修炼': 'Not trained today', '还没修炼': 'Not trained yet', '今日已修炼': 'Trained today', '已修炼': 'Trained',
   '按住不放，运功完成才算；过了今天不能补。': 'Hold until it completes. No make-ups after today.', '按住不放，运功完成才算；修炼周期结束后不能补。': 'Hold until it completes. No make-ups after the cycle.',
   '· 本次消耗': '· Cost', '· 明天记得再来': '· Come back tomorrow', '传承中 · 已匹配承接人，等待对方支付': 'Passing on · Awaiting payment', '· 查看交易': '· View trade', '承接人已支付 · 去确认收款': 'Confirm Receipt',
-  '购买体验蟠桃': 'Buy Trial Peaches',
+  '用充值进来的 USDT 购买蟠桃，1 蟠桃 = 1 USDT，立即到账。买到的蟠桃可以转账。': 'Buy Peaches with the USDT you deposited. 1 Peach = 1 USDT, credited instantly. Peaches you buy can be transferred.', 'USDT 余额不足，': 'Not enough USDT. ', '先去充值': 'Deposit first', 'USDT 余额不足，请先充值。': 'Not enough USDT. Deposit first.', '体验蟠桃不足，这次修炼不了。': 'Not enough Trial Peaches to train.',
   '待修炼': 'To train', '按住': 'Hold to ', '已修炼 ✓': 'Trained ✓', '进修炼室亲手修炼': 'Go train by hand', '每只悟空都要进它的修炼室，按住运功才算；没修炼的那天没有修炼加成。': 'Each Wukong is trained in its own hall: press and hold. A day not trained earns no growth.',
   '每修炼一天': 'Per day trained', '已修炼的加成': 'Gain earned so far', '期满修炼值': 'Value at the end', '平台手续费（加成的 5%）': 'Platform fee (5% of gain)',
   '修炼手记': 'Training log', '修炼详情': 'Details', '已消耗修炼蟠桃': 'Peaches spent', '猴舍尚无悟空': 'No Wukong yet', '对应悟空': 'Wukong',

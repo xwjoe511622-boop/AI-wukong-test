@@ -120,13 +120,21 @@ test('转出校验：地址格式、不能转给自己、不能超额、数量�
   ]) assert.equal(transition(initial, action, now).state, initial)
   assert.match(walletAddress(initial.playerId), /^0x[0-9a-f]{40}$/)
 })
-test('用 USDT 购买蟠桃：1蟠桃 = 1 USDT，分别记账；USDT 不足或数量无效时不变', () => {
-  const s = transition(initial, { type: 'buy-peach', amountCents: 25_050 }, now).state
-  assert.equal(s.balance, initial.balance + 25_050)
-  assert.equal(s.usdt, initial.usdt - 25_050)
-  assert.deepEqual(s.records.map(r => [r.kind, r.currency ?? 'peach', r.amountCents]), [['recharge', 'peach', 25_050], ['buy_pay', 'usdt', -25_050]])
+test('预热期购买蟠桃：用充值进来的真实 USDT 买真实蟠桃，1蟠桃 = 1 USDT，分别记账；体验资产不动；没充值、USDT 不足或数量无效时不变', () => {
+  // 没充值就买不了：体验 USDT 再多也不能拿来买
+  assert.equal(transition(initial, { type: 'buy-peach', amountCents: 100 }, now).state, initial)
+  const funded = transition(initial, { type: 'deposit', amountCents: 30_000, txHash: '0xbuy' }, now).state
+  const s = transition(funded, { type: 'buy-peach', amountCents: 25_050 }, now + 1).state
+  assert.equal(s.realPeach, 25_050)
+  assert.equal(s.realUsdt, 30_000 - 25_050)
+  assert.equal(s.balance, initial.balance)
+  assert.equal(s.usdt, initial.usdt)
+  assert.deepEqual(s.records.slice(0, 2).map(r => [r.kind, r.currency ?? 'peach', r.amountCents]), [['recharge', 'real', 25_050], ['buy_pay', 'real_usdt', -25_050]])
   assert.deepEqual(parseProduct(JSON.stringify(parseProduct(JSON.stringify(s)))), parseProduct(JSON.stringify(s)))
-  for (const amountCents of [0, -5, 1.5, initial.usdt + 1]) assert.equal(transition(initial, { type: 'buy-peach', amountCents }, now).state, initial)
+  for (const amountCents of [0, -5, 1.5, 30_001]) assert.equal(transition(funded, { type: 'buy-peach', amountCents }, now).state, funded)
+  // 买来的真实蟠桃可以转账
+  const sent = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: '0x' + '1'.repeat(40) }, now + 2).state
+  assert.equal(sent.realPeach, 20_050)
 })
 test('体验版只是时间加速：各阶段蟠桃消耗与正式版相同', () => {
   const { runCost } = require('../lib/game-data.ts')
@@ -211,11 +219,12 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   assert.equal(dep.usdt, s.usdt)
   assert.equal(dep.records[0].currency, 'real_usdt')
   assert.equal(transition(dep, { type: 'transfer-to', currency: 'real_usdt', amountCents: 500, uid: to }, now).state, dep)
-  // 购买蟠桃：体验 USDT 换体验蟠桃，真实蟠桃不变
-  const bought = transition(s, { type: 'buy-peach', amountCents: 5_000 }, now + 2).state
-  assert.equal(bought.balance, s.balance + 5_000)
-  assert.equal(bought.usdt, s.usdt - 5_000)
-  assert.equal(bought.realPeach, 7_000)
+  // 购买蟠桃：真实 USDT 换真实蟠桃，体验蟠桃和体验 USDT 不变
+  const bought = transition(dep, { type: 'buy-peach', amountCents: 600 }, now + 2).state
+  assert.equal(bought.realPeach, 7_000 + 600)
+  assert.equal(bought.realUsdt, 400)
+  assert.equal(bought.balance, s.balance)
+  assert.equal(bought.usdt, s.usdt)
 })
 
 test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气，不动蟠桃和 USDT', () => {
