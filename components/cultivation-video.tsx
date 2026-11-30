@@ -27,6 +27,14 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
     if (active && !wasActive.current) setFlash(n => n + 1)
     wasActive.current = active
   }, [active])
+  // 保险：有些钱包的内置浏览器不许视频在页面里播，一播就强制拉成全屏。万一发生，立刻退出全屏、停掉视频，改成静止画面
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const bail = () => { try { (video as HTMLVideoElement & { webkitExitFullscreen?: () => void }).webkitExitFullscreen?.() } catch {} video.pause(); setFailed(true) }
+    video.addEventListener('webkitbeginfullscreen', bail)
+    return () => video.removeEventListener('webkitbeginfullscreen', bail)
+  }, [locked])
   // 按住运功时：画面跟着蓄力——越按越亮、光圈越收越紧、微微震动；松手泄掉，按满炸开
   const stageRef = useRef<HTMLDivElement>(null)
   const [burst, setBurst] = useState(0)

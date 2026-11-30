@@ -23,8 +23,6 @@ function useBag<T>() {
 type Line = [string, string]
 
 export function HomeHero({ says, hour, onConnect }: { says: MonkeySay[]; hour: number; onConnect: () => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  useEffect(() => { void videoRef.current?.play().catch(() => {}) }, [])
   const { lang } = useLang()
   const pick = (line: Line) => line[lang === 'en' ? 1 : 0]
   const [index, setIndex] = useState(0)
@@ -74,7 +72,13 @@ export function HomeHero({ says, hour, onConnect }: { says: MonkeySay[]; hour: n
   const body = <><span>{text.slice(0, shown)}</span>{!poke && (current?.href || current?.connect) && shown >= text.length && <ChevronRight className={styles.go} aria-hidden />}</>
   return (
     <div className={styles.hero}>
-      <video ref={videoRef} className={styles.video} src="/videos/wukong-background.mp4" poster="/videos/wukong-poster.jpg" autoPlay muted loop playsInline preload="auto" disablePictureInPicture controls={false} aria-hidden="true" />
+      {/* 背景不用 <video>：有些钱包的内置浏览器不许视频在页面里播，一播就强制拉成全屏。
+          改成动图（由同一段视频的下半截转成），浏览器把它当图片，不会全屏；不要动效的设备只显示第一帧。 */}
+      <picture className="contents">
+        <source media="(prefers-reduced-motion: reduce)" srcSet="/videos/wukong-background-first.jpg" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.video} src="/videos/wukong-background.webp" alt="" aria-hidden="true" decoding="async" draggable={false} style={{ background: 'url(/videos/wukong-background-first.jpg) 50% 100% / cover no-repeat' /* 动图还没下完时先垫第一帧 */ }} />
+      </picture>
       <div className={styles.fade} />
       <div className={styles.monkey}><StoneMonkey mood={poke ? 'calm' : current?.mood ?? 'calm'} talking={talking} onPoke={onPoke} /></div>
       {text && <div key={text} className={styles.say} data-no-i18n aria-live="polite">

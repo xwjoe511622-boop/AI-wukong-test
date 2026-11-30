@@ -21,6 +21,7 @@
   /* 往上提一点，让石头落在气泡和待办标题之间；底下空出来的一条被渐隐盖住 */
   transform: translateY(-15%);
   filter: brightness(.7) saturate(.95);
+  pointer-events: none;
 }
 
 /* 上面压暗给钱包和铃铛留底，下面渐隐，垫在待办标题后面 */
