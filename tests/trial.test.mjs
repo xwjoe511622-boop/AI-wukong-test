@@ -54,7 +54,7 @@ test('赠送的 5000 体验 USDT 不够召唤第七阶段，第六阶段可以',
   assert.equal(transition(initial, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state, initial)
   assert.equal(transition(initial, { type: 'summon', action: { type: 'join', stage: 'destiny_sage', now } }, now).state.entries.length, 1)
 })
-test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修炼扣满整个周期的 300，一天后传承返 USDT', () => {
+test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修炼扣满整个周期的 200，一天后传承返 USDT', () => {
   const round = roundFor('infinite_sage', now)
   const pub = matchAt({ key: round.key, deadline: round.deadline })
   let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
@@ -66,10 +66,10 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修
   s = payAndEnter(s, pub)
   assert.equal(s.usdt, rich.usdt - 550_000)
   let c = s.contracts.find(item => item.id.startsWith('summon-'))
-  // 体验版每只悟空只点一次修炼：这一次扣 15 × 20 = 300 蟠桃，算整个周期
+  // 体验版每只悟空只点一次修炼：这一次扣 10 × 20 = 200 蟠桃，算整个周期
   const at = pub + COUNTERPARTY_DELAY_MS + 1000
-  assert.equal(quote([c], at, false).total, 30_000)
-  s = transition(s, { type: 'cultivate', action: { type: 'train', ids: [c.id], accelerate: false, expected: 30_000 } }, at).state
+  assert.equal(quote([c], at, false).total, 20_000)
+  s = transition(s, { type: 'cultivate', action: { type: 'train', ids: [c.id], accelerate: false, expected: 20_000 } }, at).state
   c = s.contracts.find(item => item.id === c.id)
   assert.equal(c.completed, 1)
   assert.equal(quote([c], at + 1000, false).items.length, 0)
@@ -77,7 +77,7 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修
   s = transition(parseProduct(JSON.stringify(s)), { type: 'tick' }, end).state
   s = transition(s, { type: 'cultivate', action: { type: 'claim', id: c.id } }, end).state
   assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500 - 6_875)
-  assert.equal(s.balance, rich.balance - 40_000)
+  assert.equal(s.balance, rich.balance - 30_000)
 })
 test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召唤蟠桃全部转给传承人', () => {
   const round = roundFor('infinite_sage', now)
@@ -130,9 +130,9 @@ test('用 USDT 购买蟠桃：1蟠桃 = 1 USDT，分别记账；USDT 不足或�
 })
 test('体验版只是时间加速：各阶段蟠桃消耗与正式版相同', () => {
   const { runCost } = require('../lib/game-data.ts')
-  assert.deepEqual(LEVELS.map(runCost), [0.2, 2, 7.5, 21, 80, 200, 400])
+  assert.deepEqual(LEVELS.map(runCost), [0.2, 1.4, 5, 13, 58, 125, 300])
   // 一次修炼扣满正式周期的修炼蟠桃；显示时按正式天数换算
-  assert.deepEqual(LEVELS.map(l => RULES[l.id].daily / 100), LEVELS.map(l => l.perCycleCost * l.cycleDays))
+  assert.deepEqual(LEVELS.map(l => RULES[l.id].daily), LEVELS.map(l => Math.round(l.perCycleCost * l.cycleDays * 100)))
   assert.deepEqual(LEVELS.map(l => RULES[l.id].dayFactor), [1, 3, 5, 8, 11, 15, 20])
   assert.equal(LEVELS[0].notes, undefined)
 })

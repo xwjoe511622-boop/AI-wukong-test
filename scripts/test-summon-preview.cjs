@@ -14,12 +14,12 @@ const join = { type: 'join', stage: 'stone_spirit', now: before }
 const joined = apply(seed, join)
 check('七阶段名称、时间、范围、周期、成长比例、召唤与修炼消耗', () => assert.deepEqual(LEVELS.map(l => [l.id, l.name, l.summonStartTime, l.summonStopTime, l.summonEndTime, l.paymentDeadline, l.cultivationMin, l.cultivationMax, l.cycleDays, l.growthRate, l.summonCost, l.cultivationCost, l.isOpen]), [
   ['stone_spirit', '石灵', '11:00', '10:30', '12:00', '12:00', 10, 50, 1, 5, 0.1, 0.1, true],
-  ['spirit_monkey', '灵猴', '12:00', '11:30', '13:00', '13:00', 50, 200, 3, 6, 0.5, 0.5, true],
-  ['wukong', '悟空', '13:00', '12:30', '14:00', '14:00', 200, 500, 5, 7, 2.5, 1, true],
-  ['battle_wukong', '斗战悟空', '14:00', '13:30', '15:00', '15:00', 500, 1200, 8, 12, 5, 2, true],
-  ['great_sage', '齐天大圣', '15:00', '14:30', '16:00', '16:00', 1200, 2500, 11, 15, 25, 5, true],
-  ['destiny_sage', '天命大圣', '16:00', '15:30', '17:00', '17:00', 2500, 5500, 15, 18, 50, 10, true],
-  ['infinite_sage', '无极大圣', '17:00', '16:30', '18:00', '18:00', 5500, 13000, 20, 25, 100, 15, false],
+  ['spirit_monkey', '灵猴', '12:00', '11:30', '13:00', '13:00', 50, 200, 3, 6, 0.5, 0.3, true],
+  ['wukong', '悟空', '13:00', '12:30', '14:00', '14:00', 200, 500, 5, 7, 2.5, 0.5, true],
+  ['battle_wukong', '斗战悟空', '14:00', '13:30', '15:00', '15:00', 500, 1200, 8, 12, 5, 1, true],
+  ['great_sage', '齐天大圣', '15:00', '14:30', '16:00', '16:00', 1200, 2500, 11, 15, 25, 3, true],
+  ['destiny_sage', '天命大圣', '16:00', '15:30', '17:00', '17:00', 2500, 5500, 15, 18, 50, 5, true],
+  ['infinite_sage', '无极大圣', '17:00', '16:30', '18:00', '18:00', 5500, 13000, 20, 25, 100, 10, false],
 ]))
 check('契约功能已取消：阶段配置不再有契约消耗', () => assert.ok(LEVELS.every(l => !('contractCost' in l))))
 check('七境周期开始前30分钟停止提交，整点公布', () => { for (const level of LEVELS) { const r = roundFor(level.id, before); assert.equal(r.deadline - r.cutoff, 30 * 60000); assert.equal(roundFor(level.id, r.cutoff - 1).open, true); assert.equal(roundFor(level.id, r.cutoff).open, false) } })

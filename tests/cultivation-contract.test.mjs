@@ -10,13 +10,13 @@ const now = Date.UTC(2026, 8, 19)
 const pending = { id: 'pending', stage: 'wukong', principal: 50000, started: now - DAY, completed: 0 }
 const makeState = () => ({ version: 2, balance: 10000, contracts: [pending], history: [] })
 
-test('每天只能修炼当天那一次，消耗1蟠桃，漏掉的昨天不能补', () => {
+test('每天只能修炼当天那一次，消耗0.5蟠桃，漏掉的昨天不能补', () => {
   assert.equal(due(pending, now), 1)
-  assert.equal(quote([pending], now, false).total, 100)
-  const next = transition(makeState(), { type: 'train', ids: [pending.id], accelerate: false, expected: 100 }, now).state
+  assert.equal(quote([pending], now, false).total, 50)
+  const next = transition(makeState(), { type: 'train', ids: [pending.id], accelerate: false, expected: 50 }, now).state
   assert.equal(next.contracts[0].completed, 1)
   assert.deepEqual(next.contracts[0].trainedDays, [1])
-  assert.equal(next.balance, 9900)
+  assert.equal(next.balance, 9950)
 })
 test('契约功能已取消：契约操作不可用，不扣蟠桃', () => {
   const product = { ...createProduct(now, '1234567890abcdef', { balance: 100_000, usdt: 1_000_000, starters: true }), contracts: [pending], history: [] }
@@ -28,7 +28,7 @@ test('周期结束后不能再补修炼，直接进入传承；承接人支付�
   const late = endsAt(pending)
   let product = { ...createProduct(now, '1234567890abcdef', { balance: 100_000, usdt: 1_000_000, starters: true }), contracts: [pending], history: [] }
   assert.equal(phase(pending, late), '传承中')
-  assert.equal(productTransition(product, { type: 'cultivate', action: { type: 'train', ids: [pending.id], accelerate: false, expected: 100 } }, late).state, product)
+  assert.equal(productTransition(product, { type: 'cultivate', action: { type: 'train', ids: [pending.id], accelerate: false, expected: 50 } }, late).state, product)
   assert.equal(productTransition(product, { type: 'cultivate', action: { type: 'claim', id: pending.id } }, late).state, product)
   // 等下一轮同阶段召唤匹配到承接人，承接人支付后变为传承完成（待确认收款）；一天没修炼，按原修炼值支付
   const paidAt = nextMatchAfter('wukong', late) + COUNTERPARTY_DELAY_MS
@@ -43,7 +43,7 @@ test('批量报价只算现在能修炼的悟空，无额外费', () => {
   const q = quote([pending, second], now, false)
   assert.equal(q.items.length, 1)
   assert.equal(q.fee, 0)
-  assert.equal(q.total, 100)
+  assert.equal(q.total, 50)
 })
 test('修炼台的展示：点过的天才发光、才涨修炼值，漏掉的天如实记下', () => {
   const { progress, journal, liveValue, RULES } = require('../lib/cultivation-preview.ts')

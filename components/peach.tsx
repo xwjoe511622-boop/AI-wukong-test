@@ -1,4 +1,4 @@
-import { PEACH_ICON } from '@/lib/game-data'
+import { PEACH_ICON, REAL_PEACH_ICON } from '@/lib/game-data'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
@@ -7,10 +7,10 @@ export function formatPeach(n: number): string {
 }
 
 /** 正式蟠桃图标，放置于数值右侧。 */
-export function PeachIcon({ size = 14, className }: { size?: number; className?: string }) {
+export function PeachIcon({ size = 14, className, real }: { size?: number; className?: string; /** 真实蟠桃的图标（预热期默认是体验蟠桃的图标） */ real?: boolean }) {
   return (
     <Image
-      src={PEACH_ICON}
+      src={real ? REAL_PEACH_ICON : PEACH_ICON}
       alt=""
       aria-hidden
       width={size}
