@@ -77,6 +77,7 @@ export const PAGES: Record<string, string> = {
   '修炼值': 'Value', '修炼进度': 'Progress', '今日还没修炼': 'Not trained today', '还没修炼': 'Not trained yet', '今日已修炼': 'Trained today', '已修炼': 'Trained',
   '按住不放，运功完成才算；过了今天不能补。': 'Hold until it completes. No make-ups after today.', '按住不放，运功完成才算；修炼周期结束后不能补。': 'Hold until it completes. No make-ups after the cycle.',
   '· 本次消耗': '· Cost', '· 明天记得再来': '· Come back tomorrow', '传承中 · 已匹配承接人，等待对方支付': 'Passing on · Awaiting payment', '· 查看交易': '· View trade', '承接人已支付 · 去确认收款': 'Confirm Receipt',
+  '待修炼': 'To train', '按住': 'Hold to ', '已修炼 ✓': 'Trained ✓', '进修炼室亲手修炼': 'Go train by hand', '每只悟空都要进它的修炼室，按住运功才算；没修炼的那天没有修炼加成。': 'Each Wukong is trained in its own hall: press and hold. A day not trained earns no growth.',
   '每修炼一天': 'Per day trained', '已修炼的加成': 'Gain earned so far', '期满修炼值': 'Value at the end', '平台手续费（加成的 5%）': 'Platform fee (5% of gain)',
   '修炼手记': 'Training log', '修炼详情': 'Details', '已消耗修炼蟠桃': 'Peaches spent', '猴舍尚无悟空': 'No Wukong yet', '对应悟空': 'Wukong',
   '按悟空类型筛选历史': 'Filter by type', '传承完成 · 已到账': 'Passed on · Paid out', '传承完成并确认收款后，可以在这里查看。': 'Completed pass-ons show up here.', '返回猴舍': 'Back to Den',
@@ -168,7 +169,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   [`${NAME} · (\\d+) 秒后开始匹配`, '$1 · Matching in $2s'],
   // 猴舍
   ['(\\d+) ?只悟空', '$1 Wukong'], ['按住一键修炼(.*)', 'Hold to Train All$1'], [`(\\d+) 只${NAME}，进入修炼室(.*)`, '$1 $2, enter hall$3'], ['，(\\d+) 只今日待修炼', ', $1 to train today'],
-  [`${NAME} · 当前悟空 (\\d+) 只(.*)`, '$1 · $2 here$3'], ['· 修炼中 (\\d+) 只', '· $1 training'], [`${NAME}修炼之境`, '$1 Hall'], ['本室共 (\\d+) 只 · 左右滑动查看', '$1 here · Swipe to browse'], ['(.+?) · 修炼有时，传承有序。', '$1 · Train in time. Pass on in turn.'],
+  [`${NAME} · 当前悟空 (\\d+) 只(.*)`, '$1 · $2 here$3'], ['· 修炼中 (\\d+) 只', '· $1 training'], [`${NAME}修炼之境`, '$1 Hall'], ['本室共 (\\d+) 只 · 待修炼 (\\d+) 只 · 往下滑，点哪只展开哪只', '$1 here · $2 to train · Scroll down, tap one to open'], ['本室共 (\\d+) 只 · 今日都已修炼 · 往下滑，点哪只展开哪只', '$1 here · All trained today · Scroll down, tap one to open'], ['(.+?) · 修炼有时，传承有序。', '$1 · Train in time. Pass on in turn.'],
   [`${NAME}未开放`, '$1 locked'], [`(.+?)，${NAME}未开放`, '$1, $2 locked'], [`(.+?)，暂无修炼中的${NAME}，前往召唤`, '$1 — none in training. Summon one'], [`暂无修炼中的${NAME}，前往召唤`, 'No $1 in training. Summon one'], [`暂无修炼中的${NAME}`, 'No $1 in training'],
   ['第 (\\d+) 天 / 共 (\\d+) 天', 'Day $1 of $2'], ['第 (\\d+) 天 / 共 (\\d+) 天 · (.+)', 'Day $1 of $2 · $3'], [`${NAME}修炼台`, '$1'],
   [`已修炼 (\\d+) / (\\d+) 天 · 每天都修炼可得修炼加成 \\+${N}%`, 'Trained $1/$2d · Train daily for +$3% growth'], ['共 (\\d+) 天，已修炼 (\\d+) 天(，现在是第 (\\d+) 天)?', '$2 of $1 days trained'], ['修炼周期已结束 · 共修炼 (\\d+) 天', 'Cycle complete · Trained $1d'],

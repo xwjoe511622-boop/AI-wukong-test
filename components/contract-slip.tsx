@@ -27,7 +27,8 @@ function countdown(ms: number) {
 /** 阶段越高，运功越久（毫秒）：石灵一按就成，无极大圣要沉住气 */
 const HOLD_BY_STAGE: Record<string, number> = { stone_spirit: 1000, spirit_monkey: 1200, wukong: 1400, battle_wukong: 1700, great_sage: 2000, destiny_sage: 2300, infinite_sage: 2600 }
 
-export function ContractSlip({ contract: c }: { contract: Contract }) {
+/** compact：本室有多只悟空、上下排成一列时用——省掉修炼手记等次要内容，让下面几只尽量露在一屏里 */
+export function ContractSlip({ contract: c, compact = false }: { contract: Contract; compact?: boolean }) {
   const { now, act, state } = useCultivationPreview()
   const trades = useProduct().state?.trades ?? []
   const trade = liveTradeFor(trades, c.id)
@@ -79,7 +80,7 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
       <p className="text-[12px] tracking-wide text-[var(--gold-200)]/80">修炼值</p>
       <p key={`v${burst}`} className={`slip-value ${burst ? 'is-surge' : ''}`} aria-live="off">{Number(whole).toLocaleString('zh-CN')}<span>.{roll ?? fraction}</span><em className="unit not-italic">USDT</em></p>
       <p className="mt-1 text-[12px] text-stone-400">已修炼 {doneDays} / {p.total} 天 · 每天都修炼可得修炼加成 +{rule.gain}%</p>
-      {keepers > 1 && <p className="mt-0.5 text-[12px] text-stone-500">经过 {keepers} 位召唤者</p>}
+      {keepers > 1 && !compact && <p className="mt-0.5 text-[12px] text-stone-500">经过 {keepers} 位召唤者</p>}
     </section>
 
     <section aria-label="修炼进度" className="px-4 pt-4">
@@ -96,10 +97,10 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
         : <p className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />{missed ? '承接人逾期未支付 · 次日优先匹配' : '传承中 · 等待下一轮召唤匹配承接人'}</span><span className="text-[12px] text-stone-400">预计 {dateTime(nextMatchAfter(c.stage, Math.max(endsAt(c), now)))} 匹配</span></p>)}
       {status === '传承完成' && trade && <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="cultivation-primary flex w-full items-center justify-center">承接人已支付 · 去确认收款</Link>}
 
-      <section aria-label="修炼手记" className="border-t border-[var(--gold-600)]/25 pt-3">
+      {!compact && <section aria-label="修炼手记" className="border-t border-[var(--gold-600)]/25 pt-3">
         <h3 className="text-[12px] tracking-wide text-[var(--gold-200)]/80">修炼手记</h3>
         <ol className="slip-journal">{notes.map(n => <li key={n.day} className={`${n.missed ? 'is-missed' : ''} ${burst && !n.missed && n.day === notes[0].day ? 'is-new' : ''}`}><span>第{n.day}日</span>{n.missed ? n.text : <q data-no-i18n>{say(speech(c, slot(n.day - 1))?.line ?? [n.text, n.text])}</q>}</li>)}</ol>
-      </section>
+      </section>}
     </div>
     <details className="cultivation-details !mx-4"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs text-stone-300">修炼详情<ChevronDown className="size-4" aria-hidden /></summary><dl className="cultivation-facts pb-4"><div><dt>本轮修炼值</dt><dd><UsdtValue cents={c.principal} size="xs" muted /></dd></div><div><dt>修炼天数</dt><dd>{cycleText(rule)}</dd></div><div><dt>修炼加成</dt><dd>+{rule.gain}%</dd></div><div><dt>每日修炼消耗</dt><dd>{rule.perCycleCost ? <PeachValue cents={Math.round(rule.perCycleCost * 100)} size="xs" muted /> : '不消耗'}</dd></div><div><dt>每修炼一天</dt><dd data-no-i18n>{`${perDayExact ? '' : lang === 'en' ? '≈ ' : '约 '}+${money(Math.round(perDay))} USDT`}</dd></div><div><dt>已修炼</dt><dd>{doneDays} / {p.total} 天</dd></div><div><dt>已修炼的加成</dt><dd data-no-i18n>{`+${money(final.profit)} USDT`}</dd></div><div><dt>期满修炼值</dt><dd><UsdtValue cents={c.principal + final.profit} size="xs" muted /></dd></div><div><dt>{`平台手续费（加成的 ${INHERITANCE_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(final.fee)} USDT`}</dd></div><div><dt>传承所得</dt><dd><UsdtValue cents={final.received} size="xs" muted /></dd></div><div><dt>已消耗修炼蟠桃</dt><dd>{rule.perCycleCost ? <PeachValue cents={c.completed * rule.daily} size="xs" muted /> : '不消耗'}</dd></div></dl></details>
   </article>
