@@ -26,12 +26,12 @@ const MOTE_KIND: Record<string, string> = {
 const spread = (i: number, seed: number) => ((i * 9301 + seed * 49297) % 233280) / 233280
 
 /**
- * 七个阶段各有各的出场，级别越高越「高级」：前四个动作越来越大，后三个动作越来越少。
+ * 各阶段各有各的出场，级别越高越「高级」：前面几个动作越来越大，后三个动作越来越少。
+ * 石灵没有专属出场，一直用简短的通用版。
  * land：从开始到他落定那一下隔多少毫秒（要和 CSS 里的节拍对上），到点通知人物：披风炸开 / 风起 / 眼睛亮起；
  * ms：整段出场多长（这段时间里点一下可以跳过）。
  */
 const GRAND: Record<string, { land: number; ms: number }> = {
-  stone_spirit: { land: 900, ms: 1700 },   // 破壳：石头震、裂开、碎片四溅，他探出来晃一下才站稳
   spirit_monkey: { land: 760, ms: 1500 },  // 蹦出来：一个跟头翻进来，落地弹两下
   wukong: { land: 520, ms: 1400 },         // 跳出来：从上方跃下，落地一蹲
   battle_wukong: { land: 740, ms: 1600 },  // 杀到：一棒砸地，人从远处冲到眼前
@@ -39,7 +39,6 @@ const GRAND: Record<string, { land: number; ms: number }> = {
   destiny_sage: { land: 550, ms: 2600 },   // 显现：天暗、风起，人从光里显形，棒上金光自下而上点亮
   infinite_sage: { land: 1700, ms: 3000 }, // 你才看见他：全黑，光环亮起，他已经站在那里
 }
-const SHARDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 /** state：你在这个仙境里走到哪一步了，他被点到时会照着这个说话 */
 export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; state?: RealmState }) {
@@ -153,15 +152,6 @@ export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; s
             />
           ))}
         </div>
-
-        {/* 石灵破壳时溅出去的碎石 */}
-        {entrance === 'grand' && level.id === 'stone_spirit' && (
-          <div className="realm-shards" aria-hidden="true">
-            {SHARDS.map(i => (
-              <span key={i} style={{ backgroundImage: `url(/assets/monkey/shard${i}.webp)`, '--dx': `${Math.round((spread(i, 11) - .5) * 300)}px`, '--dy': `${Math.round(-60 - spread(i, 12) * 190)}px`, '--r': `${Math.round((spread(i, 13) - .5) * 900)}deg`, '--s': (0.7 + spread(i, 14) * 0.9).toFixed(2), '--delay': `${(spread(i, 15) * 0.09).toFixed(2)}s` } as CSSProperties} />
-            ))}
-          </div>
-        )}
 
         {/* 人物：贴底立于舞台，占满高度 */}
         <div className="realm-hero-reveal">

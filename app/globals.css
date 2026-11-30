@@ -1371,29 +1371,9 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 @keyframes sage-flash { 0% { opacity: 0; } 10% { opacity: .85; } 34% { opacity: .22; } 100% { opacity: 0; } }
 
 /* ══ 七个阶段各自的出场 ══
-   级别越高越「高级」：石灵是被生出来的，灵猴蹦出来，悟空跳出来，斗战杀到，齐天驾临（在上面），天命显现，无极——你才看见他。
+   级别越高越「高级」：石灵用简短的通用出场，灵猴蹦出来，悟空跳出来，斗战杀到，齐天驾临（在上面），天命显现，无极——你才看见他。
    节拍要和 realm-card-hero.tsx 里 GRAND 的 land 对上：到那一刻人物自己接手（披风炸开 / 风起 / 眼睛亮起）。 */
-.realm-shards { position: absolute; left: 52%; bottom: 20%; z-index: 4; width: 0; height: 0; pointer-events: none; }
-.realm-shards > span { position: absolute; width: 34px; height: 34px; margin: -17px; background: center / contain no-repeat; opacity: 0; animation: shard-fly 1.05s cubic-bezier(.15,.7,.3,1) calc(.5s + var(--delay)) both; }
-@keyframes shard-fly {
-  0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0deg); }
-  8% { opacity: 1; }
-  55% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(calc(var(--r) * .7)); }
-  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) * .45 + 70px)) scale(var(--s)) rotate(var(--r)); }
-}
 @media (prefers-reduced-motion: no-preference) {
-  /* ① 石灵 · 破壳：石头先震，裂开一闪、碎石四溅，他从底下拱出来，晃两下才站稳 */
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-beam { animation: none; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand] .realm-hero-flash { background: #fff1c4; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-flash { animation: sage-flash .6s ease-out .5s both; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: stone-rumble .52s linear both; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-reveal { transform-origin: 50% 100%; animation: stone-hatch 1.15s linear .5s both; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-shock-a { animation: realm-shock .9s cubic-bezier(.1,.8,.2,1) .5s both; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-shock-b { animation: none; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.4s ease-out .7s both, realm-halo 6s ease-in-out 2.1s infinite; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: realm-ring-open 1.6s cubic-bezier(.18,1,.22,1) .8s both, realm-ring-spin 30s linear 2.4s infinite reverse; }
-  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise .9s cubic-bezier(.18,1,.22,1) 1.45s both; }
-
   /* ② 灵猴 · 蹦出来：从右上角一个跟头翻进来，落地弹两下 */
   .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-beam,
   .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-flash { animation: none; }
@@ -1451,22 +1431,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
   .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.8s ease-out 1.3s both, realm-halo 6s ease-in-out 3.1s infinite; }
   .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-reveal { animation: infinite-seen 1.7s ease-in-out 1.05s both; }
   .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise 1.2s cubic-bezier(.18,1,.22,1) 2.5s both; }
-}
-@keyframes stone-rumble {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-1px, 1px); } 22% { transform: translate(2px, -1px); } 34% { transform: translate(-2px, 2px); }
-  46% { transform: translate(3px, -2px); } 58% { transform: translate(-3px, 2px); } 70% { transform: translate(4px, -3px); }
-  82% { transform: translate(-5px, 3px); } 92% { transform: translate(5px, -4px); }
-}
-@keyframes stone-hatch {
-  0% { opacity: 0; transform: translateY(16%) scale(.5, .42); filter: brightness(3.5); animation-timing-function: cubic-bezier(.2,.8,.3,1); }
-  12% { opacity: 1; }
-  30% { opacity: 1; transform: translateY(-5%) scale(.95, 1.1); filter: brightness(2); animation-timing-function: ease-in; }
-  40% { transform: translateY(0) scale(1.09, .89); filter: brightness(1.5); animation-timing-function: ease-out; }
-  53% { transform: scale(.98, 1.03) rotate(-3.5deg); filter: brightness(1.2); }
-  67% { transform: scale(1.01, .99) rotate(3deg); }
-  82% { transform: rotate(-1.4deg); }
-  100% { opacity: 1; transform: none; filter: brightness(1); }
 }
 @keyframes spirit-flip {
   0% { opacity: 0; transform: translate(95%, -46%) rotate(-560deg) scale(.6); animation-timing-function: cubic-bezier(.2,.5,.6,1); }
