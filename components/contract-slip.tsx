@@ -15,7 +15,7 @@ import { liveTradeFor, nextMatchAfter } from '@/lib/trade'
 import { useProduct } from './product-provider'
 import { useSound } from '@/lib/sound'
 import { HoldButton } from './hold-button'
-import { keeperCount, speech, speechNow, title } from '@/lib/wukong-voice'
+import { keeperCount, speech, title } from '@/lib/wukong-voice'
 import { useLang } from './lang-provider'
 
 function countdown(ms: number) {
@@ -49,7 +49,6 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
   const { lang } = useLang()
   // 它说的话有中英两版，按当前语言取
   const say = (line: [string, string]) => line[lang === 'en' ? 1 : 0]
-  const said = c.completed > 0 && status === '修炼中' && !canTrain ? speechNow(c, now) : null
   const name = title(c)
   const keepers = keeperCount(c)
   const [burst, setBurst] = useState(0)
@@ -90,14 +89,6 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
         <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
         <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? <>{PREHEAT ? '体验蟠桃不足，' : '蟠桃不足，'}<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></> : rule.days > 1 ? '按住不放，运功完成才算；过了今天不能补。' : '按住不放，运功完成才算；修炼周期结束后不能补。'}</p>
       </> : <p className="rounded-lg border border-[var(--gold-600)]/30 bg-black/30 py-2.5 text-center text-xs text-[var(--gold-100)]"><span className="inline-flex flex-wrap items-center justify-center gap-1">{rule.days > 1 ? '今日已修炼' : '已修炼'} ✓{rule.daily > 0 && <> · 本次消耗 <PeachValue cents={rule.daily} size="sm" /></>}</span>{rule.days > 1 && run > 1 ? ` · 已连续修炼 ${shownDays(c.stage, run)} 天` : ''}{rule.days > 1 && current < rule.days - 1 ? ' · 明天记得再来' : ''}</p>)}
-      {said && <div key={`say${burst}`} className={`slip-say ${burst ? 'is-new' : ''}`} data-no-i18n>
-        <p className="slip-say-line">{say(said.line)}</p>
-        {said.question && <>
-          <p className="slip-say-ask">{say(said.question.ask)}</p>
-          {said.answer === null ? <div className="slip-say-pick">{said.question.options.map((option, i) => <button type="button" key={i} onClick={() => { act({ type: 'answer', id: c.id, day: Math.min(rule.days - 1, dayIndex(c, now)), pick: i as 0 | 1 }); play('tap') }}>{say(option)}</button>)}</div>
-            : <p className="slip-say-reply"><span>{say(said.question.options[said.answer])}</span>{said.reply && say(said.reply)}</p>}
-        </>}
-      </div>}
       {status === '传承中' && (trade ? <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />传承中 · 已匹配承接人，等待对方支付</span><span className="text-[12px] text-stone-400">支付剩余 <span className="num text-[var(--gold-100)]">{durationText(Math.max(0, trade.deadline - now))}</span> · 查看交易</span></Link>
         : <p className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />{missed ? '承接人逾期未支付 · 次日优先匹配' : '传承中 · 等待下一轮召唤匹配承接人'}</span><span className="text-[12px] text-stone-400">预计 {dateTime(nextMatchAfter(c.stage, Math.max(endsAt(c), now)))} 匹配</span></p>)}
       {status === '传承完成' && trade && <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="cultivation-primary flex w-full items-center justify-center">承接人已支付 · 去确认收款</Link>}
