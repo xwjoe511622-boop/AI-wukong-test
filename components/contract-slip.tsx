@@ -15,7 +15,7 @@ import { liveTradeFor, nextMatchAfter } from '@/lib/trade'
 import { useProduct } from './product-provider'
 import { useSound } from '@/lib/sound'
 import { HoldButton } from './hold-button'
-import { keeperCount, speech, title } from '@/lib/wukong-voice'
+import { keeperCount, speech } from '@/lib/wukong-voice'
 import { useLang } from './lang-provider'
 
 function countdown(ms: number) {
@@ -50,7 +50,6 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
   const { lang } = useLang()
   // 它说的话有中英两版，按当前语言取
   const say = (line: [string, string]) => line[lang === 'en' ? 1 : 0]
-  const name = title(c)
   const keepers = keeperCount(c)
   const [burst, setBurst] = useState(0)
   const [roll, setRoll] = useState<string | null>(null)
@@ -74,7 +73,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
   return <article className={`contract-slip ${status === '修炼中' && canTrain ? 'is-due' : 'is-done'} ${burst ? 'is-burst' : ''}`} aria-label={`${rule.name}修炼台`}>
     {burst > 0 && <Image key={burst} src={PEACH_ICON} alt="" width={34} height={34} className="slip-fly" aria-hidden />}
     {burst > 0 && rule.daily > 0 && <p key={`s${burst}`} className="slip-spent" role="status">−{(rule.daily / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}<Image src={PEACH_ICON} alt="蟠桃" width={26} height={26} /></p>}
-    <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4"><h2 className="font-display text-base font-semibold text-[var(--gold-100)]">{name && <span className="slip-title" data-no-i18n>{say(name)}</span>}{rule.name}<span className="ml-2 text-[12px] font-normal text-stone-400">{dateTime(c.started)} 召唤</span></h2><span className={`house-chip ${status === '传承完成' ? 'is-claim' : ''}`}>{status === '传承完成' ? '待确认收款' : status}</span></header>
+    <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4"><h2 className="font-display text-base font-semibold text-[var(--gold-100)]">{rule.name}<span className="ml-2 text-[12px] font-normal text-stone-400">{dateTime(c.started)} 召唤</span></h2><span className={`house-chip ${status === '传承完成' ? 'is-claim' : ''}`}>{status === '传承完成' ? '待确认收款' : status}</span></header>
 
     <section aria-label="修炼值" className="px-4 pt-4 text-center">
       <p className="text-[12px] tracking-wide text-[var(--gold-200)]/80">修炼值</p>
