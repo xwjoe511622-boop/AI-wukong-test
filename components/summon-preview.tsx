@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { RealmCardHero } from './realm-card-hero'
 import type { RealmState } from '@/lib/realm-voice'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, ScrollText } from 'lucide-react'
 import { LEVEL_BY_ID, INHERITANCE_FEE_PCT, PEACH_UNIT_TEXT, PAYMENT_WINDOW_HOURS, isFreeStage, type Stage } from '@/lib/game-data'
 import { roundFor, durationText, peachText, peachWhole, rangePosition, costCents, matchAt, lockCents as lockOf, matchStage, ROUND_LABEL } from '@/lib/summon-preview'
 import { useSummonPreview } from './summon-preview-provider'
@@ -114,10 +114,8 @@ export function SummonPreview({ stage }: { stage: Stage }) {
       </ul>
     </details>
 
-    {previous.length > 0 && <details className="hud-panel rounded-xl">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm text-[var(--gold-100)]">我的往期召唤 · {previous.length}<ChevronRight className="size-4 text-[var(--gold-400)]" aria-hidden /></summary>
-      <div className="flex flex-col gap-3 px-4 pb-4">{previous.map(record => <SummonPreviewEntry key={record.key} entry={record} compact />)}</div>
-    </details>}
+    {/* 每个仙境页面最下面：这个仙境的召唤记录 */}
+    <Link href={`/me/summons?stage=${stage}`} className="summon-records-link !mt-0"><ScrollText className="size-4" aria-hidden /><span className="flex-1">召唤记录</span><span className="text-[12px] text-[var(--gold-200)]/80">本仙境每次召唤的结果、时间和消耗</span><ChevronRight className="size-4" aria-hidden /></Link>
 
     {confirmation && <SummonPreviewConfirm tomorrow={round.tomorrow} level={level} cost={cost} balance={state.balance} usdt={usdt} expired={!round.open || confirmation !== round.key} onClose={() => setConfirmation(null)} onConfirm={() => {
       const timestamp = currentTime()

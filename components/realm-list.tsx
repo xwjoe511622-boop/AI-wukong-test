@@ -10,7 +10,7 @@ import { REALM_STATUS_LABEL, realmStatus } from '@/lib/home'
 
 export function RealmList() {
   const { now, ready, state } = useSummonPreview()
-  return <><ul className="flex flex-col gap-6">{LEVELS.map((level, index) => {
+  return <ul className="flex flex-col gap-6">{LEVELS.map((level, index) => {
     const round = roundFor(level.id, now)
     // 顺序固定为成长顺序，只用高亮区分此刻状态
     const status = ready && level.isOpen ? realmStatus(level.id, state.entries, now) : null
@@ -48,7 +48,4 @@ export function RealmList() {
       </div>
     </article></li>
   })}</ul>
-    {/* 看完七个仙境，底部是召唤记录的入口 */}
-    <Link href="/me/summons" className="summon-records-link"><ScrollText className="size-4" aria-hidden /><span className="flex-1">召唤记录</span><span className="text-[12px] text-[var(--gold-200)]/80">每次召唤的结果、时间和消耗</span><ChevronRight className="size-4" aria-hidden /></Link>
-  </>
 }

@@ -10,6 +10,7 @@ import { matchAt, resultAt, type Entry } from './summon-preview'
  */
 export type SummonRecord = {
   key: string
+  stage: string
   realm: string
   name: string
   result: 'waiting' | 'matching' | 'success' | 'missed' | 'overdue'
@@ -33,7 +34,7 @@ export function summonRecords(state: Pick<ProductState, 'entries' | 'trades'> | 
   if (!state) return []
   return state.entries.map((e: Entry): SummonRecord => {
     const level = LEVEL_BY_ID[e.stage], trade = state.trades.find(t => t.entryKey === e.key)
-    const base = { key: e.key, realm: level.realm, name: level.name, joinedAt: e.enteredAt, cents: e.paid }
+    const base = { key: e.key, stage: e.stage, realm: level.realm, name: level.name, joinedAt: e.enteredAt, cents: e.paid }
     const room = `/house/room/${e.stage}`, world = `/world?stage=${e.stage}`
     if (e.status === 'waiting') {
       const matching = now >= matchAt(e)

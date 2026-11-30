@@ -1514,3 +1514,44 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .summon-row-fate.is-back { border-color: #7fd4c288; color: #9fe6d6; }
 .summon-row-fate.is-lost { border-color: #c96a3a99; color: #f0a58a; }
 .summon-records-link { margin-top: 20px; display: flex; min-height: 52px; align-items: center; gap: 10px; padding: 0 16px; border: 1px solid #c59b5255; border-radius: 12px; background: #14110ccc; font-size: 14px; color: var(--gold-100); }
+
+/* 修炼记录：一只悟空一张卡片 */
+.train-card { padding: 14px 16px; border: 1px solid var(--profile-border); border-left: 3px solid #6f5a2e; border-radius: 12px; background: linear-gradient(135deg, rgba(22,21,19,.9), rgba(14,15,15,.94)); }
+.train-card.is-active { border-left-color: #d9b45a; }
+.train-card.is-passing { border-left-color: #7fd4c2; }
+.train-card.is-passed { border-left-color: #5b6470; }
+.train-card-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--gold-200); }
+.train-card.is-active .train-card-status { color: #ffd98a; }
+.train-card.is-passing .train-card-status { color: #9fe6d6; }
+.train-card.is-passed .train-card-status { color: #aab2bd; }
+.train-card-due, .train-card-missed { padding: 1px 7px; border-radius: 999px; border: 1px solid #c96a3a99; font-size: 11px; font-weight: 400; letter-spacing: 0; color: #f0a58a; white-space: nowrap; }
+.train-card-missed { margin-left: 8px; }
+.train-card-go { flex: none; min-height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #c59b5266; border-radius: 999px; font-size: 12px; color: var(--gold-100); }
+.train-card-days { margin-top: 12px; border-top: 1px solid var(--profile-border); }
+.train-card-days summary { display: flex; min-height: 40px; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; font-size: 12px; color: var(--gold-200); }
+.train-card-days summary::-webkit-details-marker { display: none; }
+.train-card-days[open] summary svg { transform: rotate(180deg); }
+.train-card-days table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.train-card-days th { padding: 6px 0; text-align: left; font-weight: 400; color: var(--profile-muted); border-bottom: 1px solid var(--profile-border); }
+.train-card-days td { padding: 7px 0; color: var(--gold-100); border-bottom: 1px solid #ffffff0a; }
+.train-card-days :is(th, td):last-child { text-align: right; }
+.train-card-days tr.is-missed td { color: #f0a58a; }
+.train-card-days tr.is-waiting td { color: #9fe6d6; }
+
+/* 客服中心 */
+.support-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 16px; color: #e5d5b1; }
+.support-note { margin-top: 6px; font-size: 13px; line-height: 1.8; color: #c8c1b3; }
+.support-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.support-types button { min-height: 34px; padding: 0 12px; border: 1px solid #c59b5244; border-radius: 999px; font-size: 12px; color: var(--gold-200); background: #0006; }
+.support-types button[aria-pressed=true] { border-color: #e0bd6e; color: #1a1408; background: linear-gradient(180deg, #f3d792, #c99a45); font-weight: 600; }
+.support-text { width: 100%; padding: 12px; border: 1px solid #c59b5244; border-radius: 10px; background: #0008; font-size: 14px; line-height: 1.7; color: var(--gold-100); resize: vertical; }
+.support-text:focus { outline: none; border-color: #e0bd6e; }
+.support-text::placeholder { color: #8d8676; font-size: 13px; }
+.support-shots { display: flex; flex-wrap: wrap; gap: 10px; }
+.support-shots figure { position: relative; width: 72px; height: 72px; }
+.support-shots img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid #c59b5255; }
+.support-shots figure button { position: absolute; right: -6px; top: -6px; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; border: 1px solid #c59b5288; background: #000d; color: var(--gold-100); }
+.support-add { display: flex; width: 72px; height: 72px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px dashed #c59b5266; border-radius: 8px; font-size: 12px; color: var(--gold-200); }
+.support-group + .support-group { margin-top: 14px; }
+.support-group h3 { padding: 10px 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--gold-200); letter-spacing: .08em; }
+.support-group details { padding: 13px 0; }

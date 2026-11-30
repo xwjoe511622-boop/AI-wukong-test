@@ -7,10 +7,11 @@ import { ProfileServicePage } from '@/components/profile-service-pages'
 import { ProfileWallet } from '@/components/profile-wallet'
 import { ProfileLocked } from '@/components/profile-locked'
 import { ProfileSummons } from '@/components/profile-summons'
+import { ProfileCultivation } from '@/components/profile-cultivation'
 import { NotificationList } from '@/components/notifications'
 import { TRIAL_MODE } from '@/lib/game-data'
 
-export default async function ProfileSectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ filter?: string; code?: string; mode?: string }> }) {
+export default async function ProfileSectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ filter?: string; code?: string; mode?: string; stage?: string }> }) {
   const { section } = await params
   const search = await searchParams
   // 同行者与部族在同一页，/me/tribe 直接打开部族板块
@@ -19,11 +20,12 @@ export default async function ProfileSectionPage({ params, searchParams }: { par
   if (section === 'encyclopedia') return <ProfileEncyclopedia />
   if (section === 'notifications') return <NotificationList />
   if (section === 'locked') return <ProfileLocked />
-  if (section === 'summons') return <ProfileSummons />
+  if (section === 'summons') return <ProfileSummons key={search.stage ?? 'all'} stage={search.stage} />
+  if (section === 'cultivation') return <ProfileCultivation />
   if (section === 'wallet') return <ProfileWallet key={search.mode ?? 'default'} initialMode={search.mode} />
   const records: Record<string, { title: string; kind: string }> = {
     ledger: { title: '资产明细', kind: 'all' },
-    cultivation: { title: '修炼记录', kind: 'cultivation' }, inheritance: { title: '传承记录', kind: 'inherit' },
+inheritance: { title: '传承记录', kind: 'inherit' },
   }
   if (records[section]) return <ProfileRecordList key={section} {...records[section]} />
   if (['announcements', 'support', 'security', 'language', 'about', 'join'].includes(section)) return <ProfileServicePage key={section} section={section} initialCode={typeof search.code === 'string' ? search.code.slice(0, 18) : ''} />
