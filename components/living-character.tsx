@@ -34,6 +34,10 @@ export type Rig = {
   glows?: { c: [number, number]; r: number; k: number }[]
   /** 一道顺着走的光（比如缠在金箍棒上的金气）：从 b 流向 a */
   flow?: { a: [number, number]; b: [number, number]; w: number; speed: number; freq: number; k: number }
+  /** 出场落定那一下：land 落地一蹲（默认）；slam 重重砸落、披风炸开；gust 风起、衣袂扬起；none 不动 */
+  intro?: 'land' | 'slam' | 'gust' | 'none'
+  /** 出场后眼睛过多久才亮（毫秒） */
+  eyesDelay?: number
   /** 点他时的反应：不填 = 弹一下；slam = 一沉、披风炸开；gust = 一阵气荡开、衣袍扬起 */
   tap?: 'slam' | 'gust'
 }
@@ -115,7 +119,7 @@ export const RIGS: Record<string, Rig> = {
       { c: [.720, .800], r: .080, d: [.007, .005], speed: 2.5, wave: 16 }, // 下摆
       { c: [.600, .050], r: .060, d: [.005, .000], speed: 2.8, wave: 28, free: true }, // 头顶的毛
     ],
-    hop: 3, pace: 1.3,
+    hop: 3, intro: 'slam', pace: 1.3,
   },
   // 齐天大圣：张扬，自己带着风。火眼金睛会亮，披风翻卷，伸出的手在招你；点他一震
   great_sage: {
@@ -142,31 +146,33 @@ export const RIGS: Record<string, Rig> = {
     ],
     hand: { c: [.780, .345], r: .080, amp: .055, speed: 2.1 },
     glows: [{ c: [.5068, .2038], r: .008, k: .75 }, { c: [.5654, .2096], r: .008, k: .75 }, { c: [.535, .187], r: .010, k: .6 }],
-    hop: 0, tap: 'slam', pace: 1.15,
+    hop: 0, tap: 'slam', intro: 'slam', pace: 1.15,
   },
   // 天命大圣：沉稳，站在风里。人不动，衣袂、红绫、棒上的金光都在动；点他一阵气荡开
   destiny_sage: {
-    src: L + 'destiny_sage.webp', size: [1310, 1644],
+    src: L + 'destiny_sage.webp', size: [1024, 1536],
     mask: L + 'destiny_sage.mask.webp',
     eyes: [],
-    head: { c: [.585, .185], r: .065, pivot: [.570, .245], turn: .36 },
-    chest: { c: [.520, .360], r: .120 },
+    head: { c: [.620, .160], r: .060, pivot: [.620, .225], turn: .34 },
+    chest: { c: [.600, .330], r: .120 },
     sway: [
-      { c: [.270, .080], r: .090, d: [.015, .008], speed: 1.5, wave: 10 }, // 最上面的红绫
-      { c: [.200, .215], r: .090, d: [.016, .009], speed: 1.4, wave: 9 },  // 左上红绫
-      { c: [.170, .310], r: .080, d: [.016, .009], speed: 1.5, wave: 9 },  // 左红绫
-      { c: [.150, .440], r: .090, d: [.015, .009], speed: 1.3, wave: 8 },  // 白袖
-      { c: [.160, .570], r: .100, d: [.016, .009], speed: 1.4, wave: 8 },  // 左白袍
-      { c: [.200, .700], r: .100, d: [.015, .009], speed: 1.3, wave: 8 },  // 左下白袍
-      { c: [.200, .830], r: .080, d: [.013, .008], speed: 1.5, wave: 9 },  // 袍角
-      { c: [.560, .860], r: .060, d: [.008, .005], speed: 1.6, wave: 11 }, // 中间的衣角
-      { c: [.870, .720], r: .050, d: [.010, .007], speed: 1.5, wave: 10 }, // 右边红绫（离金箍棒近，收着）
-      { c: [.500, .085], r: .070, d: [.008, .004], speed: 1.7, wave: 14, free: true }, // 头上的翎子
+      { c: [.220, .050], r: .090, d: [.016, .009], speed: 1.5, wave: 10 }, // 最上面的红绫
+      { c: [.360, .140], r: .070, d: [.013, .008], speed: 1.6, wave: 10 }, // 头后的红绫
+      { c: [.120, .210], r: .100, d: [.017, .010], speed: 1.4, wave: 9 },  // 左上红绫
+      { c: [.100, .340], r: .090, d: [.017, .010], speed: 1.5, wave: 9 },  // 左红绫
+      { c: [.130, .480], r: .100, d: [.016, .009], speed: 1.3, wave: 8 },  // 白袖
+      { c: [.100, .630], r: .100, d: [.017, .010], speed: 1.4, wave: 8 },  // 左白袍
+      { c: [.130, .800], r: .110, d: [.016, .010], speed: 1.3, wave: 8 },  // 左下袍角
+      { c: [.140, .930], r: .070, d: [.013, .008], speed: 1.5, wave: 9 },  // 最下面的袍角
+      { c: [.450, .620], r: .100, d: [.009, .006], speed: 1.4, wave: 9 },  // 身前的白袍
+      { c: [.550, .870], r: .060, d: [.010, .006], speed: 1.6, wave: 11 }, // 两腿间垂下的红绫
+      { c: [.920, .680], r: .100, d: [.013, .008], speed: 1.5, wave: 10 }, // 右边的红绫
+      { c: [.560, .050], r: .080, d: [.007, .004], speed: 1.7, wave: 14, free: true }, // 头上的翎子
     ],
-    hand: { c: [.360, .390], r: .075, amp: .040, speed: 1.1 },
-    glows: [{ c: [.598, .182], r: .007, k: .7 }, { c: [.635, .385], r: .020, k: .6 }],
-    flow: { a: [.805, .110], b: [.750, .920], w: .060, speed: 2.4, freq: 16, k: 1.3 },
-    hop: 0, tap: 'gust', pace: 1.8,
+    hand: { c: [.330, .360], r: .075, amp: .040, speed: 1.1 },
+    glows: [{ c: [.655, .153], r: .008, k: .7 }, { c: [.680, .375], r: .020, k: .6 }, { c: [.420, .735], r: .020, k: .5 }],
+    flow: { a: [.920, .050], b: [.780, .930], w: .075, speed: 2.4, freq: 16, k: 1.3 },
+    hop: 0, tap: 'gust', intro: 'gust', eyesDelay: 1500, pace: 1.8,
   },
   // 无极大圣：几乎不动，只有衣袂和光在流
   infinite_sage: {
@@ -182,15 +188,15 @@ export const RIGS: Record<string, Rig> = {
       { c: [.250, .850], r: .080, d: [.007, .004], speed: .9, wave: 9 },   // 左下袍角
       { c: [.850, .720], r: .120, d: [.008, .005], speed: .8, wave: 8 },   // 右下袍角
     ],
-    hop: 0, pace: 3.5,
+    hop: 0, intro: 'none', pace: 3.5,
   },
 }
 
-export const MAX_SWAY = 10
+export const MAX_SWAY = 12
 export const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}'
 export const FS = `precision mediump float;varying vec2 v;uniform sampler2D tex,mask;uniform float swayM[${MAX_SWAY}];
 uniform float t,blink,squash,breath,glow,nod,talk,AR,turn,headR,chestR,mouthW,mouthA,mouthH;
-uniform float gust,attn,handS,eyeK;uniform vec4 handA,glowP[3],flowA,flowB;
+uniform float gust,attn,handS,eyeK,flowLit;uniform vec4 handA,glowP[3],flowA,flowB;
 uniform vec2 tilt,gaze,headC,pivot,chestC,mouthC,eyeC[2],eyeR[2],eyeS[2];uniform vec4 swayA[${MAX_SWAY}],swayB[${MAX_SWAY}];
 float blob(vec2 p,vec2 c,float r){vec2 d=(p-c)*vec2(AR,1.);return exp(-dot(d,d)/(r*r));}
 vec2 rot(vec2 p,vec2 c,float a){vec2 d=(p-c)*vec2(AR,1.);float s=sin(a),k=cos(a);d=vec2(d.x*k-d.y*s,d.x*s+d.y*k);return c+d/vec2(AR,1.);}
@@ -219,7 +225,7 @@ void main(){vec2 p=v;
  col=eye(col,p,eyeC[0],eyeR[0],eyeS[0]);col=eye(col,p,eyeC[1],eyeR[1],eyeS[1]);
  float lum=dot(col.rgb,vec3(.3,.5,.2));
  for(int i=0;i<3;i++){vec4 G=glowP[i];if(G.z>0.)col.rgb+=col.rgb*blob(p,G.xy,G.z)*G.w*eyeK*(.55+.45*sin(t*2.6+float(i)*1.3)+attn*.9+glow);}
- if(flowB.x>0.){vec2 ar=vec2(AR,1.),ab=(flowA.zw-flowA.xy)*ar,ap=(p-flowA.xy)*ar;float h=clamp(dot(ap,ab)/dot(ab,ab),0.,1.);float m=smoothstep(flowB.x,flowB.x*.25,length(ap-ab*h));col.rgb+=col.rgb*(.4+lum)*m*pow(.5+.5*sin(h*flowB.z+t*flowB.y),3.)*flowB.w*(1.+gust);}col.rgb+=col.rgb*pow(lum,3.)*(.14+.12*sin(t*2.2)+glow*.9);
+ if(flowB.x>0.){vec2 ar=vec2(AR,1.),ab=(flowA.zw-flowA.xy)*ar,ap=(p-flowA.xy)*ar;float h=clamp(dot(ap,ab)/dot(ab,ab),0.,1.);float m=smoothstep(flowB.x,flowB.x*.25,length(ap-ab*h));float lit=smoothstep(1.-flowLit-.10,1.-flowLit,h);float front=exp(-pow((h-(1.-flowLit))/.07,2.))*step(flowLit,1.15);col.rgb*=1.-.5*m*(1.-lit);col.rgb+=col.rgb*(.4+lum)*m*(pow(.5+.5*sin(h*flowB.z+t*flowB.y),3.)*flowB.w*(1.+gust)*lit+front*2.4);}col.rgb+=col.rgb*pow(lum,3.)*(.14+.12*sin(t*2.2)+glow*.9);
  gl_FragColor=col;}`
 
 /** landKey：每变一次 = 他刚落地一次（出场用）：披风炸开再落定，眼睛先灭着、过一会儿才亮起 */
@@ -256,7 +262,7 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey
     gl.uniform4f(u('handA'), hand?.c[0] ?? 0, hand?.c[1] ?? 0, hand?.r ?? 0, hand?.amp ?? 0); gl.uniform1f(u('handS'), hand?.speed ?? 0)
     for (let i = 0; i < 3; i++) { const g = rig.glows?.[i]; gl.uniform4f(u(`glowP[${i}]`), g?.c[0] ?? 0, g?.c[1] ?? 0, g?.r ?? 0, g?.k ?? 0) }
     gl.uniform4f(u('flowA'), flow?.a[0] ?? 0, flow?.a[1] ?? 0, flow?.b[0] ?? 0, flow?.b[1] ?? 1); gl.uniform4f(u('flowB'), flow?.w ?? 0, flow?.speed ?? 0, flow?.freq ?? 0, flow?.k ?? 0)
-    const U = { eyeK: u('eyeK'), gust: u('gust'), attn: u('attn'), t: u('t'), blink: u('blink'), squash: u('squash'), breath: u('breath'), glow: u('glow'), nod: u('nod'), talk: u('talk'), tilt: u('tilt'), gaze: u('gaze') }
+    const U = { flowLit: u('flowLit'), eyeK: u('eyeK'), gust: u('gust'), attn: u('attn'), t: u('t'), blink: u('blink'), squash: u('squash'), breath: u('breath'), glow: u('glow'), nod: u('nod'), talk: u('talk'), tilt: u('tilt'), gaze: u('gaze') }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     // 布料图放在第二张贴图上；没加载完之前先用一张全白的（= 全都能飘），加载完换上
     gl.uniform1i(u('tex'), 0); gl.uniform1i(u('mask'), 1)
@@ -291,9 +297,15 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey
 
     const pace = rig.pace ?? 1
     const tilt = { x: 0, y: 0 }, want = { x: 0, y: 0 }, gaze = { x: 0, y: 0 }
-    let blink = 0, blinkAt = 1.8, blinkPhase = -1, squash = 0, squashV = 0, glow = 0, nod = 0, nodWant = 0, shown = false, gust = 0, attn = 0, hover = 0, eyeGain = 1, eyeAt = 0, flare = 0
+    let blink = 0, blinkAt = 1.8, blinkPhase = -1, squash = 0, squashV = 0, glow = 0, nod = 0, nodWant = 0, shown = false, gust = 0, attn = 0, hover = 0, eyeGain = 1, eyeAt = 0, flare = 0, flowLit = 1.4, flowAt = 0
     let down: { x: number; y: number } | null = null, moved = false
-    land.current = () => { if (still) return; gust = 1.25; squashV += 9; glow = 1; eyeGain = 0; eyeAt = performance.now() + 750 }
+    land.current = () => {
+      if (still) return
+      const kind = rig.intro ?? 'land', at = performance.now()
+      if (kind === 'slam') { gust = 1.25; squashV += 9; glow = 1 } else if (kind === 'land') { gust = .6; squashV += 6; glow = .6 } else if (kind === 'gust') { gust = 1.1; glow = .5 } else glow = .4
+      if (rig.glows?.length) { eyeGain = 0; eyeAt = at + (rig.eyesDelay ?? 750) }
+      if (rig.flow) { flowLit = 0; flowAt = at + 250 }   // 棒上的金光先灭，再自下而上点亮
+    }
     const look = (e: PointerEvent) => { const r = box.getBoundingClientRect(); want.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - rig.head.c[0]) * 2.2)); want.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - rig.head.c[1]) * 2.2)) }
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; moved = false; look(e) }
     const onMove = (e: PointerEvent) => { if (!down && e.pointerType !== 'mouse') return; look(e); hover = 1; if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) moved = true }
@@ -325,6 +337,8 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey
       if (eyeAt && now >= eyeAt) { eyeAt = 0; flare = 1 }
       if (!eyeAt) eyeGain += (1 - eyeGain) * k(9)
       flare = Math.max(0, flare - dt * 1.3)
+      if (flowAt && now >= flowAt) flowLit = Math.min(1.4, flowLit + dt * 1.15)
+      if (flowLit >= 1.4) flowAt = 0
       squashV += (-squash * 120 - squashV * 9) * dt; squash += squashV * dt
       if (!still) {
         if (blinkPhase < 0 && t > blinkAt) blinkPhase = 0
@@ -333,7 +347,7 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey
       box.style.transform = `translateY(${Math.max(0, -squash) * -14}px)`
       if (!ready || !maskReady) return
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform1f(U.eyeK, eyeGain * (1 + flare * 2.2)); gl.uniform1f(U.gust, still ? 0 : gust * gust); gl.uniform1f(U.attn, attn); gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5 / Math.sqrt(pace)) + (speaking ? Math.sin(t * 14) * .4 : 0))
+      gl.uniform1f(U.flowLit, flowLit); gl.uniform1f(U.eyeK, eyeGain * (1 + flare * 2.2)); gl.uniform1f(U.gust, still ? 0 : gust * gust); gl.uniform1f(U.attn, attn); gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5 / Math.sqrt(pace)) + (speaking ? Math.sin(t * 14) * .4 : 0))
       gl.uniform1f(U.glow, glow); gl.uniform1f(U.nod, nod + (speaking ? Math.sin(t * 11) * .18 : 0))
       gl.uniform1f(U.talk, speaking ? Math.max(0, Math.sin(t * 15) * .6 + Math.sin(t * 23) * .4) * .9 + .05 : 0)
       gl.uniform2f(U.tilt, tilt.x, tilt.y); gl.uniform2f(U.gaze, gaze.x, gaze.y)

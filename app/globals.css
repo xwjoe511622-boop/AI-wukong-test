@@ -547,8 +547,6 @@
   display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom;
   filter: drop-shadow(0 22px 26px #000d) drop-shadow(0 0 28px color-mix(in srgb, var(--realm-aura) 45%, transparent));
 }
-  /* 天命大圣立绘偏宽（含四周留白），用匹配比例的展示框铺满，保持大而完整不裁切 */
-  .realm-hero[data-realm=destiny_sage] .realm-hero-reveal { aspect-ratio: 1310 / 1644; height: 94%; }
   .realm-hero[data-locked=true] .realm-hero-art { filter: grayscale(1) brightness(.3) contrast(1.15) drop-shadow(0 22px 26px #000d); }
 .realm-hero[data-locked=true] .realm-hero-breathe { animation-duration: 9s; }
 
@@ -1371,3 +1369,155 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 }
 /* 落地那一闪：亮得快、退得也快，不盖住他落地一沉的动作 */
 @keyframes sage-flash { 0% { opacity: 0; } 10% { opacity: .85; } 34% { opacity: .22; } 100% { opacity: 0; } }
+
+/* ══ 七个阶段各自的出场 ══
+   级别越高越「高级」：石灵是被生出来的，灵猴蹦出来，悟空跳出来，斗战杀到，齐天驾临（在上面），天命显现，无极——你才看见他。
+   节拍要和 realm-card-hero.tsx 里 GRAND 的 land 对上：到那一刻人物自己接手（披风炸开 / 风起 / 眼睛亮起）。 */
+.realm-shards { position: absolute; left: 52%; bottom: 20%; z-index: 4; width: 0; height: 0; pointer-events: none; }
+.realm-shards > span { position: absolute; width: 34px; height: 34px; margin: -17px; background: center / contain no-repeat; opacity: 0; animation: shard-fly 1.05s cubic-bezier(.15,.7,.3,1) calc(.5s + var(--delay)) both; }
+@keyframes shard-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0deg); }
+  8% { opacity: 1; }
+  55% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(calc(var(--r) * .7)); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) * .45 + 70px)) scale(var(--s)) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* ① 石灵 · 破壳：石头先震，裂开一闪、碎石四溅，他从底下拱出来，晃两下才站稳 */
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-beam { animation: none; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand] .realm-hero-flash { background: #fff1c4; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-flash { animation: sage-flash .6s ease-out .5s both; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: stone-rumble .52s linear both; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-reveal { transform-origin: 50% 100%; animation: stone-hatch 1.15s linear .5s both; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-shock-a { animation: realm-shock .9s cubic-bezier(.1,.8,.2,1) .5s both; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-shock-b { animation: none; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.4s ease-out .7s both, realm-halo 6s ease-in-out 2.1s infinite; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: realm-ring-open 1.6s cubic-bezier(.18,1,.22,1) .8s both, realm-ring-spin 30s linear 2.4s infinite reverse; }
+  .realm-hero[data-realm=stone_spirit][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise .9s cubic-bezier(.18,1,.22,1) 1.45s both; }
+
+  /* ② 灵猴 · 蹦出来：从右上角一个跟头翻进来，落地弹两下 */
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-beam,
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-flash { animation: none; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-reveal { transform-origin: 50% 62%; animation: spirit-flip 1.25s linear .1s both; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: realm-slam .45s cubic-bezier(.36,.07,.19,.97) .76s both; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-shock-a { animation: realm-shock .9s cubic-bezier(.1,.8,.2,1) .76s both; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-shock-b { animation: realm-shock .8s cubic-bezier(.1,.8,.2,1) 1.14s both; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.4s ease-out .8s both, realm-halo 6s ease-in-out 2.2s infinite; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: realm-ring-open 1.6s cubic-bezier(.18,1,.22,1) .9s both, realm-ring-spin 30s linear 2.5s infinite reverse; }
+  .realm-hero[data-realm=spirit_monkey][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise .9s cubic-bezier(.18,1,.22,1) 1.4s both; }
+
+  /* ③ 悟空 · 跳出来：从上方跃下，落地深深一蹲，再站直 */
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-beam { animation: none; }
+  .realm-hero[data-realm=wukong][data-entrance=grand] .realm-hero-flash { background: #cfe6ff; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-flash { animation: wukong-flash .5s ease-out .5s both; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-reveal { transform-origin: 50% 100%; animation: wukong-leap .95s linear .12s both; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: realm-slam .55s cubic-bezier(.36,.07,.19,.97) .52s both; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-shock-a { animation: realm-shock 1s cubic-bezier(.1,.8,.2,1) .52s both; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-shock-b { animation: realm-shock 1.3s cubic-bezier(.1,.8,.2,1) .7s both; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.4s ease-out .6s both, realm-halo 6s ease-in-out 2s infinite; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: realm-ring-open 1.6s cubic-bezier(.18,1,.22,1) .7s both, realm-ring-spin 30s linear 2.3s infinite reverse; }
+  .realm-hero[data-realm=wukong][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise .9s cubic-bezier(.18,1,.22,1) 1.3s both; }
+
+  /* ④ 斗战悟空 · 杀到：一棒先砸下来震地，人从远处直冲到眼前，战袍后扬 */
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand] .realm-hero-beam { width: 26px; border-radius: 13px; background: linear-gradient(90deg, #5a3208, #ffcf70 30%, #fff3c8 50%, #e09a2c 70%, #5a3208); box-shadow: 0 0 26px 8px #ff9a3caa, 0 0 80px 22px #ff7a1a55; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-beam { animation: battle-strike .55s linear both; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-flash { animation: sage-flash .55s ease-out .27s both; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: realm-slam-hard .6s cubic-bezier(.36,.07,.19,.97) .3s both, sage-quake .55s cubic-bezier(.36,.07,.19,.97) .74s forwards; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-reveal { transform-origin: 50% 100%; animation: battle-charge .8s linear .38s both; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-shock-a { animation: sage-shock 1s cubic-bezier(.1,.8,.2,1) .3s both; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-shock-b { animation: sage-shock 1.3s cubic-bezier(.1,.8,.2,1) .74s both; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.4s ease-out .8s both, realm-halo 6s ease-in-out 2.2s infinite; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: realm-ring-open 1.6s cubic-bezier(.18,1,.22,1) .9s both, realm-ring-spin 30s linear 2.5s infinite reverse; }
+  .realm-hero[data-realm=battle_wukong][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise .9s cubic-bezier(.18,1,.22,1) 1.45s both; }
+
+  /* ⑥ 天命大圣 · 显现：天先暗下来，一团光先开，人从光里慢慢显形；没有震、没有闪 */
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-beam,
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-flash,
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-shock,
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: none; }
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-scenery { animation: destiny-dim 2.5s ease both, realm-scene-drift 26s ease-in-out infinite alternate; }
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: destiny-halo 2.1s ease-out .15s both, realm-halo 6s ease-in-out 2.25s infinite; }
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-reveal { animation: destiny-appear 1.9s cubic-bezier(.3,0,.2,1) .35s both; }
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: realm-ring-collapse 1.6s cubic-bezier(.18,1,.22,1) 1.2s both, realm-ring-spin 30s linear 2.8s infinite reverse; }
+  .realm-hero[data-realm=destiny_sage][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise 1.1s cubic-bezier(.18,1,.22,1) 2.2s both; }
+
+  /* ⑦ 无极大圣 · 你才看见他：全黑，只有一圈光环缓缓亮起——他一直站在那里，一动不动 */
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-beam,
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-flash,
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-shock,
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-stage { animation: none; }
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-scenery { animation: infinite-dawn 2.9s ease both, realm-scene-drift 26s ease-in-out infinite alternate; }
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-motes { animation: infinite-dawn 2.9s ease both; }
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-ring { animation: infinite-ring 2.3s cubic-bezier(.2,.6,.2,1) .25s both, realm-ring-spin 30s linear 2.55s infinite; }
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-halo { animation: realm-halo-open 1.8s ease-out 1.3s both, realm-halo 6s ease-in-out 3.1s infinite; }
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-reveal { animation: infinite-seen 1.7s ease-in-out 1.05s both; }
+  .realm-hero[data-realm=infinite_sage][data-entrance=grand][data-revealed=true] .realm-hero-caption { animation: realm-caption-rise 1.2s cubic-bezier(.18,1,.22,1) 2.5s both; }
+}
+@keyframes stone-rumble {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-1px, 1px); } 22% { transform: translate(2px, -1px); } 34% { transform: translate(-2px, 2px); }
+  46% { transform: translate(3px, -2px); } 58% { transform: translate(-3px, 2px); } 70% { transform: translate(4px, -3px); }
+  82% { transform: translate(-5px, 3px); } 92% { transform: translate(5px, -4px); }
+}
+@keyframes stone-hatch {
+  0% { opacity: 0; transform: translateY(16%) scale(.5, .42); filter: brightness(3.5); animation-timing-function: cubic-bezier(.2,.8,.3,1); }
+  12% { opacity: 1; }
+  30% { opacity: 1; transform: translateY(-5%) scale(.95, 1.1); filter: brightness(2); animation-timing-function: ease-in; }
+  40% { transform: translateY(0) scale(1.09, .89); filter: brightness(1.5); animation-timing-function: ease-out; }
+  53% { transform: scale(.98, 1.03) rotate(-3.5deg); filter: brightness(1.2); }
+  67% { transform: scale(1.01, .99) rotate(3deg); }
+  82% { transform: rotate(-1.4deg); }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+@keyframes spirit-flip {
+  0% { opacity: 0; transform: translate(95%, -46%) rotate(-560deg) scale(.6); animation-timing-function: cubic-bezier(.2,.5,.6,1); }
+  8% { opacity: 1; }
+  28% { opacity: 1; transform: translate(46%, -64%) rotate(-330deg) scale(.82); animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  53% { transform: translate(0, 0) rotate(0deg) scale(1); animation-timing-function: ease-out; }
+  60% { transform: translate(0, 5%) rotate(0deg) scale(1.1, .86); animation-timing-function: ease-out; }
+  72% { transform: translate(0, -9%) rotate(0deg) scale(.97, 1.04); animation-timing-function: ease-in; }
+  83% { transform: translate(0, 2.5%) rotate(0deg) scale(1.06, .93); animation-timing-function: ease-out; }
+  91% { transform: translate(0, -3%) rotate(0deg) scale(.99, 1.01); animation-timing-function: ease-in; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes wukong-leap {
+  0% { opacity: 0; transform: translateY(-115%) rotate(6deg) scale(.9, 1.12); filter: brightness(2.5); animation-timing-function: cubic-bezier(.5,0,1,.7); }
+  10% { opacity: 1; }
+  42% { opacity: 1; transform: translateY(0) rotate(0deg) scale(.92, 1.08); filter: brightness(1.8); animation-timing-function: ease-out; }
+  54% { transform: scale(1.12, .82); filter: brightness(1.3); }
+  68% { transform: scale(1.1, .85); animation-timing-function: ease-in-out; }
+  86% { transform: scale(.985, 1.03); }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+@keyframes wukong-flash { 0% { opacity: 0; } 12% { opacity: .5; } 100% { opacity: 0; } }
+@keyframes battle-strike {
+  0% { opacity: 1; transform: rotate(12deg) translateY(-112%); animation-timing-function: cubic-bezier(.7,0,1,1); }
+  52% { opacity: 1; transform: rotate(12deg) translateY(0); }
+  66% { opacity: 1; transform: rotate(12deg) translateY(0) scaleX(1.3); }
+  100% { opacity: 0; transform: rotate(12deg) translateY(0) scaleX(5); }
+}
+@keyframes battle-charge {
+  0% { opacity: 0; transform: translateY(-8%) scale(.28); filter: brightness(.2) blur(5px); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
+  12% { opacity: 1; }
+  45% { opacity: 1; transform: translateY(2%) scale(1.16); filter: brightness(2.4) blur(2px); animation-timing-function: ease-out; }
+  62% { transform: scale(.97); filter: brightness(1.4) blur(0); }
+  80% { transform: scale(1.02); filter: brightness(1.1); }
+  100% { opacity: 1; transform: none; filter: brightness(1) blur(0); }
+}
+@keyframes destiny-dim { 0% { filter: brightness(.3); } 32% { filter: brightness(.18); } 100% { filter: brightness(1); } }
+@keyframes destiny-halo {
+  0% { opacity: 0; transform: scale(.3); }
+  42% { opacity: .95; transform: scale(1.15); }
+  100% { opacity: .5; transform: scale(1); }
+}
+@keyframes destiny-appear {
+  0% { opacity: 0; transform: scale(1.05); filter: brightness(5) blur(14px) saturate(0); }
+  45% { opacity: .85; transform: scale(1.02); filter: brightness(2.6) blur(4px) saturate(.5); }
+  100% { opacity: 1; transform: none; filter: brightness(1) blur(0) saturate(1); }
+}
+@keyframes infinite-dawn { 0%, 30% { filter: brightness(0); } 100% { filter: brightness(1); } }
+@keyframes infinite-ring {
+  0% { opacity: 0; transform: scale(.94) rotate(-30deg); filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(2.6) drop-shadow(0 0 14px color-mix(in srgb, var(--realm-aura) 80%, #fff)); }
+  100% { opacity: .7; transform: scale(1) rotate(0deg); filter: brightness(1); }
+}
+@keyframes infinite-seen { 0% { opacity: 1; filter: brightness(0); } 100% { opacity: 1; filter: brightness(1); } }
