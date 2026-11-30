@@ -25,6 +25,9 @@ const MOTE_KIND: Record<string, string> = {
 // 用固定的伪随机序列铺粒子位置，保证服务端与客户端渲染一致
 const spread = (i: number, seed: number) => ((i * 9301 + seed * 49297) % 233280) / 233280
 
+/** 有专属出场的阶段：从开始到他落地那一下，隔多少毫秒（要和 CSS 里的节拍对上） */
+const GRAND_LAND_MS: Record<string, number> = { great_sage: 700 }
+
 /** state：你在这个仙境里走到哪一步了，他被点到时会照着这个说话 */
 export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; state?: RealmState }) {
   const [revealed, setRevealed] = useState(false)
@@ -65,7 +68,18 @@ export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; s
   const talking = !!said && shown < said.text.length
 
   // 人物显形的同一刻播放该仙境入场音，只触发一次
+  // 专属出场（目前只有齐天大圣）：每次打开页面头一回进这个仙境播完整版，之后用通用的快版，免得看多了嫌拖
+  const [entrance, setEntrance] = useState<'grand' | 'quick'>('quick')
+  const [landKey, setLandKey] = useState(0)
+  const landTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(landTimer.current), [])
   const reveal = () => {
+    if (revealed) return
+    let grand = false
+    if (GRAND_LAND_MS[level.id] && level.isOpen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      try { grand = !sessionStorage.getItem(`wukong-entered:${level.id}`); sessionStorage.setItem(`wukong-entered:${level.id}`, '1') } catch { grand = true }
+    }
+    if (grand) { setEntrance('grand'); landTimer.current = setTimeout(() => setLandKey(k => k + 1), GRAND_LAND_MS[level.id]) }
     setRevealed(true)
     if (!soundedRef.current) {
       soundedRef.current = true
@@ -77,6 +91,7 @@ export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; s
     <section
       className="realm-hero"
       data-revealed={revealed}
+      data-entrance={entrance}
       data-realm={level.id}
       data-locked={!level.isOpen}
       style={{ '--realm-aura': level.accent } as CSSProperties}
@@ -130,7 +145,7 @@ export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; s
               onLoad={reveal}
               onClick={rig ? undefined : speak}
             />
-            {rig && <LivingCharacter rig={rig} talking={talking} onPoke={speak} onReady={() => setAlive(true)} />}
+            {rig && <LivingCharacter rig={rig} talking={talking} onPoke={speak} onReady={() => setAlive(true)} landKey={landKey} />}
           </div>
         </div>
         {said && <p key={said.n} className="realm-say" data-no-i18n aria-live="polite">{said.text.slice(0, shown)}</p>}

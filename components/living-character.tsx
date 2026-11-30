@@ -183,7 +183,7 @@ export const MAX_SWAY = 10
 export const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}'
 export const FS = `precision mediump float;varying vec2 v;uniform sampler2D tex;
 uniform float t,blink,squash,breath,glow,nod,talk,AR,turn,headR,chestR,mouthW,mouthA,mouthH;
-uniform float gust,attn,handS;uniform vec4 handA,glowP[3],flowA,flowB;
+uniform float gust,attn,handS,eyeK;uniform vec4 handA,glowP[3],flowA,flowB;
 uniform vec2 tilt,gaze,headC,pivot,chestC,mouthC,eyeC[2],eyeR[2],eyeS[2];uniform vec4 swayA[${MAX_SWAY}],swayB[${MAX_SWAY}];
 float blob(vec2 p,vec2 c,float r){vec2 d=(p-c)*vec2(AR,1.);return exp(-dot(d,d)/(r*r));}
 vec2 rot(vec2 p,vec2 c,float a){vec2 d=(p-c)*vec2(AR,1.);float s=sin(a),k=cos(a);d=vec2(d.x*k-d.y*s,d.x*s+d.y*k);return c+d/vec2(AR,1.);}
@@ -210,11 +210,15 @@ void main(){vec2 p=v;
  col.rgb=mix(col.rgb,vec3(.30,.08,.07)*col.a,mouth*.92);
  col=eye(col,p,eyeC[0],eyeR[0],eyeS[0]);col=eye(col,p,eyeC[1],eyeR[1],eyeS[1]);
  float lum=dot(col.rgb,vec3(.3,.5,.2));
- for(int i=0;i<3;i++){vec4 G=glowP[i];if(G.z>0.)col.rgb+=col.rgb*blob(p,G.xy,G.z)*G.w*(.55+.45*sin(t*2.6+float(i)*1.3)+attn*.9+glow);}
+ for(int i=0;i<3;i++){vec4 G=glowP[i];if(G.z>0.)col.rgb+=col.rgb*blob(p,G.xy,G.z)*G.w*eyeK*(.55+.45*sin(t*2.6+float(i)*1.3)+attn*.9+glow);}
  if(flowB.x>0.){vec2 ar=vec2(AR,1.),ab=(flowA.zw-flowA.xy)*ar,ap=(p-flowA.xy)*ar;float h=clamp(dot(ap,ab)/dot(ab,ab),0.,1.);float m=smoothstep(flowB.x,flowB.x*.25,length(ap-ab*h));col.rgb+=col.rgb*(.4+lum)*m*pow(.5+.5*sin(h*flowB.z+t*flowB.y),3.)*flowB.w*(1.+gust);}col.rgb+=col.rgb*pow(lum,3.)*(.14+.12*sin(t*2.2)+glow*.9);
  gl_FragColor=col;}`
 
-export function LivingCharacter({ rig, talking = false, onPoke, onReady, className = '' }: { rig: Rig; talking?: boolean; onPoke?: () => void; onReady?: () => void; className?: string }) {
+/** landKey：每变一次 = 他刚落地一次（出场用）：披风炸开再落定，眼睛先灭着、过一会儿才亮起 */
+export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey = 0, className = '' }: { rig: Rig; talking?: boolean; onPoke?: () => void; onReady?: () => void; landKey?: number; className?: string }) {
+  const land = useRef<() => void>(() => {})
+  const landed = useRef(landKey)
+  useEffect(() => { if (landKey !== landed.current) { landed.current = landKey; land.current() } }, [landKey])
   const boxRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const live = useRef({ talking, onPoke, onReady })
@@ -244,7 +248,7 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
     gl.uniform4f(u('handA'), hand?.c[0] ?? 0, hand?.c[1] ?? 0, hand?.r ?? 0, hand?.amp ?? 0); gl.uniform1f(u('handS'), hand?.speed ?? 0)
     for (let i = 0; i < 3; i++) { const g = rig.glows?.[i]; gl.uniform4f(u(`glowP[${i}]`), g?.c[0] ?? 0, g?.c[1] ?? 0, g?.r ?? 0, g?.k ?? 0) }
     gl.uniform4f(u('flowA'), flow?.a[0] ?? 0, flow?.a[1] ?? 0, flow?.b[0] ?? 0, flow?.b[1] ?? 1); gl.uniform4f(u('flowB'), flow?.w ?? 0, flow?.speed ?? 0, flow?.freq ?? 0, flow?.k ?? 0)
-    const U = { gust: u('gust'), attn: u('attn'), t: u('t'), blink: u('blink'), squash: u('squash'), breath: u('breath'), glow: u('glow'), nod: u('nod'), talk: u('talk'), tilt: u('tilt'), gaze: u('gaze') }
+    const U = { eyeK: u('eyeK'), gust: u('gust'), attn: u('attn'), t: u('t'), blink: u('blink'), squash: u('squash'), breath: u('breath'), glow: u('glow'), nod: u('nod'), talk: u('talk'), tilt: u('tilt'), gaze: u('gaze') }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     let ready = false, disposed = false
     const image = new Image()
@@ -267,8 +271,9 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
 
     const pace = rig.pace ?? 1
     const tilt = { x: 0, y: 0 }, want = { x: 0, y: 0 }, gaze = { x: 0, y: 0 }
-    let blink = 0, blinkAt = 1.8, blinkPhase = -1, squash = 0, squashV = 0, glow = 0, nod = 0, nodWant = 0, shown = false, gust = 0, attn = 0, hover = 0
+    let blink = 0, blinkAt = 1.8, blinkPhase = -1, squash = 0, squashV = 0, glow = 0, nod = 0, nodWant = 0, shown = false, gust = 0, attn = 0, hover = 0, eyeGain = 1, eyeAt = 0, flare = 0
     let down: { x: number; y: number } | null = null, moved = false
+    land.current = () => { if (still) return; gust = 1.25; squashV += 9; glow = 1; eyeGain = 0; eyeAt = performance.now() + 750 }
     const look = (e: PointerEvent) => { const r = box.getBoundingClientRect(); want.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - rig.head.c[0]) * 2.2)); want.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - rig.head.c[1]) * 2.2)) }
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; moved = false; look(e) }
     const onMove = (e: PointerEvent) => { if (!down && e.pointerType !== 'mouse') return; look(e); hover = 1; if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) moved = true }
@@ -297,6 +302,9 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
       tilt.x += (want.x - tilt.x) * k(6 / pace); tilt.y += (want.y - tilt.y) * k(6 / pace)
       gaze.x += (want.x - gaze.x) * k(14); gaze.y += (want.y - gaze.y) * k(14)
       nod += (nodWant - nod) * k(7); glow = Math.max(0, glow - dt * 1.6); gust = Math.max(0, gust - dt * .9); hover = Math.max(0, hover - dt * .8); attn += ((down ? 1 : hover) - attn) * k(5)
+      if (eyeAt && now >= eyeAt) { eyeAt = 0; flare = 1 }
+      if (!eyeAt) eyeGain += (1 - eyeGain) * k(9)
+      flare = Math.max(0, flare - dt * 1.3)
       squashV += (-squash * 120 - squashV * 9) * dt; squash += squashV * dt
       if (!still) {
         if (blinkPhase < 0 && t > blinkAt) blinkPhase = 0
@@ -305,7 +313,7 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
       box.style.transform = `translateY(${Math.max(0, -squash) * -14}px)`
       if (!ready) return
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform1f(U.gust, still ? 0 : gust * gust); gl.uniform1f(U.attn, attn); gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5 / Math.sqrt(pace)) + (speaking ? Math.sin(t * 14) * .4 : 0))
+      gl.uniform1f(U.eyeK, eyeGain * (1 + flare * 2.2)); gl.uniform1f(U.gust, still ? 0 : gust * gust); gl.uniform1f(U.attn, attn); gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5 / Math.sqrt(pace)) + (speaking ? Math.sin(t * 14) * .4 : 0))
       gl.uniform1f(U.glow, glow); gl.uniform1f(U.nod, nod + (speaking ? Math.sin(t * 11) * .18 : 0))
       gl.uniform1f(U.talk, speaking ? Math.max(0, Math.sin(t * 15) * .6 + Math.sin(t * 23) * .4) * .9 + .05 : 0)
       gl.uniform2f(U.tilt, tilt.x, tilt.y); gl.uniform2f(U.gaze, gaze.x, gaze.y)
