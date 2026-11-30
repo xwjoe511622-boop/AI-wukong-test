@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { Stage } from '@/lib/game-data'
-import { ROOMS, RULES, dateTime, due, liveCents, money, phase, sortContracts, summarize, trainedNow, type Contract } from '@/lib/cultivation-preview'
+import { ROOMS, RULES, dateTime, due, liveCents, money, phase, sortContracts, trainedNow, type Contract } from '@/lib/cultivation-preview'
 import { useCultivationPreview } from './cultivation-preview-provider'
 import { CultivationVideo } from './cultivation-video'
 import { ContractSlip } from './contract-slip'
@@ -16,7 +16,6 @@ export function RoomView({ stage }: { stage: Stage }) {
   const rule = RULES[stage]
   const room = ROOMS[stage]
   const contracts = sortContracts(state.contracts.filter(c => c.stage === stage), now)
-  const summary = summarize(contracts, now)
   // 画面动不动，看今天修炼了没有：本室有悟空今天修炼过就循环播放，否则静止
   const training = contracts.filter(c => phase(c, now) === '修炼中')
   const active = training.some(c => trainedNow(c, now))
@@ -40,8 +39,6 @@ export function RoomView({ stage }: { stage: Stage }) {
 
   return <div className="house-overview flex flex-col gap-4">
     <PageBar title={room.room} back="/house" />
-    <p className="page-intro text-center">{rule.realm} · 当前悟空 {summary.total} 只{summary.byPhase.修炼中 > 0 ? ` · 修炼中 ${summary.byPhase.修炼中} 只` : ''}</p>
-
     <section aria-label={`${rule.name}修炼之境`} className="cultivation-current">
       <CultivationVideo key={`${stage}-${contracts.length > 0}`} stage={stage} locked={!contracts.length} empty={!state.contracts.length} active={active} idleText={idleText} />
     </section>
