@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { ChevronRight, CircleDollarSign } from 'lucide-react'
 import { lockedItems, lockedTotal } from '@/lib/locked'
 import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME, VALID_USER_MIN_PEACH } from '@/lib/game-data'
@@ -20,7 +21,12 @@ const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFr
  * 下面是体验资产（体验蟠桃、体验 USDT，用来召唤和修炼，不能转账；青玉色，和真实的分开）。
  * 有暂扣时在底部直接显示暂扣多少，点进去看每一笔。
  */
-export function AssetCard() {
+/**
+ * realActions：真实资产的操作（充值、转账），紧贴在真实资产下面；
+ * trialActions：体验资产的操作（购买体验蟠桃），紧贴在体验资产下面。
+ * 按钮跟着各自的资产走，一看就知道哪个按钮动的是哪一种资产。
+ */
+export function AssetCard({ realActions, trialActions }: { realActions?: ReactNode; trialActions?: ReactNode } = {}) {
   const { state } = useProduct()
   const balance = state?.balance ?? 0
   const usdt = state?.usdt ?? 0
@@ -42,6 +48,7 @@ export function AssetCard() {
           <p className="asset-note">充值到账</p>
         </Link>
       </div>
+      {realActions && <div className="asset-actions">{realActions}</div>}
       <p className="asset-divider"><span>体验资产</span><em>用于目前预热期的召唤与修炼 · 不可转账</em></p>
     </>}
     <div className={`asset-cols ${PREHEAT ? 'is-trial' : ''}`}>
@@ -56,6 +63,7 @@ export function AssetCard() {
         <p className="asset-note">可用余额</p>
       </Link>
     </div>
+    {(trialActions || (!PREHEAT && realActions)) && <div className={`asset-actions ${PREHEAT ? 'is-trial' : ''}`}>{!PREHEAT && realActions}{trialActions}</div>}
     <Link href="/me/locked" className="asset-locked"><span>暂扣中</span><strong>{fmt(locked)}</strong><Image src={PEACH_ICON} alt="蟠桃" width={20} height={20} /><em>查看<ChevronRight className="size-3.5" aria-hidden /></em></Link>
   </div>
 }

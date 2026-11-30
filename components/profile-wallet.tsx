@@ -12,7 +12,7 @@ import { DepositPanel } from './deposit-panel'
 import { ProfileAmount, ProfileButton, ProfileButtonLink, ProfileEmpty, ProfilePageHeader } from './profile-ui'
 
 type Mode = 'deposit' | 'transfer' | 'buy'
-const MODES: [Mode, string][] = [['deposit', '充值'], ['transfer', '转账'], ['buy', '购买蟠桃']]
+const MODES: [Mode, string][] = [['deposit', '充值'], ['transfer', '转账'], ['buy', PREHEAT ? `购买${PEACH_NAME}` : '购买蟠桃']]
 const toCents = (value: string) => /^\d+(\.\d{1,2})?$/.test(value.trim()) ? Math.round(Number(value) * 100) : NaN
 
 /**
@@ -38,10 +38,14 @@ export function ProfileWallet({ initialMode }: { initialMode?: string }) {
     if (act({ type: 'transfer-to', currency, amountCents: cents, uid })) { setAmount(''); setUid('') }
     setConfirming(false)
   }
+  // 三个操作分两处放：充值、转账在真实资产下面，购买体验蟠桃在体验资产下面；选中哪个，下面就是哪个的表单
+  const tab = ([id, label]: [Mode, string]) => <button type="button" key={id} aria-pressed={mode === id} onClick={() => pick(id)} className={`${mode === id ? 'btn-gold' : 'btn-ghost-gold'} ornate-short`}>{label}</button>
   return <div className="flex flex-col gap-4">
     <ProfilePageHeader title="我的资产" />
-    <AssetCard />
-    <div role="tablist" aria-label="操作" className="quick-actions">{MODES.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={mode === id} onClick={() => pick(id)} className={`${mode === id ? 'btn-gold' : 'btn-ghost-gold'} ornate-short`}>{label}</button>)}</div>
+    <AssetCard
+      realActions={MODES.filter(([id]) => id !== 'buy').reverse().map(tab) /* 转账在蟠桃下面（左），充值在 USDT 下面（右） */}
+      trialActions={MODES.filter(([id]) => id === 'buy').map(tab)}
+    />
     <section className="profile-surface" aria-label={MODES.find(([id]) => id === mode)?.[1]}>
       {mode === 'deposit' && <DepositPanel />}
 

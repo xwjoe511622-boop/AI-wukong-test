@@ -1485,3 +1485,10 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
   100% { opacity: .7; transform: scale(1) rotate(0deg); filter: brightness(1); }
 }
 @keyframes infinite-seen { 0% { opacity: 1; filter: brightness(0); } 100% { opacity: 1; filter: brightness(1); } }
+
+/* 资产卡里的操作：按钮跟着各自的资产走——充值、转账在真实资产下面，购买体验蟠桃在体验资产下面 */
+.asset-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 2px 14px 12px; }
+.asset-actions > :is(a, button) { --cap: 36px; min-width: 0; min-height: 42px; padding: 1px 0 0; font-family: var(--font-display); font-size: 13px; letter-spacing: .04em; }
+.asset-actions.is-trial { padding-top: 0; }
+/* 体验资产的按钮带一点青玉色，和上面金色的真实资产按钮分开 */
+.asset-actions.is-trial > :is(a, button) { filter: hue-rotate(118deg) saturate(.55) brightness(1.05); }
