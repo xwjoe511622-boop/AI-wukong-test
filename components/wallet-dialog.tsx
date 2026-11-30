@@ -73,7 +73,6 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
       {Number.isFinite(cents) && cents > payable && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PREHEAT ? <>USDT 余额不足，<button type="button" className="underline underline-offset-2" onClick={() => pick('deposit')}>先去充值</button></> : `${USDT_NAME} 余额不足。`}</p>}
       <div className="mt-5"><ProfileButton size="large" disabled={!ready || badAmount} onClick={() => { if (act({ type: 'buy-peach', amountCents: cents })) setAmount('') }}>确认购买</ProfileButton></div>
     </div>}
-    {mode === 'transfer' && PREHEAT && !real && <button type="button" onClick={() => act({ type: 'demo-receive', currency: 'real', amountCents: 10_000 })} className="mx-auto mt-3 block text-[12px] text-[var(--profile-muted)] underline underline-offset-2">演示：模拟团队转入 100 蟠桃</button>}
     {mode !== 'deposit' && fresh && <p role="status" className="mt-2 text-center text-xs leading-6 text-[var(--gold-200)]">{fresh}</p>}
   </dialog>
 }

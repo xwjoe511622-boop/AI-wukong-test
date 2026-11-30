@@ -22,7 +22,7 @@ export const STATE: Record<string, string> = {
   '当前操作不可用。': 'Not available right now.', 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。': 'Not enough USDT to cover this round. Deposit before summoning.',
   '请输入有效的购买数量，最多两位小数。': 'Enter a valid amount (up to 2 decimals).', 'USDT 余额不足，无法购买。': 'Not enough USDT.', '不支持的资产类型。': 'Unsupported asset.',
   '请输入对方的钱包地址（0x 开头，共 42 位）。': 'Enter a wallet address (0x…, 42 characters).', '不能转给自己。': "You can't send to yourself.", '请输入有效的数量，最多两位小数。': 'Enter a valid amount (up to 2 decimals).',
-  '超出演示余额上限。': 'Over the demo limit.', '请输入有效的接收地址（0x 开头，共 42 位）。': 'Enter a valid address (0x…, 42 characters).', '不能转给自己的地址。': "You can't send to your own address.",
+  '超出余额上限。': 'Over the balance limit.', '请输入有效的接收地址（0x 开头，共 42 位）。': 'Enter a valid address (0x…, 42 characters).', '不能转给自己的地址。': "You can't send to your own address.",
   '需等承接人完成支付结算后，才能确认收款完成传承。': 'You can confirm once the successor has paid.',
   // 修炼
   '修炼中': 'Training', '待完成修炼': 'Training due', '修炼圆满': 'Fully trained', '等待传承': 'Awaiting successor', '传承完成': 'Paid · Confirm', '等待修炼': 'Not trained yet', '未修炼 · 当日无修炼加成': 'Missed · No growth',

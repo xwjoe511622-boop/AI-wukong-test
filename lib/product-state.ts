@@ -352,9 +352,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
     // 预热期充值进来的是真实 USDT，和体验 USDT 分开记
     const key = PREHEAT ? 'realUsdt' as const : 'usdt' as const
     const have = state[key] ?? 0
-    if (have + action.amountCents > 1e12) return { state, message: '超出演示余额上限。' }
-    const demo = action.txHash.startsWith('demo-')
-    const item: AccountRecord = { id: `deposit-${action.txHash}`, kind: 'deposit', amountCents: action.amountCents, description: `从钱包 ${shortAddress(state.playerId)} 充值 ${money(action.amountCents)} USDT（BSC）${demo ? '；演示，未发生真实转账' : ''}。`, createdAt: new Date(now).toISOString(), currency: PREHEAT ? 'real_usdt' : 'usdt' }
+    if (have + action.amountCents > 1e12) return { state, message: '超出余额上限。' }
+    const item: AccountRecord = { id: `deposit-${action.txHash}`, kind: 'deposit', amountCents: action.amountCents, description: `从钱包 ${shortAddress(state.playerId)} 充值 ${money(action.amountCents)} USDT（BSC）。`, createdAt: new Date(now).toISOString(), currency: PREHEAT ? 'real_usdt' : 'usdt' }
     return { state: { ...state, [key]: have + action.amountCents, records: [item, ...state.records] }, message: `充值到账 ${money(action.amountCents)} USDT。` }
   }
   if (action.type === 'transfer-to') {
@@ -377,7 +376,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
     if (action.type === 'demo-receive') {
       const have = state[key] ?? 0
-      if (have + action.amountCents > 1e12) return { state, message: '超出演示余额上限。' }
+      if (have + action.amountCents > 1e12) return { state, message: '超出余额上限。' }
       // 真实蟠桃：演示「团队转入」。接上后端后由后台发放，这里只是让页面能看到有余额时的样子
       const text = action.currency === 'real' ? `团队转入 ${money(action.amountCents)} 蟠桃（演示数据）。` : `演示：个人地址收到 ${money(action.amountCents)} ${label}。`
       return { state: record({ ...state, [key]: have + action.amountCents }, 'transfer_in', action.amountCents, text, now, action.currency), message: action.currency === 'real' ? `演示：团队已转入 ${money(action.amountCents)} 蟠桃。` : `演示：已接收 ${money(action.amountCents)} ${label}。` }

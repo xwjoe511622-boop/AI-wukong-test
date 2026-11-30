@@ -67,6 +67,5 @@ export function DepositPanel() {
     {phase.kind === 'error' && <p role="alert" className="trade-confirm mt-3 text-xs leading-6 text-[#f0b49a]">{phase.text}</p>}
 
     <div className="mt-5"><ProfileButton size="large" disabled={bad || working} onClick={deposit}>{working ? '充值中…' : '充值'}</ProfileButton></div>
-    {demo && <p className="mt-3 text-center text-[12px] leading-5 text-[var(--profile-muted)]">演示流程：充值通道接入前，不会动用你钱包里的资产，余额为演示数字。</p>}
   </div>
 }
