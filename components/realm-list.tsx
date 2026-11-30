@@ -2,6 +2,7 @@
 
 import { RealmCoverArt } from './realm-cover-art'
 import Link from 'next/link'
+import { ChevronRight, ScrollText } from 'lucide-react'
 import { LEVELS, starText } from '@/lib/game-data'
 import { roundFor, rangeText, durationParts } from '@/lib/summon-preview'
 import { useSummonPreview } from './summon-preview-provider'
@@ -9,7 +10,7 @@ import { REALM_STATUS_LABEL, realmStatus } from '@/lib/home'
 
 export function RealmList() {
   const { now, ready, state } = useSummonPreview()
-  return <ul className="flex flex-col gap-6">{LEVELS.map((level, index) => {
+  return <><ul className="flex flex-col gap-6">{LEVELS.map((level, index) => {
     const round = roundFor(level.id, now)
     // 顺序固定为成长顺序，只用高亮区分此刻状态
     const status = ready && level.isOpen ? realmStatus(level.id, state.entries, now) : null
@@ -39,7 +40,7 @@ export function RealmList() {
             <p className="text-[12px] text-[var(--gold-200)]/85">{status === 'reserved' || status === 'live-reserved' ? `已参与 · ${day}${level.summonStartTime} 匹配` : !ready || round.open ? `${day}${level.summonStopTime} 截止 · ${level.summonStartTime} 匹配` : round.ended ? '今日已结束 · 距开放明日召唤' : round.matching ? '本轮已匹配 · 距本轮结束' : '召唤已截止 · 距系统匹配'}</p>
             <p className="mt-1 font-latin text-xl font-bold leading-none tabular-nums text-[var(--gold-100)]" aria-live="off">{h}:{m}:{s}</p>
           </div>
-          <Link href={`/world?stage=${level.id}`} className="btn-gold ornate-short inline-flex w-36 shrink-0 items-center justify-center whitespace-nowrap text-[12px]">{status === 'open' ? '召唤' : `进入${level.realm}`}</Link>
+          <Link href={`/world?stage=${level.id}`} className="btn-gold ornate-short inline-flex w-36 shrink-0 items-center justify-center whitespace-nowrap text-[12px]">{`进入${level.realm}`}</Link>
         </div> : <div className="flex items-center justify-between gap-3">
           <p className="text-[12px] leading-5 text-[var(--gold-200)]/80">该阶段尚未开放召唤 · 静待天时</p>
           <Link href={`/world?stage=${level.id}`} className="btn-ghost-gold inline-flex w-36 shrink-0 items-center justify-center whitespace-nowrap text-[12px]">查看{level.realm}</Link>
@@ -47,4 +48,7 @@ export function RealmList() {
       </div>
     </article></li>
   })}</ul>
+    {/* 看完七个仙境，底部是召唤记录的入口 */}
+    <Link href="/me/summons" className="summon-records-link"><ScrollText className="size-4" aria-hidden /><span className="flex-1">召唤记录</span><span className="text-[12px] text-[var(--gold-200)]/80">每次召唤的结果、时间和消耗</span><ChevronRight className="size-4" aria-hidden /></Link>
+  </>
 }

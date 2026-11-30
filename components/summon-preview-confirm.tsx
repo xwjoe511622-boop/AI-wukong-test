@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { PAYMENT_WINDOW_HOURS, type WukongLevel } from '@/lib/game-data'
 import { PeachValue, UsdtValue } from './peach-value'
+import { useLang } from './lang-provider'
 
 /** 确认召唤：只说三件事——现在暂扣多少、成功后要付多少、我的余额够不够。详细规则在仙境页的「召唤规则」里 */
 export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onClose, onConfirm, tomorrow }: { tomorrow?: boolean; level: WukongLevel; cost: number; balance: number; usdt: number; expired: boolean; onClose: () => void; onConfirm: () => void }) {
@@ -37,6 +38,7 @@ export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onCl
 /** 已参与召唤：告诉用户提交上了、暂扣了多少、几点自动匹配 */
 export function SummonReserved({ level, paid, onClose, tomorrow }: { tomorrow?: boolean; level: WukongLevel; paid: number; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const { lang } = useLang()
   useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
   return <dialog ref={ref} aria-labelledby="reserved-title" onCancel={onClose} className="cultivation-dialog text-center">
     <div className="reserve-done" aria-hidden><Check className="size-8" strokeWidth={2.4} /></div>
@@ -44,9 +46,10 @@ export function SummonReserved({ level, paid, onClose, tomorrow }: { tomorrow?: 
     <p className="mt-1 text-sm text-[var(--gold-100)]">等待匹配</p>
     <p className="mt-2 text-sm text-[var(--gold-200)]">{level.realm} · {level.name}</p>
     {paid > 0 && <div className="lock-total"><p>已暂扣</p><PeachValue cents={paid} size="xl" className="lock-value" /><p className="lock-split">召唤失败全额退还 · 悟空进猴舍时扣除</p></div>}
-    <p className="mt-4 text-sm leading-6 text-[var(--gold-100)]"><strong className="font-latin text-base text-gold">{tomorrow ? '明日 ' : ''}{level.summonStartTime}</strong>（北京时间）系统自动匹配<br />不需要再操作，结果会通知你</p>
-    <p className="mt-1 text-xs leading-5 text-[var(--gold-200)]/80">召唤成功后要在 {PAYMENT_WINDOW_HOURS} 小时内完成支付结算，请留意通知。</p>
+    <p className="mt-4 text-sm leading-7 text-[var(--gold-100)]" data-no-i18n>{lang === 'en'
+      ? <><strong className="font-latin text-base text-gold">{tomorrow ? 'Tomorrow ' : ''}{level.summonStartTime}</strong> Beijing time: the system will match you automatically. Watch for the result notice. If you are matched, pay within {PAYMENT_WINDOW_HOURS} hour{PAYMENT_WINDOW_HOURS > 1 ? 's' : ''}.</>
+      : <>北京时间<strong className="font-latin text-base text-gold">{tomorrow ? ' 明日' : ''} {level.summonStartTime}</strong>，系统将自动为您匹配，请留意结果通知。召唤成功后，请在 {PAYMENT_WINDOW_HOURS} 小时内完成支付。</>}</p>
     <button autoFocus type="button" className="btn-gold mt-5 w-full text-sm" onClick={onClose}>知道了</button>
-    {paid > 0 && <Link href="/me/locked" className="mt-2 flex min-h-11 items-center justify-center text-sm text-[var(--gold-200)] underline underline-offset-4">查看暂扣明细</Link>}
+    <Link href="/me/summons" className="mt-2 flex min-h-11 items-center justify-center text-sm text-[var(--gold-200)] underline underline-offset-4">查看召唤记录</Link>
   </dialog>
 }

@@ -17,8 +17,18 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
   const finishing = useRef(false)
   const invitationEntry = useRef(pathname === '/me/join')
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // 切换语言会刷新页面：这一次不重播开场动画
-  useEffect(() => { try { if (sessionStorage.getItem('wukong-skip-opening')) { sessionStorage.removeItem('wukong-skip-opening'); setPhase('done') } } catch {} }, [])
+  // 开场动画一次访问只播一次：钱包内置浏览器里，返回、下拉刷新、从后台切回来都会重新加载页面，
+  // 不记下来的话每次都重播，播完还会把人带回首页。记在 sessionStorage 里——关掉再打开网站才会再播。
+  // （切换语言也会刷新页面，同样不重播。）
+  const skipped = useRef(false)
+  const [checked, setChecked] = useState(false)
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('wukong-opened') || sessionStorage.getItem('wukong-skip-opening')) { skipped.current = true; setPhase('done') }
+      sessionStorage.removeItem('wukong-skip-opening'); sessionStorage.setItem('wukong-opened', '1')
+    } catch {}
+    setChecked(true)
+  }, [])
 
   const clearWatchdog = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
@@ -26,7 +36,7 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
   }, [])
 
   const finish = useCallback(() => {
-    if (finishing.current) return
+    if (finishing.current || skipped.current) return
     finishing.current = true
     clearWatchdog()
     videoRef.current?.pause()
@@ -40,6 +50,7 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
   }, [clearWatchdog, finish])
 
   useEffect(() => {
+    if (skipped.current) return
     router.prefetch('/')
     skipRef.current?.focus({ preventScroll: true })
     armWatchdog()
@@ -86,6 +97,7 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
         <section
           className={styles.opening}
           data-leaving={leaving}
+          style={checked ? undefined : { visibility: 'hidden' }}
           aria-label="AI 悟空开场动画"
           onKeyDown={(event) => { if (event.key === 'Escape') finish() }}
         >
