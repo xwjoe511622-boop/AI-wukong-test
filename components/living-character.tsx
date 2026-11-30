@@ -12,22 +12,62 @@ export type Rig = {
   src: string
   /** 图的宽高 */
   size: [number, number]
-  /** 眼睛：中心、半径、取眼皮颜色的脸颊位置 */
+  /** 眼睛：中心、半径、取眼皮颜色的脸颊位置。脸太小或是侧脸的人物不标，就不眨眼 */
   eyes: { c: [number, number]; r: [number, number]; skin: [number, number] }[]
-  /** 嘴：中心、半宽、倾斜角（弧度） */
-  mouth: { c: [number, number]; w: number; angle: number }
+  /** 嘴：中心、半宽、倾斜角（弧度）、张开的高度（脸小的人物调小）。本来就张着嘴的只标位置、w 填 0，说话时只动下巴 */
+  mouth?: { c: [number, number]; w: number; angle: number; h?: number }
   /** 头：中心、范围、转动的支点（脖子）、转动幅度（越威严的人物越小） */
   head: { c: [number, number]; r: number; pivot: [number, number]; turn: number }
   chest: { c: [number, number]; r: number }
   /** 会飘的部位：中心、范围、飘的方向和幅度、快慢、波纹疏密 */
   sway: { c: [number, number]; r: number; d: [number, number]; speed: number; wave: number }[]
-  /** 点他时弹起的力度 */
+  /** 点他时弹起的力度；0 = 不弹，只亮一下（越往后的阶段越稳） */
   hop: number
+  /** 自己动的节奏：1 平常；越大越慢、越少动 */
+  pace?: number
 }
 
+const L = '/assets/living/'
 export const RIGS: Record<string, Rig> = {
+  // 石灵：刚出石头的小猴，最活泼，动得最多
+  stone_spirit: {
+    src: L + 'stone_spirit.webp', size: [1145, 1374],
+    eyes: [
+      { c: [.5520, .3625], r: [.0450, .0345], skin: [.5750, .4320] },
+      { c: [.7293, .3880], r: [.0440, .0325], skin: [.6900, .4400] },
+    ],
+    mouth: { c: [.6175, .4650], w: .0200, angle: .19 },
+    head: { c: [.615, .335], r: .300, pivot: [.600, .500], turn: 1 },
+    chest: { c: [.600, .560], r: .260 },
+    sway: [
+      { c: [.170, .280], r: .130, d: [.016, .003], speed: 1.9, wave: 6 },  // 尾巴尖
+      { c: [.170, .500], r: .100, d: [.009, .002], speed: 1.9, wave: 6 },  // 尾巴中段
+      { c: [.560, .100], r: .120, d: [.005, .000], speed: 2.4, wave: 28 }, // 头顶的毛
+    ],
+    hop: 8,
+  },
+  // 灵猴：好奇爱动
+  spirit_monkey: {
+    src: L + 'spirit_monkey.webp', size: [1145, 1374],
+    eyes: [
+      { c: [.6175, .3166], r: [.0393, .0313], skin: [.6114, .3639] },
+      { c: [.7668, .3697], r: [.0419, .0277], skin: [.7598, .4221] },
+    ],
+    mouth: { c: [.6507, .4185], w: 0, angle: 0 },
+    head: { c: [.670, .290], r: .200, pivot: [.640, .480], turn: .7 },
+    chest: { c: [.560, .560], r: .200 },
+    sway: [
+      { c: [.130, .320], r: .130, d: [.013, .004], speed: 2.0, wave: 6 },  // 尾巴卷
+      { c: [.160, .560], r: .100, d: [.008, .003], speed: 2.0, wave: 7 },  // 尾巴下段
+      { c: [.120, .690], r: .090, d: [.008, .007], speed: 2.3, wave: 15 }, // 红飘带
+      { c: [.690, .070], r: .100, d: [.006, .000], speed: 2.6, wave: 26 }, // 头顶的毛
+      { c: [.300, .150], r: .050, d: [.010, .010], speed: 1.6, wave: 4 },  // 叶子
+      { c: [.620, .860], r: .070, d: [.006, .004], speed: 2.2, wave: 18 }, // 下摆
+    ],
+    hop: 7,
+  },
   wukong: {
-    src: '/assets/living/wukong.webp', size: [1145, 1374],
+    src: L + 'wukong.webp', size: [1145, 1374],
     eyes: [
       { c: [.5153, .2606], r: [.0275, .0225], skin: [.5020, .3040] },
       { c: [.6227, .2985], r: [.0315, .0165], skin: [.6000, .3350] },
@@ -45,12 +85,83 @@ export const RIGS: Record<string, Rig> = {
     ],
     hop: 5,
   },
+  // 斗战悟空：披甲，头动得少，战袍猎猎
+  battle_wukong: {
+    src: L + 'battle_wukong.webp', size: [1024, 1536],
+    eyes: [
+      { c: [.5410, .1615], r: [.0166, .0098], skin: [.5371, .1790] },
+      { c: [.6133, .1784], r: [.0176, .0062], skin: [.6055, .1901] },
+    ],
+    mouth: { c: [.5645, .2025], w: .0110, angle: .36, h: .40 },
+    head: { c: [.571, .153], r: .085, pivot: [.570, .215], turn: .30 },
+    chest: { c: [.560, .330], r: .120 },
+    sway: [
+      { c: [.150, .400], r: .100, d: [.010, .007], speed: 2.4, wave: 14 }, // 左战袍
+      { c: [.120, .620], r: .100, d: [.011, .007], speed: 2.2, wave: 13 }, // 左下战袍
+      { c: [.850, .720], r: .100, d: [.010, .006], speed: 2.3, wave: 14 }, // 右下战袍
+      { c: [.720, .800], r: .080, d: [.007, .005], speed: 2.5, wave: 16 }, // 下摆
+      { c: [.600, .050], r: .060, d: [.005, .000], speed: 2.8, wave: 28 }, // 头顶的毛
+    ],
+    hop: 3, pace: 1.3,
+  },
+  // 齐天大圣：傲立不动，只有披风和翎子在飘
+  great_sage: {
+    src: L + 'great_sage.webp', size: [1024, 1536],
+    eyes: [
+      { c: [.5068, .2038], r: [.0107, .0042], skin: [.5029, .2148] },
+      { c: [.5654, .2096], r: [.0107, .0039], skin: [.5615, .2201] },
+    ],
+    mouth: { c: [.5293, .2370], w: .0117, angle: .08, h: .45 },
+    head: { c: [.532, .202], r: .075, pivot: [.530, .260], turn: .22 },
+    chest: { c: [.500, .360], r: .120 },
+    sway: [
+      { c: [.380, .090], r: .070, d: [.008, .005], speed: 1.8, wave: 12 }, // 左翎
+      { c: [.780, .180], r: .110, d: [.011, .007], speed: 1.7, wave: 11 }, // 右上披风
+      { c: [.860, .420], r: .110, d: [.011, .007], speed: 1.9, wave: 12 }, // 右披风
+      { c: [.820, .680], r: .120, d: [.010, .007], speed: 1.8, wave: 12 }, // 右下披风
+      { c: [.620, .800], r: .080, d: [.006, .004], speed: 2.0, wave: 15 }, // 下摆
+      { c: [.520, .060], r: .050, d: [.004, .000], speed: 2.2, wave: 24 }, // 头上的翎子
+    ],
+    hop: 2, pace: 1.7,
+  },
+  // 天命大圣：侧身而立，沉稳。不眨眼不张嘴，只有衣袂缓缓流动
+  destiny_sage: {
+    src: L + 'destiny_sage.webp', size: [1310, 1644],
+    eyes: [],
+    head: { c: [.580, .190], r: .070, pivot: [.560, .250], turn: .16 },
+    chest: { c: [.520, .360], r: .120 },
+    sway: [
+      { c: [.220, .150], r: .120, d: [.010, .006], speed: 1.2, wave: 10 }, // 左上红绫
+      { c: [.150, .330], r: .100, d: [.010, .006], speed: 1.3, wave: 10 }, // 左红绫
+      { c: [.150, .550], r: .130, d: [.010, .006], speed: 1.1, wave: 9 },  // 左白袍
+      { c: [.200, .780], r: .120, d: [.009, .006], speed: 1.2, wave: 9 },  // 左下白袍
+      { c: [.800, .850], r: .080, d: [.007, .005], speed: 1.3, wave: 11 }, // 右下衣角
+      { c: [.450, .080], r: .070, d: [.005, .003], speed: 1.4, wave: 14 }, // 头上的翎子
+    ],
+    hop: 0, pace: 2.4,
+  },
+  // 无极大圣：几乎不动，只有衣袂和光在流
+  infinite_sage: {
+    src: L + 'infinite_sage.webp', size: [1024, 1536],
+    eyes: [],
+    head: { c: [.540, .165], r: .060, pivot: [.540, .220], turn: .10 },
+    chest: { c: [.520, .360], r: .120 },
+    sway: [
+      { c: [.420, .050], r: .080, d: [.006, .003], speed: .9, wave: 10 },  // 左翎
+      { c: [.680, .050], r: .080, d: [.006, .003], speed: .8, wave: 10 },  // 右翎
+      { c: [.200, .250], r: .100, d: [.008, .005], speed: .9, wave: 8 },   // 左边的气
+      { c: [.900, .330], r: .060, d: [.007, .005], speed: 1.0, wave: 9 },  // 右边的气
+      { c: [.250, .850], r: .080, d: [.007, .004], speed: .9, wave: 9 },   // 左下袍角
+      { c: [.850, .720], r: .120, d: [.008, .005], speed: .8, wave: 8 },   // 右下袍角
+    ],
+    hop: 0, pace: 3.5,
+  },
 }
 
-const MAX_SWAY = 6
-const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}'
-const FS = `precision mediump float;varying vec2 v;uniform sampler2D tex;
-uniform float t,blink,squash,breath,glow,nod,talk,AR,turn,headR,chestR,mouthW,mouthA;
+export const MAX_SWAY = 6
+export const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}'
+export const FS = `precision mediump float;varying vec2 v;uniform sampler2D tex;
+uniform float t,blink,squash,breath,glow,nod,talk,AR,turn,headR,chestR,mouthW,mouthA,mouthH;
 uniform vec2 tilt,gaze,headC,pivot,chestC,mouthC,eyeC[2],eyeR[2],eyeS[2];uniform vec4 swayA[${MAX_SWAY}],swayB[${MAX_SWAY}];
 float blob(vec2 p,vec2 c,float r){vec2 d=(p-c)*vec2(AR,1.);return exp(-dot(d,d)/(r*r));}
 vec2 rot(vec2 p,vec2 c,float a){vec2 d=(p-c)*vec2(AR,1.);float s=sin(a),k=cos(a);d=vec2(d.x*k-d.y*s,d.x*s+d.y*k);return c+d/vec2(AR,1.);}
@@ -69,10 +180,10 @@ void main(){vec2 p=v;
  p-=vec2(tilt.x*.030,tilt.y*.022)*turn*head;p-=vec2(tilt.x*.006,tilt.y*.004)*(1.-head);
  for(int i=0;i<${MAX_SWAY};i++){vec4 A=swayA[i],B=swayB[i];if(A.z>0.){float w=blob(p,A.xy,A.z);p-=B.xy*sin(t*B.z+A.w+(p.x+p.y)*B.w)*w;}}
  vec2 mo=(p-mouthC)*vec2(AR,1.);float ca=cos(mouthA),sa=sin(mouthA);mo=vec2(mo.x*ca+mo.y*sa,-mo.x*sa+mo.y*ca);
- p.y-=talk*.004*smoothstep(0.,.03,mo.y)*blob(p,mouthC+vec2(0.,.03),.06);
+ p.y-=talk*.004*mouthH*smoothstep(0.,.03*mouthH,mo.y)*blob(p,mouthC+vec2(0.,.03*mouthH),.06*mouthH);
  vec2 q=look(look(p,eyeC[0],eyeR[0]),eyeC[1],eyeR[1]);
  vec4 col=texture2D(tex,q);if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)col=vec4(0.);
- vec2 me=mo/vec2(mouthW,.0020+.0050*talk);me.y+=me.x*me.x*.7;float mouth=smoothstep(1.,.5,length(me))*smoothstep(.06,.3,talk);
+ vec2 me=mo/vec2(mouthW,(.0020+.0050*talk)*mouthH);me.y+=me.x*me.x*.7;float mouth=smoothstep(1.,.5,length(me))*smoothstep(.06,.3,talk);
  col.rgb=mix(col.rgb,vec3(.30,.08,.07)*col.a,mouth*.92);
  col=eye(col,p,eyeC[0],eyeR[0],eyeS[0]);col=eye(col,p,eyeC[1],eyeR[1],eyeS[1]);
  float lum=dot(col.rgb,vec3(.3,.5,.2));col.rgb+=col.rgb*pow(lum,3.)*(.14+.12*sin(t*2.2)+glow*.9);
@@ -99,8 +210,10 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
     // 骨架只设一次
     gl.uniform1f(u('AR'), rig.size[0] / rig.size[1]); gl.uniform1f(u('turn'), rig.head.turn); gl.uniform1f(u('headR'), rig.head.r); gl.uniform1f(u('chestR'), rig.chest.r)
     gl.uniform2f(u('headC'), ...rig.head.c); gl.uniform2f(u('pivot'), ...rig.head.pivot); gl.uniform2f(u('chestC'), ...rig.chest.c)
-    gl.uniform2f(u('mouthC'), ...rig.mouth.c); gl.uniform1f(u('mouthW'), rig.mouth.w); gl.uniform1f(u('mouthA'), rig.mouth.angle)
-    rig.eyes.slice(0, 2).forEach((e, i) => { gl.uniform2f(u(`eyeC[${i}]`), ...e.c); gl.uniform2f(u(`eyeR[${i}]`), ...e.r); gl.uniform2f(u(`eyeS[${i}]`), ...e.skin) })
+    // 没标嘴 / 眼睛的，把位置放到画面外，等于不画
+    const mouth = rig.mouth ?? { c: [-9, -9] as [number, number], w: 0, angle: 0 }
+    gl.uniform2f(u('mouthC'), ...mouth.c); gl.uniform1f(u('mouthW'), mouth.w || .0001); gl.uniform1f(u('mouthA'), mouth.angle); gl.uniform1f(u('mouthH'), mouth.h ?? 1)
+    for (let i = 0; i < 2; i++) { const e = rig.eyes[i] ?? { c: [-9, -9], r: [.001, .001], skin: [0, 0] }; gl.uniform2f(u(`eyeC[${i}]`), e.c[0], e.c[1]); gl.uniform2f(u(`eyeR[${i}]`), e.r[0], e.r[1]); gl.uniform2f(u(`eyeS[${i}]`), e.skin[0], e.skin[1]) }
     for (let i = 0; i < MAX_SWAY; i++) { const s = rig.sway[i]; gl.uniform4f(u(`swayA[${i}]`), s?.c[0] ?? 0, s?.c[1] ?? 0, s?.r ?? 0, i * 1.7); gl.uniform4f(u(`swayB[${i}]`), s?.d[0] ?? 0, s?.d[1] ?? 0, s?.speed ?? 0, s?.wave ?? 0) }
     const U = { t: u('t'), blink: u('blink'), squash: u('squash'), breath: u('breath'), glow: u('glow'), nod: u('nod'), talk: u('talk'), tilt: u('tilt'), gaze: u('gaze') }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -123,13 +236,14 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
     let visible = true
     const watcher = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? true }); watcher.observe(box)
 
+    const pace = rig.pace ?? 1
     const tilt = { x: 0, y: 0 }, want = { x: 0, y: 0 }, gaze = { x: 0, y: 0 }
     let blink = 0, blinkAt = 1.8, blinkPhase = -1, squash = 0, squashV = 0, glow = 0, nod = 0, nodWant = 0, shown = false
     let down: { x: number; y: number } | null = null, moved = false
     const look = (e: PointerEvent) => { const r = box.getBoundingClientRect(); want.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - rig.head.c[0]) * 2.2)); want.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - rig.head.c[1]) * 2.2)) }
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; moved = false; look(e) }
     const onMove = (e: PointerEvent) => { if (!down && e.pointerType !== 'mouse') return; look(e); if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) moved = true }
-    const onUp = (e: PointerEvent) => { if (!down) return; const tapped = !moved; down = null; if (e.pointerType !== 'mouse') { want.x = 0; want.y = 0 } if (tapped) { squashV -= rig.hop; glow = .8; try { navigator.vibrate?.(15) } catch {} live.current.onPoke?.() } }
+    const onUp = (e: PointerEvent) => { if (!down) return; const tapped = !moved; down = null; if (e.pointerType !== 'mouse') { want.x = 0; want.y = 0 } if (tapped) { squashV -= rig.hop; glow = rig.hop ? .8 : 1.1; try { navigator.vibrate?.(15) } catch {} live.current.onPoke?.() } }
     const onLeave = () => { want.x = 0; want.y = 0 }
     box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onUp); box.addEventListener('pointerleave', onLeave)
     // 自己会动：看看别处、微微点头
@@ -137,10 +251,10 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
     const idle = () => {
       if (!down && !still && visible) {
         const n = Math.random()
-        if (n < .45) { want.x = (Math.random() < .5 ? -1 : 1) * (.4 + Math.random() * .6); want.y = (Math.random() - .5) * .6; setTimeout(() => { if (!down) { want.x = 0; want.y = 0 } }, 1500) }
-        else if (n < .75) { nodWant = (Math.random() < .5 ? -1 : 1) * .9; setTimeout(() => { nodWant = 0 }, 1000) }
+        if (n < .45) { want.x = (Math.random() < .5 ? -1 : 1) * (.4 + Math.random() * .6); want.y = (Math.random() - .5) * .6; setTimeout(() => { if (!down) { want.x = 0; want.y = 0 } }, 1500 * pace) }
+        else if (n < .75 && pace < 2) { nodWant = (Math.random() < .5 ? -1 : 1) * .9; setTimeout(() => { nodWant = 0 }, 1000) }
       }
-      idleTimer = setTimeout(idle, 3000 + Math.random() * 3800)
+      idleTimer = setTimeout(idle, (3000 + Math.random() * 3800) * pace)
     }
     idleTimer = setTimeout(idle, 3200)
     const t0 = performance.now()
@@ -151,18 +265,18 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, classNa
       const dt = Math.min(.05, (now - last) / 1000); last = now
       const t = still ? 0 : (now - t0) / 1000, speaking = live.current.talking
       const k = (rate: number) => Math.min(1, dt * rate)
-      tilt.x += (want.x - tilt.x) * k(6); tilt.y += (want.y - tilt.y) * k(6)
+      tilt.x += (want.x - tilt.x) * k(6 / pace); tilt.y += (want.y - tilt.y) * k(6 / pace)
       gaze.x += (want.x - gaze.x) * k(14); gaze.y += (want.y - gaze.y) * k(14)
       nod += (nodWant - nod) * k(7); glow = Math.max(0, glow - dt * 1.6)
       squashV += (-squash * 120 - squashV * 9) * dt; squash += squashV * dt
       if (!still) {
         if (blinkPhase < 0 && t > blinkAt) blinkPhase = 0
-        if (blinkPhase >= 0) { blinkPhase += dt / .16; blink = blinkPhase < 1 ? blinkPhase : Math.max(0, 2 - blinkPhase); if (blinkPhase >= 2) { blinkPhase = -1; blink = 0; blinkAt = t + (Math.random() < .2 ? .2 : 2.2 + Math.random() * 3.8) } }
+        if (blinkPhase >= 0) { blinkPhase += dt / .16; blink = blinkPhase < 1 ? blinkPhase : Math.max(0, 2 - blinkPhase); if (blinkPhase >= 2) { blinkPhase = -1; blink = 0; blinkAt = t + (Math.random() < .2 && pace < 1.5 ? .2 : (2.2 + Math.random() * 3.8) * pace) } }
       }
       box.style.transform = `translateY(${Math.max(0, -squash) * -14}px)`
       if (!ready) return
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5) + (speaking ? Math.sin(t * 14) * .4 : 0))
+      gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5 / Math.sqrt(pace)) + (speaking ? Math.sin(t * 14) * .4 : 0))
       gl.uniform1f(U.glow, glow); gl.uniform1f(U.nod, nod + (speaking ? Math.sin(t * 11) * .18 : 0))
       gl.uniform1f(U.talk, speaking ? Math.max(0, Math.sin(t * 15) * .6 + Math.sin(t * 23) * .4) * .9 + .05 : 0)
       gl.uniform2f(U.tilt, tilt.x, tilt.y); gl.uniform2f(U.gaze, gaze.x, gaze.y)

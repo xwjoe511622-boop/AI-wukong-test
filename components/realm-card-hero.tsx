@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { starText, type WukongLevel } from '@/lib/game-data'
 import { useSound } from '@/lib/sound'
 import type { SoundName } from '@/lib/sound-engine'
-import { REALM_LINES } from '@/lib/realm-voice'
+import { LOCKED_LINE, REALM_VOICE, type Line, type RealmState } from '@/lib/realm-voice'
 import { useLang } from './lang-provider'
 import { LivingCharacter, RIGS } from './living-character'
 
@@ -25,23 +25,33 @@ const MOTE_KIND: Record<string, string> = {
 // 用固定的伪随机序列铺粒子位置，保证服务端与客户端渲染一致
 const spread = (i: number, seed: number) => ((i * 9301 + seed * 49297) % 233280) / 233280
 
-export function RealmCardHero({ level }: { level: WukongLevel }) {
+/** state：你在这个仙境里走到哪一步了，他被点到时会照着这个说话 */
+export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; state?: RealmState }) {
   const [revealed, setRevealed] = useState(false)
   const kind = MOTE_KIND[level.id] ?? 'ring'
   const { play } = useSound()
   const soundedRef = useRef(false)
   // 已开放、且做了骨架的人物是活的：会呼吸眨眼、跟着手指看，点他会说一句
   const rig = level.isOpen ? RIGS[level.id] : undefined
-  const lines = REALM_LINES[level.id]
+  const voice = REALM_VOICE[level.id]
   const { lang } = useLang()
   const [alive, setAlive] = useState(false)
   const [said, setSaid] = useState<{ text: string; n: number } | null>(null)
   const [shown, setShown] = useState(0)
-  const bag = useRef<number[]>([])
+  // 两袋话各自随机抽、抽完再洗：一袋讲眼下该做什么，一袋讲他自己
+  const bags = useRef<{ key: string; state: Line[]; lore: Line[]; taps: number }>({ key: '', state: [], lore: [], taps: 0 })
   const speak = () => {
-    if (!lines?.length) return
-    if (!bag.current.length) bag.current = lines.map((_, i) => i).sort(() => Math.random() - .5)
-    const line = lines[bag.current.pop()!]
+    let line = LOCKED_LINE
+    if (level.isOpen && voice) {
+      const b = bags.current
+      if (b.key !== state) { b.key = state; b.state = []; b.taps = 0 }
+      const draw = (bag: 'state' | 'lore', all: Line[]) => { if (!b[bag].length) b[bag] = [...all].sort(() => Math.random() - .5); return b[bag].pop() ?? all[0] }
+      // 有事要办时先说正事，再穿插着讲他自己；没事时（可以召唤）两样对半
+      const urgent = state !== 'idle' && state !== 'owned'
+      const sayState = b.taps === 0 || (urgent ? b.taps % 3 !== 2 : b.taps % 2 === 0)
+      line = sayState ? draw('state', voice[state]) : draw('lore', voice.lore)
+      b.taps++
+    }
     setSaid(old => ({ text: line[lang === 'en' ? 1 : 0], n: (old?.n ?? 0) + 1 }))
   }
   // 字一个个出来；说完停一会儿收起
@@ -118,6 +128,7 @@ export function RealmCardHero({ level }: { level: WukongLevel }) {
               className="realm-hero-art"
               style={alive ? { opacity: 0 } : undefined}
               onLoad={reveal}
+              onClick={rig ? undefined : speak}
             />
             {rig && <LivingCharacter rig={rig} talking={talking} onPoke={speak} onReady={() => setAlive(true)} />}
           </div>

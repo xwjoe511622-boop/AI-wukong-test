@@ -1320,6 +1320,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .living-character { position: absolute; left: 0; bottom: 0; width: 100%; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; filter: drop-shadow(0 22px 26px #000d) drop-shadow(0 0 28px color-mix(in srgb, var(--realm-aura) 45%, transparent)); }
 .living-character canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 点他时说的话：气泡在他头的左上方 */
-.realm-say { position: absolute; z-index: 6; left: 14px; top: 16px; max-width: min(58%, 230px); padding: 9px 12px; border-radius: 16px 16px 16px 5px; border: 1px solid #c59b5299; background: #120d06e6; box-shadow: 0 8px 22px #000a; font-family: var(--font-display), 'Noto Serif SC', serif; font-size: 13.5px; line-height: 1.55; color: #fff1cf; pointer-events: none; animation: realm-say-in .22s ease-out; }
+.realm-say { position: absolute; z-index: 6; left: 14px; top: 52px; max-width: min(58%, 230px); padding: 9px 12px; border-radius: 16px 16px 16px 5px; border: 1px solid #c59b5299; background: #120d06e6; box-shadow: 0 8px 22px #000a; font-family: var(--font-display), 'Noto Serif SC', serif; font-size: 13.5px; line-height: 1.55; color: #fff1cf; pointer-events: none; animation: realm-say-in .22s ease-out; }
 @keyframes realm-say-in { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .realm-say { animation: none; } }

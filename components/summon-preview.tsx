@@ -3,6 +3,7 @@
 import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
 import { useEffect, useRef, useState } from 'react'
 import { RealmCardHero } from './realm-card-hero'
+import type { RealmState } from '@/lib/realm-voice'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { LEVEL_BY_ID, INHERITANCE_FEE_PCT, PEACH_UNIT_TEXT, PAYMENT_WINDOW_HOURS, isFreeStage, type Stage } from '@/lib/game-data'
@@ -52,6 +53,11 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     if (wasMatching.current && settled) { try { navigator.vibrate?.(entry?.status === 'success' ? [80, 60, 160] : 120) } catch {} }
     wasMatching.current = matching === 'matching'
   }, [matching, settled, entry?.status])
+  // 你在这个仙境走到哪一步了：人物被点到时照着这个说话
+  const toPay = (product.state?.trades ?? []).some(t => t.stage === stage && t.role === 'payer' && t.status === 'awaiting_payment')
+  const inDen = (product.state?.contracts ?? []).some(c => c.stage === stage)
+  const realmState: RealmState = !ready ? 'idle' : matching ? 'matching' : toPay ? 'pay' : entry?.status === 'waiting' ? 'waiting' : inDen ? 'owned'
+    : entry?.status === 'success' ? 'owned' : entry?.status === 'refunded' ? 'missed' : !round.open ? 'closed' : !free && state.balance < lockCents ? 'short' : 'idle'
   const steps = [
     ['召唤', `${level.summonStopTime} 前`],
     ['匹配', level.summonStartTime],
@@ -64,7 +70,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     {/* 返回条固定在最上面，往下翻也一直在；和下面的立绘之间不留空隙 */}
     <PageBar title={level.realm} back="/world" />
 
-    <div className="stage-hero -mx-4 -mt-4"><RealmCardHero key={stage} level={level} /></div>
+    <div className="stage-hero -mx-4 -mt-4"><RealmCardHero key={stage} level={level} state={realmState} /></div>
 
     {/* 本轮已出结果：成功待支付 / 已入舍 / 未成功 */}
     {ready && settled && <div id="summon-action" className="scroll-mt-20"><SummonPreviewEntry entry={entry} /></div>}
