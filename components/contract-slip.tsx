@@ -6,10 +6,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { ChevronDown, Hourglass } from 'lucide-react'
-import { DAY, RULES, dateTime, dayIndex, due, endsAt, journal, liveValue, phase, progress, shownDays, streak, trainedDays, type Contract } from '@/lib/cultivation-preview'
+import { DAY, RULES, money, dateTime, dayIndex, due, endsAt, journal, liveCents, phase, profitAfter, settlement, progress, shownDays, streak, trainedDays, type Contract } from '@/lib/cultivation-preview'
 import { useCultivationPreview } from './cultivation-preview-provider'
 import { PeachValue, UsdtValue } from './peach-value'
-import { cycleText } from '@/lib/game-data'
+import { INHERITANCE_FEE_PCT, cycleText } from '@/lib/game-data'
 import { durationText } from '@/lib/summon-preview'
 import { liveTradeFor, nextMatchAfter } from '@/lib/trade'
 import { useProduct } from './product-provider'
@@ -62,11 +62,14 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
   useEffect(() => {
     if (!burst) return
     const started = Date.now()
-    const id = setInterval(() => { if (Date.now() - started > 1100) { setRoll(null); clearInterval(id) } else setRoll(String(Math.floor(Math.random() * 10000)).padStart(4, '0')) }, 60)
+    const id = setInterval(() => { if (Date.now() - started > 1100) { setRoll(null); clearInterval(id) } else setRoll(String(Math.floor(Math.random() * 100)).padStart(2, '0')) }, 60)
     return () => { clearInterval(id); setRoll(null) }
   }, [burst])
-  // 修炼值在眼前慢慢涨：整数部分大，小数四位，看得见它在动
-  const [whole, fraction] = liveValue(c, now).toFixed(4).split('.')
+  // 修炼值在眼前慢慢涨，和全站一样精确到分（两位小数）；数字来自和传承结算同一个算法
+  const [whole, fraction] = (liveCents(c, now) / 100).toFixed(2).split('.')
+  // 算清楚：每修炼一天涨多少、按现在修炼的天数期满是多少、扣掉手续费到手多少——三个数和最后的传承结算一分不差
+  const fullGrowth = profitAfter(c, rule.days), perDay = fullGrowth / p.total, perDayExact = fullGrowth % p.total === 0
+  const final = settlement(c)
   return <article className={`contract-slip ${status === '修炼中' && canTrain ? 'is-due' : 'is-done'} ${burst ? 'is-burst' : ''}`} aria-label={`${rule.name}修炼台`}>
     {burst > 0 && <Image key={burst} src={PEACH_ICON} alt="" width={34} height={34} className="slip-fly" aria-hidden />}
     {burst > 0 && rule.daily > 0 && <p key={`s${burst}`} className="slip-spent" role="status">−{(rule.daily / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}<Image src={PEACH_ICON} alt="蟠桃" width={26} height={26} /></p>}
@@ -98,6 +101,6 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
         <ol className="slip-journal">{notes.map(n => <li key={n.day} className={`${n.missed ? 'is-missed' : ''} ${burst && !n.missed && n.day === notes[0].day ? 'is-new' : ''}`}><span>第{n.day}日</span>{n.missed ? n.text : <q data-no-i18n>{say(speech(c, slot(n.day - 1))?.line ?? [n.text, n.text])}</q>}</li>)}</ol>
       </section>
     </div>
-    <details className="cultivation-details !mx-4"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs text-stone-300">修炼详情<ChevronDown className="size-4" aria-hidden /></summary><dl className="cultivation-facts pb-4"><div><dt>本轮修炼值</dt><dd><UsdtValue cents={c.principal} size="xs" muted /></dd></div><div><dt>修炼天数</dt><dd>{cycleText(rule)}</dd></div><div><dt>修炼加成</dt><dd>+{rule.gain}%</dd></div><div><dt>每日修炼消耗</dt><dd>{rule.perCycleCost ? <PeachValue cents={Math.round(rule.perCycleCost * 100)} size="xs" muted /> : '不消耗'}</dd></div><div><dt>已修炼</dt><dd>{doneDays} / {p.total} 天</dd></div><div><dt>已消耗修炼蟠桃</dt><dd>{rule.perCycleCost ? <PeachValue cents={c.completed * rule.daily} size="xs" muted /> : '不消耗'}</dd></div></dl></details>
+    <details className="cultivation-details !mx-4"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs text-stone-300">修炼详情<ChevronDown className="size-4" aria-hidden /></summary><dl className="cultivation-facts pb-4"><div><dt>本轮修炼值</dt><dd><UsdtValue cents={c.principal} size="xs" muted /></dd></div><div><dt>修炼天数</dt><dd>{cycleText(rule)}</dd></div><div><dt>修炼加成</dt><dd>+{rule.gain}%</dd></div><div><dt>每日修炼消耗</dt><dd>{rule.perCycleCost ? <PeachValue cents={Math.round(rule.perCycleCost * 100)} size="xs" muted /> : '不消耗'}</dd></div><div><dt>每修炼一天</dt><dd data-no-i18n>{`${perDayExact ? '' : lang === 'en' ? '≈ ' : '约 '}+${money(Math.round(perDay))} USDT`}</dd></div><div><dt>已修炼</dt><dd>{doneDays} / {p.total} 天</dd></div><div><dt>已修炼的加成</dt><dd data-no-i18n>{`+${money(final.profit)} USDT`}</dd></div><div><dt>期满修炼值</dt><dd><UsdtValue cents={c.principal + final.profit} size="xs" muted /></dd></div><div><dt>{`平台手续费（加成的 ${INHERITANCE_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(final.fee)} USDT`}</dd></div><div><dt>传承所得</dt><dd><UsdtValue cents={final.received} size="xs" muted /></dd></div><div><dt>已消耗修炼蟠桃</dt><dd>{rule.perCycleCost ? <PeachValue cents={c.completed * rule.daily} size="xs" muted /> : '不消耗'}</dd></div></dl></details>
   </article>
 }

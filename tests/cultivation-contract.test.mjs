@@ -64,3 +64,35 @@ test('修炼台的展示：点过的天才发光、才涨修炼值，漏掉的�
   assert.ok(Math.abs(liveValue(one, now + span) - 200 * (1 + RULES.wukong.gain / 100 / 5)) < 1e-9)
   assert.equal(journal(one, now + span).filter(n => !n.missed).length, 1)
 })
+
+test('修炼值算得清：每天涨的数加起来 = 期满的修炼增长 = 传承结算，一分不差（含除不尽和漏修的情况）', () => {
+  const { RULES, liveCents, settlement } = require('../lib/cultivation-preview.ts')
+  const { LEVELS } = require('../lib/game-data.ts')
+  for (const level of LEVELS) for (const usd of [level.cultivationMin, level.cultivationMax, level.cultivationMin + 7.77]) {
+    const days = RULES[level.id].days, principal = Math.round(usd * 100)
+    // 每天都修炼：逐天看当天结束时的修炼值
+    let c = { id: 'x', stage: level.id, principal, started: now, completed: 0, trainedDays: [] }, previous = principal, sum = 0
+    for (let d = 0; d < days; d++) {
+      c = { ...c, completed: c.completed + 1, trainedDays: [...c.trainedDays, d] }
+      const atEnd = liveCents(c, now + (d + 1) * DAY)
+      assert.ok(Number.isInteger(atEnd) && atEnd >= previous)
+      sum += atEnd - previous; previous = atEnd
+    }
+    const full = settlement(c)
+    assert.equal(sum, full.profit)
+    assert.equal(previous, principal + full.profit)
+    assert.equal(full.received, principal + full.profit - full.fee)
+    // 隔天漏修：期满的修炼值仍然等于结算
+    const kept = Array.from({ length: days }, (_, d) => d).filter(d => d % 2 === 0)
+    const partial = { id: 'y', stage: level.id, principal, started: now, completed: kept.length, trainedDays: kept }
+    assert.equal(liveCents(partial, now + days * DAY), principal + settlement(partial).profit)
+  }
+  // 齐天大圣 1200、15%、11 天：180 ÷ 11 除不尽，每天 16.36 或 16.37，合计正好 180.00
+  if (RULES.great_sage.days === 11) {
+    let c = { id: 'z', stage: 'great_sage', principal: 120000, started: now, completed: 0, trainedDays: [] }, previous = 120000
+    const daily = []
+    for (let d = 0; d < 11; d++) { c = { ...c, completed: d + 1, trainedDays: [...c.trainedDays, d] }; const v = liveCents(c, now + (d + 1) * DAY); daily.push(v - previous); previous = v }
+    assert.ok(daily.every(x => x === 1636 || x === 1637))
+    assert.equal(daily.reduce((a, b) => a + b, 0), 18000)
+  }
+})

@@ -66,18 +66,26 @@ export function journal(c: Contract, now: number) {
     return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current ? '等待修炼' : '未修炼 · 当日无修炼加成' }
   }).reverse()
 }
-/** 已经算进去的修炼次数（带小数）：点过的时段随时间逐渐累积，没点的时段不算 */
-function accrued(c: Contract, now: number) {
-  const days = RULES[c.stage].days
-  const done = now >= endsAt(c)
-  const current = dayIndex(c, now)
-  return trainedDays(c).reduce((sum, i) => sum + (done || i < current ? 1 : i === current ? Math.min(1, Math.max(0, (now - c.started) / DAY - i)) : 0), 0) / days
+/**
+ * 修炼过 count 次之后，累计的修炼增长（USDT 分，整数）。
+ * 修炼室里显示的数、每天涨多少、最后传承结算，全都从这一个算法出来、在同一处取整，
+ * 所以每天的数加起来一定等于最后的结果，不会差一分钱。
+ * （增长除不尽天数时，零头按累计四舍五入摊进各天：比如 180 ÷ 11 天，每天是 16.36 或 16.37，11 天合计正好 180.00。）
+ */
+export const profitAfter = (c: Pick<Contract, 'stage' | 'principal'>, count: number) => Math.round(c.principal * RULES[c.stage].gain / 100 * Math.min(1, Math.max(0, count) / RULES[c.stage].days))
+/**
+ * 此刻的修炼值（USDT 分，整数）：只有点过修炼的时段才增长。
+ * 已经过完的修炼日按整天算；正在过的这一天（点过修炼的话）从零慢慢涨到这一天的数，到点正好涨满。
+ */
+export function liveCents(c: Contract, now: number) {
+  const done = now >= endsAt(c), current = dayIndex(c, now), trained = trainedDays(c)
+  const full = trained.filter(i => done || i < current).length
+  const base = profitAfter(c, full)
+  const part = !done && trained.includes(current) ? Math.min(1, Math.max(0, (now - c.started) / DAY - current)) : 0
+  return c.principal + base + Math.floor((profitAfter(c, full + 1) - base) * part)
 }
-/** 此刻的修炼值（USDT，带小数）：只有点过修炼的时段才增长，仅用于展示 */
-export function liveValue(c: Contract, now: number) {
-  const growth = c.principal * RULES[c.stage].gain / 100
-  return (c.principal + growth * accrued(c, now)) / 100
-}
+/** 此刻的修炼值（USDT，两位小数），仅用于展示 */
+export const liveValue = (c: Contract, now: number) => liveCents(c, now) / 100
 /** 现在能点的修炼次数：周期内、这一时段还没点过就是 1，否则 0。漏掉的不能补 */
 export function due(c: Contract, now: number) {
   return c.finishedAt || now >= endsAt(c) || now < c.started || trainedNow(c, now) ? 0 : 1
@@ -92,7 +100,7 @@ export function phase(c: Contract, now: number): Phase {
 }
 export function settlement(c: Contract) {
   // 修炼增长只算点过修炼的次数：一次没点就按原修炼值传承
-  const profit = Math.round(c.principal * RULES[c.stage].gain / 100 * Math.min(1, c.completed / RULES[c.stage].days))
+  const profit = profitAfter(c, c.completed)
   const fee = Math.round(profit * INHERITANCE_FEE_PCT / 100)
   return { profit, fee, received: c.principal + profit - fee }
 }
