@@ -115,7 +115,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     </details>
 
     {/* 每个仙境页面最下面：这个仙境的召唤记录 */}
-    <Link href={`/me/summons?stage=${stage}`} className="summon-records-link !mt-0"><ScrollText className="size-4" aria-hidden /><span className="flex-1">召唤记录</span><span className="text-[12px] text-[var(--gold-200)]/80">本仙境每次召唤的结果、时间和消耗</span><ChevronRight className="size-4" aria-hidden /></Link>
+    <Link href={`/me/summons?stage=${stage}`} className="summon-records-link !mt-0"><ScrollText className="size-4" aria-hidden /><span className="flex-1">召唤记录</span><ChevronRight className="size-4" aria-hidden /></Link>
 
     {confirmation && <SummonPreviewConfirm tomorrow={round.tomorrow} level={level} cost={cost} balance={state.balance} usdt={usdt} expired={!round.open || confirmation !== round.key} onClose={() => setConfirmation(null)} onConfirm={() => {
       const timestamp = currentTime()
