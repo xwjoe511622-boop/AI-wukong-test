@@ -68,17 +68,14 @@ export function RealmCardHero({ level, state = 'idle' }: { level: WukongLevel; s
   const talking = !!said && shown < said.text.length
 
   // 人物显形的同一刻播放该仙境入场音，只触发一次
-  // 专属出场（目前只有齐天大圣）：每次打开页面头一回进这个仙境播完整版，之后用通用的快版，免得看多了嫌拖
+  // 专属出场（目前只有齐天大圣）：每次进这个仙境都播完整版
   const [entrance, setEntrance] = useState<'grand' | 'quick'>('quick')
   const [landKey, setLandKey] = useState(0)
   const landTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(landTimer.current), [])
   const reveal = () => {
     if (revealed) return
-    let grand = false
-    if (GRAND_LAND_MS[level.id] && level.isOpen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      try { grand = !sessionStorage.getItem(`wukong-entered:${level.id}`); sessionStorage.setItem(`wukong-entered:${level.id}`, '1') } catch { grand = true }
-    }
+    const grand = !!GRAND_LAND_MS[level.id] && level.isOpen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (grand) { setEntrance('grand'); landTimer.current = setTimeout(() => setLandKey(k => k + 1), GRAND_LAND_MS[level.id]) }
     setRevealed(true)
     if (!soundedRef.current) {

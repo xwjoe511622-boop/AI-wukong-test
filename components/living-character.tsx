@@ -20,7 +20,10 @@ export type Rig = {
   head: { c: [number, number]; r: number; pivot: [number, number]; turn: number }
   chest: { c: [number, number]; r: number }
   /** 会飘的部位：中心、范围、飘的方向和幅度、快慢、波纹疏密 */
-  sway: { c: [number, number]; r: number; d: [number, number]; speed: number; wave: number }[]
+  sway: { c: [number, number]; r: number; d: [number, number]; speed: number; wave: number; free?: boolean }[]
+  /** 布料图：标出哪些像素是会飘的布。有了它，飘动只带着布走，腿、铠甲、金箍棒纹丝不动。
+   *  不是布但也要飘的部位（尾巴、头发、翎子）在 sway 里标 free */
+  mask?: string
   /** 点他时弹起的力度；0 = 不弹，只亮一下（越往后的阶段越稳） */
   hop: number
   /** 自己动的节奏：1 平常；越大越慢、越少动 */
@@ -76,6 +79,7 @@ export const RIGS: Record<string, Rig> = {
   },
   wukong: {
     src: L + 'wukong.webp', size: [1145, 1374],
+    mask: L + 'wukong.mask.webp',
     eyes: [
       { c: [.5153, .2606], r: [.0275, .0225], skin: [.5020, .3040] },
       { c: [.6227, .2985], r: [.0315, .0165], skin: [.6000, .3350] },
@@ -86,8 +90,8 @@ export const RIGS: Record<string, Rig> = {
     sway: [
       { c: [.215, .165], r: .120, d: [.010, .008], speed: 1.9, wave: 14 }, // 左上飘带
       { c: [.850, .365], r: .100, d: [.008, .009], speed: 2.3, wave: 16 }, // 右边飘带
-      { c: [.900, .640], r: .130, d: [.010, .004], speed: 1.5, wave: 7 },  // 尾巴
-      { c: [.610, .060], r: .085, d: [.006, .000], speed: 2.6, wave: 26 }, // 头顶的毛
+      { c: [.900, .640], r: .130, d: [.010, .004], speed: 1.5, wave: 7, free: true },  // 尾巴
+      { c: [.610, .060], r: .085, d: [.006, .000], speed: 2.6, wave: 26, free: true }, // 头顶的毛
       { c: [.160, .600], r: .110, d: [.008, .007], speed: 2.0, wave: 15 }, // 左下衣带
       { c: [.560, .830], r: .080, d: [.006, .004], speed: 2.2, wave: 18 }, // 下摆
     ],
@@ -96,6 +100,7 @@ export const RIGS: Record<string, Rig> = {
   // 斗战悟空：披甲，头动得少，战袍猎猎
   battle_wukong: {
     src: L + 'battle_wukong.webp', size: [1024, 1536],
+    mask: L + 'battle_wukong.mask.webp',
     eyes: [
       { c: [.5410, .1615], r: [.0166, .0098], skin: [.5371, .1790] },
       { c: [.6133, .1784], r: [.0176, .0062], skin: [.6055, .1901] },
@@ -108,13 +113,14 @@ export const RIGS: Record<string, Rig> = {
       { c: [.120, .620], r: .100, d: [.011, .007], speed: 2.2, wave: 13 }, // 左下战袍
       { c: [.850, .720], r: .100, d: [.010, .006], speed: 2.3, wave: 14 }, // 右下战袍
       { c: [.720, .800], r: .080, d: [.007, .005], speed: 2.5, wave: 16 }, // 下摆
-      { c: [.600, .050], r: .060, d: [.005, .000], speed: 2.8, wave: 28 }, // 头顶的毛
+      { c: [.600, .050], r: .060, d: [.005, .000], speed: 2.8, wave: 28, free: true }, // 头顶的毛
     ],
     hop: 3, pace: 1.3,
   },
   // 齐天大圣：张扬，自己带着风。火眼金睛会亮，披风翻卷，伸出的手在招你；点他一震
   great_sage: {
     src: L + 'great_sage.webp', size: [1024, 1536],
+    mask: L + 'great_sage.mask.webp',
     eyes: [
       { c: [.5068, .2038], r: [.0107, .0042], skin: [.5029, .2148] },
       { c: [.5654, .2096], r: [.0107, .0039], skin: [.5615, .2201] },
@@ -131,8 +137,8 @@ export const RIGS: Record<string, Rig> = {
       { c: [.850, .780], r: .100, d: [.016, .010], speed: 2.6, wave: 13 }, // 披风下摆
       { c: [.500, .780], r: .070, d: [.008, .005], speed: 2.8, wave: 16 }, // 战裙下摆
       { c: [.250, .360], r: .050, d: [.007, .005], speed: 2.6, wave: 14 }, // 左臂后的披风（离金箍棒近，收着）
-      { c: [.470, .060], r: .050, d: [.009, .003], speed: 3.0, wave: 20 }, // 左翎子
-      { c: [.610, .060], r: .050, d: [.009, .003], speed: 3.2, wave: 20 }, // 右翎子
+      { c: [.470, .060], r: .050, d: [.009, .003], speed: 3.0, wave: 20, free: true }, // 左翎子
+      { c: [.610, .060], r: .050, d: [.009, .003], speed: 3.2, wave: 20, free: true }, // 右翎子
     ],
     hand: { c: [.780, .345], r: .080, amp: .055, speed: 2.1 },
     glows: [{ c: [.5068, .2038], r: .008, k: .75 }, { c: [.5654, .2096], r: .008, k: .75 }, { c: [.535, .187], r: .010, k: .6 }],
@@ -141,6 +147,7 @@ export const RIGS: Record<string, Rig> = {
   // 天命大圣：沉稳，站在风里。人不动，衣袂、红绫、棒上的金光都在动；点他一阵气荡开
   destiny_sage: {
     src: L + 'destiny_sage.webp', size: [1310, 1644],
+    mask: L + 'destiny_sage.mask.webp',
     eyes: [],
     head: { c: [.585, .185], r: .065, pivot: [.570, .245], turn: .36 },
     chest: { c: [.520, .360], r: .120 },
@@ -154,7 +161,7 @@ export const RIGS: Record<string, Rig> = {
       { c: [.200, .830], r: .080, d: [.013, .008], speed: 1.5, wave: 9 },  // 袍角
       { c: [.560, .860], r: .060, d: [.008, .005], speed: 1.6, wave: 11 }, // 中间的衣角
       { c: [.870, .720], r: .050, d: [.010, .007], speed: 1.5, wave: 10 }, // 右边红绫（离金箍棒近，收着）
-      { c: [.500, .085], r: .070, d: [.008, .004], speed: 1.7, wave: 14 }, // 头上的翎子
+      { c: [.500, .085], r: .070, d: [.008, .004], speed: 1.7, wave: 14, free: true }, // 头上的翎子
     ],
     hand: { c: [.360, .390], r: .075, amp: .040, speed: 1.1 },
     glows: [{ c: [.598, .182], r: .007, k: .7 }, { c: [.635, .385], r: .020, k: .6 }],
@@ -181,7 +188,7 @@ export const RIGS: Record<string, Rig> = {
 
 export const MAX_SWAY = 10
 export const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}'
-export const FS = `precision mediump float;varying vec2 v;uniform sampler2D tex;
+export const FS = `precision mediump float;varying vec2 v;uniform sampler2D tex,mask;uniform float swayM[${MAX_SWAY}];
 uniform float t,blink,squash,breath,glow,nod,talk,AR,turn,headR,chestR,mouthW,mouthA,mouthH;
 uniform float gust,attn,handS,eyeK;uniform vec4 handA,glowP[3],flowA,flowB;
 uniform vec2 tilt,gaze,headC,pivot,chestC,mouthC,eyeC[2],eyeR[2],eyeS[2];uniform vec4 swayA[${MAX_SWAY}],swayB[${MAX_SWAY}];
@@ -200,7 +207,8 @@ void main(){vec2 p=v;
  float head=blob(p,headC,headR);
  p=rot(p,pivot,-(tilt.x*.16+nod*.10)*turn*head);
  p-=vec2(tilt.x*.030,tilt.y*.022)*turn*head;p-=vec2(tilt.x*.006,tilt.y*.004)*(1.-head);
- for(int i=0;i<${MAX_SWAY};i++){vec4 A=swayA[i],B=swayB[i];if(A.z>0.){float w=blob(p,A.xy,A.z);p-=B.xy*(1.+gust*1.5)*sin(t*B.z+A.w+(p.x+p.y)*B.w+gust*2.)*w;}}
+ float cloth=texture2D(mask,p).r;
+ for(int i=0;i<${MAX_SWAY};i++){vec4 A=swayA[i],B=swayB[i];if(A.z>0.){float w=blob(p,A.xy,A.z)*mix(1.,cloth,swayM[i]);p-=B.xy*(1.+gust*1.5)*sin(t*B.z+A.w+(p.x+p.y)*B.w+gust*2.)*w;}}
  if(handA.z>0.){float hw=blob(p,handA.xy,handA.z);p=handA.xy+(p-handA.xy)/(1.+handA.w*(sin(t*handS)+gust)*hw);p.y+=handA.w*.25*sin(t*handS*.7+1.)*hw;}
  vec2 mo=(p-mouthC)*vec2(AR,1.);float ca=cos(mouthA),sa=sin(mouthA);mo=vec2(mo.x*ca+mo.y*sa,-mo.x*sa+mo.y*ca);
  p.y-=talk*.004*mouthH*smoothstep(0.,.03*mouthH,mo.y)*blob(p,mouthC+vec2(0.,.03*mouthH),.06*mouthH);
@@ -243,18 +251,30 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey
     const mouth = rig.mouth ?? { c: [-9, -9] as [number, number], w: 0, angle: 0 }
     gl.uniform2f(u('mouthC'), ...mouth.c); gl.uniform1f(u('mouthW'), mouth.w || .0001); gl.uniform1f(u('mouthA'), mouth.angle); gl.uniform1f(u('mouthH'), mouth.h ?? 1)
     for (let i = 0; i < 2; i++) { const e = rig.eyes[i] ?? { c: [-9, -9], r: [.001, .001], skin: [0, 0] }; gl.uniform2f(u(`eyeC[${i}]`), e.c[0], e.c[1]); gl.uniform2f(u(`eyeR[${i}]`), e.r[0], e.r[1]); gl.uniform2f(u(`eyeS[${i}]`), e.skin[0], e.skin[1]) }
-    for (let i = 0; i < MAX_SWAY; i++) { const s = rig.sway[i]; gl.uniform4f(u(`swayA[${i}]`), s?.c[0] ?? 0, s?.c[1] ?? 0, s?.r ?? 0, i * 1.7); gl.uniform4f(u(`swayB[${i}]`), s?.d[0] ?? 0, s?.d[1] ?? 0, s?.speed ?? 0, s?.wave ?? 0) }
+    for (let i = 0; i < MAX_SWAY; i++) { const s = rig.sway[i]; gl.uniform4f(u(`swayA[${i}]`), s?.c[0] ?? 0, s?.c[1] ?? 0, s?.r ?? 0, i * 1.7); gl.uniform4f(u(`swayB[${i}]`), s?.d[0] ?? 0, s?.d[1] ?? 0, s?.speed ?? 0, s?.wave ?? 0); gl.uniform1f(u(`swayM[${i}]`), rig.mask && s && !s.free ? 1 : 0) }
     const hand = rig.hand, flow = rig.flow
     gl.uniform4f(u('handA'), hand?.c[0] ?? 0, hand?.c[1] ?? 0, hand?.r ?? 0, hand?.amp ?? 0); gl.uniform1f(u('handS'), hand?.speed ?? 0)
     for (let i = 0; i < 3; i++) { const g = rig.glows?.[i]; gl.uniform4f(u(`glowP[${i}]`), g?.c[0] ?? 0, g?.c[1] ?? 0, g?.r ?? 0, g?.k ?? 0) }
     gl.uniform4f(u('flowA'), flow?.a[0] ?? 0, flow?.a[1] ?? 0, flow?.b[0] ?? 0, flow?.b[1] ?? 1); gl.uniform4f(u('flowB'), flow?.w ?? 0, flow?.speed ?? 0, flow?.freq ?? 0, flow?.k ?? 0)
     const U = { eyeK: u('eyeK'), gust: u('gust'), attn: u('attn'), t: u('t'), blink: u('blink'), squash: u('squash'), breath: u('breath'), glow: u('glow'), nod: u('nod'), talk: u('talk'), tilt: u('tilt'), gaze: u('gaze') }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    let ready = false, disposed = false
+    // 布料图放在第二张贴图上；没加载完之前先用一张全白的（= 全都能飘），加载完换上
+    gl.uniform1i(u('tex'), 0); gl.uniform1i(u('mask'), 1)
+    const texParams = () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE) }
+    const maskTex = gl.createTexture()
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rig.mask ? [0, 0, 0, 255] : [255, 255, 255, 255])); texParams()
+    gl.activeTexture(gl.TEXTURE0)
+    let ready = false, disposed = false, maskReady = !rig.mask
+    if (rig.mask) {
+      const m = new Image()
+      m.onload = () => { if (disposed) return; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); texParams(); gl.activeTexture(gl.TEXTURE0); maskReady = true }
+      m.src = rig.mask
+    }
     const image = new Image()
     image.onload = () => {
       if (disposed) return
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -311,7 +331,7 @@ export function LivingCharacter({ rig, talking = false, onPoke, onReady, landKey
         if (blinkPhase >= 0) { blinkPhase += dt / .16; blink = blinkPhase < 1 ? blinkPhase : Math.max(0, 2 - blinkPhase); if (blinkPhase >= 2) { blinkPhase = -1; blink = 0; blinkAt = t + (Math.random() < .2 && pace < 1.5 ? .2 : (2.2 + Math.random() * 3.8) * pace) } }
       }
       box.style.transform = `translateY(${Math.max(0, -squash) * -14}px)`
-      if (!ready) return
+      if (!ready || !maskReady) return
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform1f(U.eyeK, eyeGain * (1 + flare * 2.2)); gl.uniform1f(U.gust, still ? 0 : gust * gust); gl.uniform1f(U.attn, attn); gl.uniform1f(U.t, t); gl.uniform1f(U.blink, blink); gl.uniform1f(U.squash, squash); gl.uniform1f(U.breath, still ? 0 : Math.sin(t * 1.5 / Math.sqrt(pace)) + (speaking ? Math.sin(t * 14) * .4 : 0))
       gl.uniform1f(U.glow, glow); gl.uniform1f(U.nod, nod + (speaking ? Math.sin(t * 11) * .18 : 0))
