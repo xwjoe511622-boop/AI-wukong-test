@@ -2,9 +2,10 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LockKeyhole, VolumeX } from 'lucide-react'
 import { useSound } from '@/lib/sound'
+import { onCharge } from '@/lib/charge'
 import { RULES } from '@/lib/cultivation-preview'
 import type { Stage } from '@/lib/game-data'
 
@@ -26,6 +27,24 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
     if (active && !wasActive.current) setFlash(n => n + 1)
     wasActive.current = active
   }, [active])
+  // 按住运功时：画面跟着蓄力——越按越亮、光圈越收越紧、微微震动；松手泄掉，按满炸开
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [burst, setBurst] = useState(0)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || locked) return
+    let level = 0, raf = 0
+    const set = (v: number) => { level = v; el.style.setProperty('--charge', v.toFixed(3)); el.classList.toggle('is-charging', v > 0) }
+    const drain = () => { set(Math.max(0, level - .09)); if (level > 0) raf = requestAnimationFrame(drain) }
+    const off = onCharge(signal => {
+      cancelAnimationFrame(raf)
+      if (signal === 'done') { set(0); setBurst(n => n + 1) }
+      else if (signal === 'cancel') drain()
+      // 缓入：一开始几乎看不出，越到后面聚得越猛
+      else set(signal * signal * .55 + signal * .45)
+    })
+    return () => { off(); cancelAnimationFrame(raf); set(0) }
+  }, [locked])
   const rule = RULES[stage]
   const poster = rule.cultivationPoster
   useEffect(() => {
@@ -68,7 +87,7 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
       video.pause()
     }
   }, [stage, locked, active, siteMuted])
-  return <div className={`cultivation-stage ${locked ? '' : active ? 'is-active' : 'is-idle'}`}>
+  return <div ref={stageRef} className={`cultivation-stage ${locked ? '' : active ? 'is-active' : 'is-idle'}`}>
     <Image src={poster} alt={`${rule.name}的${rule.realm}修炼之境`} fill priority sizes="(max-width:480px) 100vw, 448px" className={`object-cover ${locked ? 'brightness-[.3] grayscale' : ''}`} />
     {!locked && <video ref={videoRef} src={rule.cultivationVideo} poster={poster} autoPlay={active} muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" preload="auto" aria-hidden tabIndex={-1} onPlaying={() => { setFailed(false); setLoaded(true) }} onLoadedData={() => { if (!active) setLoaded(true) }} onError={() => setFailed(true)} className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${loaded && !failed ? 'opacity-100' : 'opacity-0'}`} />}
     {locked ? <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
@@ -79,6 +98,8 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
     </div> : <>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
       {active && <div className="stage-aura" aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ left: `${6 + (i * 37) % 88}%`, animationDelay: `${(i * 0.53) % 4.2}s`, animationDuration: `${3.6 + (i % 4) * 0.7}s` }} />)}</div>}
+      <div className="stage-charge" aria-hidden><span className="stage-charge-glow" /><span className="stage-charge-ring" /><span className="stage-charge-ring is-inner" />{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--a': `${i * 30 + (i % 3) * 7}deg`, '--d': `${0.82 + (i % 4) * 0.09}` } as CSSProperties} />)}</div>
+      {burst > 0 && <div key={`b${burst}`} className="stage-burst" aria-hidden />}
       {flash > 0 && <div key={flash} className="stage-flash" aria-hidden />}
       {active && blocked && !siteMuted && <span className="stage-sound"><VolumeX className="size-3.5" aria-hidden />点一下开启声音</span>}
       {!active && <p className="stage-idle">{idleText ?? '今日尚未修炼 · 静候运功'}</p>}

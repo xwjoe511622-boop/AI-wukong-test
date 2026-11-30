@@ -302,4 +302,39 @@ export class SoundEngine {
     if (!recipe) return
     recipe({ ctx, out: this.master, wet: this.wet, t: ctx.currentTime + 0.02 })
   }
+
+  /**
+   * 蓄力声：按住运功时一路上扬的长音，seconds 秒升到顶。返回一个收声的函数：
+   * done = 运功完成，干脆收住（紧接着是突破的那一声）；cancel = 中途松手，音高掉下去、泄掉。
+   */
+  charge(seconds: number): (how: 'done' | 'cancel') => void {
+    if (this._muted) return () => {}
+    const ctx = this.ensure()
+    if (!ctx || !this.master || !this.wet) return () => {}
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    const t = ctx.currentTime + 0.01, end = t + seconds
+    const bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, t); bus.gain.exponentialRampToValueAtTime(0.2, end)
+    bus.connect(this.master); const send = ctx.createGain(); send.gain.value = 0.5; bus.connect(send).connect(this.wet)
+    const voices = ([[98, 392, 'sine', 1], [147, 588, 'triangle', 0.45], [196, 1176, 'sine', 0.18]] as const).map(([from, to, type, level]) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain()
+      osc.type = type; osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, end); g.gain.value = level
+      // 越往上颤得越急，像气在往一处聚
+      const lfo = ctx.createOscillator(), depth = ctx.createGain()
+      lfo.frequency.setValueAtTime(4, t); lfo.frequency.linearRampToValueAtTime(13, end); depth.gain.value = from * 0.02
+      lfo.connect(depth).connect(osc.frequency); lfo.start(t)
+      osc.connect(g).connect(bus); osc.start(t)
+      return { osc, lfo }
+    })
+    let stopped = false
+    return (how) => {
+      if (stopped) return
+      stopped = true
+      const now = ctx.currentTime, tail = how === 'cancel' ? 0.32 : 0.07
+      bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), now); bus.gain.exponentialRampToValueAtTime(0.0001, now + tail)
+      for (const { osc, lfo } of voices) {
+        if (how === 'cancel') { osc.frequency.cancelScheduledValues(now); osc.frequency.setValueAtTime(osc.frequency.value, now); osc.frequency.exponentialRampToValueAtTime(Math.max(40, osc.frequency.value * 0.4), now + tail) }
+        osc.stop(now + tail + 0.05); lfo.stop(now + tail + 0.05)
+      }
+    }
+  }
 }

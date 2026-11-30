@@ -182,3 +182,37 @@ html[lang=en] .slip-say-pick button { font-size: 14px; letter-spacing: 0; }
 .slip-say-reply span { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 4px; border: 1px solid #ffcf5c80; font-family: var(--font-display); color: #ffd98a; }
 .slip-journal q { quotes: none; }
 @media (prefers-reduced-motion: reduce) { .slip-say.is-new { animation: none; } }
+
+/* ── 按住运功：画面跟着你的手蓄力 ──
+   --charge 从 0 到 1（由按钮广播过来）：画面越来越亮、微微推近，光往中间聚，一圈金光越收越紧，越到后面震得越厉害。
+   松手泄掉；按满，一圈光炸开。 */
+.cultivation-stage { --charge: 0; }
+.cultivation-stage.is-charging :is(img, video) { transition: none; transform: scale(calc(1 + var(--charge) * .07)); }
+.cultivation-stage.is-idle.is-charging :is(img, video) { filter: brightness(calc(.5 + var(--charge) * .85)) saturate(calc(.55 + var(--charge) * .75)); }
+.cultivation-stage.is-active.is-charging :is(img, video) { filter: brightness(calc(1 + var(--charge) * .4)) saturate(calc(1 + var(--charge) * .3)); }
+.cultivation-stage.is-charging { animation: charge-shake .09s linear infinite; }
+.cultivation-stage.is-charging .stage-idle { opacity: calc(1 - var(--charge) * 3); animation: none; }
+@keyframes charge-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(calc(var(--charge) * var(--charge) * 2.4px), calc(var(--charge) * var(--charge) * -1.6px)); }
+  50% { transform: translate(calc(var(--charge) * var(--charge) * -2px), calc(var(--charge) * var(--charge) * 1.8px)); }
+  75% { transform: translate(calc(var(--charge) * var(--charge) * 1.4px), calc(var(--charge) * var(--charge) * 2px)); }
+}
+.stage-charge { position: absolute; inset: 0; pointer-events: none; opacity: min(1, calc(var(--charge) * 3)); }
+.stage-charge-glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 54%, #fff3c4 0%, #ffcf5c99 calc(6% + var(--charge) * 10%), #ffcf5c00 calc(20% + var(--charge) * 26%)); opacity: calc(var(--charge) * .9); mix-blend-mode: screen; }
+/* 四周暗下来，把眼睛赶到中间 */
+.stage-charge::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 54%, #0000 30%, #000 100%); opacity: calc(var(--charge) * .7); }
+.stage-charge-ring { position: absolute; left: 50%; top: 54%; width: 46%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #ffe7a6; box-shadow: 0 0 18px 2px #ffcf5ccc, inset 0 0 22px #ffcf5c66; transform: translate(-50%, -50%) scale(calc(2.3 - var(--charge) * 1.75)) rotate(calc(var(--charge) * 200deg)); opacity: calc(.25 + var(--charge) * .75); }
+.stage-charge-ring.is-inner { border: 0; box-shadow: none; background: conic-gradient(#ffe7a600, #fff3c4 12%, #ffe7a600 26%, #ffe7a600 50%, #fff3c4 62%, #ffe7a600 76%); -webkit-mask: radial-gradient(circle, #0000 61%, #000 63%, #000 69%, #0000 71%); mask: radial-gradient(circle, #0000 61%, #000 63%, #000 69%, #0000 71%); transform: translate(-50%, -50%) scale(calc(1.9 - var(--charge) * 1.25)) rotate(calc(var(--charge) * -540deg)); }
+/* 一粒粒光从四周往他身上收 */
+.stage-charge i { position: absolute; left: 50%; top: 54%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 10px 3px #ffcf5ccc; transform: rotate(var(--a)) translateX(calc((1.04 - var(--charge)) * var(--d) * 46cqw)) scaleX(calc(1 + var(--charge) * 5)); opacity: calc(var(--charge) * 1.6); }
+.cultivation-stage { container-type: inline-size; }
+/* 按满的那一下：一圈光炸开，画面一震 */
+.stage-burst { position: absolute; inset: 0; pointer-events: none; animation: stage-quake .5s cubic-bezier(.36,.07,.19,.97); }
+.stage-burst::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 54%, #fff 0%, #fff3c4 18%, #ffcf5c00 60%); animation: burst-flash .7s ease-out forwards; mix-blend-mode: screen; }
+.stage-burst::after { content: ''; position: absolute; left: 50%; top: 54%; width: 30%; aspect-ratio: 1; margin: -15% 0 0 -15%; border-radius: 50%; border: 3px solid #fff3c4; box-shadow: 0 0 24px 4px #ffcf5c; animation: burst-ring .8s cubic-bezier(.1,.8,.2,1) forwards; }
+@keyframes burst-flash { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(2.2); } }
+@keyframes burst-ring { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(5); border-width: 1px; } }
+.cultivation-stage:has(.stage-burst) { animation: stage-quake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes stage-quake { 0%, 100% { transform: translate(0, 0); } 12% { transform: translate(0, 7px); } 28% { transform: translate(-4px, -4px); } 46% { transform: translate(4px, 3px); } 66% { transform: translate(-2px, -2px); } 84% { transform: translate(1px, 1px); } }
+@media (prefers-reduced-motion: reduce) { .cultivation-stage.is-charging, .cultivation-stage:has(.stage-burst), .stage-burst, .stage-burst::before, .stage-burst::after { animation: none !important; } .stage-charge i, .stage-burst { display: none; } .cultivation-stage.is-charging :is(img, video) { transform: none; } }

@@ -24,6 +24,9 @@ function countdown(ms: number) {
 }
 
 /** 同类型角色以召唤日期、修炼值和进度区分，不显示编号。 */
+/** 阶段越高，运功越久（毫秒）：石灵一按就成，无极大圣要沉住气 */
+const HOLD_BY_STAGE: Record<string, number> = { stone_spirit: 1000, spirit_monkey: 1200, wukong: 1400, battle_wukong: 1700, great_sage: 2000, destiny_sage: 2300, infinite_sage: 2600 }
+
 export function ContractSlip({ contract: c }: { contract: Contract }) {
   const { now, act, state } = useCultivationPreview()
   const trades = useProduct().state?.trades ?? []
@@ -84,7 +87,7 @@ export function ContractSlip({ contract: c }: { contract: Contract }) {
 
     <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
       {status === '修炼中' && (canTrain ? <>
-        <HoldButton onDone={train} disabled={short} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
+        <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
         <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? <>{PREHEAT ? '体验蟠桃不足，' : '蟠桃不足，'}<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></> : rule.days > 1 ? '按住不放，运功完成才算；过了今天不能补。' : '按住不放，运功完成才算；修炼周期结束后不能补。'}</p>
       </> : <p className="rounded-lg border border-[var(--gold-600)]/30 bg-black/30 py-2.5 text-center text-xs text-[var(--gold-100)]"><span className="inline-flex flex-wrap items-center justify-center gap-1">{rule.days > 1 ? '今日已修炼' : '已修炼'} ✓{rule.daily > 0 && <> · 本次消耗 <PeachValue cents={rule.daily} size="sm" /></>}</span>{rule.days > 1 && run > 1 ? ` · 已连续修炼 ${shownDays(c.stage, run)} 天` : ''}{rule.days > 1 && current < rule.days - 1 ? ' · 明天记得再来' : ''}</p>)}
       {said && <div key={`say${burst}`} className={`slip-say ${burst ? 'is-new' : ''}`} data-no-i18n>

@@ -5,6 +5,8 @@ import { SoundEngine, type SoundName } from './sound-engine'
 
 type SoundContextValue = {
   play: (name: SoundName) => void
+  /** 蓄力声：一路上扬 seconds 秒；返回收声的函数 */
+  charge: (seconds: number) => (how: 'done' | 'cancel') => void
   muted: boolean
   volume: number
   toggleMuted: () => void
@@ -52,6 +54,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<SoundContextValue>(() => ({
     play: (name) => engine.play(name),
+    charge: (seconds) => engine.charge(seconds),
     muted,
     volume,
     toggleMuted: () => {
@@ -79,7 +82,7 @@ export function useSound() {
   const ctx = useContext(SoundContext)
   if (!ctx) {
     // 容错：在 Provider 之外调用时返回空实现，避免崩溃
-    return { play: () => {}, muted: true, volume: 0, toggleMuted: () => {}, setVolume: () => {} } as SoundContextValue
+    return { play: () => {}, charge: () => () => {}, muted: true, volume: 0, toggleMuted: () => {}, setVolume: () => {} } as SoundContextValue
   }
   return ctx
 }
