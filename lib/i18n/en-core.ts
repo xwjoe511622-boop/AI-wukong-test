@@ -47,7 +47,7 @@ export const CORE: Record<string, string> = {
   '本轮召唤已截止，可继续参与后续召唤。': 'This round is closed. You can join a later one.', '已参与本轮召唤，无需重复提交。': "You've already joined this round.", '蟠桃不足，无法参与本次召唤。': 'Not enough Peaches to summon.',
   '已暂扣召唤蟠桃': 'summon fee is on hold', '本阶段不消耗蟠桃': 'this stage costs no Peaches', '失败全额退还。': 'fully refunded if it fails.',
   '没有召唤中的记录，或本轮已完成召唤。': 'No active summon for this round.', '尚未召唤，不能展示结果。': 'No result yet.',
-  '本轮召唤未成功，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your Peaches were refunded — try the next one.',
+  '本轮召唤未成功，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your Peaches were refunded — try the next one.', '本轮召唤失败，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your Peaches were refunded — try the next one.',
   // 交易
   '承接人 · 支付方': 'Successor · Pays', '传承人 · 收款方': 'Keeper · Receives', '承接人': 'Successor', '传承人': 'Keeper',
   '交易完成': 'Done', '逾期未支付': 'Overdue', '待我支付': 'Pay now', '等待传承人确认': 'Awaiting keeper', '等待承接人支付': 'Awaiting payment', '待确认收款': 'Confirm receipt',
@@ -70,7 +70,7 @@ export const CORE_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)]
   ['部族(Ⅰ|Ⅱ|Ⅲ)阶', 'Clan Tier $1'], ['部族 (Ⅰ|Ⅱ|Ⅲ) 阶', 'Clan Tier $1'], ['(Ⅰ|Ⅱ|Ⅲ)阶部族', 'Clan Tier $1'],
   // 首页待办
   ['可召唤 · (.+)', 'Summon $1'], ['(.+?) 自动匹配', 'Matches at $1'], ['另有 (\\d+) 个仙境可召唤', '$1 more open'], ['共 (\\d+) 个在等', '$1 waiting'], ['还可召唤 (\\d+) 个', '$1 more open'], ['还可召唤 (\\d+) 个仙境', '$1 more realms open'],
-  ['成功 (.+)', 'Matched: $1'], ['未成功 (\\d+) 个，蟠桃已退还', '$1 missed, refunded'],
+  ['成功 (.+)', 'Matched: $1'], ['(?:未成功|失败) (\\d+) 个，蟠桃已退还', '$1 missed, refunded'],
   [`${NAME} · 待我支付`, '$1 · Pay'], ['(.+?)（共 (\\d+) 笔）', '$1 ($2 total)'], ['(.+?)（(\\d+) 笔）', '$1 ($2)'],
   ['逾期 (\\d+) 小时未支付，暂扣的蟠桃全部转给传承人', 'Pay within $1h or lose your fee'],
   ['已支付 · 等待传承人确认', 'Paid · Awaiting keeper'], ['确认到账后，(.+?)进入猴舍', 'Once confirmed, $1 moves into the Den'],

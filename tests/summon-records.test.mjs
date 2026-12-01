@@ -28,7 +28,7 @@ test('召唤记录：一次召唤一行，结果和召唤蟠桃的去向都说�
   const by = Object.fromEntries(rows.map(r => [r.name, r]))
   assert.deepEqual([by.石灵.result, by.石灵.fate, by.石灵.timeLabel, by.石灵.pending], ['waiting', '暂扣中', '匹配时间', false])
   assert.equal(by.石灵.time, at + 3600e3)
-  assert.deepEqual([by.灵猴.result, by.灵猴.fate, RESULT_LABEL[by.灵猴.result]], ['missed', '已返还', '未匹配'])
+  assert.deepEqual([by.灵猴.result, by.灵猴.fate, RESULT_LABEL[by.灵猴.result]], ['missed', '已返还', '召唤失败'])
   assert.equal(by.灵猴.time, at + 3700e3)
   // 召唤成功 = 抢到了；还没打款的多一个「待处理」
   assert.deepEqual([by.悟空.result, by.悟空.pending, by.悟空.fate, RESULT_LABEL[by.悟空.result]], ['success', true, '暂扣中', '召唤成功'])

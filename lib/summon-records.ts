@@ -4,7 +4,7 @@ import { matchAt, resultAt, type Entry } from './summon-preview'
 
 /**
  * 召唤记录：一次召唤一行。
- * 结果只有三种：等待匹配（到点后系统匹配的那几分钟也算在内）/ 未匹配 / 召唤成功。
+ * 结果只有三种：等待匹配（到点后系统匹配的那几分钟也算在内）/ 召唤失败（参与了但没有匹配成功）/ 召唤成功。
  * 「召唤成功」的意思是抢到了，和付没付款无关；抢到了还没打款的，旁边多一个「待处理」，打完款就没有了；
  * 抢到了却超时没付的，显示「召唤成功 · 逾期未支付」。
  * 消耗的召唤蟠桃后面跟一个去向：暂扣中（还没出结果，或成功了悟空还没进猴舍）、已消耗（悟空已进猴舍）、
@@ -32,7 +32,7 @@ export type SummonRecord = {
   href: string
 }
 
-export const RESULT_LABEL: Record<SummonRecord['result'], string> = { waiting: '等待匹配', success: '召唤成功', missed: '未匹配', overdue: '召唤成功 · 逾期未支付' }
+export const RESULT_LABEL: Record<SummonRecord['result'], string> = { waiting: '等待匹配', success: '召唤成功', missed: '召唤失败', overdue: '召唤成功 · 逾期未支付' }
 
 export function summonRecords(state: Pick<ProductState, 'entries' | 'trades'> | null | undefined, now: number): SummonRecord[] {
   if (!state) return []

@@ -250,8 +250,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
         next = notify(next, `won-${id}`, `${level.name}召唤成功`, `请在 ${PAYMENT_WINDOW_HOURS} 小时内完成 ${money(contract.principal)} USDT 的支付结算，逾期暂扣的蟠桃全部转给传承人。`, published, tradeLink(id))
         message = `${level.name}召唤成功！请在 ${PAYMENT_WINDOW_HOURS} 小时内完成支付结算。`
       } else {
-        next = record(next, 'summon_return', entry.paid, '召唤未成功，暂扣的召唤蟠桃全额退还，可继续参与后续召唤。', published)
-        next = notify(next, `lost-${entry.key}`, `${level.name} · 本轮召唤未成功`, '暂扣的蟠桃已全额退还，可继续参与后续召唤。', published, `/world?stage=${entry.stage}`)
+        next = record(next, 'summon_return', entry.paid, '召唤失败，暂扣的召唤蟠桃全额退还，可继续参与后续召唤。', published)
+        next = notify(next, `lost-${entry.key}`, `${level.name} · 本轮召唤失败`, '暂扣的蟠桃已全额退还，可继续参与后续召唤。', published, `/world?stage=${entry.stage}`)
       }
     }
     const advanced = advanceTrades(next, now)

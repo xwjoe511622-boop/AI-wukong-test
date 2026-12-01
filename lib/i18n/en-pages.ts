@@ -56,7 +56,7 @@ export const PAGES: Record<string, string> = {
   '召唤成功 · 待支付': 'Matched · Pay now', '已支付 · 等待传承人确认到账': 'Paid · Awaiting keeper', '待支付': 'To pay', '已支付': 'Paid', '支付剩余': 'Time left', '已暂扣蟠桃': 'Peaches on hold', '立即支付': 'Pay Now', '查看交易': 'View Trade',
   '修炼值已支付 · 传承人已确认到账': 'Paid · Keeper confirmed', '修炼值 · 已支付': 'Value · Paid', '已扣除召唤蟠桃': 'Summon fee charged', '预计传承': 'Est. payout', '进入猴舍': 'Enter Den',
   '修炼周期结束后进入传承，等下一轮同阶段召唤匹配承接人；承接人完成支付结算、你确认到账后完成传承所得。没修炼的那天没有修炼加成。': 'When the cycle ends, your Wukong is passed on in the next round. Once the successor pays and you confirm, you get your payout. Missed days earn no growth.',
-  '本轮召唤未成功': 'No match this round', '本次召唤使用的蟠桃已全额退还，可继续参与后续召唤': 'Your Peaches were refunded. Try the next round.', '返回召唤': 'Back to Summon',
+  '本轮召唤未成功': 'No match this round', '本轮召唤失败': 'No match this round', '本次召唤使用的蟠桃已全额退还，可继续参与后续召唤': 'Your Peaches were refunded. Try the next round.', '返回召唤': 'Back to Summon',
   '已参与召唤': 'Joined', '已参与召唤，等待匹配': 'Joined — awaiting match', '系统自动匹配，不需要再操作': 'Matching is automatic. Nothing more to do.', '距系统匹配': 'Matching in', '召唤成功扣除召唤蟠桃并进入支付结算；失败全额退还。': 'Matched: fee charged, then payment. No match: full refund.',
   // 召唤确认
   '确认召唤': 'Confirm Summon', '本次召唤暂扣': 'On hold for this summon', '召唤失败全额退还 · 悟空进猴舍时扣除': 'Refunded if no match · Charged on move-in', '修炼值怎么算': 'How value works', '本轮修炼值 · 成功后向传承人支付': 'Value · Paid to the keeper if matched',
@@ -78,7 +78,7 @@ export const PAGES: Record<string, string> = {
   '按住不放，运功完成才算；过了今天不能补。': 'Hold until it completes. No make-ups after today.', '按住不放，运功完成才算；修炼周期结束后不能补。': 'Hold until it completes. No make-ups after the cycle.',
   '· 本次消耗': '· Cost', '· 明天记得再来': '· Come back tomorrow', '传承中 · 已匹配承接人，等待对方支付': 'Passing on · Awaiting payment', '· 查看交易': '· View trade', '承接人已支付 · 去确认收款': 'Confirm Receipt',
   '用充值进来的 USDT 购买蟠桃，1 蟠桃 = 1 USDT，立即到账。买到的蟠桃可以转账。': 'Buy Peaches with the USDT you deposited. 1 Peach = 1 USDT, credited instantly. Peaches you buy can be transferred.', 'USDT 余额不足，': 'Not enough USDT. ', '先去充值': 'Deposit first', 'USDT 余额不足，请先充值。': 'Not enough USDT. Deposit first.', '体验蟠桃不足，这次修炼不了。': 'Not enough Trial Peaches to train.',
-  '等待匹配': 'Waiting for match', '匹配中': 'Matching', '未匹配': 'Not matched', '召唤成功 · 逾期未支付': 'Matched · Payment overdue',
+  '等待匹配': 'Waiting for match', '匹配中': 'Matching', '未匹配': 'Not matched', '召唤失败': 'Not matched', '召唤成功 · 逾期未支付': 'Matched · Payment overdue',
   '匹配时间': 'Match time', '结果时间': 'Result time', '参与时间': 'Joined', '消耗召唤蟠桃': 'Summon Peaches', '本阶段不消耗': 'None for this stage',
   '已消耗': 'Used', '已返还': 'Returned', '未返还': 'Not returned',
   '到点系统自动匹配，不需要再操作': 'The system matches automatically on the hour. Nothing more to do.', '系统正在匹配，马上出结果': 'Matching now. Result in a moment.', '本轮没有匹配到，可以再次召唤': 'No match this round. You can summon again.',

@@ -72,7 +72,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
 
     <div className="stage-hero -mx-4 -mt-4"><RealmCardHero key={stage} level={level} state={realmState} /></div>
 
-    {/* 本轮已出结果：成功待支付 / 已入舍 / 未成功 */}
+    {/* 本轮已出结果：成功待支付 / 已入舍 / 失败 */}
     {ready && settled && <div id="summon-action" className="scroll-mt-20"><SummonPreviewEntry entry={entry} /></div>}
 
     {/* 本轮数据：修炼值、修炼天数、修炼加成、每日修炼消耗、修炼范围 */}
