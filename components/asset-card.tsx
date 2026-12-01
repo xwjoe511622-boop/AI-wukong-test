@@ -53,7 +53,7 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
         </Link>
       </div>
       {buttons}
-      <p className="asset-divider"><span>体验资产</span><em>用于目前预热期的召唤与修炼 · 不可转账</em></p>
+      <p className="asset-divider"><span>体验资产</span><em>用于目前预热期的召唤与修炼的流程体验，正式开启时会删除体验资产</em></p>
     </>}
     <div className={`asset-cols ${PREHEAT ? 'is-trial' : ''}`}>
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${PEACH_NAME}`}>
