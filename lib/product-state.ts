@@ -8,6 +8,8 @@ import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type Rew
 // 换键：契约功能取消后旧存档不再载入，新存档以预置猴舍开始。
 // 正式版与体验版各用各的存档，互不影响
 export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v10' : 'wukong-official-v10'
+/** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
+export const REAL_TRANSFER_STEP_CENTS = 5_000
 export type DemoMember = MemberRecord & { generation: number }
 /**
  * peach、usdt：召唤和修炼用的资产（预热期是体验资产）；
@@ -367,6 +369,11 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!isAddress(uid)) return { state, message: '请输入对方的钱包地址（0x 开头，共 42 位）。' }
     if (uid.toLowerCase() === state.playerId.toLowerCase()) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
+    // 真实蟠桃：只能在自己的网体里往下转（收款人必须是自己团队里的下级），数量必须是 50 的倍数
+    if (action.currency === 'real') {
+      if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
+      if (!state.members.some(m => m.uid.toLowerCase() === uid.toLowerCase())) return { state, message: '只能转给自己团队里的下级成员。' }
+    }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
     return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 ${shortAddress(uid)}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 ${shortAddress(uid)} 转出 ${money(action.amountCents)} ${label}。` }

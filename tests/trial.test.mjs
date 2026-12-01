@@ -133,7 +133,8 @@ test('预热期购买蟠桃：用充值进来的真实 USDT 买真实蟠桃，1�
   assert.deepEqual(parseProduct(JSON.stringify(parseProduct(JSON.stringify(s)))), parseProduct(JSON.stringify(s)))
   for (const amountCents of [0, -5, 1.5, 30_001]) assert.equal(transition(funded, { type: 'buy-peach', amountCents }, now).state, funded)
   // 买来的真实蟠桃可以转账
-  const sent = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: '0x' + '1'.repeat(40) }, now + 2).state
+  const team = transition(s, { type: 'demo-network' }, now + 1).state
+  const sent = transition(team, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: team.members[0].uid }, now + 2).state
   assert.equal(sent.realPeach, 20_050)
 })
 test('体验版只是时间加速：各阶段蟠桃消耗与正式版相同', () => {
@@ -203,15 +204,30 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   }
   // 没有真实蟠桃时转不了
   assert.equal(transition(initial, { type: 'transfer-to', currency: 'real', amountCents: 100, uid: to }, now).state, initial)
-  // 团队转入 100 真实蟠桃，再转出 30
-  let s = transition(initial, { type: 'demo-receive', currency: 'real', amountCents: 10_000 }, now).state
-  assert.equal(s.realPeach, 10_000)
+  // 团队转入 120 真实蟠桃
+  let s = transition(initial, { type: 'demo-receive', currency: 'real', amountCents: 12_000 }, now).state
+  assert.equal(s.realPeach, 12_000)
   assert.equal(s.balance, initial.balance)
-  s = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 3_000, uid: to }, now + 1).state
+  // 还没有团队成员时，谁也转不了
+  assert.match(transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: to }, now + 1).message, /只能转给自己团队里的下级成员/)
+  s = transition(s, { type: 'demo-network' }, now).state
+  const down = s.members.find(m => m.generation === 3).uid
+  // 只能往下转：不在自己团队里的地址转不了
+  const outside = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: to }, now + 1)
+  assert.equal(outside.state, s)
+  assert.match(outside.message, /只能转给自己团队里的下级成员/)
+  // 只能是 50 的倍数
+  for (const amountCents of [3_000, 5_050, 7_500, 100]) {
+    const r = transition(s, { type: 'transfer-to', currency: 'real', amountCents, uid: down }, now + 1)
+    assert.equal(r.state, s)
+    assert.match(r.message, /50 的倍数/)
+  }
+  // 转给下级（不限第几代）50 个
+  s = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: down.toUpperCase().replace('0X', '0x') }, now + 1).state
   assert.equal(s.realPeach, 7_000)
   assert.equal(s.balance, initial.balance)
   assert.equal(s.usdt, initial.usdt)
-  assert.deepEqual(s.records.slice(0, 2).map(r => [r.kind, r.amountCents, r.currency]), [['transfer_out', -3_000, 'real'], ['transfer_in', 10_000, 'real']])
+  assert.deepEqual(s.records.slice(0, 2).map(r => [r.kind, r.amountCents, r.currency]), [['transfer_out', -5_000, 'real'], ['transfer_in', 12_000, 'real']])
   assert.equal(parseProduct(JSON.stringify(s)).realPeach, 7_000)
   // 充值进来的是真实 USDT，体验 USDT 不变；真实 USDT 不能转账
   const dep = transition(s, { type: 'deposit', amountCents: 1_000, txHash: '0xabc' }, now).state
