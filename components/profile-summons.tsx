@@ -24,8 +24,8 @@ export function ProfileSummons({ stage }: { stage?: string }) {
     </div>}
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
       : !records.length ? <ProfileEmpty title={from && onlyHere && all.length ? '这个仙境还没有召唤过' : '还没有召唤过'}></ProfileEmpty>
-      : <ul className="flex flex-col gap-3">{records.map(r => <li key={r.key} className={`summon-row is-${r.result}`}>
-        <p className="summon-row-result">{RESULT_LABEL[r.result]}</p>
+      : <ul className="flex flex-col gap-3">{records.map(r => <li key={r.key} className={`summon-row is-${r.result} ${r.pending ? 'is-pending' : ''}`}>
+        <p className="summon-row-result">{RESULT_LABEL[r.result]}{r.pending && <span className="summon-row-pending">待处理</span>}</p>
         <h2 className="mt-1 font-display text-base text-[var(--gold-100)]">{r.realm} · {r.name}</h2>
         <dl className="summon-row-facts">
           <div><dt>时间</dt><dd className="num" data-no-i18n>{dateTime(r.time)}</dd></div>

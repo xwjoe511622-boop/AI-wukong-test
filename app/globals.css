@@ -1500,12 +1500,15 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .summon-row.is-success { border-left-color: #d9b45a; }
 .summon-row.is-missed { border-left-color: #5b6470; }
 .summon-row.is-overdue { border-left-color: #c96a3a; }
-.summon-row.is-waiting, .summon-row.is-matching { border-left-color: #7fd4c2; }
+.summon-row.is-waiting { border-left-color: #7fd4c2; }
+.summon-row.is-pending { border-left-color: #e08a3c; }
+.summon-row-result { display: flex; align-items: center; gap: 8px; }
+.summon-row-pending { padding: 1px 8px; border-radius: 999px; border: 1px solid #e08a3c; background: #e08a3c26; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #ffb37a; white-space: nowrap; }
 .summon-row-result { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--gold-200); }
 .summon-row.is-success .summon-row-result { color: #ffd98a; }
 .summon-row.is-missed .summon-row-result { color: #aab2bd; }
 .summon-row.is-overdue .summon-row-result { color: #f0a58a; }
-.summon-row.is-waiting .summon-row-result, .summon-row.is-matching .summon-row-result { color: #9fe6d6; }
+.summon-row.is-waiting .summon-row-result { color: #9fe6d6; }
 .summon-row-facts { margin-top: 10px; display: grid; gap: 6px; font-size: 12px; }
 .summon-row-facts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .summon-row-facts dt { color: var(--profile-muted); }

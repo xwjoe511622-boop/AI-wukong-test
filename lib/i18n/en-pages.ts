@@ -89,7 +89,7 @@ export const PAGES: Record<string, string> = {
   '累计消耗': 'Spent so far', '每天的明细': 'Day by day', '第几天': 'Day', '日期': 'Date', '消耗': 'Cost', '等待修炼': 'Waiting to train', '未修炼': 'Not trained',
   '去修炼室': 'Open hall', '已传承': 'Passed on', '待确认收款': 'Confirm receipt', '未修炼的那天没有修炼加成，也不能补。': 'A day not trained earns no growth and cannot be made up.',
   '还没有修炼记录': 'No training yet', '召唤成功、悟空进猴舍之后，每一只的修炼情况都会记在这里。': 'Once a Wukong moves into your Den, its training is recorded here.', '去猴舍': 'Go to the Den',
-  '开始修炼': 'Started', '时间': 'Time',
+  '开始修炼': 'Started', '待处理': 'Action needed', '时间': 'Time',
   '待修炼': 'To train', '按住': 'Hold to ', '已修炼 ✓': 'Trained ✓', '进修炼室亲手修炼': 'Go train by hand', '每只悟空都要进它的修炼室，按住运功才算；没修炼的那天没有修炼加成。': 'Each Wukong is trained in its own hall: press and hold. A day not trained earns no growth.',
   '每修炼一天': 'Per day trained', '已修炼的加成': 'Gain earned so far', '期满修炼值': 'Value at the end', '平台手续费（加成的 5%）': 'Platform fee (5% of gain)',
   '修炼手记': 'Training log', '修炼详情': 'Details', '已消耗修炼蟠桃': 'Peaches spent', '猴舍尚无悟空': 'No Wukong yet', '对应悟空': 'Wukong',

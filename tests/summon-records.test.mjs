@@ -26,15 +26,19 @@ test('召唤记录：一次召唤一行，结果和召唤蟠桃的去向都说�
   // 最近参与的排在最前
   assert.deepEqual(rows.map(r => r.name), ['齐天大圣', '斗战悟空', '悟空', '灵猴', '石灵'])
   const by = Object.fromEntries(rows.map(r => [r.name, r]))
-  assert.deepEqual([by.石灵.result, by.石灵.fate, by.石灵.timeLabel], ['waiting', '暂扣中', '匹配时间'])
+  assert.deepEqual([by.石灵.result, by.石灵.fate, by.石灵.timeLabel, by.石灵.pending], ['waiting', '暂扣中', '匹配时间', false])
   assert.equal(by.石灵.time, at + 3600e3)
   assert.deepEqual([by.灵猴.result, by.灵猴.fate, RESULT_LABEL[by.灵猴.result]], ['missed', '已返还', '未匹配'])
   assert.equal(by.灵猴.time, at + 3700e3)
-  assert.deepEqual([by.悟空.result, by.悟空.fate, by.悟空.step, by.悟空.href], ['success', '暂扣中', '待你支付修炼值', '/me/trades/t-pay'])
-  assert.deepEqual([by.斗战悟空.result, by.斗战悟空.fate, by.斗战悟空.href], ['success', '已消耗', '/house/room/battle_wukong'])
-  assert.deepEqual([by.齐天大圣.result, by.齐天大圣.fate, by.齐天大圣.href], ['overdue', '未返还', '/me/trades/t-late'])
-  // 到了匹配时间还没出结果：显示匹配中
-  assert.equal(summonRecords(state, at + 3600e3 + 1).find(r => r.name === '石灵').result, 'matching')
+  // 召唤成功 = 抢到了；还没打款的多一个「待处理」
+  assert.deepEqual([by.悟空.result, by.悟空.pending, by.悟空.fate, RESULT_LABEL[by.悟空.result]], ['success', true, '暂扣中', '召唤成功'])
+  assert.deepEqual([by.斗战悟空.result, by.斗战悟空.pending, by.斗战悟空.fate], ['success', false, '已消耗'])
+  assert.deepEqual([by.齐天大圣.result, by.齐天大圣.pending, by.齐天大圣.fate], ['overdue', false, '未返还'])
+  // 到了匹配时间还没出结果：仍然算等待匹配，不单独列「匹配中」
+  assert.equal(summonRecords(state, at + 3600e3 + 1).find(r => r.name === '石灵').result, 'waiting')
+  // 已打款、等传承人确认：用户自己没事可做了，不再标待处理
+  const paid = summonRecords({ entries: state.entries, trades: [{ ...state.trades[0], status: 'awaiting_confirm' }, state.trades[1]] }, at + 10).find(r => r.name === '悟空')
+  assert.deepEqual([paid.result, paid.pending], ['success', false])
   // 不消耗蟠桃的召唤不显示去向；没有数据时是空列表
   assert.equal(summonRecords({ entries: [entry('stone_spirit', 'refunded', { paid: 0 })], trades: [] }, at)[0].fate, '')
   assert.deepEqual(summonRecords(null, at), [])
