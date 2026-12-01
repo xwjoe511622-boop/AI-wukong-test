@@ -360,7 +360,7 @@ export const WUKONG_CONFIG: WukongLevel[] = SEEDS.map((seed, order) => {
     image: seed.characterImage,
     card: seed.characterImage,
     cultivationVideo: `/assets/cultivation/${seed.cultivationAsset}.webp`,
-    cultivationSound: `/assets/cultivation/${seed.cultivationAsset}.m4a`,
+    cultivationSound: `/assets/cultivation/${seed.cultivationAsset}.mp3`,
     cultivationPoster: `/assets/cultivation/${seed.cultivationAsset}.jpg`,
     summonHour,
     summonStartTime: pad(seed.summonStartHour),
