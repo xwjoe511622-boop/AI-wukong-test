@@ -222,3 +222,10 @@ html[lang=en] .slip-say-pick button { font-size: 14px; letter-spacing: 0; }
 .slip-row-no { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 50%; border: 1px solid #c59b5266; font-size: 12px; color: var(--gold-100); }
 /* 修炼画面吸在顶上：往下滚去按哪一只，都看得见它跟着蓄力 */
 .cultivation-current { position: sticky; top: calc(env(safe-area-inset-top) + 52px); z-index: 20; }
+
+/* AI 托管修炼：入口、托管中的提示、还没到的托管天（淡金色空心珠） */
+.slip-custody { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 2px; }
+.slip-custody .cultivation-secondary { width: 100%; }
+.slip-custody p { font-size: 12px; line-height: 1.5; color: #a8a29e; text-align: center; }
+.slip-custody-on { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; border-radius: 10px; border: 1px solid #6fbfb466; background: #10282866; font-size: 12px; line-height: 1.5; color: #9fdcd3; }
+.slip-beads li.is-held { border-color: #ffcf5c; background: radial-gradient(circle at 50% 50%, #e0a93a 0 28%, #2a2010 34%); box-shadow: 0 0 5px #ffcf5c40; }

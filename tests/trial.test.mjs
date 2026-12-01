@@ -147,7 +147,7 @@ test('体验版只是时间加速：各阶段蟠桃消耗与正式版相同', ()
 })
 test('有效用户：未达标成员不产生奖励，自己未达标不能拿奖励，且都不补发', () => {
   const team = transition(initial, { type: 'demo-network' }, now).state
-  assert.equal(team.members.length, 160)
+  assert.equal(team.members.length, 320)
   // 来源成员未达标
   const fromInvalid = transition(team, { type: 'demo-reward', generation: 1, invalid: true }, now)
   assert.equal(fromInvalid.state.rewards.length, 0)
@@ -164,7 +164,9 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
   // 刚好 50 蟠桃即达标
   const ok = transition({ ...team, balance: 5_000 }, { type: 'demo-reward', generation: 1 }, now).state
   assert.equal(ok.rewards.length, 2)
-  assert.ok(ok.usdt > team.usdt)
+  // 奖励发的是蟠桃，USDT 不动
+  assert.equal(ok.balance, 5_000 + 4_500)
+  assert.equal(ok.usdt, team.usdt)
 })
 
 test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给我，悟空次日优先匹配', () => {

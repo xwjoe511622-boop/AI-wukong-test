@@ -24,7 +24,7 @@ export async function readProfile(userId: string): Promise<ProfileSummary> {
   ])
   const companionCents = Number(totals.find(t => t.type === 'companion')?.value ?? 0)
   const tribeCents = Number(totals.find(t => t.type === 'tribe')?.value ?? 0)
-  return { inviteCode: profile.inviteCode, companions: direct[0].value, members: counts[0].value, level: tribeTier(direct[0].value, counts[0].value)?.level ?? 0, companionCents, tribeCents, todayCents: Number(today[0].value ?? 0), totalCents: companionCents + tribeCents }
+  return { inviteCode: profile.inviteCode, direct: direct[0].value, companions: direct[0].value, members: counts[0].value, level: tribeTier(direct[0].value, counts[0].value)?.level ?? 0, companionCents, tribeCents, todayCents: Number(today[0].value ?? 0), totalCents: companionCents + tribeCents }
 }
 export async function joinInvitation(userId: string, code: string) {
   await ensureProfile(userId)

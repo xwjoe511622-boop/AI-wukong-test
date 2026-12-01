@@ -41,7 +41,7 @@ export function GameProvider({ children, initialNow }: { children: React.ReactNo
       const c = state?.contracts.find(item => item.id === id)
       if (!c || !act({ type: 'cultivate', action: { type: 'claim', id } })) throw new Error('传承尚未完成。')
       const result = settlement(c)
-      return { stage: c.stage, original: c.principal / 100, profit: result.profit / 100, fee: result.fee / 100, received: result.received / 100 }
+      return { stage: c.stage, original: c.principal / 100, profit: result.profit / 100, fee: (result.fee + result.custodyFee) / 100, received: result.received / 100 }
     },
     getById: (id) => owned.find(monkey => monkey.id === id),
   }

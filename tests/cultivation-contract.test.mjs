@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
-const { DAY, due, quote, transition, endsAt, phase } = require('../lib/cultivation-preview.ts')
+const { DAY, due, quote, transition, endsAt, phase, RULES, custodyQuote, custodySlots, settlement, liveCents, profitAfter, isPreview } = require('../lib/cultivation-preview.ts')
 const { createProduct, productTransition } = require('../lib/product-state.ts')
 const { COUNTERPARTY_DELAY_MS, nextMatchAfter } = require('../lib/trade.ts')
 const now = Date.UTC(2026, 8, 19)
@@ -95,4 +95,57 @@ test('修炼值算得清：每天涨的数加起来 = 期满的修炼增长 = �
     assert.ok(daily.every(x => x === 1636 || x === 1637))
     assert.equal(daily.reduce((a, b) => a + b, 0), 18000)
   }
+})
+// AI 托管修炼只在正式周期（一只悟空要修炼多天）里有意义；体验版把整个周期压成一次修炼，没有托管
+const multiDay = RULES.great_sage.days > 1
+test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动算加成；托管费只按托管那几天的增长收 5%，结算时扣', { skip: !multiDay }, () => {
+  const days = RULES.great_sage.days, daily = RULES.great_sage.daily
+  // 第 4 天（序号 3）：前 3 天里修了 2 天、漏了 1 天，今天还没修
+  const c = { id: 'gs', stage: 'great_sage', principal: 120000, started: now - DAY * 3.5, completed: 2, trainedDays: [0, 2] }
+  const state = { version: 2, balance: 100000, contracts: [c], history: [] }
+  const q = custodyQuote(c, now)
+  assert.deepEqual(q.slots, Array.from({ length: days - 3 }, (_, i) => i + 3))
+  assert.equal(q.cost, (days - 3) * daily)
+  assert.equal(q.growth, profitAfter(c, 2 + days - 3) - profitAfter(c, 2))
+  assert.equal(q.fee, Math.round(q.growth * 5 / 100))
+  // 报价不对、蟠桃不够：不动
+  assert.equal(transition(state, { type: 'custody', id: c.id, expected: q.cost + 1 }, now).state, state)
+  assert.equal(transition({ ...state, balance: q.cost - 1 }, { type: 'custody', id: c.id, expected: q.cost }, now).state.contracts[0], c)
+  const next = transition(state, { type: 'custody', id: c.id, expected: q.cost }, now).state
+  const k = next.contracts[0]
+  assert.equal(next.balance, state.balance - q.cost)
+  assert.equal(k.completed, days - 1)                 // 漏掉的那天不补
+  assert.deepEqual(k.custodyDays, q.slots)
+  assert.ok(isPreview(next))
+  // 托管后今天和以后都不用再点；不能重复托管
+  assert.equal(due(k, now), 0)
+  assert.equal(due(k, now + DAY * 2), 0)
+  assert.deepEqual(custodySlots(k, now), [])
+  assert.equal(transition(next, { type: 'custody', id: c.id, expected: 0 }, now).state, next)
+  // 修炼值照常一天天涨：还没到的天不提前算
+  assert.ok(liveCents(k, now + DAY) < liveCents(k, now + DAY * 3))
+  assert.equal(liveCents(k, endsAt(k)), k.principal + profitAfter(k, days - 1))
+  // 结算：平台手续费按全部增长，托管费只按托管那几天的增长；和托管时的报价一分不差
+  const s = settlement(k)
+  assert.equal(s.profit, profitAfter(k, days - 1))
+  assert.equal(s.fee, Math.round(s.profit * 5 / 100))
+  assert.equal(s.custodyFee, q.fee)
+  assert.equal(s.received, k.principal + s.profit - s.fee - s.custodyFee)
+  // 没托管的悟空没有托管费
+  assert.equal(settlement({ ...c, completed: days, trainedDays: undefined }).custodyFee, 0)
+})
+test('AI 托管修炼：今天已修炼时只托管明天起的天数；最后一天已修或周期结束后没有可托管的', { skip: !multiDay }, () => {
+  const days = RULES.great_sage.days
+  const c = { id: 'gs2', stage: 'great_sage', principal: 120000, started: now - DAY * 0.5, completed: 1, trainedDays: [0] }
+  assert.deepEqual(custodySlots(c, now), Array.from({ length: days - 1 }, (_, i) => i + 1))
+  assert.deepEqual(custodySlots({ ...c, started: now - DAY * (days - 0.5), completed: 1, trainedDays: [days - 1] }, now), [])
+  assert.deepEqual(custodySlots(c, endsAt(c)), [])
+})
+test('只修炼一天的悟空没有 AI 托管', () => {
+  const stone = { id: 'st', stage: 'stone_spirit', principal: 10000, started: now - DAY * 0.2, completed: 0 }
+  assert.deepEqual(custodySlots(stone, now), [])
+  const state = { version: 2, balance: 100000, contracts: [stone], history: [] }
+  const r = transition(state, { type: 'custody', id: stone.id, expected: 0 }, now)
+  assert.equal(r.state, state)
+  assert.match(r.message, /不需要托管/)
 })

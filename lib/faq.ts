@@ -1,4 +1,4 @@
-import { COMPANION_REWARD, INHERITANCE_FEE_PCT, PAYMENT_WINDOW_HOURS, PREHEAT, RESERVATION_CUTOFF_MINUTES, VALID_USER_MIN_PEACH } from './game-data'
+import { AI_CUSTODY_FEE_PCT, COMPANION_REWARD, INHERITANCE_FEE_PCT, TRIAL_MODE, TRIBE_REWARD, PAYMENT_WINDOW_HOURS, PREHEAT, RESERVATION_CUTOFF_MINUTES, VALID_USER_MIN_PEACH } from './game-data'
 
 /**
  * 常见疑问：按「用户会在哪儿卡住」分组，一问一答，两三句说清楚。都是 [中文, 英文]。
@@ -7,7 +7,7 @@ import { COMPANION_REWARD, INHERITANCE_FEE_PCT, PAYMENT_WINDOW_HOURS, PREHEAT, R
  */
 type Pair = [string, string]
 export type FaqGroup = { id: string; title: Pair; items: { q: Pair; a: Pair }[] }
-const H = PAYMENT_WINDOW_HOURS, FEE = INHERITANCE_FEE_PCT, MIN = VALID_USER_MIN_PEACH, CUT = RESERVATION_CUTOFF_MINUTES, G1 = COMPANION_REWARD.generation1
+const H = PAYMENT_WINDOW_HOURS, FEE = INHERITANCE_FEE_PCT, MIN = VALID_USER_MIN_PEACH, CUT = RESERVATION_CUTOFF_MINUTES, G1 = COMPANION_REWARD.generation1, G2 = COMPANION_REWARD.generation2, T = Object.values(TRIBE_REWARD), CUSTODY = AI_CUSTODY_FEE_PCT
 
 export const FAQ: FaqGroup[] = [
   { id: 'summon', title: ['召唤', 'Summoning'], items: [
@@ -25,6 +25,7 @@ export const FAQ: FaqGroup[] = [
   { id: 'train', title: ['修炼', 'Training'], items: [
     { q: ['每天都要修炼吗？', 'Do I have to train every day?'], a: ['要。每只悟空每天进它的修炼室按住修炼一次。修炼了才有当天的修炼加成。', 'Yes. Each Wukong needs one press-and-hold in its training hall every day. Only trained days earn growth.'] },
     { q: ['漏了一天会怎样？能补吗？', 'What if I miss a day? Can I make it up?'], a: ['那一天没有修炼加成，不扣蟠桃，也不能补。修炼值按实际修炼的天数算。', 'That day earns no growth and costs no Peaches, and it cannot be made up. Value is counted by the days you actually trained.'] },
+    ...(TRIAL_MODE ? [] : [{ q: ['什么是 AI 托管修炼？', 'What is AI auto-training?'] as Pair, a: [`悟空分出 AI 分身，替你修完余下的天数，之后不用每天再来。余下天数的修炼蟠桃在托管时一次扣完；传承结算时，另收托管那几天修炼增长的 ${CUSTODY}% 作为 AI 托管费。之前漏掉的天数不补。石灵只修炼一天，没有托管。`, `Wukong sends an AI double to finish the remaining days for you, so you need not come back daily. The Peaches for the remaining days are charged at once; when it is passed on, a further ${CUSTODY}% of the growth from those days is charged as the AI auto-training fee. Days already missed are not made up. Stone Spirit trains for one day only, so it has no auto-training.`] as Pair }]),
     { q: ['修炼值是怎么算的？', 'How is the value calculated?'], a: ['修炼增长 = 修炼值 × 本阶段加成 × 已修炼天数 ÷ 总天数。修炼室的「修炼详情」里能看到每天涨多少、期满多少、到手多少。', 'Growth = value × the stage rate × days trained ÷ total days. Training details in the hall show the daily gain, the end value and what you receive.'] },
     { q: ['为什么按住修炼没反应？', 'Why does holding to train do nothing?'], a: ['要按住不放直到运功完成，中途松手不算。如果按钮是灰的，多半是蟠桃不够这次修炼。', 'Keep holding until it completes; letting go early does not count. If the button is grey, you probably do not have enough Peaches for this session.'] },
   ] },
@@ -37,14 +38,16 @@ export const FAQ: FaqGroup[] = [
     ...(PREHEAT ? [{ q: ['体验蟠桃和蟠桃有什么区别？', 'What is the difference between Trial Peaches and Peaches?'] as Pair, a: ['体验蟠桃和体验 USDT 用于预热期的召唤与修炼，不能转账。蟠桃和 USDT 是真实资产：USDT 来自充值，蟠桃可以用 USDT 购买，也可以转给别人。', 'Trial Peaches and Trial USDT are for summoning and training before launch and cannot be transferred. Peaches and USDT are real assets: USDT comes from deposits, Peaches can be bought with USDT and sent to others.'] as Pair }] : []),
     { q: ['怎么充值？', 'How do I deposit?'], a: ['「我的」页面点「充值」，输入数量，在钱包里确认。充的是 BSC 链上的 USDT，钱包里需要少量 BNB 作矿工费。', 'On the Me page tap Deposit, enter an amount and confirm in your wallet. Deposits are USDT on BSC; you need a little BNB for gas.'] },
     { q: ['怎么购买蟠桃？', 'How do I buy Peaches?'], a: ['「我的」页面点「购买蟠桃」，用 USDT 购买，1 蟠桃 = 1 USDT，立即到账。', 'On the Me page tap Buy. Peaches cost 1 USDT each and arrive instantly.'] },
-    { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['转的是蟠桃，转给对方的钱包地址。转出后无法撤回，请核对地址。请勿私下向任何个人转 USDT。', 'You transfer Peaches to another wallet address. Transfers cannot be undone, so check the address. Never send USDT privately to anyone.'] },
+    { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['转的是蟠桃，只能转给自己团队里的下级成员，数量须为 50 的倍数。转出后无法撤回，请核对地址。请勿私下向任何个人转 USDT。', 'You transfer Peaches, only to members below you in your own team, in multiples of 50. Transfers cannot be undone, so check the address. Never send USDT privately to any individual.'] },
     { q: ['「暂扣」是什么意思？', 'What does On hold mean?'], a: ['参与召唤时先扣下的召唤蟠桃。没匹配上全额退回；匹配成功，悟空进猴舍时才真正扣除。', 'Peaches set aside when you summon. They are returned in full if there is no match, and only spent when your Wukong moves into the Den.'] },
   ] },
   { id: 'team', title: ['团队', 'Team'], items: [
     { q: ['怎么邀请别人？', 'How do I invite someone?'], a: ['「我的 → 我的团队」里复制邀请链接或邀请码发给对方。对方通过它进来，就成为你的同行者。', 'Under Me → My Team, copy your invite link or code and send it. Anyone who joins through it becomes your Ally.'] },
-    { q: ['同行者与部族成员有什么区别？', 'What is the difference between Allies and Clan members?'], a: [`你直接邀请的人是同行者，同行奖励只算这一代（${G1}%）。同行者再邀请的人，连同更深的层级，都属于你的部族。`, `People you invite directly are Allies; the Ally reward covers only that one generation (${G1}%). Everyone they invite, and deeper, belongs to your Clan.`] },
+    { q: ['同行者与部族成员有什么区别？', 'What is the difference between Allies and Clan members?'], a: [`你直接邀请的人（直推）和他们再邀请的人（间推）都是同行者：直推的同行奖励 ${G1}%，间推 ${G2}%。第三代起是部族成员，没有同行奖励，但计入你的部族。`, `People you invite directly (direct) and the people they invite (indirect) are your Allies: ${G1}% on direct Allies, ${G2}% on indirect. From the third generation down they are Clan members: no Ally reward, but they count towards your Clan.`] },
+    { q: ['部族等级怎么升？', 'How do I move up Clan ranks?'], a: [`有效直推人数和部族有效成员人数要同时达标：${T.map((t, i) => `${['Ⅰ', 'Ⅱ', 'Ⅲ'][i]}阶 直推 ${t.direct} 人、团队 ${t.members} 人，奖励 ${t.rate}%`).join('；')}。`, `You need enough active direct Allies and active Clan members at the same time: ${T.map((t, i) => `Rank ${['I', 'II', 'III'][i]}: ${t.direct} direct and ${t.members} in the team, ${t.rate}%`).join('; ')}.`] },
+    { q: ['部族奖励的「级差」是什么意思？', 'What does the Clan reward "rank difference" mean?'], a: [`同一条线上，你和这位成员之间如果已经有人入阶，他先拿他那一阶的比例，你只拿自己比例超出的部分。比如你是Ⅲ阶 ${T[2].rate}%，线上有一位Ⅱ阶 ${T[1].rate}%，这一单你拿 ${T[2].rate - T[1].rate}%。线上有人与你同阶或更高时，这一单没有部族奖励。同行奖励不受影响。`, `On one line, if someone between you and the member already holds a rank, they take their rate first and you get only what your rate adds on top. For example, at Rank III (${T[2].rate}%) with a Rank II (${T[1].rate}%) on the line, you get ${T[2].rate - T[1].rate}% on that pass-on. If someone on the line has your rank or higher, there is no Clan reward for it. Ally rewards are not affected.`] },
     { q: ['什么是有效用户？', 'What is an active user?'], a: [`持有不少于 ${MIN} 个蟠桃才算有效用户。未达标的成员不产生奖励，自己未达标也不能拿奖励。`, `Someone holding at least ${MIN} Peaches. Members below that earn you no rewards, and you earn none while you are below it.`] },
-    { q: ['为什么看不到奖励？', 'Why do I see no rewards?'], a: ['奖励在成员实际完成传承、产生修炼增长之后才有。部族奖励还需要有效同行者数和部族有效成员数同时达标。奖励全部返 USDT。', 'Rewards appear only after a member completes a pass-on with growth. Clan rewards also need enough active Allies and active Clan members. All rewards are paid in USDT.'] },
+    { q: ['为什么看不到奖励？', 'Why do I see no rewards?'], a: ['奖励在成员实际完成传承、产生修炼增长之后才有。部族奖励还需要有效直推人数和部族有效成员数同时达标，并按级差计算。奖励全部发蟠桃，按 1 蟠桃 = 1 USDT 折算。', 'Rewards appear only after a member completes a pass-on with growth. Clan rewards also need enough active direct Allies and active Clan members, and follow the rank difference. All rewards are paid in Peaches, at 1 Peach = 1 USDT.'] },
   ] },
   { id: 'account', title: ['账户', 'Account'], items: [
     { q: ['换了钱包，资产还在吗？', 'If I switch wallets, are my assets still there?'], a: ['钱包地址就是你的身份。换一个钱包地址等于换了一个账户，原来的资产还在原来的地址下，切回去就能看到。', 'Your wallet address is your identity. A different address is a different account. Your assets stay with the original address: switch back to see them.'] },

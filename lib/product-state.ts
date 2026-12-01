@@ -1,6 +1,6 @@
-import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
+import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
-import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
+import { AI_CUSTODY_FEE_PCT, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, shortAddress } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -97,9 +97,16 @@ function starterContracts(now: number): Contract[] {
     }
   })
 }
-/** 示例部族 160 人：第一代 16、第二代 44、更深层 100；每 16 人中 1 人持有蟠桃不足，不算有效用户。加入时间错开在近 30 天内，方便看排序 */
+/**
+ * 示例部族 320 人：直推 32、间推 88、更深层 200；每 16 人中 1 人持有蟠桃不足，不算有效用户（有效直推 30、有效成员 300，正好部族Ⅲ阶）。
+ * 加入时间错开在近 30 天内，方便看排序。间推和更深层里，有的上线自己已经入阶（lineLevel），用来看级差。
+ */
 function sampleMembers(now: number): DemoMember[] {
-  return Array.from({ length: 160 }, (_, index) => ({ uid: demoAddress(`member-${index + 1}`), generation: index < 16 ? 1 : index < 60 ? 2 : 3, joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }))
+  return Array.from({ length: 320 }, (_, index) => {
+    const generation = index < 32 ? 1 : index < 120 ? 2 : 3
+    const lineLevel = generation === 1 ? 0 : index % 7 === 0 ? 2 : index % 3 === 0 ? 1 : 0
+    return { uid: demoAddress(`member-${index + 1}`), generation, ...(lineLevel ? { lineLevel } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
+  })
 }
 /** 新存档的初始内容。正式版从零开始；体验版只多赠送余额，不预置悟空和成员 */
 export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
@@ -208,7 +215,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'demo-network') {
     if (state.members.length) return { state, message: '演示部族已载入，无需重复添加。' }
     const members = sampleMembers(now)
-    return { state: { ...state, members }, message: `已载入演示部族：有效同行者 15 人、部族有效成员 150 人（持有不少于 ${VALID_USER_MIN_PEACH} 蟠桃才算有效用户），达到部族Ⅱ阶；非真实用户。` }
+    return { state: { ...state, members }, message: `已载入演示部族：有效直推 30 人、部族有效成员 300 人（持有不少于 ${VALID_USER_MIN_PEACH} 蟠桃才算有效用户），达到部族Ⅲ阶；非真实用户。` }
   }
   if (action.type === 'demo-reward') {
     // invalid: true 时挑一名持有蟠桃不足的成员，用来演示「未达标成员不产生奖励」
@@ -225,12 +232,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const { profit } = settlement(source)
     const tier = tribeTier(state.members.filter(m => m.generation === 1 && m.valid !== false).length, state.members.filter(m => m.valid !== false).length)
     let next = { ...state, demoSettlements: [...state.demoSettlements, eventId] }
-    for (const part of rewardParts(profit, member.generation, tier?.level ?? 0)) {
-      const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString() }
-      next = { ...next, usdt: next.usdt + part.amountCents, rewards: [reward, ...next.rewards] }
-      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${part.type === 'companion' ? '同行' : '部族'}奖励 ${part.rate}%，返 USDT，不扣成员的修炼增长。`, now, 'usdt')
+    // 奖励发蟠桃（预热期是体验蟠桃）：基数是成员的修炼增长（USDT），按 1 蟠桃 = 1 USDT 折算
+    const parts = rewardParts(profit, member.generation, tier?.level ?? 0, member.lineLevel ?? 0)
+    for (const part of parts) {
+      const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString(), ...(part.lineRate ? { lineRate: part.lineRate } : {}) }
+      next = { ...next, balance: next.balance + part.amountCents, rewards: [reward, ...next.rewards] }
+      const how = part.type === 'companion' ? `${member.generation === 1 ? '直推' : '间推'}同行奖励 ${part.rate}%` : `部族奖励 ${part.rate}%${part.lineRate ? `（级差：本阶 ${part.rate + part.lineRate}% − 线上已发 ${part.lineRate}%）` : ''}`
+      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${how}，发 ${money(part.amountCents)} 蟠桃，不扣成员的修炼增长。`, now)
     }
-    return { state: next, message: '示例成员已完成传承，同行奖励与部族奖励已分别返到 USDT 余额（演示数据）。' }
+    if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，按级差本次没有奖励（演示数据）。' }
+    return { state: next, message: '示例成员已完成传承，同行奖励与部族奖励已分别发到蟠桃余额（演示数据）。' }
   }
   if (action.type === 'tick') {
     let next = state
@@ -284,7 +295,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     let next: ProductState = { ...state, usdt: state.usdt + amounts.received, contracts: result.state.contracts, history: result.state.history }
     next = updateTrade(next, trade.id, { status: 'completed', confirmedAt: now })
     next = notify(next, `settled-${trade.id}`, `${RULES[contract.stage].name} · 传承所得已到账`, `${money(amounts.received)} USDT 已转入你的 USDT 余额。`, now, '/me/wallet')
-    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，平台手续费 ${money(amounts.fee)} USDT，本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
+    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，平台手续费 ${money(amounts.fee)} USDT，${amounts.custodyFee ? `AI 托管费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
     return { state: next, message: `已确认收款，传承所得 ${money(amounts.received)} USDT 已转入 USDT 余额，本次传承已归档。` }
   }
   if (action.type === 'demo-counterparty') {
@@ -412,6 +423,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
     const result = cultivate(input, operation, now)
     return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
+  }
+  if (operation.type === 'custody') {
+    const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
+    const target = state.contracts.find(c => c.id === operation.id)
+    const offer = target ? custodyQuote(target, now) : undefined
+    const result = cultivate(input, operation, now)
+    if (result.state === input || !target || !offer) return { state, message: result.message }
+    const next = { ...state, balance: result.state.balance, contracts: result.state.contracts }
+    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · AI 托管修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时另收这几天修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
   }
   if (operation.type !== 'train') return { state, message: '当前操作不可用。' }
   const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }

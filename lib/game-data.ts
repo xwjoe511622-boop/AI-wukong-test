@@ -38,14 +38,19 @@ export const VALID_USER_MIN_PEACH = 50
 export const MATCH_WINDOW_HOURS = 1
 export const PLATFORM_PROFIT_FEE = 0.05
 export const INHERITANCE_FEE_PCT = PLATFORM_PROFIT_FEE * 100
-/** 同行奖励：只有一代——自己直接邀请的同行者，10%，返 USDT。同行者再邀请的人只计入部族 */
-export const COMPANION_REWARD = { generation1: 10 } as const
-/** 部族奖励：第一代有效同行者数与部族有效成员数同时达标，按部族修炼增长比例返 USDT */
+/** 同行奖励：两代——自己直接邀请的（直推）10%，直推再邀请的（间推）5%。两代都叫同行者；第三代起是部族成员。奖励发蟠桃 */
+export const COMPANION_REWARD = { generation1: 10, generation2: 5 } as const
+/**
+ * 部族奖励：直推有效人数与团队有效人数同时达标，按部族修炼增长比例发蟠桃。
+ * 级差：这条线上、自己和成员之间已经有人拿了多少比例，自己只拿超出的那部分（同阶或下面更高阶时为 0）。
+ */
 export const TRIBE_REWARD = {
-  level1: { direct: 5, members: 50, rate: 1 },
-  level2: { direct: 15, members: 150, rate: 3 },
-  level3: { direct: 30, members: 300, rate: 5 },
+  level1: { direct: 10, members: 100, rate: 5 },
+  level2: { direct: 20, members: 200, rate: 10 },
+  level3: { direct: 30, members: 300, rate: 15 },
 } as const
+/** AI 托管修炼：悟空分出 AI 分身替你修完余下的天数；传承结算时收托管那几天修炼增长的 5% */
+export const AI_CUSTODY_FEE_PCT = 5
 /** 支付期：召唤成功后 1 小时内完成支付结算；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
 export const PAYMENT_WINDOW_HOURS = 1
 
