@@ -323,7 +323,7 @@ const SEEDS: StageSeed[] = [
     isOpen: TRIAL_MODE,
     characterImage: '/assets/characters/infinite_sage.png',
     realmCover: '/assets/realms/infinite_sage.webp',
-    roomCover: '/assets/room-sage.png',
+    roomCover: '/assets/room-wuji.png',
     cultivationAsset: 'wuji',
     summonStartHour: 17,
     accent: '#9b8cff',
