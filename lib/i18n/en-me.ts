@@ -1,6 +1,7 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '我的邀请人': 'Invited by', '暂无邀请人': 'No inviter', '复制地址': 'Copy address', '已复制': 'Copied', '复制邀请人的完整钱包地址': "Copy inviter's full wallet address", '没能自动复制，请长按上方地址手动复制。': 'Could not copy. Press and hold the address to copy it.',
   // 推荐奖励新规则、AI 托管修炼
   '你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。': 'People you invite (Gen 1 Allies) and the people they invite (Gen 2 Allies) are your Allies. Together with everyone deeper, they form your Clan.',
   '一代同行者 ·': 'Gen 1 Allies ·', '二代同行者 ·': 'Gen 2 Allies ·', '一代': 'Gen 1', '二代': 'Gen 2', '一代同行者再邀请的人': 'Invited by your Gen 1 Allies',

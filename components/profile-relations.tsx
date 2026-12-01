@@ -8,6 +8,7 @@ import { MEMBER_SORTS, useProfile, useProfileList, type MemberSort } from '@/lib
 import { TRIBE_TIERS, generationName } from '@/lib/profile-rules'
 import { COMPANION_REWARD, VALID_USER_MIN_PEACH } from '@/lib/game-data'
 import { useProduct } from './product-provider'
+import { InviterRow } from './inviter-row'
 import { ProfileAmount, ProfileButton, ProfileButtonLink, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
 
 const GENERATIONS = [['all', '全部'], ['1', '一代'], ['2', '二代'], ['3', '更深层']] as const
@@ -26,6 +27,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
   const count = (gen: number) => all.filter(m => gen === 3 ? m.generation >= 3 : m.generation === gen).length
   return <div className="flex flex-col gap-5">
     <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
+    <InviterRow />
     {/* 整页只有一个切换：同行者 / 部族。每个板块里是自己的数据和自己的明细，不用跳来跳去 */}
     <div role="tablist" aria-label="同行者或部族" className="relation-tabs">
       <button type="button" role="tab" aria-selected={tab === 'companions'} onClick={() => setTab('companions')}>我的同行者<small>{count(1) + count(2)}</small></button>

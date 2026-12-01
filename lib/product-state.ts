@@ -30,6 +30,8 @@ export const isWalletAddress = (value: string) => /^0x[0-9a-fA-F]{40}$/.test(val
 export type Notice = { id: string; title: string; body: string; at: number; href: string; read?: boolean }
 export type ProductState = {
   version: 6; playerId: string; inviteCode: string; inviter?: string;
+  /** 邀请我进来的人的钱包地址：用户凭邀请码进来时由后端记下，前端只显示 */
+  inviterAddress?: string;
   /** 自己设置的头像（缩小后的图片 data URL）；未设置时显示默认图标 */
   avatar?: string;
   /** balance = 蟠桃（分）；usdt = USDT 余额（分） */
@@ -459,6 +461,7 @@ export function parseProduct(raw: string): ProductState {
   if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
   if (data.avatar !== undefined && !isAvatar(data.avatar)) delete data.avatar
+  if (data.inviterAddress !== undefined && !(typeof data.inviterAddress === 'string' && isAddress(data.inviterAddress))) delete data.inviterAddress
   // 旧存档没有站内通知
   if (!Array.isArray(data.notifications) || !data.notifications.every((n: Notice) => n && typeof n.id === 'string' && typeof n.title === 'string' && typeof n.body === 'string' && Number.isFinite(n.at) && typeof n.href === 'string')) data.notifications = []
   return data

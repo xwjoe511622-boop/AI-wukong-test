@@ -7,6 +7,7 @@ import { useProduct } from './product-provider'
 import { useProfile } from '@/lib/use-profile'
 import { PlayerIdentity } from './player-identity'
 import { tribeTier } from '@/lib/profile-rules'
+import { InviterRow } from './inviter-row'
 import { ProfileInvite } from './profile-invite'
 import { AssetCard } from './asset-card'
 import { ProfileMenu } from './profile-ui'
@@ -49,6 +50,7 @@ export function MeView() {
           <Link href="/me/tribe" className="border-l border-[var(--profile-border)] p-4" aria-label="我的部族"><p className="flex items-center justify-between text-[12px] text-[var(--profile-muted)]">我的部族<ChevronRight className="size-3.5" /></p><p className="relation-count num">{data?.members ?? '—'}<small>人</small></p></Link>
         </div>
       </div>
+      <InviterRow />
       <ProfileInvite code={data?.inviteCode} />
     </section>
 
