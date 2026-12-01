@@ -9,14 +9,14 @@ export function useProfile() {
   const { state, ready, now } = useProduct()
   // 门槛只统计有效用户（持有不少于 50 蟠桃）
   const direct = state?.members.filter(m => m.generation === 1 && m.valid !== false).length ?? 0
-  // 同行者 = 直推 + 间推
+  // 同行者 = 一代同行者 + 二代同行者
   const companions = state?.members.filter(m => m.generation <= 2 && m.valid !== false).length ?? 0
   const members = state?.members.filter(m => m.valid !== false).length ?? 0
   const sum = (type?: 'companion' | 'tribe') => (state?.rewards ?? []).filter(r => !type || r.rewardType === type).reduce((total, r) => total + r.amountCents, 0)
   const data: ProfileSummary | undefined = state ? { inviteCode: state.inviteCode, direct, companions, members, level: tribeTier(direct, members)?.level ?? 0, companionCents: sum('companion'), tribeCents: sum('tribe'), totalCents: sum(), todayCents: state.rewards.filter(r => beijingDate(Date.parse(r.createdAt)) === beijingDate(now)).reduce((total, r) => total + r.amountCents, 0) } : undefined
   return { data, error: undefined as Error | undefined, isLoading: !ready, mutate: async () => data }
 }
-/** 成员可按代数（1 直推 / 2 间推 / 3 表示第三代及更深）；同行者板块只含直推和间推和是否有效用户分类查询 */
+/** 成员可按代数（1 一代同行者 / 2 二代同行者 / 3 表示第三代及更深）；同行者板块只含一代同行者和二代同行者和是否有效用户分类查询 */
 export function useProfileList(section: string, filter = 'all', page = 0, validity: 'all' | 'valid' | 'invalid' = 'all', keyword = '', sort: MemberSort = 'newest') {
   const { state, ready } = useProduct()
   const kinds: Record<string, string[]> = { lock: ['summon_lock'], return: ['summon_return'], contracts: ['contract'], cultivation: ['cycle'], inherit: ['inherit'], inheritance: ['inherit'], summon: ['summon_lock', 'summon', 'summon_return'], companion: ['companion'], tribe: ['tribe'], recharge: ['recharge', 'buy_pay'], pay: ['summon_pay', 'summon_forfeit'], transfer: ['transfer_out', 'transfer_in'] }

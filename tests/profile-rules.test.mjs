@@ -5,12 +5,12 @@ const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
 const { rewardParts, tribeTier } = require('../lib/profile-rules.ts')
 
-test('部族晋升同时满足直推与全部成员门槛', () => {
+test('部族晋升同时满足一代同行者与全部成员门槛', () => {
   for (const [direct, members, level] of [[0,0,0],[9,200,0],[30,99,0],[10,100,1],[19,200,1],[20,199,1],[20,200,2],[29,300,2],[30,299,2],[30,300,3],[100,1000,3]]) {
     assert.equal(tribeTier(direct, members)?.level ?? 0, level)
   }
 })
-test('Ⅱ阶部族：直推10%+10%，间推5%+10%，更深层仅10%，分别记账', () => {
+test('Ⅱ阶部族：一代同行者10%+10%，二代同行者5%+10%，更深层仅10%，分别记账', () => {
   for (const [generation, expected] of [[1,2000],[2,1500],[3,1000],[50,1000]]) {
     const parts = rewardParts(10000, generation, 2)
     assert.equal(parts.reduce((n, p) => n + p.amountCents, 0), expected)
@@ -18,7 +18,7 @@ test('Ⅱ阶部族：直推10%+10%，间推5%+10%，更深层仅10%，分别记�
     assert.equal(parts.find(p => p.type === 'tribe')?.amountCents, 1000)
   }
 })
-test('同行奖励两代：直推10%、间推5%；未达Ⅰ阶没有部族奖励', () => {
+test('同行奖励两代：一代同行者10%、二代同行者5%；未达Ⅰ阶没有部族奖励', () => {
   assert.deepEqual(rewardParts(10000, 3, 0), [])
   assert.deepEqual(rewardParts(10000, 2, 0), [{ type: 'companion', rate: 5, amountCents: 500 }])
   assert.deepEqual(rewardParts(10000, 1, 0), [{ type: 'companion', rate: 10, amountCents: 1000 }])
@@ -30,7 +30,7 @@ test('部族奖励按级差：只拿超出线上已发比例的部分；同阶�
   // 平级、线上更高：没有部族奖励
   assert.deepEqual(rewardParts(10000, 3, 2, 2), [])
   assert.deepEqual(rewardParts(10000, 3, 1, 3), [])
-  // 间推的同行奖励照拿，部族部分按级差
+  // 二代同行者的同行奖励照拿，部族部分按级差
   assert.deepEqual(rewardParts(10000, 2, 2, 2), [{ type: 'companion', rate: 5, amountCents: 500 }])
   assert.deepEqual(rewardParts(10000, 2, 3, 1), [{ type: 'companion', rate: 5, amountCents: 500 }, { type: 'tribe', rate: 10, amountCents: 1000, lineRate: 5 }])
   // 一条线上三级各拿各的，合计不超过最高阶比例
