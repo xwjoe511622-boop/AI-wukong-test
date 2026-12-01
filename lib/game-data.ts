@@ -69,7 +69,9 @@ export interface WukongLevel {
   /** 猴舍修炼室门内封面（占位，后续替换） */
   roomCover: string
   /** 修炼室动画与静态帧（占位，后续替换） */
+  /** 修炼动画：会动的图片，不是视频 */
   cultivationVideo: string
+  cultivationSound: string
   cultivationPoster: string
   /** 开始召唤匹配并公布结果的时刻（北京时间，整点，等于周期开始） */
   summonHour: number
@@ -357,7 +359,8 @@ export const WUKONG_CONFIG: WukongLevel[] = SEEDS.map((seed, order) => {
     stars: order + 1,
     image: seed.characterImage,
     card: seed.characterImage,
-    cultivationVideo: `/assets/cultivation/${seed.cultivationAsset}.mp4`,
+    cultivationVideo: `/assets/cultivation/${seed.cultivationAsset}.webp`,
+    cultivationSound: `/assets/cultivation/${seed.cultivationAsset}.m4a`,
     cultivationPoster: `/assets/cultivation/${seed.cultivationAsset}.jpg`,
     summonHour,
     summonStartTime: pad(seed.summonStartHour),

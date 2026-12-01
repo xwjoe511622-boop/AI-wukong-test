@@ -13,8 +13,6 @@
 .cultivation-selector.is-locked img { filter: grayscale(1); }
 .cultivation-current { background: #11100ee6; border: 1px solid #99774054; box-shadow: 0 10px 35px #0003; }
 .cultivation-stage { position: relative; aspect-ratio: 16/9; overflow: hidden; isolation: isolate; background: #12110e; border-top: 1px solid #99774038; border-bottom: 1px solid #99774038; }
-.cultivation-stage video::-webkit-media-controls,
-.cultivation-stage video::-webkit-media-controls-start-playback-button { display: none !important; }
 .cultivation-status { padding: 16px 14px 10px; background: radial-gradient(ellipse at top,#4c37131c,transparent 80%); }
 .cultivation-progress { display: block; appearance: none; width: 100%; height: 3px; border: none; background: #363026; color: #cfaa60; }
 .cultivation-progress::-webkit-progress-bar { background: #363026; }
@@ -92,8 +90,8 @@
 .slip-journal li.is-missed, .slip-journal li.is-missed span { color: #b0705a !important; }
 
 /* ── 修炼之境：没修炼时静止压暗，修炼后循环播放、灵气上升 ── */
-.cultivation-stage.is-idle :is(img, video) { filter: brightness(.5) saturate(.55); transition: filter .8s ease; }
-.cultivation-stage.is-active :is(img, video) { filter: none; transition: filter .8s ease; }
+.cultivation-stage.is-idle img { filter: brightness(.5) saturate(.55); transition: filter .8s ease; }
+.cultivation-stage.is-active img { filter: none; transition: filter .8s ease; }
 .stage-idle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; letter-spacing: .24em; color: #f3d6a8; text-shadow: 0 2px 10px #000; animation: idle-breathe 3s ease-in-out infinite; }
 @keyframes idle-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .stage-aura { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -187,9 +185,9 @@ html[lang=en] .slip-say-pick button { font-size: 14px; letter-spacing: 0; }
    --charge 从 0 到 1（由按钮广播过来）：画面越来越亮、微微推近，光往中间聚，一圈金光越收越紧，越到后面震得越厉害。
    松手泄掉；按满，一圈光炸开。 */
 .cultivation-stage { --charge: 0; }
-.cultivation-stage.is-charging :is(img, video) { transition: none; transform: scale(calc(1 + var(--charge) * .07)); }
-.cultivation-stage.is-idle.is-charging :is(img, video) { filter: brightness(calc(.5 + var(--charge) * .85)) saturate(calc(.55 + var(--charge) * .75)); }
-.cultivation-stage.is-active.is-charging :is(img, video) { filter: brightness(calc(1 + var(--charge) * .4)) saturate(calc(1 + var(--charge) * .3)); }
+.cultivation-stage.is-charging img { transition: none; transform: scale(calc(1 + var(--charge) * .07)); }
+.cultivation-stage.is-idle.is-charging img { filter: brightness(calc(.5 + var(--charge) * .85)) saturate(calc(.55 + var(--charge) * .75)); }
+.cultivation-stage.is-active.is-charging img { filter: brightness(calc(1 + var(--charge) * .4)) saturate(calc(1 + var(--charge) * .3)); }
 .cultivation-stage.is-charging { animation: charge-shake .09s linear infinite; }
 .cultivation-stage.is-charging .stage-idle { opacity: calc(1 - var(--charge) * 3); animation: none; }
 @keyframes charge-shake {
@@ -215,7 +213,7 @@ html[lang=en] .slip-say-pick button { font-size: 14px; letter-spacing: 0; }
 @keyframes burst-ring { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(5); border-width: 1px; } }
 .cultivation-stage:has(.stage-burst) { animation: stage-quake .5s cubic-bezier(.36,.07,.19,.97); }
 @keyframes stage-quake { 0%, 100% { transform: translate(0, 0); } 12% { transform: translate(0, 7px); } 28% { transform: translate(-4px, -4px); } 46% { transform: translate(4px, 3px); } 66% { transform: translate(-2px, -2px); } 84% { transform: translate(1px, 1px); } }
-@media (prefers-reduced-motion: reduce) { .cultivation-stage.is-charging, .cultivation-stage:has(.stage-burst), .stage-burst, .stage-burst::before, .stage-burst::after { animation: none !important; } .stage-charge i, .stage-burst { display: none; } .cultivation-stage.is-charging :is(img, video) { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cultivation-stage.is-charging, .cultivation-stage:has(.stage-burst), .stage-burst, .stage-burst::before, .stage-burst::after { animation: none !important; } .stage-charge i, .stage-burst { display: none; } .cultivation-stage.is-charging img { transform: none; } }
 
 /* 修炼室：多只悟空上下排成一列。收起的是一行，展开的是完整的修炼台 */
 .slip-row { display: flex; width: 100%; min-height: 60px; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #a5843f40; border-left: 3px solid #6f5a2e; background: linear-gradient(100deg, #1c1711e8, #0f0e0cf2); text-align: left; }
