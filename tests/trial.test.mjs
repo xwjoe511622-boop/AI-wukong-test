@@ -264,3 +264,13 @@ test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气�
   assert.ok(prior(c).keepers >= 0 && prior(c).keepers <= 3)
   assert.equal(parseProduct(JSON.stringify(answered)).contracts.find(item => item.id === c.id).answers[0], 1)
 })
+test('旧存档里测试留下的真实蟠桃清零一次；清过之后新得到的真实蟠桃照常保留', () => {
+  const funded = transition(initial, { type: 'demo-receive', currency: 'real', amountCents: 10_000 }, now).state
+  const old = JSON.parse(JSON.stringify(funded)); delete old.realCleared
+  const cleared = parseProduct(JSON.stringify(old))
+  assert.equal(cleared.realPeach ?? 0, 0)
+  assert.equal(cleared.balance, funded.balance)
+  assert.equal(cleared.usdt, funded.usdt)
+  const again = transition(cleared, { type: 'demo-receive', currency: 'real', amountCents: 500 }, now + 1).state
+  assert.equal(parseProduct(JSON.stringify(again)).realPeach, 500)
+})

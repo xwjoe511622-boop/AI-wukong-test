@@ -34,6 +34,8 @@ export type ProductState = {
   balance: number; usdt: number;
   /** 真实蟠桃（分）：预热期由团队转入，可以在用户之间互转，不参与召唤和修炼。旧存档没有这一项，按 0 算 */
   realPeach?: number;
+  /** 上线前把旧存档里测试用的真实蟠桃清零过一次的记号；有这个记号就不再清 */
+  realCleared?: 1;
   /** 真实 USDT（分）：从钱包充值进来。预热期只是放着，不参与召唤、购买和转账 */
   realUsdt?: number;
   entries: Entry[]; offset: number; demoOutcome: 'success' | 'refunded';
@@ -101,7 +103,7 @@ function sampleMembers(now: number): DemoMember[] {
 export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
 export const defaultSeed = (): ProductSeed => TRIAL_MODE ? { balance: TRIAL_PEACH * 100, usdt: TRIAL_USDT * 100 } : { balance: 0, usdt: 0 }
 export function createProduct(now: number, playerId: string, seed: ProductSeed = defaultSeed()): ProductState {
-  return { version: 6, playerId, inviteCode: `WK${playerId.replace(/^0x/i, '').replaceAll('-', '').slice(0, 16).toUpperCase()}`, balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
+  return { version: 6, realCleared: 1, playerId, inviteCode: `WK${playerId.replace(/^0x/i, '').replaceAll('-', '').slice(0, 16).toUpperCase()}`, balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
 }
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
   return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency !== 'peach' ? { currency } : {}) }, ...state.records] }
@@ -426,6 +428,8 @@ export function parseProduct(raw: string): ProductState {
   if (!Array.isArray(data.rewards) || !data.rewards.every((r: RewardRecord) => typeof r.id === 'string' && ['companion', 'tribe'].includes(r.rewardType) && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isSafeInteger(r.sourceProfitCents) && Number.isFinite(r.rewardRate) && Number.isFinite(Date.parse(r.createdAt)))) throw new Error('奖励格式无效')
   if (!Array.isArray(data.demoSettlements) || !data.demoSettlements.every((id: unknown) => typeof id === 'string')) throw new Error('结算格式无效')
   if (!Array.isArray(data.trades) || !data.trades.every(isTrade)) throw new Error('交易格式无效')
+  // 旧存档里的真实蟠桃是早先测试功能留下的，不是真的：清零一次
+  if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
   if (data.avatar !== undefined && !isAvatar(data.avatar)) delete data.avatar
   // 旧存档没有站内通知
