@@ -119,7 +119,7 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
           {!!m.rewardCents && <ProfileAmount cents={m.rewardCents} size="sm" signed />}
         </div>
         <dl className="member-facts">
-          <div><dt>账户状态</dt><dd className={m.valid === false ? 'text-[#f0b49a]' : 'text-[#8fe0a8]'}>{m.valid === false ? `未达 ${VALID_USER_MIN_PEACH} 蟠桃` : '有效用户'}</dd></div>
+          <div><dt>账户状态</dt><dd className={m.valid === false ? 'is-bad' : 'is-ok'}>{m.valid === false ? `未达 ${VALID_USER_MIN_PEACH} 蟠桃` : '有效用户'}</dd></div>
           <div><dt>账户层级</dt><dd>{generationName(m.generation ?? 0)}</dd></div>
           <div><dt>账户级别</dt><dd>{TRIBE_TIERS.find(t => t.level === m.level)?.name ?? '未入阶'}</dd></div>
           <div><dt>加入时间</dt><dd className="num" data-no-i18n>{joinedDate(m.joinedAt)}</dd></div>
