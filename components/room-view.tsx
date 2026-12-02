@@ -9,6 +9,8 @@ import { useCultivationPreview } from './cultivation-preview-provider'
 import { CultivationVideo } from './cultivation-video'
 import { ContractSlip } from './contract-slip'
 import { PageBar } from './profile-ui'
+import { useProduct } from './product-provider'
+import { liveTradeFor } from '@/lib/trade'
 import { PeachValue, PeachText } from './peach-value'
 
 export function RoomView({ stage }: { stage: Stage }) {
@@ -35,7 +37,7 @@ export function RoomView({ stage }: { stage: Stage }) {
     return () => clearTimeout(id)
   }, [open, openDue, nextDue])
   const dueCount = contracts.filter(c => due(c, now) > 0).length
-  const idleText = !training.length ? '修炼周期已结束 · 等待传承' : rule.days > 1 ? '今日尚未修炼 · 静候运功' : '尚未修炼 · 静候运功'
+  const idleText = !training.length ? '修炼完成 · 待召唤' : rule.days > 1 ? '今日尚未修炼 · 静候运功' : '尚未修炼 · 静候运功'
 
   return <div className="house-overview flex flex-col gap-4">
     <PageBar title={room.room} back="/house" />
@@ -58,7 +60,8 @@ export function RoomView({ stage }: { stage: Stage }) {
 function SlipRow({ contract: c, index, now, onOpen }: { contract: Contract; index: number; now: number; onOpen: () => void }) {
   const status = phase(c, now)
   const waiting = due(c, now) > 0
-  const label = status === '修炼中' ? (waiting ? '待修炼' : '已修炼 ✓') : status === '传承完成' ? '待确认收款' : status
+  const matched = !!liveTradeFor(useProduct().state?.trades ?? [], c.id)
+  const label = status === '修炼中' ? (waiting ? '待修炼' : '已修炼 ✓') : status === '传承完成' ? '待确认收款' : status === '传承中' && !matched ? '待召唤' : status
   return <button type="button" onClick={onOpen} className={`slip-row ${waiting ? 'is-due' : ''}`} aria-expanded={false}>
     <span className="slip-row-no num">{index}</span>
     <span className="min-w-0 flex-1 text-left"><span className="block truncate font-display text-[14px] font-semibold text-[var(--gold-100)]">{RULES[c.stage].name}</span><span className="block text-[12px] text-stone-400">{dateTime(c.started)} 召唤</span></span>

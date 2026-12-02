@@ -12,10 +12,10 @@ export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: s
   const { data: summary, error: summaryError, mutate } = useProfile()
   const { data, error, isLoading, mutate: retry } = useProfileList('rewards', filter, page)
   return <div className="flex flex-col gap-5">
-    <ProfilePageHeader title="奖励明细" subtitle="每一份奖励，都有同行的来处。奖励全部发蟠桃。" />
-    <section className="profile-surface"><p className="mb-3 text-xs text-[var(--profile-muted)]">累计奖励</p>{summary ? <ProfileAmount cents={summary.totalCents} size="lg" /> : <p role="status" className="text-xs">{summaryError ? '累计奖励暂不可用' : '正在读取…'}</p>}{summaryError && <ProfileButton size="small" onClick={() => mutate()}>重试</ProfileButton>}<p className="mt-3 text-[12px] leading-6 text-[var(--profile-muted)]">同行奖励与部族奖励分别记账，可来自同一次传承，均发蟠桃（1 蟠桃 = 1 USDT 折算）；部族奖励按级差计算。时间均为北京时间。</p></section>
+    <ProfilePageHeader title="奖励明细" />
+    <section className="profile-surface"><p className="mb-3 text-xs text-[var(--profile-muted)]">累计奖励</p>{summary ? <ProfileAmount cents={summary.totalCents} size="lg" /> : <p role="status" className="text-xs">{summaryError ? '累计奖励暂不可用' : '正在读取…'}</p>}{summaryError && <ProfileButton size="small" onClick={() => mutate()}>重试</ProfileButton>}</section>
     <div role="group" aria-label="奖励类型" className="profile-tabs">{[['all','全部'],['companion','同行奖励'],['tribe','部族奖励']].map(([id,label]) => <ProfileButton key={id} size="small" aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0) }}>{label}</ProfileButton>)}</div>
-    {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => retry()}>重试读取</ProfileButton></div> : isLoading || !data ? <p role="status" className="py-6 text-center text-sm">正在读取奖励明细…</p> : data.rewards.length ? <ul className="flex flex-col gap-4">{data.rewards.map(r => <RewardItem key={r.id} record={r} />)}</ul> : <ProfileEmpty title="每一次同行，都值得期待">暂无{filter === 'companion' ? '同行奖励' : filter === 'tribe' ? '部族奖励' : '奖励'}记录。成员完成传承并产生实际修炼增长后，符合条件的奖励将自动入账。</ProfileEmpty>}
+    {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => retry()}>重试读取</ProfileButton></div> : isLoading || !data ? <p role="status" className="py-6 text-center text-sm">正在读取奖励明细…</p> : data.rewards.length ? <ul className="flex flex-col gap-4">{data.rewards.map(r => <RewardItem key={r.id} record={r} />)}</ul> : <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>}
     <ProfilePager page={page} hasMore={data?.hasMore ?? false} onPage={setPage} />
     <ProfileButtonLink href="/me/encyclopedia#rewards" size="large" secondary>了解奖励计算规则</ProfileButtonLink>
   </div>

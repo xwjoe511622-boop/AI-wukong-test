@@ -21,7 +21,7 @@ export function ProfileLocked() {
       <p className="locked-hero-note">{items.length ? `共 ${items.length} 笔 · 可用蟠桃 ${((state?.balance ?? 0) / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}` : '现在没有暂扣的蟠桃'}</p>
     </section>
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
-      : !items.length ? <ProfileEmpty title="没有暂扣">点召唤时会暂扣召唤蟠桃，在这里可以看到每一笔。</ProfileEmpty>
+      : !items.length ? <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>
       : <ul className="flex flex-col gap-3">{items.map(item => <li key={item.key}><Link href={item.href} className={`locked-row ${item.phase === 'paying' ? 'is-todo' : ''}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0"><h2 className="font-display text-base text-[var(--gold-100)]">{item.name}<span className="ml-2 text-[12px] font-normal text-[var(--profile-muted)]">{item.realm}</span></h2><p className={`mt-1.5 text-xs ${item.phase === 'paying' ? 'text-[#f3b27a]' : 'text-[var(--gold-200)]'}`}>{item.status}{item.until && item.until > now ? ` · 剩 ${durationText(item.until - now)}` : ''}</p></div>

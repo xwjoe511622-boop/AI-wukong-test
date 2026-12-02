@@ -1497,25 +1497,26 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 
 /* 召唤记录：一次召唤一行 */
 .summon-row { padding: 14px 16px; border: 1px solid var(--profile-border); border-left: 3px solid #6f5a2e; border-radius: 12px; background: linear-gradient(135deg, rgba(22,21,19,.9), rgba(14,15,15,.94)); }
-.summon-row.is-success { border-left-color: #d9b45a; }
-.summon-row.is-missed { border-left-color: #5b6470; }
-.summon-row.is-overdue { border-left-color: #c96a3a; }
-.summon-row.is-waiting { border-left-color: #7fd4c2; }
+.summon-row.is-success { border-left-color: #4fbf7a; }
+.summon-row.is-missed { border-left-color: #d9534a; }
+.summon-row.is-overdue { border-left-color: #d9534a; }
+.summon-row.is-waiting { border-left-color: #d9b45a; }
 .summon-row.is-pending { border-left-color: #e08a3c; }
-.summon-row-result { display: flex; align-items: center; gap: 8px; }
+.summon-row-result { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; text-align: right; }
 .summon-row-pending { padding: 1px 8px; border-radius: 999px; border: 1px solid #e08a3c; background: #e08a3c26; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #ffb37a; white-space: nowrap; }
 .summon-row-result { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--gold-200); }
-.summon-row.is-success .summon-row-result { color: #ffd98a; }
-.summon-row.is-missed .summon-row-result { color: #aab2bd; }
-.summon-row.is-overdue .summon-row-result { color: #f0a58a; }
-.summon-row.is-waiting .summon-row-result { color: #9fe6d6; }
+.summon-row.is-success .summon-row-result { color: #6fdc98; }
+.summon-row.is-missed .summon-row-result { color: #f2857c; }
+.summon-row.is-overdue .summon-row-result { color: #f2857c; }
+.summon-row.is-waiting .summon-row-result { color: #ffd98a; }
 .summon-row-facts { margin-top: 10px; display: grid; gap: 6px; font-size: 12px; }
 .summon-row-facts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .summon-row-facts dt { color: var(--profile-muted); }
 .summon-row-facts dd { color: var(--gold-100); }
 .summon-row-fate { padding: 1px 7px; border-radius: 999px; border: 1px solid #c59b5266; font-size: 11px; color: var(--gold-200); white-space: nowrap; }
 .summon-row-fate.is-back { border-color: #7fd4c288; color: #9fe6d6; }
-.summon-row-fate.is-lost { border-color: #c96a3a99; color: #f0a58a; }
+.summon-row-fate.is-lost { border-color: #d9534a99; color: #f2857c; }
+.summon-row-fate.is-used { border-color: #4fbf7a88; color: #6fdc98; }
 .summon-records-link { margin-top: 20px; display: flex; min-height: 52px; align-items: center; gap: 10px; padding: 0 16px; border: 1px solid #c59b5255; border-radius: 12px; background: #14110ccc; font-size: 14px; color: var(--gold-100); }
 
 /* 修炼记录：一只悟空一张卡片 */
@@ -1557,3 +1558,10 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .support-group + .support-group { margin-top: 14px; }
 .support-group h3 { padding: 10px 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--gold-200); letter-spacing: .08em; }
 .support-group details { padding: 13px 0; }
+
+/* 资产明细的类别：一行四个不滑动，最后一个是「更多」，点开在下面选其他类别 */
+.ledger-filter { display: flex; flex-direction: column; gap: 8px; }
+.ledger-filter-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ledger-filter-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--profile-border); background: rgba(14, 15, 17, .85); }
+.ledger-filter button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; padding: 0 6px; border-radius: 999px; border: 1px solid #b0904b55; font-size: 12px; color: #d2cbbf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ledger-filter button[aria-pressed=true] { border-color: #ffcf5c; background: linear-gradient(180deg, #5a4318, #2e220d); color: #ffe9c2; box-shadow: 0 0 10px #ffcf5c33; }

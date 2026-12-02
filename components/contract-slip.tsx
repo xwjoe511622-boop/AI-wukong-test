@@ -80,7 +80,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
   return <article className={`contract-slip ${status === '修炼中' && canTrain ? 'is-due' : 'is-done'} ${burst ? 'is-burst' : ''}`} aria-label={`${rule.name}修炼台`}>
     {burst > 0 && <Image key={burst} src={PEACH_ICON} alt="" width={34} height={34} className="slip-fly" aria-hidden />}
     {burst > 0 && rule.daily > 0 && <p key={`s${burst}`} className="slip-spent" role="status">−{(rule.daily / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}<Image src={PEACH_ICON} alt="蟠桃" width={26} height={26} /></p>}
-    <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4"><h2 className="font-display text-base font-semibold text-[var(--gold-100)]">{rule.name}<span className="ml-2 text-[12px] font-normal text-stone-400">{dateTime(c.started)} 召唤</span></h2><span className={`house-chip ${status === '传承完成' ? 'is-claim' : ''}`}>{status === '传承完成' ? '待确认收款' : status}</span></header>
+    <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4"><h2 className="font-display text-base font-semibold text-[var(--gold-100)]">{rule.name}<span className="ml-2 text-[12px] font-normal text-stone-400">{dateTime(c.started)} 召唤</span></h2><span className={`house-chip ${status === '传承完成' ? 'is-claim' : ''}`}>{status === '传承完成' ? '待确认收款' : status === '传承中' && !trade ? '待召唤' : status}</span></header>
 
     <section aria-label="修炼值" className="px-4 pt-4 text-center">
       <p className="text-[12px] tracking-wide text-[var(--gold-200)]/80">修炼值</p>
@@ -115,7 +115,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
         <p>悟空分出 AI 分身，替你修完余下的天数</p>
       </div>)}
       {status === '传承中' && (trade ? <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />传承中 · 已匹配承接人，等待对方支付</span><span className="text-[12px] text-stone-400">支付剩余 <span className="num text-[var(--gold-100)]">{durationText(Math.max(0, trade.deadline - now))}</span> · 查看交易</span></Link>
-        : <p className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />{missed ? '承接人逾期未支付 · 次日优先匹配' : '传承中 · 等待下一轮召唤匹配承接人'}</span><span className="text-[12px] text-stone-400">预计 {dateTime(nextMatchAfter(c.stage, Math.max(endsAt(c), now)))} 匹配</span></p>)}
+        : <p className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />{missed ? '承接人逾期未支付 · 次日优先匹配' : '待召唤 · 等待下一轮召唤匹配承接人'}</span><span className="text-[12px] text-stone-400">预计 {dateTime(nextMatchAfter(c.stage, Math.max(endsAt(c), now)))} 匹配</span></p>)}
       {status === '传承完成' && trade && <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="cultivation-primary flex w-full items-center justify-center">承接人已支付 · 去确认收款</Link>}
 
       {!compact && <section aria-label="修炼手记" className="border-t border-[var(--gold-600)]/25 pt-3">

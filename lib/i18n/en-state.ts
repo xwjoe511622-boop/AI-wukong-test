@@ -73,6 +73,6 @@ export const STATE_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   [`转给 (.+?)：${N} (.+?)。`, 'Sent $2 $3 to $1.'], ['转给 (.+?) · (.*)', 'To $1 · $2'], ['转给 ([^：]+)', 'To $1'], [`已向 (.+?) 转出 ${N} (.+?)。`, 'Sent $2 $3 to $1.'], [`演示：个人地址收到 ${N} (.+?)。`, 'Demo: received $1 $2.'], [`演示：已接收 ${N} (.+?)。`, 'Demo: received $1 $2.'],
   [`转出 ${N} (.+?) 至 (.+?)（当前版本不产生真实转账）。`, 'Withdrew $1 $2 to $3 (no real transfer in this version).'], [`已转出 ${N} (.+?)。`, 'Withdrew $1 $2.'], ['(.+?) ?余额不足。', 'Not enough $1.'],
   [`(.+?) · (\\d+)只，今日修炼，消耗 ${N} 蟠桃。`, "$1 · $2 trained today for $3 Peaches."],
-  ['今日待修炼 (\\d+)只', '$1 to train today'], ['承接人已支付 (\\d+)只 · 待确认收款', '$1 paid · Confirm receipt'], ['修炼中 (\\d+)只', '$1 in training'], ['修炼圆满 (\\d+)只 · 等待传承', '$1 fully trained · Awaiting successor'], ['修炼圆满 (\\d+)只', '$1 fully trained'], ['传承中 (\\d+)只', '$1 passing on'],
+  ['今日待修炼 (\\d+)只', '$1 to train today'], ['修炼完成 (\\d+)只 · 待召唤', '$1 trained · Awaiting summon'], ['(.+?) · 待召唤', '$1 · Awaiting summon'], ['承接人已支付 (\\d+)只 · 待确认收款', '$1 paid · Confirm receipt'], ['修炼中 (\\d+)只', '$1 in training'], ['修炼圆满 (\\d+)只 · 等待传承', '$1 fully trained · Awaiting successor'], ['修炼圆满 (\\d+)只', '$1 fully trained'], ['传承中 (\\d+)只', '$1 passing on'],
   [`(\\d+)只悟空已修炼，消耗 ${N} 蟠桃`, 'Trained $1 Wukong for $2 Peaches'],
 ]

@@ -8,7 +8,7 @@ import { PeachValue } from './peach-value'
 import { useProduct } from './product-provider'
 import { ProfileEmpty, ProfilePageHeader } from './profile-ui'
 
-/** 召唤记录：单纯的记录，不带跳转、不带解释。一次召唤一行，只有四样：结果、哪个仙境、时间、消耗（没匹配到的标「已返还」） */
+/** 召唤记录：单纯的记录，不带跳转、不带解释。第一行左边名称、右边状态（成功绿、失败与逾期红、等待金）；下面是召唤时间、召唤消耗及去向 */
 /** stage：从哪个仙境点进来的。有的话默认只看这个仙境的，页面上方可以切到「全部仙境」；从「我的记录」进来没有来源，直接看全部 */
 export function ProfileSummons({ stage }: { stage?: string }) {
   const { state, ready, now } = useProduct()
@@ -23,13 +23,15 @@ export function ProfileSummons({ stage }: { stage?: string }) {
       <button type="button" aria-pressed={!onlyHere} onClick={() => setOnlyHere(false)}>全部仙境</button>
     </div>}
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
-      : !records.length ? <ProfileEmpty title={from && onlyHere && all.length ? '这个仙境还没有召唤过' : '还没有召唤过'}></ProfileEmpty>
+      : !records.length ? <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>
       : <ul className="flex flex-col gap-3">{records.map(r => <li key={r.key} className={`summon-row is-${r.result} ${r.pending ? 'is-pending' : ''}`}>
-        <p className="summon-row-result">{RESULT_LABEL[r.result]}{r.pending && <span className="summon-row-pending">待处理</span>}</p>
-        <h2 className="mt-1 font-display text-base text-[var(--gold-100)]">{r.realm} · {r.name}</h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="min-w-0 font-display text-base text-[var(--gold-100)]">{r.realm} · {r.name}</h2>
+          <p className="summon-row-result shrink-0">{RESULT_LABEL[r.result]}{r.pending && <span className="summon-row-pending">待处理</span>}</p>
+        </div>
         <dl className="summon-row-facts">
-          <div><dt>时间</dt><dd className="num" data-no-i18n>{dateTime(r.time)}</dd></div>
-          <div><dt>消耗</dt><dd>{r.cents ? <span className="inline-flex items-center gap-1.5"><PeachValue cents={r.cents} size="sm" />{r.fate && <span className={`summon-row-fate is-${r.fate === '已返还' ? 'back' : r.fate === '未返还' ? 'lost' : 'hold'}`}>{r.fate}</span>}</span> : '本阶段不消耗'}</dd></div>
+          <div><dt>召唤时间</dt><dd className="num" data-no-i18n>{dateTime(r.joinedAt)}</dd></div>
+          <div><dt>召唤消耗</dt><dd>{r.cents ? <span className="inline-flex items-center gap-1.5"><PeachValue cents={r.cents} size="sm" />{r.fate && <span className={`summon-row-fate is-${r.fate === '已返还' ? 'back' : r.fate === '逾期扣除' ? 'lost' : r.fate === '召唤已用' ? 'used' : 'hold'}`}>{r.fate}</span>}</span> : '本阶段不消耗'}</dd></div>
         </dl>
       </li>)}</ul>}
   </div>

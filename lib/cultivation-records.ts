@@ -14,7 +14,8 @@ export type CultivationRecord = {
   realm: string
   name: string
   started: number
-  status: '修炼中' | '传承中' | '待确认收款' | '已传承'
+  /** 待召唤：修炼完成，还没有匹配到承接人；传承中：已匹配，等对方支付 */
+  status: '修炼中' | '待召唤' | '传承中' | '待确认收款' | '已传承'
   /** 今天还没修炼（只对修炼中的有意义） */
   due: boolean
   doneDays: number
@@ -30,7 +31,7 @@ export type CultivationRecord = {
   href: string
 }
 
-function one(c: Contract | HistoryEntry, now: number, passed: boolean): CultivationRecord {
+function one(c: Contract | HistoryEntry, now: number, passed: boolean, matched = false): CultivationRecord {
   const rule = RULES[c.stage], level = LEVEL_BY_ID[c.stage], factor = rule.dayFactor
   const over = passed || now >= endsAt(c)
   const trained = new Set(trainedDays(c))
@@ -46,7 +47,7 @@ function one(c: Contract | HistoryEntry, now: number, passed: boolean): Cultivat
   const p = phase(c, now)
   return {
     id: c.id, stage: c.stage, realm: level.realm, name: level.name, started: c.started,
-    status: passed ? '已传承' : p === '修炼中' ? '修炼中' : p === '传承完成' ? '待确认收款' : '传承中',
+    status: passed ? '已传承' : p === '修炼中' ? '修炼中' : p === '传承完成' ? '待确认收款' : matched ? '传承中' : '待召唤',
     due: !over && !trained.has(current),
     doneDays: shownDays(c.stage, c.completed), totalDays: rule.cycleDays, missedDays: days.filter(d => d.state === 'missed').length,
     spentCents: c.completed * rule.daily, free: rule.daily === 0,
@@ -56,9 +57,9 @@ function one(c: Contract | HistoryEntry, now: number, passed: boolean): Cultivat
   }
 }
 
-export function cultivationRecords(state: Pick<ProductState, 'contracts' | 'history'> | null | undefined, now: number): CultivationRecord[] {
+export function cultivationRecords(state: Pick<ProductState, 'contracts' | 'history'> & Partial<Pick<ProductState, 'trades'>> | null | undefined, now: number): CultivationRecord[] {
   if (!state) return []
-  const rank = { 修炼中: 0, 传承中: 1, 待确认收款: 1, 已传承: 2 }
-  return [...state.contracts.map(c => one(c, now, false)), ...state.history.map(c => one(c, now, true))]
+  const rank = { 修炼中: 0, 待召唤: 1, 传承中: 1, 待确认收款: 1, 已传承: 2 }
+  return [...state.contracts.map(c => one(c, now, false, !!(state.trades ?? []).find(t => t.contractId === c.id && t.status !== 'overdue'))), ...state.history.map(c => one(c, now, true))]
     .sort((a, b) => rank[a.status] - rank[b.status] || Number(b.due) - Number(a.due) || b.started - a.started)
 }

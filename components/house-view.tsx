@@ -49,7 +49,7 @@ export function HouseView() {
           <p className="mt-2 text-center text-[12px] leading-5 text-stone-400">每只悟空都要进它的修炼室，按住运功才算；没修炼的那天没有修炼加成。</p>
         </div>
         : summary.byPhase.修炼中 > 0 ? <p className="house-card-foot is-ok"><Check className="size-4" aria-hidden />今日修炼已完成</p>
-        : <p className="house-card-foot text-center text-[13px] text-[var(--gold-200)]">没有修炼中的悟空，等待传承。</p>}
+        : <p className="house-card-foot text-center text-[13px] text-[var(--gold-200)]">没有修炼中的悟空，待召唤。</p>}
     </section>
 
     {/* ② 七间修炼室的徽章：亮着的有悟空，红点是今天还没修炼 */}

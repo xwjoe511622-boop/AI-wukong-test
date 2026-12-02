@@ -20,13 +20,11 @@ export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onCl
     {level.lifecycleCost ? <div className="lock-total">
       <p>本次召唤暂扣</p>
       <PeachValue cents={lock} size="xl" className="lock-value" />
-      <p className="lock-split">召唤失败全额退还 · 悟空进洞府时扣除</p>
     </div> : <p className="mt-4 text-xs text-[var(--gold-200)]">本阶段召唤与修炼均不消耗蟠桃。</p>}
 
     <dl className="cultivation-facts mt-4">
-      <div><dt>召唤成功后支付修炼值</dt><dd><UsdtValue cents={cost} size="sm" /></dd></div>
-      <div><dt>{PREHEAT ? '我的蟠桃余额（体验）' : '我的蟠桃余额'}</dt><dd><PeachValue cents={balance} size="sm" muted /></dd></div>
-      <div><dt>{PREHEAT ? '我的 USDT 余额（体验）' : '我的 USDT 余额'}</dt><dd><UsdtValue cents={usdt} size="sm" muted /></dd></div>
+      <div><dt>修炼值</dt><dd><UsdtValue cents={cost} size="sm" /></dd></div>
+      <div><dt>{PREHEAT ? '我的余额（体验）' : '我的余额'}</dt><dd className="flex flex-col items-end gap-1"><PeachValue cents={balance} size="sm" muted /><UsdtValue cents={usdt} size="sm" muted /></dd></div>
     </dl>
 
     <p className="mt-4 text-[12px] leading-5 text-[var(--gold-200)]/80">{tomorrow ? '明日 ' : ''}{level.summonStartTime} 系统自动匹配，不需要再操作。召唤成功后 {PAYMENT_WINDOW_HOURS} 小时内完成支付结算。</p>

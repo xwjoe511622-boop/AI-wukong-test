@@ -170,7 +170,7 @@ export function roomStatus(contracts: Contract[], now: number): { tone: 'due' | 
   if (s.byPhase.修炼中) return { tone: 'ok', text: `修炼中 ${s.byPhase.修炼中}只` }
   if (s.byPhase.等待传承) return { tone: 'idle', text: `修炼圆满 ${s.byPhase.等待传承}只 · 等待传承` }
   if (s.byPhase.修炼圆满) return { tone: 'idle', text: `修炼圆满 ${s.byPhase.修炼圆满}只` }
-  return { tone: 'idle', text: `传承中 ${s.byPhase.传承中}只` }
+  return { tone: 'idle', text: `修炼完成 ${s.byPhase.传承中}只 · 待召唤` }
 }
 export function createPreview(now = Date.now()): PreviewState {
   const make = (stage: Stage, ago: number, completed: number, suffix = '', principal = RULES[stage].cost): Contract => ({ id: `demo-${stage}${suffix}`, stage, principal: Math.round(principal * 100), started: now - ago * DAY, completed: Math.min(completed, RULES[stage].days) })

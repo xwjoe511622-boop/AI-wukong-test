@@ -16,7 +16,7 @@ export function ProfileCultivation() {
   return <div className="flex flex-col gap-4">
     <ProfilePageHeader title="修炼记录" />
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
-      : !records.length ? <ProfileEmpty title="还没有修炼记录">召唤成功、悟空进洞府之后，每一只的修炼情况都会记在这里。</ProfileEmpty>
+      : !records.length ? <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>
       : <ul className="flex flex-col gap-3">{records.map(r => <li key={r.id} className={`train-card is-${r.status === '修炼中' ? 'active' : r.status === '已传承' ? 'passed' : 'passing'}`}>
         <p className="train-card-status">{r.status}{r.due && <span className="train-card-due">今日待修炼</span>}</p>
         <h2 className="mt-1 font-display text-base text-[var(--gold-100)]">{r.realm} · {r.name}</h2>
@@ -27,7 +27,7 @@ export function ProfileCultivation() {
           <div><dt>修炼值</dt><dd className="inline-flex items-center gap-1.5" data-no-i18n><span className="num text-[var(--profile-muted)]">{money(r.fromCents)}</span><span aria-hidden>→</span><UsdtValue cents={r.nowCents} size="sm" /></dd></div>
         </dl>
         <details className="train-card-days">
-          <summary><span>每天的明细</span><ChevronDown className="size-4" aria-hidden /></summary>
+          <summary><span>每日明细</span><ChevronDown className="size-4" aria-hidden /></summary>
           <table>
             <thead><tr><th>第几天</th><th>日期</th><th>消耗</th></tr></thead>
             <tbody>{r.days.map(d => <tr key={d.day} className={d.state === 'missed' ? 'is-missed' : d.state === 'waiting' ? 'is-waiting' : ''}>
