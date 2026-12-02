@@ -8,6 +8,7 @@ import { useProduct } from './product-provider'
 import { useProfile } from '@/lib/use-profile'
 import { PlayerIdentity } from './player-identity'
 import { tribeTier } from '@/lib/profile-rules'
+import { VALID_USER_MIN_PEACH } from '@/lib/game-data'
 import { RenameDialog } from './rename-dialog'
 import { ProfileInvite } from './profile-invite'
 import { AssetCard } from './asset-card'
@@ -29,7 +30,7 @@ export function MeView() {
   const members = state?.members ?? []
   const tier = tribeTier(members.filter(m => m.generation === 1 && m.valid !== false).length, members.filter(m => m.valid !== false).length)
   return <div className="flex flex-col gap-5">
-    <PlayerIdentity playerId={playerId} settingsHref="/me/security" avatar={state?.avatar} name={state?.nickname} onRename={state ? () => setRenaming(true) : undefined} tier={state ? tier?.name.replace('部族', '部族 ').replace('阶', ' 阶') ?? null : undefined} />
+    <PlayerIdentity playerId={playerId} settingsHref="/me/security" avatar={state?.avatar} name={state?.nickname} onRename={state ? () => setRenaming(true) : undefined} tier={state ? tier?.name.replace('部族', '部族 ').replace('阶', ' 阶') ?? null : undefined} valid={state ? state.balance >= VALID_USER_MIN_PEACH * 100 : undefined} />
 
     {renaming && <RenameDialog onClose={() => setRenaming(false)} />}
 

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { ChevronRight, CircleDollarSign } from 'lucide-react'
 import { lockedItems, lockedTotal } from '@/lib/locked'
-import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME, VALID_USER_MIN_PEACH } from '@/lib/game-data'
+import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME } from '@/lib/game-data'
 
 /**
  * 真实 USDT 的图标（来自开源图标库 cryptocurrency-icons，CC0）。体验 USDT 不用这个图标。
@@ -37,7 +37,6 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
   const real = state?.realPeach ?? 0
   const realUsdt = state?.realUsdt ?? 0
   const locked = lockedTotal(lockedItems(state))
-  const valid = balance >= VALID_USER_MIN_PEACH * 100
   return <div className="asset-card">
     {PREHEAT && <>
       <div className="asset-cols">
@@ -59,7 +58,6 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${PEACH_NAME}`}>
         <p className="asset-name"><Image src={PEACH_ICON} alt="" width={26} height={26} />{PEACH_NAME}</p>
         <p className="asset-number">{state ? fmt(balance) : '—'}</p>
-        <p className={`asset-note ${valid ? 'is-on' : ''}`}>{valid ? '有效用户' : `满 ${VALID_USER_MIN_PEACH} 为有效用户`}</p>
       </Link>
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${USDT_NAME}`}>
         <p className="asset-name is-usdt">{USDT_NAME}</p>

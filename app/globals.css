@@ -1093,6 +1093,9 @@ button.relation-stat[aria-pressed=true] { border-color: #ffcf5c; background: #ff
 
 /* 部族等级徽章：只是标识，不能点 */
 .tier-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; border: 1px solid transparent; background: linear-gradient(180deg, #5a4212, #2a1d08) padding-box, linear-gradient(160deg, #ffe7a3, #b9862c 50%, #f3c969) border-box; font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1; white-space: nowrap; color: #ffe39a; box-shadow: 0 0 10px #ffcf5c33; }
+.valid-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; border: 1px solid; font-size: 12px; line-height: 1; cursor: pointer; }
+.valid-badge.is-ok { color: #6fdc98; border-color: #6fdc9880; background: #6fdc981f; }
+.valid-badge.is-bad { color: #f2857c; border-color: #f2857c80; background: #f2857c1f; }
 .tier-badge.is-none { background: #1a1712; border-color: #6b6557; color: #9a9384; box-shadow: none; font-weight: 400; }
 
 /* ── 召唤匹配：召唤按钮变成金光流动的「匹配中」，操作条整体收紧放松 ── */

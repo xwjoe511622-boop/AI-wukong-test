@@ -102,6 +102,8 @@ export const ME: Record<string, string> = {
   // 同行与部族
   '同行与部族': 'Allies & Clan', '你直接邀请的人是同行者；同行者再邀请的人，连同更深的层级，合起来是你的部族。': 'People you invite are your Allies. Everyone they bring in, at any depth, is your Clan.', '你直接邀请的人': 'People you invited', '同行奖励': 'Ally reward', '同行者的修炼增长': "of your allies' growth", '有效同行者': 'Active allies',
   '同行者或部族': 'Allies or Clan', '同行者': 'Allies', '更深层': 'Deeper', '重试': 'Retry', '正在读取同行关系…': 'Loading…', '累计同行奖励 · 返 USDT': 'Ally rewards earned · USDT', '同行奖励明细': 'Details',
+  '持有不少于 50 个蟠桃即为有效用户。体验期内按体验蟠桃计算，正式开启后按真实蟠桃计算。': 'Hold at least 50 Peaches to be an active user. During the trial, trial Peaches count; after launch, real Peaches count.',
+  '有效用户才能获得同行奖励和部族奖励；你的同行者和部族成员也要是有效用户，才会给你带来奖励。': 'Only active users earn Ally and Clan rewards, and your allies and clan members must be active too for their progress to reward you.',
   '部族总人数': 'Total clan members', '有效': 'Active', '未达标': 'Inactive',
   '部族有效成员': 'Active clan members', '当前等级': 'Current tier', '初立部族': 'New Clan', '第一代有效同行者': 'Active allies', '两个条件同时满足后自动晋升。': 'Meet both to move up automatically.',
   '累计部族奖励 · 返 USDT': 'Clan rewards earned · USDT', '部族奖励明细': 'Details', '奖励规则': 'Reward rules', '已达成': 'Reached', '查看完整规则': 'Full Rules',
