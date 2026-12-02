@@ -1584,3 +1584,11 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .rank-row.is-top .rank-no { border-color: #ffcf5c; background: linear-gradient(180deg, #5a4318, #2e220d); color: #ffe9c2; font-weight: 700; box-shadow: 0 0 10px #ffcf5c33; }
 .rank-row.is-2 .rank-no { border-color: #cfd6de; color: #eef2f6; background: linear-gradient(180deg, #4a5058, #262a2f); box-shadow: none; }
 .rank-row.is-3 .rank-no { border-color: #d59a6a; color: #ffd9bb; background: linear-gradient(180deg, #5a3a22, #2c1d12); box-shadow: none; }
+
+/* 复制图标：只有图标，没有字 */
+.copy-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 26px; height: 26px; margin: -4px -2px; border-radius: 8px; color: var(--gold-300); vertical-align: middle; }
+.copy-icon:hover { background: rgba(255, 255, 255, .06); }
+.copy-icon:focus-visible { outline: 2px solid #ffcf5c; outline-offset: 1px; }
+.copy-icon:disabled { opacity: .35; }
+.copy-icon.is-ok { color: #6fdc98; }
+.copy-icon.is-fail { color: #f2857c; }

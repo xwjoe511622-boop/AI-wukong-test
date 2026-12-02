@@ -1,5 +1,6 @@
 'use client'
 
+import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { useState } from 'react'
 import { ArrowUpDown, ChevronDown, Flag, Search, Users, X } from 'lucide-react'
@@ -105,7 +106,7 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
       : <ul className="flex flex-col gap-2.5">{members.data.members.map(m => <li key={`${m.uid}-${m.joinedAt}`} className="member-card">
         <div className="flex items-center gap-3">
           <span className="avatar-ring"><Avatar src={m.avatar} size={40} /></span>
-          <div className="min-w-0 flex-1"><p className="font-mono text-[14px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</p><p className="mt-0.5 truncate font-mono text-[12px] text-[var(--profile-muted)]" title={m.uid} data-no-i18n>{shortAddress(m.uid)}</p></div>
+          <div className="min-w-0 flex-1"><p className="flex items-center gap-1.5"><span className="font-mono text-[14px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="truncate font-mono text-[12px] text-[var(--profile-muted)]" title={m.uid} data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></p></div>
           {!!m.rewardCents && <ProfileAmount cents={m.rewardCents} size="sm" signed />}
         </div>
         <dl className="member-facts">
