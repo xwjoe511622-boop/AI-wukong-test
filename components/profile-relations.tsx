@@ -8,7 +8,7 @@ import { ArrowUpDown, ChevronDown, Flag, Search, Users, X } from 'lucide-react'
 import { Avatar } from './avatar'
 import { MEMBER_SORTS, useProfile, useProfileList, type MemberSort } from '@/lib/use-profile'
 import { TRIBE_TIERS, generationName } from '@/lib/profile-rules'
-import { COMPANION_REWARD, VALID_USER_MIN_PEACH } from '@/lib/game-data'
+import { COMPANION_REWARD, VALID_USER_MIN_PEACH, PREVIEW_ONLY } from '@/lib/game-data'
 import { useProduct } from './product-provider'
 import { InviterRow } from './inviter-row'
 import { ProfileAmount, ProfileButton, ProfileButtonLink, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
@@ -21,7 +21,7 @@ const DAY = 86_400_000
 /** 同行与部族在同一页：顶部切换「我的同行者 / 我的部族」，每个板块里是自己的数据和自己的成员明细（可搜索、排序、筛选） */
 export function ProfileRelations({ initial = 'companions' }: { initial?: Section }) {
   const { data, error, mutate } = useProfile()
-  const { state, now } = useProduct()
+  const { state, now, act } = useProduct()
   const [tab, setTab] = useState<Section>(initial)
   const level = data?.level ?? 0
   const next = TRIBE_TIERS.find(t => t.level > level)
@@ -29,6 +29,15 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
   const count = (gen: number) => all.filter(m => gen === 3 ? m.generation >= 3 : m.generation === gen).length
   return <div className="flex flex-col gap-5">
     <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
+    {PREVIEW_ONLY && <section aria-label="测试入口" className="rounded-xl border border-dashed border-[#7fd4c2]/50 bg-[#0d1a18]/70 p-3" data-no-i18n>
+      <p className="text-[13px] font-semibold text-[#9fe6d6]">测试入口 · 仅预览页有，线上没有</p>
+      <p className="mt-1 text-[12px] leading-5 text-stone-400">载入 320 人的示例团队（一代 32、二代 88、更深层 200，正好部族Ⅲ阶），再点「模拟成员传承」看奖励怎么进来。</p>
+      <div className="mt-2.5 grid grid-cols-3 gap-2">
+        <button type="button" disabled={all.length > 0} onClick={() => act({ type: 'demo-network' })} className="test-btn">载入示例团队</button>
+        <button type="button" disabled={!all.length} onClick={() => act({ type: 'demo-reward', generation: 0 })} className="test-btn">模拟成员传承</button>
+        <button type="button" disabled={!all.length} onClick={() => act({ type: 'demo-clear-network' })} className="test-btn">清空示例团队</button>
+      </div>
+    </section>}
     <InviterRow />
     {/* 整页只有一个切换：同行者 / 部族。每个板块里是自己的数据和自己的明细，不用跳来跳去 */}
     <div role="tablist" aria-label="同行者或部族" className="relation-tabs">

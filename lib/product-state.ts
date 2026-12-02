@@ -78,6 +78,7 @@ export type ProductAction =
   | { type: 'demo-clock'; offset: number }
   | { type: 'demo-outcome'; result: 'success' | 'refunded' }
   | { type: 'demo-network' }
+  | { type: 'demo-clear-network' }
   /** generation 为 0 时自动挑下一位尚未结算的有效成员 */
   | { type: 'demo-reward'; generation: number; invalid?: boolean }
   | { type: 'transfer'; currency: Currency; amountCents: number; address: string }
@@ -247,6 +248,11 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (!Number.isFinite(now)) return { state, message: '时间无效，请重新进入页面。' }
   if (action.type === 'demo-clock') return Number.isFinite(action.offset) && Math.abs(action.offset) <= 36600 * 86400000 ? { state: { ...state, offset: action.offset }, message: '仅演示：时钟已调整，不影响真实账户。' } : { state, message: '演示时钟超出范围。' }
   if (action.type === 'demo-outcome') return { state: { ...state, demoOutcome: action.result }, message: `仅演示：下一次到点模拟${action.result === 'success' ? '成功' : '失败'}，不是真实召唤结果。` }
+  // 预览页测试用：清掉示例团队和它带来的奖励，回到没有团队的样子。线上网站不处理
+  if (action.type === 'demo-clear-network') {
+    if (!PREVIEW_ONLY) return { state, message: '当前操作不可用。' }
+    return { state: { ...state, members: [], rewards: [], demoSettlements: [] }, message: '已清空示例团队。' }
+  }
   if (action.type === 'demo-network') {
     if (state.members.length) return { state, message: '演示部族已载入，无需重复添加。' }
     const members = sampleMembers(now)
