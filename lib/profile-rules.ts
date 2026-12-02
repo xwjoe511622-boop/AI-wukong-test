@@ -28,6 +28,8 @@ export const LEDGER_LABELS: Record<string, string> = { welcome: '新手赠送', 
 export type ProfileSummary = {
   /** direct = 一代同行者有效人数（部族晋升看这个）；companions = 一代同行者 + 二代同行者的有效同行者 */
   inviteCode: string; direct: number; companions: number; members: number; level: number;
+  /** 总人数（含未达标），只用于展示；门槛和奖励仍看上面的有效人数 */
+  companionsTotal: number; membersTotal: number;
   companionCents: number; tribeCents: number; todayCents: number; totalCents: number;
 }
 export type RewardRecord = {

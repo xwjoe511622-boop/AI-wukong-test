@@ -27,6 +27,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
   const next = TRIBE_TIERS.find(t => t.level > level)
   const all = state?.members ?? []
   const count = (gen: number) => all.filter(m => gen === 3 ? m.generation >= 3 : m.generation === gen).length
+  const validOf = (gen: number) => all.filter(m => m.generation === gen && m.valid !== false).length
   return <div className="flex flex-col gap-5">
     <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
     {PREVIEW_ONLY && <section aria-label="测试入口" className="rounded-xl border border-dashed border-[#7fd4c2]/50 bg-[#0d1a18]/70 p-3" data-no-i18n>
@@ -48,8 +49,8 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
       {tab === 'companions' && <section className="profile-surface" aria-labelledby="companions-title">
         <div className="flex items-center justify-between"><h2 id="companions-title" className="profile-heading">我的同行者</h2><Users className="size-5 text-[var(--gold-400)]" /></div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(1)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation1}%</span></div>
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(2)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation2}%</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(1)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] text-[var(--profile-muted)]">有效 {validOf(1)} · 未达标 {count(1) - validOf(1)}</span><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation1}%</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(2)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] text-[var(--profile-muted)]">有效 {validOf(2)} · 未达标 {count(2) - validOf(2)}</span><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation2}%</span></div>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计同行奖励</p><ProfileAmount cents={data.companionCents} /></div><ProfileButtonLink href="/me/rewards?filter=companion" size="small" secondary>同行奖励明细</ProfileButtonLink></div>
       </section>}
@@ -57,7 +58,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
       {tab === 'tribe' && <section className="profile-surface" aria-labelledby="tribe-title">
         <div className="flex items-center justify-between"><h2 id="tribe-title" className="profile-heading">我的部族</h2><Flag className="size-5 text-[var(--gold-400)]" /></div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">部族有效成员</span><strong className="my-1 block text-2xl tabular-nums text-[var(--gold-100)]">{data.members}<small className="ml-1 text-xs font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--profile-muted)]">共 {all.length} 人 · 未达标 {all.length - data.members}</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">部族总人数</span><strong className="my-1 block text-2xl tabular-nums text-[var(--gold-100)]">{all.length}<small className="ml-1 text-xs font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--profile-muted)]">有效 {data.members} · 未达标 {all.length - data.members}</span></div>
           <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">当前等级</span><strong className="my-1 block font-display text-xl leading-8 text-[var(--gold-100)]">{level ? TRIBE_TIERS[level - 1].name : '初立部族'}</strong><span className="text-[12px] text-[var(--gold-200)]">部族修炼增长 {TRIBE_TIERS.find(t => t.level === level)?.rate ?? 0}%</span></div>
         </div>
         {next ? <div className="mt-4 flex flex-col gap-3 border-t border-[var(--profile-border)] pt-3">
@@ -72,7 +73,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
 
     <section aria-labelledby="detail-title">
       <h2 id="detail-title" className="profile-heading">{tab === 'tribe' ? '部族成员' : '同行者'}明细</h2>
-      <MemberDetail key={tab} section={tab} empty={!all.length} count={count} now={now} invalid={all.filter(m => m.valid === false && (tab === 'tribe' || m.generation <= 2)).length} />
+      <MemberDetail key={tab} section={tab} empty={!all.length} count={count} now={now} invalid={all.filter(m => m.valid === false && (tab === 'tribe' || m.generation <= 2)).length} valid={all.filter(m => m.valid !== false && (tab === 'tribe' || m.generation <= 2)).length} />
     </section>
 
     <details className="profile-surface profile-article">
@@ -88,13 +89,13 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
 }
 const joinedDate = (joinedAt: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(Date.parse(joinedAt))
 /** 一份明细：每人一张卡（UID、地址缩写、账户状态、层级、级别、创建日期）；搜索 UID 或钱包地址、排序、按代数筛选、只看未达标 */
-function MemberDetail({ section, empty, count, now, invalid }: { section: Section; empty: boolean; count: (gen: number) => number; now: number; invalid: number }) {
+function MemberDetail({ section, empty, count, now, invalid, valid }: { section: Section; empty: boolean; count: (gen: number) => number; now: number; invalid: number; valid: number }) {
   const [page, setPage] = useState(0)
   const [keyword, setKeyword] = useState('')
   const [sort, setSort] = useState<MemberSort>('newest')
   const [generation, setGeneration] = useState<(typeof GENERATIONS)[number][0]>('all')
-  const [invalidOnly, setInvalidOnly] = useState(false)
-  const members = useProfileList(section, generation, page, invalidOnly ? 'invalid' : 'all', keyword, sort)
+  const [validity, setValidity] = useState<'all' | 'valid' | 'invalid'>('all')
+  const members = useProfileList(section, generation, page, validity, keyword, sort)
   const generations = section === 'tribe' ? GENERATIONS : COMPANION_GENERATIONS
   const name = section === 'tribe' ? '部族成员' : '同行者'
   return <div role="tabpanel" className="mt-3">
@@ -106,7 +107,7 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
       <div role="group" aria-label="按代数筛选" className="relation-filter min-w-0 flex-1">{generations.map(([key, label]) => <button type="button" key={key} aria-pressed={generation === key} onClick={() => { setGeneration(key); setPage(0) }}>{label}{key !== 'all' && <small>{count(Number(key))}</small>}</button>)}</div>
     </div>}
     <div className="mb-2 flex items-center justify-between gap-3">
-      <label className="relation-toggle"><input type="checkbox" checked={invalidOnly} onChange={event => { setInvalidOnly(event.target.checked); setPage(0) }} /><span aria-hidden /><em>只看未达标（{invalid} 人）</em></label>
+      <div role="group" aria-label="按是否有效筛选" className="relation-filter is-validity min-w-0">{([['all', '全部'], ['valid', '有效'], ['invalid', '未达标']] as const).map(([key, label]) => <button type="button" key={key} aria-pressed={validity === key} onClick={() => { setValidity(key); setPage(0) }}>{label}{key !== 'all' && <small>{key === 'valid' ? valid : invalid}</small>}</button>)}</div>
       <p className="text-[12px] text-[var(--profile-muted)]">符合条件 {members.data?.total ?? 0} 人</p>
     </div>
     {!members.data ? <p role="status" className="text-xs">正在读取成员…</p>
@@ -115,7 +116,7 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
       : <ul className="flex flex-col gap-2.5">{members.data.members.map(m => <li key={`${m.uid}-${m.joinedAt}`} className="member-card">
         <div className="flex items-center gap-3">
           <span className="avatar-ring"><Avatar src={m.avatar} size={40} /></span>
-          <div className="min-w-0 flex-1"><p className="truncate font-display text-[15px]"><UserName address={m.uid} nickname={m.nickname} /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="font-mono text-[13px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="truncate font-mono text-[12px] text-[var(--profile-muted)]" title={m.uid} data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></p></div>
+          <div className="min-w-0 flex-1"><p className="flex min-w-0 items-center gap-1.5"><span className="truncate font-display text-[15px]"><UserName address={m.uid} nickname={m.nickname} /></span><span className={`member-chip ${m.valid === false ? 'is-bad' : 'is-ok'}`}>{m.valid === false ? '未达标' : '有效'}</span></p><p className="mt-0.5 flex items-center gap-1.5"><span className="font-mono text-[13px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="truncate font-mono text-[12px] text-[var(--profile-muted)]" title={m.uid} data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></p></div>
           {!!m.rewardCents && <ProfileAmount cents={m.rewardCents} size="sm" signed />}
         </div>
         <dl className="member-facts">

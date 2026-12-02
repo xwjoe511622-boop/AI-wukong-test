@@ -50,8 +50,8 @@ export function MeView() {
       <h2 id="me-team" className="profile-heading">我的团队</h2>
       <div className="profile-surface !p-0">
         <div className="grid grid-cols-2">
-          <Link href="/me/companions" className="p-4" aria-label="我的同行者"><p className="flex items-center justify-between text-[12px] text-[var(--profile-muted)]">我的同行者<ChevronRight className="size-3.5" /></p><p className="relation-count num">{data?.companions ?? '—'}<small>人</small></p></Link>
-          <Link href="/me/tribe" className="border-l border-[var(--profile-border)] p-4" aria-label="我的部族"><p className="flex items-center justify-between text-[12px] text-[var(--profile-muted)]">我的部族<ChevronRight className="size-3.5" /></p><p className="relation-count num">{data?.members ?? '—'}<small>人</small></p></Link>
+          <Link href="/me/companions" className="p-4" aria-label="我的同行者"><p className="flex items-center justify-between text-[12px] text-[var(--profile-muted)]">我的同行者<ChevronRight className="size-3.5" /></p><p className="relation-count num">{data?.companionsTotal ?? '—'}<small>人</small></p></Link>
+          <Link href="/me/tribe" className="border-l border-[var(--profile-border)] p-4" aria-label="我的部族"><p className="flex items-center justify-between text-[12px] text-[var(--profile-muted)]">我的部族<ChevronRight className="size-3.5" /></p><p className="relation-count num">{data?.membersTotal ?? '—'}<small>人</small></p></Link>
         </div>
       </div>
       <ProfileInvite code={data?.inviteCode} />

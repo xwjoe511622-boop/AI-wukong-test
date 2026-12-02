@@ -18,7 +18,7 @@ export function useProfile() {
   const companions = state?.members.filter(m => m.generation <= 2 && m.valid !== false).length ?? 0
   const members = state?.members.filter(m => m.valid !== false).length ?? 0
   const sum = (type?: 'companion' | 'tribe') => allRewards(state).filter(r => !type || r.rewardType === type).reduce((total, r) => total + r.amountCents, 0)
-  const data: ProfileSummary | undefined = state ? { inviteCode: state.inviteCode, direct, companions, members, level: tribeTier(direct, members)?.level ?? 0, companionCents: sum('companion'), tribeCents: sum('tribe'), totalCents: sum(), todayCents: allRewards(state).filter(r => beijingDate(Date.parse(r.createdAt)) === beijingDate(now)).reduce((total, r) => total + r.amountCents, 0) } : undefined
+  const data: ProfileSummary | undefined = state ? { inviteCode: state.inviteCode, direct, companions, members, companionsTotal: state.members.filter(m => m.generation <= 2).length, membersTotal: state.members.length, level: tribeTier(direct, members)?.level ?? 0, companionCents: sum('companion'), tribeCents: sum('tribe'), totalCents: sum(), todayCents: allRewards(state).filter(r => beijingDate(Date.parse(r.createdAt)) === beijingDate(now)).reduce((total, r) => total + r.amountCents, 0) } : undefined
   return { data, error: undefined as Error | undefined, isLoading: !ready, mutate: async () => data }
 }
 /** 成员可按代数（1 一代同行者 / 2 二代同行者 / 3 表示第三代及更深）；同行者板块只含一代同行者和二代同行者和是否有效用户分类查询 */

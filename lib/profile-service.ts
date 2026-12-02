@@ -1,6 +1,6 @@
 import 'server-only'
 import { randomBytes } from 'node:crypto'
-import { and, count, desc, eq, gte, inArray, sum } from 'drizzle-orm'
+import { and, count, desc, eq, gte, inArray, lte, sum } from 'drizzle-orm'
 import { db } from './db'
 import { ledger, profiles, relations, rewards } from './db/schema'
 import { GameError } from './game-service'
@@ -16,15 +16,16 @@ export async function readProfile(userId: string): Promise<ProfileSummary> {
   const profile = await ensureProfile(userId)
   const now = new Date()
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
-  const [counts, direct, totals, today] = await Promise.all([
+  const [counts, direct, totals, today, near] = await Promise.all([
     db.select({ value: count() }).from(relations).where(eq(relations.userId, userId)),
     db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), eq(relations.generation, 1))),
     db.select({ type: rewards.rewardType, value: sum(rewards.amountCents) }).from(rewards).where(eq(rewards.userId, userId)).groupBy(rewards.rewardType),
     db.select({ value: sum(rewards.amountCents) }).from(rewards).where(and(eq(rewards.userId, userId), gte(rewards.createdAt, new Date(`${date}T00:00:00+08:00`)))),
+    db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), lte(relations.generation, 2))),
   ])
   const companionCents = Number(totals.find(t => t.type === 'companion')?.value ?? 0)
   const tribeCents = Number(totals.find(t => t.type === 'tribe')?.value ?? 0)
-  return { inviteCode: profile.inviteCode, direct: direct[0].value, companions: direct[0].value, members: counts[0].value, level: tribeTier(direct[0].value, counts[0].value)?.level ?? 0, companionCents, tribeCents, todayCents: Number(today[0].value ?? 0), totalCents: companionCents + tribeCents }
+  return { inviteCode: profile.inviteCode, direct: direct[0].value, companions: direct[0].value, members: counts[0].value, companionsTotal: near[0].value, membersTotal: counts[0].value, level: tribeTier(direct[0].value, counts[0].value)?.level ?? 0, companionCents, tribeCents, todayCents: Number(today[0].value ?? 0), totalCents: companionCents + tribeCents }
 }
 export async function joinInvitation(userId: string, code: string) {
   await ensureProfile(userId)

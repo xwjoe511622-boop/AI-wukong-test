@@ -102,6 +102,7 @@ export const ME: Record<string, string> = {
   // 同行与部族
   '同行与部族': 'Allies & Clan', '你直接邀请的人是同行者；同行者再邀请的人，连同更深的层级，合起来是你的部族。': 'People you invite are your Allies. Everyone they bring in, at any depth, is your Clan.', '你直接邀请的人': 'People you invited', '同行奖励': 'Ally reward', '同行者的修炼增长': "of your allies' growth", '有效同行者': 'Active allies',
   '同行者或部族': 'Allies or Clan', '同行者': 'Allies', '更深层': 'Deeper', '重试': 'Retry', '正在读取同行关系…': 'Loading…', '累计同行奖励 · 返 USDT': 'Ally rewards earned · USDT', '同行奖励明细': 'Details',
+  '部族总人数': 'Total clan members', '有效': 'Active', '未达标': 'Inactive',
   '部族有效成员': 'Active clan members', '当前等级': 'Current tier', '初立部族': 'New Clan', '第一代有效同行者': 'Active allies', '两个条件同时满足后自动晋升。': 'Meet both to move up automatically.',
   '累计部族奖励 · 返 USDT': 'Clan rewards earned · USDT', '部族奖励明细': 'Details', '奖励规则': 'Reward rules', '已达成': 'Reached', '查看完整规则': 'Full Rules',
   '今天加入': 'Joined today', '清空搜索': 'Clear', '排序方式': 'Sort', '按代数筛选': 'Filter by generation', '正在读取成员…': 'Loading members…', '同行之路，从一份邀请开始': 'Every journey starts with an invite', '目前还没有': 'None yet', '邀请同行者': 'Invite Allies',
@@ -169,7 +170,7 @@ export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][]
   ['部族成员实际完成传承产生的修炼增长，按当前部族奖励比例计算并发蟠桃.+', "You earn your tier's share of the real growth your clan members generate at pass-on, in Peaches, at every depth."],
   ['同一成员、同一次传承.+奖励发到蟠桃余额.+', 'For one member and one pass-on, ally and clan rewards are recorded separately. They are paid to your Peach balance and never taken from the member.'],
   ['(\\d+) 笔待我处理', '$1 need you'], ['(\\d+) 笔 · 等待对方', '$1 · Waiting on them'], ['(\\d+) ?人', '$1'],
-  [`同行奖励 ${N}%`, 'Ally reward $1%'], ['共 (\\d+) 人 · 未达标 (\\d+)', '$1 total · $2 inactive'], [`部族修炼增长 ${N}%`, '$1% of clan growth'], ['下一阶 · (.+)', 'Next · $1'],
+  [`同行奖励 ${N}%`, 'Ally reward $1%'], ['共 (\\d+) 人 · 未达标 (\\d+)', '$1 total · $2 inactive'], ['有效 (\\d+) · 未达标 (\\d+)', '$1 active · $2 inactive'], [`部族修炼增长 ${N}%`, '$1% of clan growth'], ['下一阶 · (.+)', 'Next · $1'],
   [`已达最高阶。部族奖励为部族修炼增长的 ${N}%，返 USDT。`, 'Top tier reached. You earn $1% of clan growth, in USDT.'],
   [`同行奖励：你直接邀请的同行者完成传承，按其修炼增长的 ${N}% 返 USDT。.+`, "Ally rewards: when someone you invited passes on, you earn $1% of their growth in USDT. People they invite earn you no ally reward, but count toward your Clan."],
   ['部族奖励：有效同行者人数与部族有效成员人数同时达标后，按部族修炼增长的 (.+?) 产生奖励，返 USDT。', "Clan rewards: hit both targets and earn $1 of your clan's growth, in USDT."],
