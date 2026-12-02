@@ -31,7 +31,8 @@ export type ProfileSummary = {
   companionCents: number; tribeCents: number; todayCents: number; totalCents: number;
 }
 export type RewardRecord = {
-  id: string; rewardType: 'companion' | 'tribe'; relationshipGeneration: number | null;
+  /** summon：累计召唤奖励（召唤到手的修炼值累计满额，平台额外发的蟠桃） */
+  id: string; rewardType: 'companion' | 'tribe' | 'summon'; relationshipGeneration: number | null;
   tribeLevel: number | null; rewardRate: number; sourceUserId: string;
   sourceProfitCents: number; amountCents: number; createdAt: string;
   /** 部族奖励按级差算时，线上已经发掉的比例；没有则不写 */

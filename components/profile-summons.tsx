@@ -7,6 +7,7 @@ import { RESULT_LABEL, summonRecords } from '@/lib/summon-records'
 import { PeachValue } from './peach-value'
 import { useProduct } from './product-provider'
 import { ProfileEmpty, ProfilePageHeader } from './profile-ui'
+import { SummonProgress } from './summon-progress'
 
 /** 召唤记录：单纯的记录，不带跳转、不带解释。第一行左边名称、右边状态（成功绿、失败与逾期红、等待金）；下面是召唤时间、召唤消耗及去向 */
 /** stage：从哪个仙境点进来的。有的话默认只看这个仙境的，页面上方可以切到「全部仙境」；从「我的记录」进来没有来源，直接看全部 */
@@ -22,6 +23,7 @@ export function ProfileSummons({ stage }: { stage?: string }) {
       <button type="button" aria-pressed={onlyHere} onClick={() => setOnlyHere(true)}>{from.realm}</button>
       <button type="button" aria-pressed={!onlyHere} onClick={() => setOnlyHere(false)}>全部仙境</button>
     </div>}
+    <SummonProgress />
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
       : !records.length ? <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>
       : <ul className="flex flex-col gap-3">{records.map(r => <li key={r.key} className={`summon-row is-${r.result} ${r.pending ? 'is-pending' : ''}`}>

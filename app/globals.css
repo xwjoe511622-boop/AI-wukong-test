@@ -1639,3 +1639,10 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .rank-rules h3::before { content: ''; display: inline-block; width: 3px; height: 12px; margin-right: 7px; border-radius: 2px; background: #ffcf5c; vertical-align: -1px; }
 .rank-rules p { margin-top: 4px; font-size: 12.5px; line-height: 1.7; color: #d6ccba; }
 .rank-rules .rank-rules-tbd { display: inline-block; padding: 4px 10px; border-radius: 8px; border: 1px dashed #ffcf5c66; background: #ffcf5c12; color: #ffd98a; }
+
+/* 累计召唤奖励进度卡 */
+.summon-progress { padding: 14px 16px; border-radius: 14px; border: 1px solid #ffcf5c55; background: radial-gradient(90% 120% at 100% 0%, #5a431844, transparent 60%), linear-gradient(135deg, #221b10, #121110); }
+.summon-progress-bar { position: relative; height: 8px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: #ffffff12; box-shadow: inset 0 0 0 1px #c59b5233; }
+.summon-progress-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #b8862f, #ffd862); box-shadow: 0 0 10px #ffcf5c88; }
+.summon-progress.is-done .summon-progress-bar span { background: linear-gradient(90deg, #3f9e68, #8fe0a8); box-shadow: 0 0 10px #6fdc9866; }
+.summon-progress-tag { padding: 1px 8px; border-radius: 999px; border: 1px solid #4fbf7a88; color: #6fdc98; }

@@ -35,7 +35,7 @@ export function MeView() {
 
     {/* 资产 */}
     <section aria-labelledby="me-assets">
-      <div className="mb-2 flex items-center justify-between"><h2 id="me-assets" className="profile-heading">我的资产</h2><Link href="/me/ledger" className="profile-inline-link">资产明细<ChevronRight className="size-3" /></Link></div>
+      <div className="mb-2 flex items-center justify-between"><h2 id="me-assets" className="profile-heading">我的乾坤袋</h2><Link href="/me/ledger" className="profile-inline-link">资产明细<ChevronRight className="size-3" /></Link></div>
       <AssetCard actions />
     </section>
 

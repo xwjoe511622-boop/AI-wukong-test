@@ -1,6 +1,13 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '我的乾坤袋': 'My Pouch',
+  '召唤奖励': 'Summon reward',
+  '达成条件': 'Condition',
+  '发放时间': 'Paid',
+  '累计进度': 'Progress',
+  '已获得': 'Received',
+  '已获得（体验蟠桃）': 'Received (trial Peaches)',
   '活动规则': 'Rules',
   '日榜活动规则': 'Daily board rules',
   '周榜活动规则': 'Weekly board rules',
@@ -121,6 +128,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['召唤到手的悟空修炼值累计满 ([\\d,]+) USDT，额外奖励', 'Summon Wukong worth $1 USDT in total for a bonus'], ['召唤到手的修炼值累计满 ([\\d,]+) USDT', 'Summoned value reaches $1 USDT'], ['还差 ([\\d,.]+) USDT', '$1 USDT to go'],
   ['按今日完成传承获得的修炼盈利，从高到低排名，展示前 100 名。盈利相同时，先达到的排在前面。', "Ranked by training profit from today's pass-ons, top 100 shown. Ties go to whoever got there first."], ['按本周完成传承获得的修炼盈利，从高到低排名，展示前 100 名。盈利相同时，先达到的排在前面。', "Ranked by training profit from this week's pass-ons, top 100 shown. Ties go to whoever got there first."], ['只统计今日内完成传承的悟空.+', "Only Wukong passed on today count, using training profit from trial assets. The original value is not profit."], ['只统计本周内完成传承的悟空.+', "Only Wukong passed on this week count. The original value is not profit."],
   ['按今日完成传承获得的修炼盈利排名，展示前 (\\d+) 名。', "Ranked by training profit from today's pass-ons. Top $1 shown."], ['按本周完成传承获得的修炼盈利排名，每周结算一次，前 (\\d+) 名发放蟠桃奖励。', "Ranked by training profit from this week's pass-ons. Settled weekly; the top $1 receive Peaches."],
   ['按今日完成传承获得的修炼增长排名，展示前 (\\d+) 名。体验版比的是体验资产。', "Ranked by growth from today's pass-ons. Top $1 shown. The trial uses trial assets."], ['按本周完成传承获得的修炼增长排名，每周结算一次，前 (\\d+) 名发放蟠桃奖励。', "Ranked by growth from this week's pass-ons. Settled weekly; the top $1 receive Peaches."],
