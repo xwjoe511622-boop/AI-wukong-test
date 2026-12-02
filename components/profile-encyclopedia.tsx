@@ -86,7 +86,7 @@ export function ProfileEncyclopedia() {
     </LoreChapter>
     <EncyclopediaJourney />
     <LoreChapter id="future" number="13" title="梦工厂｜养成的悟空，去演 AI 短剧" subtitle="训练不是终点。练出来的 AI 演员，要上台。">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl"><Image src="/assets/wukong-world-daylight.png" alt="云海中的东方神话世界" fill sizes="448px" className="object-cover" /></div>
+      <div className="relative mx-auto w-full max-w-[360px] overflow-hidden rounded-xl" style={{ aspectRatio: "2 / 3" }}><Image src="/assets/film-poster.webp" alt="AI 电影《逆天行·悟空》海报" fill sizes="360px" className="object-cover" /></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">第一部大戏：《逆天行·悟空》</h3>
       <p>我们要拍一部 AI 电影——《逆天行·悟空》。从角色、场景、动作，到镜头、配乐、后期，全部由 AI 生成。经典的西游故事，将第一次以 100% AI 原生的方式登上大银幕。</p>
       <p>电影打响悟空的名号，短剧带他走遍全球；而你在这里养成的悟空，就是梦工厂未来的演员。</p>
