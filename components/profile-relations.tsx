@@ -42,8 +42,8 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
     <InviterRow />
     {/* 整页只有一个切换：同行者 / 部族。每个板块里是自己的数据和自己的明细，不用跳来跳去 */}
     <div role="tablist" aria-label="同行者或部族" className="relation-tabs">
-      <button type="button" role="tab" aria-selected={tab === 'companions'} onClick={() => setTab('companions')}>我的同行者<small>{count(1) + count(2)}</small></button>
-      <button type="button" role="tab" aria-selected={tab === 'tribe'} onClick={() => setTab('tribe')}>我的部族<small>{all.length}</small></button>
+      <button type="button" role="tab" aria-selected={tab === 'companions'} onClick={() => setTab('companions')}>我的同行者<strong className="num">{count(1) + count(2)}</strong><em>人</em></button>
+      <button type="button" role="tab" aria-selected={tab === 'tribe'} onClick={() => setTab('tribe')}>我的部族<strong className="num">{all.length}</strong><em>人</em></button>
     </div>
     {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => mutate()}>重试</ProfileButton></div> : !data ? <p role="status" className="text-sm">正在读取同行关系…</p> : <>
       {tab === 'companions' && <section className="profile-surface" aria-labelledby="companions-title">
