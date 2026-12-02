@@ -25,7 +25,7 @@ export const ME: Record<string, string> = {
   '复制钱包地址': 'Copy wallet address',
   '已复制钱包地址': 'Address copied',
   '没能复制，请长按手动复制': 'Could not copy. Press and hold to copy.',
-  '盈利排行榜': 'Profit leaderboard', '每日盈利排行榜': 'Daily profit leaderboard', '每周盈利排行榜': 'Weekly profit leaderboard', '我的名次': 'My rank', '我的盈利': 'My profit', '未上榜': 'Not ranked', '榜单生成中': 'Leaderboard pending', '获得蟠桃奖励': 'Peach reward', '累计召唤奖励': 'Summon milestone reward', '额外奖励': 'Bonus', '收下': 'Collect', '预览页示例数据，线上以后端榜单为准': 'Sample data in preview',
+  '盈利排行榜': 'Profit leaderboard', '排行榜': 'Leaderboard', '每日盈利排行榜': 'Daily profit leaderboard', '每周盈利排行榜': 'Weekly profit leaderboard', '我的名次': 'My rank', '我的盈利': 'My profit', '未上榜': 'Not ranked', '榜单生成中': 'Leaderboard pending', '获得蟠桃奖励': 'Peach reward', '累计召唤奖励': 'Summon milestone reward', '额外奖励': 'Bonus', '收下': 'Collect', '预览页示例数据，线上以后端榜单为准': 'Sample data in preview',
   '修改用户名': 'Edit name', '用户名': 'Name', '保存': 'Save', '账户状态': 'Status', '账户层级': 'Tier', '账户级别': 'Rank', '创建日期': 'Joined', '下级成员的 UID': "Downline member's UID", '对方的 UID': "Recipient's UID", '这个 UID 不在你的团队里。只能转给自己团队里的下级成员。': 'This UID is not in your team. You can only send to members below you.', '请输入 7 位数字邀请码。': 'Enter the 7-digit invite code.', '用户名已更新。': 'Name updated.', '已恢复默认名称。': 'Default name restored.', '请输入对方的 7 位 UID。': "Enter the recipient's 7-digit UID.",
   '我的邀请人': 'Invited by', '暂无邀请人': 'No inviter', '复制地址': 'Copy address', '已复制': 'Copied', '复制邀请人的完整钱包地址': "Copy inviter's full wallet address", '没能自动复制，请长按上方地址手动复制。': 'Could not copy. Press and hold the address to copy it.',
   // 推荐奖励新规则、AI 托管修炼

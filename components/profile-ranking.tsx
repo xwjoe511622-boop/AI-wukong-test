@@ -57,7 +57,7 @@ export function ProfileRanking() {
   const period = weekly ? `${day(board.from)} – ${day(board.to - 1)}` : day(board.from)
   const rest = board.rows.slice(3)
   return <div className="flex flex-col gap-4">
-    <ProfilePageHeader title="盈利排行榜" />
+    <ProfilePageHeader title="排行榜" />
     <div role="tablist" aria-label="榜单" className="relation-tabs">{([['daily', '日榜'], ['weekly', '周榜']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
 
     {tab !== open ? <ProfileEmpty title="暂未开启该活动">{weekly ? '每周盈利排名赛开启后，会在这里公布' : '日榜开启后，会在这里公布'}</ProfileEmpty> : <>
