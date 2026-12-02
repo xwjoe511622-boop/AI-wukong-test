@@ -38,8 +38,8 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
       {tab === 'companions' && <section className="profile-surface" aria-labelledby="companions-title">
         <div className="flex items-center justify-between"><h2 id="companions-title" className="profile-heading">我的同行者</h2><Users className="size-5 text-[var(--gold-400)]" /></div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者 · {count(1)} 人</span><strong className="my-1 block font-latin text-2xl tabular-nums text-[var(--gold-100)]">{COMPANION_REWARD.generation1}%</strong><span className="text-[12px] text-[var(--profile-muted)]">你直接邀请的人</span></div>
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者 · {count(2)} 人</span><strong className="my-1 block font-latin text-2xl tabular-nums text-[var(--gold-100)]">{COMPANION_REWARD.generation2}%</strong><span className="text-[12px] text-[var(--profile-muted)]">一代同行者再邀请的人</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(1)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation1}%</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(2)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation2}%</span></div>
         </div>
         <p className="mt-2 text-[12px] leading-5 text-[var(--profile-muted)]">比例按同行者的修炼增长算，奖励发蟠桃。</p>
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计同行奖励</p><ProfileAmount cents={data.companionCents} /></div><ProfileButtonLink href="/me/rewards?filter=companion" size="small" secondary>同行奖励明细</ProfileButtonLink></div>
@@ -77,7 +77,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
     </details>
   </div>
 }
-const joinedDate = (joinedAt: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.parse(joinedAt))
+const joinedDate = (joinedAt: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(Date.parse(joinedAt))
 /** 一份明细：每人一张卡（UID、地址缩写、账户状态、层级、级别、创建日期）；搜索 UID 或钱包地址、排序、按代数筛选、只看未达标 */
 function MemberDetail({ section, empty, count, now, invalid }: { section: Section; empty: boolean; count: (gen: number) => number; now: number; invalid: number }) {
   const [page, setPage] = useState(0)
@@ -113,7 +113,7 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
           <div><dt>账户状态</dt><dd className={m.valid === false ? 'text-[#f0b49a]' : 'text-[#8fe0a8]'}>{m.valid === false ? `未达 ${VALID_USER_MIN_PEACH} 蟠桃` : '有效用户'}</dd></div>
           <div><dt>账户层级</dt><dd>{generationName(m.generation ?? 0)}</dd></div>
           <div><dt>账户级别</dt><dd>{TRIBE_TIERS.find(t => t.level === m.level)?.name ?? '未入阶'}</dd></div>
-          <div><dt>创建日期</dt><dd className="num" data-no-i18n>{joinedDate(m.joinedAt)}</dd></div>
+          <div><dt>加入时间</dt><dd className="num" data-no-i18n>{joinedDate(m.joinedAt)}</dd></div>
         </dl>
       </li>)}</ul>}
     <div className="mt-3"><ProfilePager page={page} hasMore={members.data?.hasMore ?? false} onPage={setPage} /></div>

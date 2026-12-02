@@ -21,7 +21,7 @@ export function SummonProgress() {
   return <section className={`summon-progress ${got ? 'is-done' : ''}`} aria-labelledby="summon-goal-title">
     <div className="flex items-center justify-between gap-3">
       <h2 id="summon-goal-title" className="flex items-center gap-1.5 font-display text-[15px] text-[var(--gold-100)]"><Gift className="size-4 text-[#ffcf5c]" aria-hidden />召唤达标奖励</h2>
-      {got ? <span className="summon-progress-tag">已获得</span> : <span className="text-[12px] text-[var(--profile-muted)]">只有一次</span>}
+      {got ? <span className="summon-progress-tag">已获得</span>  : null}
     </div>
     <div className="summon-progress-prize">
       <p className="text-[12.5px] text-[var(--gold-200)]">累计召唤满 <strong className="num text-[var(--gold-100)]" data-no-i18n>{SUMMON_BONUS.thresholdUsdt.toLocaleString('en-US')}</strong> USDT，送</p>
