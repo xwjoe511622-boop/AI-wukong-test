@@ -1,6 +1,17 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '每日盈利榜': 'Daily profit board',
+  '每周盈利榜': 'Weekly profit board',
+  '今日盈利排行': "Today's top earners",
+  '每周盈利排名赛': 'Weekly profit contest',
+  '冠军': '1st',
+  '亚军': '2nd',
+  '季军': '3rd',
+  '距本期结束': 'Ends in',
+  '体验版 · 体验资产': 'Trial · trial assets',
+  '正式版 · 每周比赛': 'Weekly contest',
+  '我': 'Me',
   '复制UID': 'Copy UID',
   '已复制UID': 'UID copied',
   '复制钱包地址': 'Copy wallet address',
@@ -88,6 +99,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['按今日完成传承获得的修炼增长排名，展示前 (\\d+) 名。体验版比的是体验资产。', "Ranked by growth from today's pass-ons. Top $1 shown. The trial uses trial assets."], ['按本周完成传承获得的修炼增长排名，每周结算一次，前 (\\d+) 名发放蟠桃奖励。', "Ranked by growth from this week's pass-ons. Settled weekly; the top $1 receive Peaches."],
   ['账户限制中 · 禁止修炼 (\\d+) 小时', 'Account restricted · no training for $1 hours'], ['召唤成功后逾期未支付。限制期内不能修炼，也不能发起新的召唤。', 'You were matched but did not pay in time. During the restriction you cannot train or start a new summon.'],
   ['账户限制中：召唤成功后逾期未支付，(.+?) 前不能修炼。', 'Account restricted: no training until $1.'], ['账户限制中：召唤成功后逾期未支付，(.+?) 前不能发起新的召唤。', 'Account restricted: no new summons until $1.'],
   ['每周结算一次，前 (\\d+) 名发放蟠桃奖励。', 'Settled weekly. The top $1 receive Peach rewards.'], ['前 (\\d+) 名', 'Top $1'], ['第 (\\d+) 名', 'No. $1'],

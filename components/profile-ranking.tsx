@@ -1,38 +1,86 @@
 'use client'
 
-import { CopyIcon } from './copy-icon'
+import { Crown } from 'lucide-react'
 import { PREVIEW_ONLY } from '@/lib/game-data'
-import { RANKING_SIZE, ranking } from '@/lib/ranking'
+import { RANKING_SIZE, ranking, type RankingRow } from '@/lib/ranking'
 import { shortAddress, uidOf } from '@/lib/wallet'
+import { Avatar } from './avatar'
+import { CopyIcon } from './copy-icon'
 import { useProduct } from './product-provider'
-import { UsdtValue } from './peach-value'
 import { ProfileEmpty, ProfilePageHeader } from './profile-ui'
 
 const day = (at: number) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit' }).format(at)
+const two = (n: number) => String(n).padStart(2, '0')
+const left = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); const d = Math.floor(t / 86400); return `${d ? `${d} 天 ` : ''}${two(Math.floor(t / 3600) % 24)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}` }
+const PLACE = { 1: '冠军', 2: '亚军', 3: '季军' } as const
 
-/** 盈利排行榜：体验版每日一榜，正式版每周一榜；只列前 100 名的 UID、地址缩写和盈利。自己的名次固定在最上面 */
+/** UID 和地址各带一个复制图标 */
+function Who({ uid, address, center = false }: { uid: string; address: string; center?: boolean }) {
+  return <span className={`rank-who ${center ? 'items-center' : ''}`}>
+    <span className="rank-uid"><span data-no-i18n>UID {uid}</span><CopyIcon value={uid} label="UID" /></span>
+    <span className="rank-addr"><span data-no-i18n>{shortAddress(address)}</span><CopyIcon value={address} label="钱包地址" /></span>
+  </span>
+}
+/** 盈利金额：页面顶部已经标明比的是体验资产，每行不再重复「体验」标签 */
+function Profit({ cents, big = false }: { cents: number; big?: boolean }) {
+  return <span className={`rank-profit ${big ? 'is-big' : ''}`} data-no-i18n>+{(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<small>USDT</small></span>
+}
+
+/** 前三名：中间冠军最高，左亚军、右季军；头像外圈金、银、铜，冠军戴冠 */
+function Podium({ rows }: { rows: RankingRow[] }) {
+  const order = [rows[1], rows[0], rows[2]].filter(Boolean)
+  return <div className="rank-podium">{order.map(r => <div key={r.rank} className={`rank-stand is-${r.rank}`}>
+    <div className="rank-face">
+      {r.rank === 1 && <Crown className="rank-crown" aria-hidden />}
+      <span className="rank-ring"><Avatar src={r.avatar} size={r.rank === 1 ? 76 : 60} className="!rounded-full !border-0" /></span>
+      <span className="rank-medal num" data-no-i18n>{r.rank}</span>
+    </div>
+    <p className="rank-place">{PLACE[r.rank as 1 | 2 | 3]}</p>
+    <Who uid={r.uid} address={r.address} center />
+    <p className="mt-1.5"><Profit cents={r.profitCents} big={r.rank === 1} /></p>
+    <div className="rank-block" aria-hidden><span className="num">{r.rank}</span></div>
+  </div>)}</div>
+}
+
+/**
+ * 盈利排行榜：体验版每日一榜（比的是体验资产），正式版每周一榜（前 100 名发蟠桃奖励）。
+ * 上面是本期信息和我的名次，接着前三名领奖台，下面第 4–100 名。每人有头像，UID 和地址都能复制
+ */
 export function ProfileRanking() {
   const { state, ready, now } = useProduct()
   const board = ranking(state, now)
   const period = board.weekly ? `${day(board.from)} – ${day(board.to - 1)}` : day(board.from)
+  const rest = board.rows.slice(3)
   return <div className="flex flex-col gap-4">
-    <ProfilePageHeader title={board.weekly ? '每周盈利排行榜' : '每日盈利排行榜'} />
-    <section className="profile-surface">
-      <div className="flex items-center justify-between gap-3 text-[12px] text-[var(--profile-muted)]"><span>{board.weekly ? '本周' : '今日'} · <span className="num" data-no-i18n>{period}</span></span><span>前 {RANKING_SIZE} 名</span></div>
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <div><p className="text-[12px] text-[var(--profile-muted)]">我的名次</p><p className="mt-1 font-display text-2xl text-[var(--gold-100)]">{board.mine.rank ? <span className="num" data-no-i18n>第 {board.mine.rank} 名</span> : '未上榜'}</p></div>
-        <div className="text-right"><p className="text-[12px] text-[var(--profile-muted)]">我的盈利</p><p className="mt-1"><UsdtValue cents={board.mine.profitCents} size="sm" /></p></div>
+    <ProfilePageHeader title={board.weekly ? '每周盈利榜' : '每日盈利榜'} />
+
+    <section className="rank-hero">
+      <div className="flex items-center justify-between gap-2">
+        <span className="rank-chip">{board.trial ? '体验版 · 体验资产' : '正式版 · 每周比赛'}</span>
+        <span className="text-[12px] text-[var(--gold-200)]">{board.weekly ? '本周' : '今日'} <span className="num" data-no-i18n>{period}</span></span>
       </div>
-      {state && <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-[var(--profile-muted)]"><span className="inline-flex items-center gap-1" data-no-i18n>UID {uidOf(state.playerId)}<CopyIcon value={uidOf(state.playerId)} label="UID" /></span><span className="inline-flex items-center gap-1" data-no-i18n>{shortAddress(state.playerId)}<CopyIcon value={state.playerId} label="钱包地址" /></span></p>}
-      {board.weekly && <p className="mt-3 border-t border-[var(--profile-border)] pt-3 text-[12px] leading-5 text-[var(--gold-200)]">每周结算一次，前 {RANKING_SIZE} 名发放蟠桃奖励。</p>}
+      <h2 className="mt-3 font-display text-[22px] leading-tight text-gold">{board.weekly ? '每周盈利排名赛' : '今日盈利排行'}</h2>
+      <p className="mt-1 text-[12px] leading-5 text-[var(--gold-200)]/85">{board.trial ? `按今日完成传承获得的修炼增长排名，展示前 ${RANKING_SIZE} 名。体验版比的是体验资产。` : `按本周完成传承获得的修炼增长排名，每周结算一次，前 ${RANKING_SIZE} 名发放蟠桃奖励。`}</p>
+      <p className="mt-3 text-[12px] text-[var(--profile-muted)]">距本期结束 <span className="num text-[var(--gold-100)]" data-no-i18n>{left(board.to - now)}</span></p>
     </section>
+
+    {state && <section className="rank-mine">
+      <span className="rank-ring is-me"><Avatar src={state.avatar} size={48} className="!rounded-full !border-0" /></span>
+      <div className="min-w-0 flex-1"><p className="truncate font-display text-sm text-[var(--gold-100)]" data-no-i18n={state.nickname ? true : undefined}>{state.nickname || '我'}</p><Who uid={uidOf(state.playerId)} address={state.playerId} /></div>
+      <div className="shrink-0 text-right"><p className="font-display text-lg text-gold">{board.mine.rank ? <span className="num" data-no-i18n>第 {board.mine.rank} 名</span> : '未上榜'}</p><p className="mt-0.5"><Profit cents={board.mine.profitCents} /></p></div>
+    </section>}
+
     {board.demo && PREVIEW_ONLY && <p className="text-center text-[12px] text-[#8fd8cc]">预览页示例数据，线上以后端榜单为准</p>}
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
       : !board.rows.length ? <ProfileEmpty title="榜单生成中">{board.weekly ? '本周' : '今日'}榜单出来后会显示在这里</ProfileEmpty>
-      : <ol className="rank-list">{board.rows.map(r => <li key={r.rank} className={`rank-row ${r.rank <= 3 ? `is-top is-${r.rank}` : ''}`}>
-        <span className="rank-no num" data-no-i18n>{r.rank}</span>
-        <span className="min-w-0 flex-1"><span className="flex items-center gap-1 font-mono text-[13px] text-[var(--gold-100)]"><span data-no-i18n>UID {r.uid}</span><CopyIcon value={r.uid} label="UID" /></span><span className="flex items-center gap-1 font-mono text-[12px] text-[var(--profile-muted)]"><span className="truncate" data-no-i18n>{shortAddress(r.address)}</span><CopyIcon value={r.address} label="钱包地址" /></span></span>
-        <UsdtValue cents={r.profitCents} size="sm" sign="+" />
-      </li>)}</ol>}
+      : <>
+        <Podium rows={board.rows.slice(0, 3)} />
+        {rest.length > 0 && <ol className="rank-list" start={4}>{rest.map(r => <li key={r.rank} className="rank-row">
+          <span className="rank-no num" data-no-i18n>{r.rank}</span>
+          <span className="rank-ring is-small"><Avatar src={r.avatar} size={36} className="!rounded-full !border-0" /></span>
+          <span className="min-w-0 flex-1"><Who uid={r.uid} address={r.address} /></span>
+          <Profit cents={r.profitCents} />
+        </li>)}</ol>}
+      </>}
   </div>
 }
