@@ -1,7 +1,8 @@
 'use client'
 
 import { Crown } from 'lucide-react'
-import { PREVIEW_ONLY } from '@/lib/game-data'
+import { useState } from 'react'
+import { TRIAL_MODE } from '@/lib/game-data'
 import { RANKING_SIZE, ranking, type RankingRow } from '@/lib/ranking'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { Avatar } from './avatar'
@@ -43,36 +44,41 @@ function Podium({ rows }: { rows: RankingRow[] }) {
 }
 
 /**
- * 盈利排行榜：体验版每日一榜（比的是体验资产），正式版每周一榜（前 100 名发蟠桃奖励）。
- * 上面是本期信息和我的名次，接着前三名领奖台，下面第 4–100 名。每人有头像，UID 和地址都能复制
+ * 盈利排行榜：最上面切「日榜 / 周榜」。现阶段开的是日榜（按体验资产的修炼盈利排名）；周榜是正式开放后的每周比赛，
+ * 还没开时显示「暂未开启该活动」。上面是本期信息和我的名次，接着前三名领奖台，下面第 4–100 名。每人有头像，UID 和地址都能复制
  */
 export function ProfileRanking() {
   const { state, ready, now } = useProduct()
-  const board = ranking(state, now)
-  const period = board.weekly ? `${day(board.from)} – ${day(board.to - 1)}` : day(board.from)
+  // 现阶段开日榜；正式开放后开周榜
+  const open: 'daily' | 'weekly' = TRIAL_MODE ? 'daily' : 'weekly'
+  const [tab, setTab] = useState<'daily' | 'weekly'>(open)
+  const weekly = tab === 'weekly'
+  const board = ranking(state, now, weekly)
+  const period = weekly ? `${day(board.from)} – ${day(board.to - 1)}` : day(board.from)
   const rest = board.rows.slice(3)
   return <div className="flex flex-col gap-4">
-    <ProfilePageHeader title={board.weekly ? '每周盈利榜' : '每日盈利榜'} />
+    <ProfilePageHeader title="盈利排行榜" />
+    <div role="tablist" aria-label="榜单" className="relation-tabs">{([['daily', '日榜'], ['weekly', '周榜']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
 
+    {tab !== open ? <ProfileEmpty title="暂未开启该活动">{weekly ? '每周盈利排名赛开启后，会在这里公布' : '日榜开启后，会在这里公布'}</ProfileEmpty> : <>
     <section className="rank-hero">
       <div className="flex items-center justify-between gap-2">
-        <span className="rank-chip">{board.trial ? '体验版 · 体验资产' : '正式版 · 每周比赛'}</span>
-        <span className="text-[12px] text-[var(--gold-200)]">{board.weekly ? '本周' : '今日'} <span className="num" data-no-i18n>{period}</span></span>
+        <span className="rank-chip">{board.trial ? '按体验资产盈利计算' : '每周盈利排名赛'}</span>
+        <span className="text-[12px] text-[var(--gold-200)]">{weekly ? '本周' : '今日'} <span className="num" data-no-i18n>{period}</span></span>
       </div>
-      <h2 className="mt-3 font-display text-[22px] leading-tight text-gold">{board.weekly ? '每周盈利排名赛' : '今日盈利排行'}</h2>
-      <p className="mt-1 text-[12px] leading-5 text-[var(--gold-200)]/85">{board.trial ? `按今日完成传承获得的修炼增长排名，展示前 ${RANKING_SIZE} 名。体验版比的是体验资产。` : `按本周完成传承获得的修炼增长排名，每周结算一次，前 ${RANKING_SIZE} 名发放蟠桃奖励。`}</p>
+      <h2 className="mt-3 font-display text-[22px] leading-tight text-gold">{weekly ? '本周盈利排行' : '今日盈利排行'}</h2>
+      <p className="mt-1 text-[12px] leading-5 text-[var(--gold-200)]/85">{weekly ? `按本周完成传承获得的修炼盈利排名，每周结算一次，前 ${RANKING_SIZE} 名发放蟠桃奖励。` : `按今日完成传承获得的修炼盈利排名，展示前 ${RANKING_SIZE} 名。`}</p>
+      {board.trial && <p className="mt-1 text-[12px] leading-5 text-[#9fdcd3]">本榜统计的是体验资产产生的修炼盈利。</p>}
       <p className="mt-3 text-[12px] text-[var(--profile-muted)]">距本期结束 <span className="num text-[var(--gold-100)]" data-no-i18n>{left(board.to - now)}</span></p>
     </section>
-
     {state && <section className="rank-mine">
       <span className="rank-ring is-me"><Avatar src={state.avatar} size={48} className="!rounded-full !border-0" /></span>
       <div className="min-w-0 flex-1"><p className="truncate font-display text-sm text-[var(--gold-100)]" data-no-i18n={state.nickname ? true : undefined}>{state.nickname || '我'}</p><Who uid={uidOf(state.playerId)} address={state.playerId} /></div>
       <div className="shrink-0 text-right"><p className="font-display text-lg text-gold">{board.mine.rank ? <span className="num" data-no-i18n>第 {board.mine.rank} 名</span> : '未上榜'}</p><p className="mt-0.5"><Profit cents={board.mine.profitCents} /></p></div>
     </section>}
 
-    {board.demo && PREVIEW_ONLY && <p className="text-center text-[12px] text-[#8fd8cc]">预览页示例数据，线上以后端榜单为准</p>}
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>
-      : !board.rows.length ? <ProfileEmpty title="榜单生成中">{board.weekly ? '本周' : '今日'}榜单出来后会显示在这里</ProfileEmpty>
+      : !board.rows.length ? <ProfileEmpty title="榜单生成中">{weekly ? '本周' : '今日'}榜单出来后会显示在这里</ProfileEmpty>
       : <>
         <Podium rows={board.rows.slice(0, 3)} />
         {rest.length > 0 && <ol className="rank-list" start={4}>{rest.map(r => <li key={r.rank} className="rank-row">
@@ -82,5 +88,6 @@ export function ProfileRanking() {
           <Profit cents={r.profitCents} />
         </li>)}</ol>}
       </>}
+    </>}
   </div>
 }

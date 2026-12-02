@@ -1,6 +1,14 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '日榜': 'Daily',
+  '周榜': 'Weekly',
+  '暂未开启该活动': 'Not open yet',
+  '每周盈利排名赛开启后，会在这里公布': 'The weekly contest will be announced here.',
+  '日榜开启后，会在这里公布': 'The daily board will be announced here.',
+  '按体验资产盈利计算': 'Based on trial-asset profit',
+  '本周盈利排行': "This week's top earners",
+  '本榜统计的是体验资产产生的修炼盈利。': 'This board counts training profit from trial assets.',
   '每日盈利榜': 'Daily profit board',
   '每周盈利榜': 'Weekly profit board',
   '今日盈利排行': "Today's top earners",
@@ -99,6 +107,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['按今日完成传承获得的修炼盈利排名，展示前 (\\d+) 名。', "Ranked by training profit from today's pass-ons. Top $1 shown."], ['按本周完成传承获得的修炼盈利排名，每周结算一次，前 (\\d+) 名发放蟠桃奖励。', "Ranked by training profit from this week's pass-ons. Settled weekly; the top $1 receive Peaches."],
   ['按今日完成传承获得的修炼增长排名，展示前 (\\d+) 名。体验版比的是体验资产。', "Ranked by growth from today's pass-ons. Top $1 shown. The trial uses trial assets."], ['按本周完成传承获得的修炼增长排名，每周结算一次，前 (\\d+) 名发放蟠桃奖励。', "Ranked by growth from this week's pass-ons. Settled weekly; the top $1 receive Peaches."],
   ['账户限制中 · 禁止修炼 (\\d+) 小时', 'Account restricted · no training for $1 hours'], ['召唤成功后逾期未支付。限制期内不能修炼，也不能发起新的召唤。', 'You were matched but did not pay in time. During the restriction you cannot train or start a new summon.'],
   ['账户限制中：召唤成功后逾期未支付，(.+?) 前不能修炼。', 'Account restricted: no training until $1.'], ['账户限制中：召唤成功后逾期未支付，(.+?) 前不能发起新的召唤。', 'Account restricted: no new summons until $1.'],
