@@ -12,6 +12,7 @@ export function SettlementFacts({ contract }: { contract: Contract }) {
     <div><dt>修炼值</dt><dd><UsdtValue cents={contract.principal} size="sm" muted /></dd></div>
     <div><dt>修炼增长（+{RULES[contract.stage].gain}%）</dt><dd><UsdtValue cents={amounts.profit} size="sm" sign="+" /></dd></div>
     {amounts.custodyFee > 0 && <div><dt>AI 托管费（修炼增长的 {AI_CUSTODY_FEE_PCT}%）</dt><dd><UsdtValue cents={amounts.custodyFee} size="sm" sign="-" /></dd></div>}
+    <div><dt className="!text-[#ffe08a]">本次召唤盈利</dt><dd><UsdtValue cents={amounts.profit - amounts.custodyFee} size="sm" sign="+" /></dd></div>
     <div className="border-t border-amber-200/15 pt-3"><dt className="!text-amber-100">本次传承所得</dt><dd><UsdtValue cents={amounts.received} size="lg" /></dd></div>
   </dl>
 }

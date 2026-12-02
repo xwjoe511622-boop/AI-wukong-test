@@ -1,6 +1,14 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '召唤达标奖励': 'Summon milestone reward',
+  '只有一次': 'One-time',
+  '累计召唤盈利': 'Total summon profit',
+  '今日盈利': "Today's profit",
+  '已传承': 'Passed on',
+  '本次召唤盈利': 'Profit this time',
+  '悟空进入洞府（完成支付、对方确认收款）后，它的修炼值才计入累计。': 'A Wukong counts once it enters your Den (paid and confirmed).',
+  '召唤盈利 = 修炼增长 − AI 托管费（托管过才收）。每传承一只，计入一笔。': 'Summon profit = growth − AI fee (only if auto-trained). Each pass-on adds one entry.',
   '我的乾坤袋': 'My Pouch',
   '召唤奖励': 'Summon reward',
   '达成条件': 'Condition',
@@ -128,6 +136,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['累计召唤满 ([\\d,]+) USDT，送', 'Summon $1 USDT in total and get'], ['已累计 ([\\d,.]+) / ([\\d,]+) USDT', '$1 / $2 USDT so far'], ['(.+?) 已发放', 'Paid $1'],
   ['召唤到手的悟空修炼值累计满 ([\\d,]+) USDT，额外奖励', 'Summon Wukong worth $1 USDT in total for a bonus'], ['召唤到手的修炼值累计满 ([\\d,]+) USDT', 'Summoned value reaches $1 USDT'], ['还差 ([\\d,.]+) USDT', '$1 USDT to go'],
   ['按今日完成传承获得的修炼盈利，从高到低排名，展示前 100 名。盈利相同时，先达到的排在前面。', "Ranked by training profit from today's pass-ons, top 100 shown. Ties go to whoever got there first."], ['按本周完成传承获得的修炼盈利，从高到低排名，展示前 100 名。盈利相同时，先达到的排在前面。', "Ranked by training profit from this week's pass-ons, top 100 shown. Ties go to whoever got there first."], ['只统计今日内完成传承的悟空.+', "Only Wukong passed on today count, using training profit from trial assets. The original value is not profit."], ['只统计本周内完成传承的悟空.+', "Only Wukong passed on this week count. The original value is not profit."],
   ['按今日完成传承获得的修炼盈利排名，展示前 (\\d+) 名。', "Ranked by training profit from today's pass-ons. Top $1 shown."], ['按本周完成传承获得的修炼盈利排名，每周结算一次，前 (\\d+) 名发放蟠桃奖励。', "Ranked by training profit from this week's pass-ons. Settled weekly; the top $1 receive Peaches."],

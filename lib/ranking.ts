@@ -1,5 +1,5 @@
 import { PREVIEW_ONLY, TRIAL_MODE } from './game-data'
-import { profitAfter } from './cultivation-preview'
+import { netProfit } from './cultivation-preview'
 import { beijingDate } from './summon-preview'
 import { demoAddress, uidOf } from './wallet'
 import type { ProductState } from './product-state'
@@ -24,9 +24,9 @@ export function rankingPeriod(now: number, weekly = !TRIAL_MODE) {
   const weekday = (Math.floor((now + BEIJING) / DAY) + 3) % 7
   return { from: dayStart - weekday * DAY, to: dayStart + (7 - weekday) * DAY }
 }
-/** 我这一期的盈利：这段时间里完成传承的悟空的修炼增长之和 */
+/** 我这一期的盈利：这段时间里完成传承的悟空实际到手的修炼盈利之和（扣掉 AI 托管费） */
 export function myProfit(state: Pick<ProductState, 'history'> | null | undefined, from: number, to: number) {
-  return (state?.history ?? []).filter(h => h.claimedAt >= from && h.claimedAt < to).reduce((sum, h) => sum + profitAfter(h, h.completed), 0)
+  return (state?.history ?? []).filter(h => h.claimedAt >= from && h.claimedAt < to).reduce((sum, h) => sum + netProfit(h), 0)
 }
 /** 示例头像：七个阶段的悟空，夹着几个没设置头像的 */
 const DEMO_AVATARS = ['great_sage', 'destiny_sage', 'infinite_sage', 'battle_wukong', 'wukong', '', 'spirit_monkey', 'stone_spirit', '']

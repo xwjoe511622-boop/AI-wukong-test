@@ -121,6 +121,8 @@ export function custodyQuote(c: Contract, now: number) {
   const growth = profitAfter(c, c.completed + slots.length)
   return { slots, days: slots.length, cost: slots.length * RULES[c.stage].daily, growth, fee: Math.round(growth * AI_CUSTODY_FEE_PCT / 100) }
 }
+/** 这只悟空实际赚到的修炼盈利（USDT 分）：修炼增长减去 AI 托管费（没托管就是修炼增长） */
+export const netProfit = (c: Contract) => { const s = settlement(c); return s.profit - s.custodyFee }
 export function settlement(c: Contract) {
   // 修炼增长只算点过修炼的次数：一次没点就按原修炼值传承
   const profit = profitAfter(c, c.completed)

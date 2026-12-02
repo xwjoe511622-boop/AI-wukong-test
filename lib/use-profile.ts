@@ -3,18 +3,12 @@ import { uidOf } from './wallet'
 import { useProduct } from '@/components/product-provider'
 import { beijingDate } from './summon-preview'
 import { tribeTier, type ProfileList, type ProfileSummary, type RewardRecord } from './profile-rules'
-import { SUMMON_BONUS } from './game-data'
 import type { ProductState } from './product-state'
 
 export type MemberSort = 'newest' | 'oldest' | 'reward'
 export const MEMBER_SORTS: [MemberSort, string][] = [['newest', '最新加入'], ['oldest', '最早加入'], ['reward', '带来奖励最多']]
-/** 全部奖励：团队奖励（同行、部族）加上累计召唤奖励 */
-function allRewards(state: ProductState | null | undefined): RewardRecord[] {
-  const team = state?.rewards ?? []
-  const bonus = state?.summonBonus
-  if (!bonus) return team
-  return [{ id: `summon-bonus-${bonus.at}`, rewardType: 'summon', relationshipGeneration: null, tribeLevel: null, rewardRate: 0, sourceUserId: state!.playerId, sourceProfitCents: SUMMON_BONUS.thresholdUsdt * 100, amountCents: bonus.cents, createdAt: new Date(bonus.at).toISOString() }, ...team]
-}
+/** 奖励明细只放平台发的团队奖励（同行、部族）；自己召唤赚的盈利在传承历史，达标奖励在召唤记录 */
+const allRewards = (state: ProductState | null | undefined): RewardRecord[] => state?.rewards ?? []
 export function useProfile() {
   const { state, ready, now } = useProduct()
   // 门槛只统计有效用户（持有不少于 50 蟠桃）
@@ -22,7 +16,7 @@ export function useProfile() {
   // 同行者 = 一代同行者 + 二代同行者
   const companions = state?.members.filter(m => m.generation <= 2 && m.valid !== false).length ?? 0
   const members = state?.members.filter(m => m.valid !== false).length ?? 0
-  const sum = (type?: 'companion' | 'tribe' | 'summon') => allRewards(state).filter(r => !type || r.rewardType === type).reduce((total, r) => total + r.amountCents, 0)
+  const sum = (type?: 'companion' | 'tribe') => allRewards(state).filter(r => !type || r.rewardType === type).reduce((total, r) => total + r.amountCents, 0)
   const data: ProfileSummary | undefined = state ? { inviteCode: state.inviteCode, direct, companions, members, level: tribeTier(direct, members)?.level ?? 0, companionCents: sum('companion'), tribeCents: sum('tribe'), totalCents: sum(), todayCents: allRewards(state).filter(r => beijingDate(Date.parse(r.createdAt)) === beijingDate(now)).reduce((total, r) => total + r.amountCents, 0) } : undefined
   return { data, error: undefined as Error | undefined, isLoading: !ready, mutate: async () => data }
 }

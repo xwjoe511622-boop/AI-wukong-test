@@ -1,6 +1,7 @@
 'use client'
 
-import { Crown, ScrollText } from 'lucide-react'
+import Link from 'next/link'
+import { ChevronRight, Crown, ScrollText } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { TRIAL_MODE } from '@/lib/game-data'
 import { RANKING_SIZE, ranking, type RankingRow } from '@/lib/ranking'
@@ -96,7 +97,7 @@ export function ProfileRanking() {
     {state && <section className="rank-mine">
       <span className="rank-ring is-me"><Avatar src={state.avatar} size={48} className="!rounded-full !border-0" /></span>
       <div className="min-w-0 flex-1"><p className="truncate font-display text-sm text-[var(--gold-100)]" data-no-i18n={state.nickname ? true : undefined}>{state.nickname || '我'}</p><Who uid={uidOf(state.playerId)} address={state.playerId} /></div>
-      <div className="shrink-0 text-right"><p className="font-display text-lg text-gold">{board.mine.rank ? <span className="num" data-no-i18n>第 {board.mine.rank} 名</span> : '未上榜'}</p><p className="mt-0.5"><Profit cents={board.mine.profitCents} /></p></div>
+      <div className="shrink-0 text-right"><p className="font-display text-lg text-gold">{board.mine.rank ? <span className="num" data-no-i18n>第 {board.mine.rank} 名</span> : '未上榜'}</p><Link href="/house/history" className="mt-0.5 inline-flex items-center gap-0.5" aria-label="我的盈利明细，在传承历史查看"><Profit cents={board.mine.profitCents} /><ChevronRight className="size-3.5 text-[var(--gold-300)]" aria-hidden /></Link></div>
     </section>}
 
     {!ready ? <p role="status" className="text-sm text-[var(--profile-muted)]">正在读取…</p>

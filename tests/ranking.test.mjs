@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
 const { ranking, rankingPeriod, myProfit, RANKING_SIZE } = require('../lib/ranking.ts')
-const { profitAfter } = require('../lib/cultivation-preview.ts')
+const { netProfit } = require('../lib/cultivation-preview.ts')
 const { uidOf } = require('../lib/wallet.ts')
 
 const DAY = 86_400_000
@@ -27,7 +27,7 @@ test('我的盈利只算这一期里完成传承的悟空的修炼增长', () =>
   const h = (claimedAt, completed) => ({ id: `h${claimedAt}`, stage: 'stone_spirit', principal: 10_000, started: claimedAt - DAY, completed, claimedAt })
   const { from, to } = rankingPeriod(now, false)
   const state = { playerId: me, history: [h(from + 1000, 1), h(from - 1000, 1), h(to + 5, 1), h(from + 2000, 0)] }
-  assert.equal(myProfit(state, from, to), profitAfter(state.history[0], 1))
+  assert.equal(myProfit(state, from, to), netProfit(state.history[0]))
 })
 test('榜单由后端给：最多前 100 名，自己在榜上就显示名次；没给就是空榜、未上榜', () => {
   const empty = ranking({ playerId: me, history: [] }, now, false)
