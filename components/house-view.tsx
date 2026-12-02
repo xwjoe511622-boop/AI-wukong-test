@@ -13,7 +13,7 @@ import { TestTrainee } from './test-trainee'
 import { PeachValue, PeachText, UsdtValue } from './peach-value'
 
 /**
- * 猴舍首页：这是「我的家」，不是资产页，所以不放金额。
+ * 洞府首页：这是「我的家」，不是资产页，所以不放金额。
  * 顶部总览（几只悟空、今天还有几只没修炼、一键修炼）→ 七间修炼室的徽章 → 七间修炼室（空的折叠成一行）。
  */
 /** 徽章下的短名（英文） */
@@ -27,14 +27,14 @@ export function HouseView() {
   const dues = state.contracts.filter(c => due(c, now) > 0)
   const firstDue = dues[0]
   return <div className="house-overview flex flex-col gap-5">
-    <h1 className="sr-only">猴舍</h1>
+    <h1 className="sr-only">洞府</h1>
 
     <TestTrainee />
 
-    {/* ① 我的猴舍总览 */}
+    {/* ① 我的洞府总览 */}
     <section aria-labelledby="house-title" className="house-card">
       <div className="flex items-start justify-between gap-3">
-        <div><h2 id="house-title" className="house-card-title">我的猴舍</h2><p className="house-card-count"><strong>{summary.total}</strong>只悟空</p></div>
+        <div><h2 id="house-title" className="house-card-title">我的洞府</h2><p className="house-card-count"><strong>{summary.total}</strong>只悟空</p></div>
         <Link href="/house/history" className="house-card-link"><ScrollText className="size-3.5" aria-hidden />传承历史<ChevronRight className="size-3.5" aria-hidden /></Link>
       </div>
       <dl className="house-card-stats">
@@ -42,7 +42,7 @@ export function HouseView() {
         <div><dt>传承中</dt><dd>{summary.byPhase.传承中}</dd></div>
         <div className={claimable.length ? 'is-on' : ''}><dt>待确认收款</dt><dd>{claimable.length}</dd></div>
       </dl>
-      {summary.total === 0 ? <div className="house-card-foot"><p className="mb-3 text-center text-[13px] leading-6 text-[var(--gold-200)]">猴舍里还没有悟空。<br />召唤成功并完成支付结算后，悟空会住进来。</p><Link href="/world" className="btn-gold flex w-full items-center justify-center text-sm">召唤你的第一只悟空</Link></div>
+      {summary.total === 0 ? <div className="house-card-foot"><p className="mb-3 text-center text-[13px] leading-6 text-[var(--gold-200)]">洞府里还没有悟空。<br />召唤成功并完成支付结算后，悟空会住进来。</p><Link href="/world" className="btn-gold flex w-full items-center justify-center text-sm">召唤你的第一只悟空</Link></div>
         : dues.length > 0 ? <div className="house-card-foot is-due">
           <p className="text-[13px] text-[#f3d6a8]">今日待修炼 <strong className="num text-base text-[#ffd27a]">{dues.length}</strong> 只</p>
           {firstDue && <Link href={`/house/room/${firstDue.stage}`} className="cultivation-primary mt-3 flex w-full items-center justify-center gap-1">进修炼室亲手修炼<ChevronRight className="size-4" aria-hidden /></Link>}

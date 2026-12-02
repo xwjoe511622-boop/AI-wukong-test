@@ -4,8 +4,8 @@ import { todayOccurrence, splitDuration } from './schedule'
 // 换键让旧演示记录自然失效（修炼值改以 USDT 计，蟠桃仅暂扣召唤消耗）
 export const SUMMON_PREVIEW_KEY = 'wukong-summon-preview-v4'
 /**
- * paid = 点「召唤」时暂扣的召唤蟠桃（分）；修炼蟠桃不暂扣，进猴舍后每天点修炼时才扣。
- * 召唤失败全部退还；悟空进猴舍时正式扣除；召唤成功却逾期未支付，全部转给传承人。
+ * paid = 点「召唤」时暂扣的召唤蟠桃（分）；修炼蟠桃不暂扣，进洞府后每天点修炼时才扣。
+ * 召唤失败全部退还；悟空进洞府时正式扣除；召唤成功却逾期未支付，全部转给传承人。
  * amount = 本轮修炼值（USDT 分），不占用蟠桃
  */
 export type Entry = { key: string; stage: Stage; date: string; deadline: number; paid: number; amount?: number; enteredAt: number; /** 召唤周期内玩家点下「召唤」的时刻 */ summonedAt?: number; status: 'waiting' | 'success' | 'refunded' | 'forfeited'; settledAt?: number; adoptedAt?: number; summonFee?: number }
@@ -126,7 +126,7 @@ export function transition(state: PreviewState, action: PreviewAction): { state:
   if (action.now < matchAt(entry)) return { state, message: '尚未召唤，不能展示结果。' }
   const success = action.result === 'success'
   const status = success ? 'success' as const : 'refunded' as const
-  return { state: { ...state, balance: state.balance + (success ? 0 : entry.paid), entries: state.entries.map(e => e.key === entry.key ? { ...e, status, settledAt: action.now } : e) }, message: success ? `召唤成功，请在规定时间内完成支付结算，${LEVEL_BY_ID[entry.stage].name}随后进入猴舍。` : '本轮召唤失败，暂扣的蟠桃已全额退还，可继续参与后续召唤。' }
+  return { state: { ...state, balance: state.balance + (success ? 0 : entry.paid), entries: state.entries.map(e => e.key === entry.key ? { ...e, status, settledAt: action.now } : e) }, message: success ? `召唤成功，请在规定时间内完成支付结算，${LEVEL_BY_ID[entry.stage].name}随后进入洞府。` : '本轮召唤失败，暂扣的蟠桃已全额退还，可继续参与后续召唤。' }
 }
 export function parsePreview(raw: string): PreviewState {
   const data = JSON.parse(raw)

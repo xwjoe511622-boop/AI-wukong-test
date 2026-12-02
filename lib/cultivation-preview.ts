@@ -10,7 +10,7 @@ export const RULES = Object.fromEntries(LEVELS.map(level => [level.id, {
 }])) as Record<Stage, (typeof LEVELS)[number] & { days: number; gain: number; daily: number; dayFactor: number }>
 /** 把实际修炼次数换算成正式版的天数，用于显示 */
 export const shownDays = (stage: Stage, count: number) => Math.round(count * RULES[stage].dayFactor)
-/** 猴舍首页七间修炼室入口封面（静态图），素材路径来自各阶段 roomCover，便于后续逐个替换 */
+/** 洞府首页七间修炼室入口封面（静态图），素材路径来自各阶段 roomCover，便于后续逐个替换 */
 export const ROOMS = Object.fromEntries(LEVELS.map(level => [level.id, { room: `${level.name}修炼室`, cover: level.roomCover }])) as Record<Stage, { room: string; cover: string }>
 /** 一只悟空的生命周期记录。契约功能已取消；contractedAt 仅为兼容旧存档保留，不再参与任何判断。 */
 /* principal 为修炼值（USDT 分），不占用蟠桃余额；蟠桃仅用于召唤与每日修炼。 */

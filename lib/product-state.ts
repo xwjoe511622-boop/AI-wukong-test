@@ -5,7 +5,7 @@ import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, li
 import { demoAddress, isAddress, shortAddress } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
 
-// 换键：契约功能取消后旧存档不再载入，新存档以预置猴舍开始。
+// 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
 // 正式版与体验版各用各的存档，互不影响
 export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v10' : 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
@@ -83,7 +83,7 @@ export type ProductAction =
   | { type: 'demo-match'; contractId: string }
   /** 仅预览页的测试入口：立刻送一只这个阶段、还没修炼的悟空，并补上这次修炼要用的蟠桃 */
   | { type: 'demo-trainee'; stage: Contract['stage'] }
-// 初始猴舍：除无极大圣外每个仙境各一只，刚完成第一天修炼。
+// 初始洞府：除无极大圣外每个仙境各一只，刚完成第一天修炼。
 const STARTER_STAGES = ['stone_spirit', 'spirit_monkey', 'wukong', 'battle_wukong', 'great_sage', 'destiny_sage'] as const
 function starterContracts(now: number): Contract[] {
   const started = now - 0.3 * 86400000
@@ -126,14 +126,14 @@ function notify(state: ProductState, id: string, title: string, body: string, at
 }
 const tradeLink = (id: string) => `/me/trades/${encodeURIComponent(id)}`
 function summonedContract(entry: Entry): Contract {
-  // 进猴舍时还没修炼过：之后每天自己点修炼，点了才扣当天的蟠桃、才有当天的修炼加成
+  // 进洞府时还没修炼过：之后每天自己点修炼，点了才扣当天的蟠桃、才有当天的修炼加成
   return { id: `summon-${entry.key}`, stage: entry.stage, principal: entry.amount ?? costCents(entry.stage), started: matchAt(entry), completed: 0, trainedDays: [] }
 }
 const updateTrade = (state: ProductState, id: string, patch: Partial<Trade>): ProductState => ({ ...state, trades: state.trades.map(t => t.id === id ? { ...t, ...patch } : t) })
 /** 修炼周期结束的时刻：此后等下一轮同阶段召唤匹配承接人（不管中间点了几次修炼） */
 const maturedAt = (c: Contract) => endsAt(c)
 
-/** 传承人已确认到账：承接人交易完成，悟空进入猴舍（生命周期仍从召唤成功时刻起算） */
+/** 传承人已确认到账：承接人交易完成，悟空进入洞府（生命周期仍从召唤成功时刻起算） */
 function payeeConfirms(state: ProductState, trade: Trade, at: number): ProductState {
   const entry = state.entries.find(e => e.key === trade.entryKey)
   let next = updateTrade(state, trade.id, { status: 'completed', confirmedAt: at })
@@ -141,8 +141,8 @@ function payeeConfirms(state: ProductState, trade: Trade, at: number): ProductSt
     const contract = summonedContract(entry)
     if (![...next.contracts, ...next.history].some(c => c.id === contract.id)) next = { ...next, contracts: [...next.contracts, contract] }
   }
-  next = notify(next, `housed-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name}已进入猴舍`, '传承人已确认到账。记得每天进修炼室点修炼，没点的那天没有修炼加成。', at, `/house/room/${trade.stage}`)
-  return record(next, 'summon', 0, `传承人已确认收到修炼值 ${money(trade.amountCents)} USDT，交易完成；${LEVEL_BY_ID[trade.stage].name}已进入猴舍，暂扣的召唤蟠桃正式扣除。`, at)
+  next = notify(next, `housed-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name}已进入洞府`, '传承人已确认到账。记得每天进修炼室点修炼，没点的那天没有修炼加成。', at, `/house/room/${trade.stage}`)
+  return record(next, 'summon', 0, `传承人已确认收到修炼值 ${money(trade.amountCents)} USDT，交易完成；${LEVEL_BY_ID[trade.stage].name}已进入洞府，暂扣的召唤蟠桃正式扣除。`, at)
 }
 /** 承接人已支付：传承人需核实到账后确认收款 */
 function payerPays(state: ProductState, trade: Trade, at: number): ProductState {
@@ -202,7 +202,7 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
       next = payeeConfirms(next, trade, (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS)
-      message = `传承人已确认到账，${LEVEL_BY_ID[trade.stage].name}已进入猴舍。`
+      message = `传承人已确认到账，${LEVEL_BY_ID[trade.stage].name}已进入洞府。`
     } else if (trade.role === 'receiver' && trade.status === 'awaiting_payment' && now >= trade.matchedAt + COUNTERPARTY_DELAY_MS) {
       next = payerPays(next, trade, trade.matchedAt + COUNTERPARTY_DELAY_MS)
       message = `承接人已支付 ${money(trade.amountCents)} USDT，请核实到账后确认收款。`
@@ -259,11 +259,11 @@ export function productTransition(state: ProductState, action: ProductAction, no
       next = { ...next, balance: result.state.balance, entries: result.state.entries }
       message = result.message
       if (settled.status === 'success') {
-        // 召唤成功即进入承接人与传承人交易：承接人须在支付期内向系统匹配的传承人完成支付结算，传承人确认到账后悟空进入猴舍
+        // 召唤成功即进入承接人与传承人交易：承接人须在支付期内向系统匹配的传承人完成支付结算，传承人确认到账后悟空进入洞府
         const contract = summonedContract(entry)
         const id = `pay-${entry.key}`
         if (!next.trades.some(t => t.id === id)) next = { ...next, trades: [...next.trades, { id, role: 'payer', stage: entry.stage, amountCents: contract.principal, matchedAt: published, deadline: published + PAYMENT_WINDOW_MS, counterparty: demoCounterparty(id), status: 'awaiting_payment', entryKey: entry.key }] }
-        next = record(next, 'summon', 0, `${level.name}召唤成功，${entry.paid ? `暂扣的 ${money(entry.paid)} 召唤蟠桃将在进猴舍时正式扣除` : '本阶段不消耗蟠桃'}；请在 ${PAYMENT_WINDOW_HOURS} 小时内完成修炼值 ${money(contract.principal)} USDT 的支付结算。`, published)
+        next = record(next, 'summon', 0, `${level.name}召唤成功，${entry.paid ? `暂扣的 ${money(entry.paid)} 召唤蟠桃将在进洞府时正式扣除` : '本阶段不消耗蟠桃'}；请在 ${PAYMENT_WINDOW_HOURS} 小时内完成修炼值 ${money(contract.principal)} USDT 的支付结算。`, published)
         next = notify(next, `won-${id}`, `${level.name}召唤成功`, `请在 ${PAYMENT_WINDOW_HOURS} 小时内完成 ${money(contract.principal)} USDT 的支付结算，逾期暂扣的蟠桃全部转给传承人。`, published, tradeLink(id))
         message = `${level.name}召唤成功！请在 ${PAYMENT_WINDOW_HOURS} 小时内完成支付结算。`
       } else {
@@ -302,7 +302,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'demo-counterparty') {
     const trade = state.trades.find(t => t.id === action.id)
-    if (trade?.role === 'payer' && trade.status === 'awaiting_confirm') return { state: payeeConfirms(state, trade, now), message: `仅演示：传承人已确认到账，${LEVEL_BY_ID[trade.stage].name}已进入猴舍。` }
+    if (trade?.role === 'payer' && trade.status === 'awaiting_confirm') return { state: payeeConfirms(state, trade, now), message: `仅演示：传承人已确认到账，${LEVEL_BY_ID[trade.stage].name}已进入洞府。` }
     if (trade?.role === 'receiver' && trade.status === 'awaiting_payment') return { state: payerPays(state, trade, now), message: '仅演示：承接人已支付，请核实到账后确认收款。' }
     return { state, message: '这笔交易当前不需要对方操作。' }
   }
@@ -341,7 +341,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }
     const entry = result.state.entries.at(-1)!
-    const next = record({ ...state, balance: result.state.balance, entries: result.state.entries }, 'summon_lock', -entry.paid, `参与${LEVEL_BY_ID[entry.stage].name}召唤：暂扣召唤蟠桃，进猴舍时扣除，召唤失败全额退还。`, now)
+    const next = record({ ...state, balance: result.state.balance, entries: result.state.entries }, 'summon_lock', -entry.paid, `参与${LEVEL_BY_ID[entry.stage].name}召唤：暂扣召唤蟠桃，进洞府时扣除，召唤失败全额退还。`, now)
     return { state: next, message: result.message }
   }
   if (action.type === 'buy-peach') {

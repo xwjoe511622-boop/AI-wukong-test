@@ -54,7 +54,7 @@ test('赠送的 5000 体验 USDT 不够召唤第七阶段，第六阶段可以',
   assert.equal(transition(initial, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state, initial)
   assert.equal(transition(initial, { type: 'summon', action: { type: 'join', stage: 'destiny_sage', now } }, now).state.entries.length, 1)
 })
-test('体验版：第七阶段召唤暂扣 100 蟠桃；进猴舍后点一次修炼扣满整个周期的 200，一天后传承返 USDT', () => {
+test('体验版：第七阶段召唤暂扣 100 蟠桃；进洞府后点一次修炼扣满整个周期的 200，一天后传承返 USDT', () => {
   const round = roundFor('infinite_sage', now)
   const pub = matchAt({ key: round.key, deadline: round.deadline })
   let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state

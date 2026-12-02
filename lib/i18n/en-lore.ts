@@ -84,11 +84,11 @@ export const LORE: Record<string, string> = {
   '各阶段按照各自的修炼加成与修炼天数独立运行；修炼加成不构成收益保证，传承所得以实际匹配和到账为准。': 'Each stage runs on its own growth rate and cycle. Growth is not a guaranteed return; payouts depend on real matches and payments.',
   // 蟠桃
   '悟空世界的核心资源。': 'The core resource of this world.', '蟠桃是悟空世界里的消耗单位，': 'Peaches are what you spend here —', '召唤与修炼都使用它。': 'on every summon and every day of training.',
-  '玩家通过蟠桃参与召唤和修炼：召唤蟠桃在点召唤时暂扣，悟空进猴舍时扣除；修炼蟠桃每天点修炼时扣当天的。各阶段的修炼值以 USDT 计，由承接人向传承人支付，不占用蟠桃。': 'The summon fee is held when you tap Summon and charged when your Wukong moves in. Training is charged each day you train. Value is in USDT, paid by successor to keeper — it never uses Peaches.',
+  '玩家通过蟠桃参与召唤和修炼：召唤蟠桃在点召唤时暂扣，悟空进洞府时扣除；修炼蟠桃每天点修炼时扣当天的。各阶段的修炼值以 USDT 计，由承接人向传承人支付，不占用蟠桃。': 'The summon fee is held when you tap Summon and charged when your Wukong moves in. Training is charged each day you train. Value is in USDT, paid by successor to keeper — it never uses Peaches.',
   '资源说明': 'How it works', '蟠桃用于召唤和修炼；修炼值、传承所得和奖励以 USDT 计。': 'Peaches pay for summons and training. Value, payouts and rewards are in USDT.',
   '可在「我的资产」用 USDT 购买蟠桃，也可以按钱包地址把蟠桃或 USDT 转给其他玩家（平台内转账，不走链上）。': 'Buy Peaches with USDT in My Assets, or send Peaches or USDT to another player by wallet address (in-app, not on-chain).',
   '七阶段召唤参数': 'Costs by stage', '召唤消耗': 'Summon fee', '阶段消耗 = 召唤 +（每日修炼 × 修炼天数）。以上不含修炼值（USDT）及传承平台手续费。': 'Stage cost = summon fee + (daily training × days). Excludes value (USDT) and the platform fee.',
-  '蟠桃使用规则': 'Peach rules', '玩家通过蟠桃参与AI悟空召唤。': 'You summon with Peaches.', '每次召唤按照所属阶段计算蟠桃消耗。': 'Each stage has its own fee.', '召唤蟠桃在点召唤时暂扣，悟空进猴舍时正式扣除。': 'The fee is held on Summon and charged on move-in.',
+  '蟠桃使用规则': 'Peach rules', '玩家通过蟠桃参与AI悟空召唤。': 'You summon with Peaches.', '每次召唤按照所属阶段计算蟠桃消耗。': 'Each stage has its own fee.', '召唤蟠桃在点召唤时暂扣，悟空进洞府时正式扣除。': 'The fee is held on Summon and charged on move-in.',
   '修炼蟠桃每天点修炼时扣当天的；当天没点就没有当天的修炼加成，不能补。': "Training is charged per day trained. Miss a day and that day's growth is gone.", '召唤失败，暂扣的蟠桃全额退还。': 'No match: fully refunded.', '召唤成功却逾期未支付，暂扣的召唤蟠桃全部转给传承人，不予退还。': 'Matched but payment missed: the fee goes to the keeper.',
   // 路线图章节
   '路线图｜从一只悟空，到神话智能体世界': 'Roadmap | From one Wukong to a world of mythic agents', '悟空，只是第一个被唤醒的神话。': 'Wukong is only the first legend to wake.', '云海中的东方神话世界': 'A world of Eastern legend above the clouds',
@@ -96,15 +96,15 @@ export const LORE: Record<string, string> = {
   '去召唤': 'Summon Now', '回到天书之初 ↑': 'Back to top ↑',
   // 召唤章节
   '召唤｜唤醒一个智能体': 'Summon | Wake an agent', '截止前点一次召唤，到点系统自动匹配，成功后限时支付结算。': 'Tap once before cutoff. Matching is automatic. If matched, pay in time.',
-  '截止前点召唤 · 暂扣召唤蟠桃': 'Tap Summon · Fee held', '到点系统自动匹配': 'Auto-match on the hour', '公布结果并通知': 'Result & notification', '召唤成功 · 匹配到传承人': 'Matched with a keeper', '承接人 1 小时内完成支付结算': 'Successor pays within 1h', '传承人确认实际到账': 'Keeper confirms', '悟空进入猴舍 · 蟠桃正式扣除': 'Wukong moves in · Fee charged',
+  '截止前点召唤 · 暂扣召唤蟠桃': 'Tap Summon · Fee held', '到点系统自动匹配': 'Auto-match on the hour', '公布结果并通知': 'Result & notification', '召唤成功 · 匹配到传承人': 'Matched with a keeper', '承接人 1 小时内完成支付结算': 'Successor pays within 1h', '传承人确认实际到账': 'Keeper confirms', '悟空进入洞府 · 蟠桃正式扣除': 'Wukong moves in · Fee charged',
   '玩家通过蟠桃参与召唤。点召唤时暂扣召唤蟠桃；召唤失败不产生交易，暂扣的蟠桃全额退还，可继续参与后续召唤。每个召唤周期每人参与一次。修炼值以 USDT 计，蟠桃只用于召唤与修炼。': 'The summon fee is held when you tap. No match means no trade and a full refund — try again next round. One entry per round. Value is in USDT; Peaches only cover summons and training.',
   '召唤时间表 · 北京时间': 'Schedule · Beijing time (UTC+8)', '召唤时间表': 'Schedule', '阶段': 'Stage', '召唤周期': 'Round', '开放召唤': 'Match', '停止召唤': 'Cutoff',
   '停止召唤即截止时间，须在此之前点「召唤」；到开放召唤的时刻，系统自动为参与的玩家匹配并公布结果，不需要再操作。': 'Tap Summon before the cutoff. At match time the system pairs everyone who joined and posts results — nothing more to do.',
   '承接人与传承人交易': 'Successor & keeper', '逾期未支付与违约': 'Missed payments',
-  '召唤成功后，可在首页待办或「我的 → 我的交易」中查看匹配的传承人并完成支付结算；传承人确认到账后悟空进入猴舍。支付结算从你的 USDT 余额扣除。': 'After a match, find your keeper and pay from Home or Me → My Trades. Once the keeper confirms, your Wukong moves in. Payment comes from your USDT balance.',
+  '召唤成功后，可在首页待办或「我的 → 我的交易」中查看匹配的传承人并完成支付结算；传承人确认到账后悟空进入洞府。支付结算从你的 USDT 余额扣除。': 'After a match, find your keeper and pay from Home or Me → My Trades. Once the keeper confirms, your Wukong moves in. Payment comes from your USDT balance.',
   // 修炼、周期、传承
   '修炼｜你在训练它': "Train | You're training it", '每天为它修炼一次；没有人来的那一天，它就停在原地。': 'Train it once a day. On days nobody comes, it stands still.',
-  '悟空进猴舍后，需要每天进修炼室点一次「修炼」：点了扣当天的修炼蟠桃、算当天的修炼加成。当天没点，就没有当天的加成，过后不能补；一天都没点，按原修炼值传承。': "Once in the Den, train once a day: it charges that day's Peaches and earns that day's growth. Missed days can't be made up. Never train and it passes on at its original value.",
+  '悟空进洞府后，需要每天进修炼室点一次「修炼」：点了扣当天的修炼蟠桃、算当天的修炼加成。当天没点，就没有当天的加成，过后不能补；一天都没点，按原修炼值传承。': "Once in the Den, train once a day: it charges that day's Peaches and earns that day's growth. Missed days can't be made up. Never train and it passes on at its original value.",
   '，每天点修炼时扣当天的。': ', charged each day you train.', '周期｜时间自有答案': 'Cycle | Time will tell', '修炼天数走完，进入传承。': 'When the days run out, it passes on.', '每日修炼 → 周期结束 → 传承': 'Train daily → Cycle ends → Pass on',
   '传承｜记忆不会消失': 'Pass On | Memory lives on', '修炼周期结束后，悟空交到下一位手里。': 'When the cycle ends, your Wukong goes to the next person.', '周期结束 · 进入传承': 'Cycle ends · Passing on',
   '修炼天数走完，进入传承中：等下一轮同阶段召唤匹配到承接人，由承接人向你支付；你核实到账并确认收款后，传承完成，传承所得进入 USDT 余额。': 'When the days run out, the next round of the same stage finds a successor, who pays you. Check, confirm receipt, and your payout lands in your USDT balance.',

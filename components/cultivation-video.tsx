@@ -90,7 +90,7 @@ export function CultivationVideo({ stage, locked, empty, active = true, idleText
     {!locked && <audio ref={audioRef} src={rule.cultivationSound} loop preload={moving ? 'auto' : 'none'} aria-hidden tabIndex={-1} />}
     {locked ? <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
       <LockKeyhole className="mb-1 size-6 text-stone-300" />
-      <h3 className="font-display text-base font-bold text-amber-100">{empty ? '猴舍尚无悟空' : `暂无${rule.name}`}</h3>
+      <h3 className="font-display text-base font-bold text-amber-100">{empty ? '洞府尚无悟空' : `暂无${rule.name}`}</h3>
       <p className="max-w-64 text-xs leading-relaxed text-stone-300">召唤成功后，即可开启{empty ? '对应悟空' : rule.realm}修炼之境。</p>
       <Link className="cultivation-secondary mt-1 !min-h-9 !px-4" href={empty ? '/world' : `/world?stage=${stage}`}>{empty ? '前往召唤' : `前往${rule.realm}`}</Link>
     </div> : <>

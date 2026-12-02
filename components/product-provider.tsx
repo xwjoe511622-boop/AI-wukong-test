@@ -22,7 +22,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   const save = useCallback((state: ProductState) => {
     current.current = state
     void mutate(state, false)
-    // 存到 localStorage：关闭标签页或浏览器后，余额与猴舍仍然保留
+    // 存到 localStorage：关闭标签页或浏览器后，余额与洞府仍然保留
     if (guest) return
     try { localStorage.setItem(storageKey, JSON.stringify(state)) }
     catch { setWarning('本次记录暂时没能保存，请先不要关闭页面。') }

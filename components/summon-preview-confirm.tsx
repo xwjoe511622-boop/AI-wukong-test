@@ -20,7 +20,7 @@ export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onCl
     {level.lifecycleCost ? <div className="lock-total">
       <p>本次召唤暂扣</p>
       <PeachValue cents={lock} size="xl" className="lock-value" />
-      <p className="lock-split">召唤失败全额退还 · 悟空进猴舍时扣除</p>
+      <p className="lock-split">召唤失败全额退还 · 悟空进洞府时扣除</p>
     </div> : <p className="mt-4 text-xs text-[var(--gold-200)]">本阶段召唤与修炼均不消耗蟠桃。</p>}
 
     <dl className="cultivation-facts mt-4">
@@ -45,7 +45,7 @@ export function SummonReserved({ level, paid, onClose, tomorrow }: { tomorrow?: 
     <h2 id="reserved-title" className="font-display text-2xl text-gold">已参与召唤</h2>
     <p className="mt-1 text-sm text-[var(--gold-100)]">等待匹配</p>
     <p className="mt-2 text-sm text-[var(--gold-200)]">{level.realm} · {level.name}</p>
-    {paid > 0 && <div className="lock-total"><p>已暂扣</p><PeachValue cents={paid} size="xl" className="lock-value" /><p className="lock-split">召唤失败全额退还 · 悟空进猴舍时扣除</p></div>}
+    {paid > 0 && <div className="lock-total"><p>已暂扣</p><PeachValue cents={paid} size="xl" className="lock-value" /><p className="lock-split">召唤失败全额退还 · 悟空进洞府时扣除</p></div>}
     <p className="mt-4 text-sm leading-7 text-[var(--gold-100)]" data-no-i18n>{lang === 'en'
       ? <><strong className="font-latin text-base text-gold">{tomorrow ? 'Tomorrow ' : ''}{level.summonStartTime}</strong> Beijing time: the system will match you automatically. Watch for the result notice. If you are matched, pay within {PAYMENT_WINDOW_HOURS} hour{PAYMENT_WINDOW_HOURS > 1 ? 's' : ''}.</>
       : <>北京时间<strong className="font-latin text-base text-gold">{tomorrow ? ' 明日' : ''} {level.summonStartTime}</strong>，系统将自动为您匹配，请留意结果通知。召唤成功后，请在 {PAYMENT_WINDOW_HOURS} 小时内完成支付。</>}</p>

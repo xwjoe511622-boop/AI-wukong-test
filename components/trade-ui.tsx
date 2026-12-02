@@ -19,7 +19,7 @@ export function TradeChip({ trade, className }: { trade: Trade; className?: stri
 }
 
 const STEPS = {
-  payer: ['召唤成功 · 匹配传承人', '向传承人支付', '传承人确认到账', '悟空进入猴舍'],
+  payer: ['召唤成功 · 匹配传承人', '向传承人支付', '传承人确认到账', '悟空进入洞府'],
   receiver: ['传承 · 匹配承接人', '承接人支付', '我确认到账', '传承完成 · 所得到账'],
 } as const
 /** 交易进度：已完成的步骤打勾，当前步骤高亮 */

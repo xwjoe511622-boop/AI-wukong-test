@@ -1,4 +1,4 @@
-/** 每天要用的页面：首页、悟空世界、仙境召唤、猴舍、修炼室、交易、暂扣、资产、钱包连接、通知 */
+/** 每天要用的页面：首页、悟空世界、仙境召唤、洞府、修炼室、交易、暂扣、资产、钱包连接、通知 */
 const N = '([\\d.,]+)'
 const T = '(\\d\\d:\\d\\d)'
 export const PAGES: Record<string, string> = {
@@ -20,7 +20,7 @@ export const PAGES: Record<string, string> = {
   '连接钱包后查看你的待办': 'Connect your wallet to see your tasks', '召唤、支付结算、修炼、收款都在这里提醒你': 'Summons, payments, training and payouts all show up here',
   '召唤悟空': 'Summon', '截止前点一次，到点系统自动匹配': 'Tap once before cutoff. Matching is automatic.', '召唤成功后 1 小时内完成': 'Pay within 1h of a match',
   '每日修炼': 'Train daily', '每天点一次，才有当天的修炼加成': "Train once a day to earn that day's growth", '悟空传承时确认收款': 'Confirm receipt when a Wukong is passed on',
-  '连接钱包，进入你的猴舍': 'Connect to enter your Den', '连接后可以看到你的悟空，并每天为它修炼。': 'See your Wukong and train them every day.',
+  '连接钱包，进入你的洞府': 'Connect to enter your Den', '连接后可以看到你的悟空，并每天为它修炼。': 'See your Wukong and train them every day.',
   // ── 钱包 ──
   '连接钱包': 'Connect', '连接中断': 'Connection lost', '重新连接': 'Reconnect', '连接失败，请重试。': 'Connection failed. Try again.',
   '钱包地址就是你在悟空世界的身份': 'Your wallet address is your identity here', '登录步骤': 'Sign-in steps', '签名登录': 'Sign in', '已连接': 'Connected',
@@ -30,7 +30,7 @@ export const PAGES: Record<string, string> = {
   '请在 MetaMask、TokenPocket、OKX、imToken 等钱包 App 的内置浏览器里打开本页面，或在电脑浏览器安装钱包插件后刷新。': "Open this page in your wallet app's browser (MetaMask, TokenPocket, OKX, imToken…), or install a wallet extension and refresh.",
   '链接已复制，去钱包里粘贴打开': 'Link copied — paste it in your wallet browser', '复制本页链接': 'Copy link', '暂不连接，用演示地址进入': 'Skip — try a demo address',
   '关闭钱包面板': 'Close wallet', '我的钱包': 'My wallet', '演示地址 · 未连接钱包': 'Demo address · Not connected', '已连接钱包': 'Wallet connected', '已复制': 'Copied', '复制地址': 'Copy address', '退出演示': 'Exit demo', '断开钱包': 'Disconnect',
-  '连接钱包，开启你的悟空之旅': 'Connect your wallet to begin', '连接后可以召唤悟空、进入猴舍、查看资产与交易。': 'Summon Wukong, enter your Den, and see your assets and trades.', '只需签名验证，不发起交易，不消耗矿工费。': 'Just a signature. No transaction, no gas.', '不用连接也能看': 'Browse without connecting',
+  '连接钱包，开启你的悟空之旅': 'Connect your wallet to begin', '连接后可以召唤悟空、进入洞府、查看资产与交易。': 'Summon Wukong, enter your Den, and see your assets and trades.', '只需签名验证，不发起交易，不消耗矿工费。': 'Just a signature. No transaction, no gas.', '不用连接也能看': 'Browse without connecting',
   '悟空百科': 'Wukong Guide', '公告中心': 'News', '客服中心': 'Support',
   // ── 通知 ──
   '通知': 'Notifications', '召唤结果、支付结算与收款提醒都在这里。时间均为北京时间。': 'Summon results, payments and payouts. All times are Beijing time (UTC+8).', '暂无通知': 'No notifications', '召唤出结果、需要支付结算或确认收款时，会在这里通知你。': "We'll notify you here about results, payments and payouts.",
@@ -38,7 +38,7 @@ export const PAGES: Record<string, string> = {
   '我的资产：蟠桃': 'My Peaches', '我的资产：USDT': 'My USDT', '有效用户': 'Active', '可用余额': 'Available', '暂扣中': 'On hold',
   // ── 悟空世界 ──
   '召唤 · 七大仙境': 'Summon · The Seven Realms', '七大仙境': 'The Seven Realms', '选择仙境 · 发起召唤 · 每日修炼': 'Pick a realm · Summon · Train daily',
-  '选择仙境，发起召唤，召唤成功后进入猴舍修炼。七大仙境自每日 11:00 起依次召唤。': 'Pick a realm and summon. Seven realms open in turn from 11:00 daily.',
+  '选择仙境，发起召唤，召唤成功后进入洞府修炼。七大仙境自每日 11:00 起依次召唤。': 'Pick a realm and summon. Seven realms open in turn from 11:00 daily.',
   '未找到该仙境': 'Realm not found', '返回七大仙境': 'Back to Summon', '· 未开放': '· Locked', '未开放': 'Locked', '该阶段尚未开放召唤 · 静待天时': 'Not open yet · Stay tuned',
   '前 30 分钟召唤截止 · 每日 19:00 可以开启新一天的召唤': "Summons close 30 min before · Next day's opens at 19:00", '· 无极大圣未开放': '· Limitless Sage coming soon',
   '本轮已匹配 · 距本轮结束': 'Round ends in', '召唤已截止 · 距系统匹配': 'Closed · Matching in',
@@ -54,21 +54,21 @@ export const PAGES: Record<string, string> = {
   '悟空召唤仪式': 'Summoning', '灵印初醒，悟空现世': 'The seal stirs. Wukong appears.', '正在开启本轮数字生命旅程…': 'Starting a new journey…',
   // 召唤记录卡
   '召唤成功 · 待支付': 'Matched · Pay now', '已支付 · 等待传承人确认到账': 'Paid · Awaiting keeper', '待支付': 'To pay', '已支付': 'Paid', '支付剩余': 'Time left', '已暂扣蟠桃': 'Peaches on hold', '立即支付': 'Pay Now', '查看交易': 'View Trade',
-  '修炼值已支付 · 传承人已确认到账': 'Paid · Keeper confirmed', '修炼值 · 已支付': 'Value · Paid', '已扣除召唤蟠桃': 'Summon fee charged', '预计传承': 'Est. payout', '进入猴舍': 'Enter Den',
+  '修炼值已支付 · 传承人已确认到账': 'Paid · Keeper confirmed', '修炼值 · 已支付': 'Value · Paid', '已扣除召唤蟠桃': 'Summon fee charged', '预计传承': 'Est. payout', '进入洞府': 'Enter Den',
   '修炼周期结束后进入传承，等下一轮同阶段召唤匹配承接人；承接人完成支付结算、你确认到账后完成传承所得。没修炼的那天没有修炼加成。': 'When the cycle ends, your Wukong is passed on in the next round. Once the successor pays and you confirm, you get your payout. Missed days earn no growth.',
   '本轮召唤未成功': 'No match this round', '本轮召唤失败': 'No match this round', '本次召唤使用的蟠桃已全额退还，可继续参与后续召唤': 'Your Peaches were refunded. Try the next round.', '返回召唤': 'Back to Summon',
   '已参与召唤': 'Joined', '已参与召唤，等待匹配': 'Joined — awaiting match', '系统自动匹配，不需要再操作': 'Matching is automatic. Nothing more to do.', '距系统匹配': 'Matching in', '召唤成功扣除召唤蟠桃并进入支付结算；失败全额退还。': 'Matched: fee charged, then payment. No match: full refund.',
   // 召唤确认
-  '确认召唤': 'Confirm Summon', '本次召唤暂扣': 'On hold for this summon', '召唤失败全额退还 · 悟空进猴舍时扣除': 'Refunded if no match · Charged on move-in', '修炼值怎么算': 'How value works', '本轮修炼值 · 成功后向传承人支付': 'Value · Paid to the keeper if matched',
-  '预计传承所得': 'Est. payout', '蟠桃怎么算': 'Peach costs', '召唤 · 现在暂扣': 'Summon · Held now', '修炼 · 进猴舍后每天点修炼时扣': 'Training · Charged each day you train', '本阶段召唤与修炼均不消耗蟠桃。': 'This stage costs no Peaches.',
+  '确认召唤': 'Confirm Summon', '本次召唤暂扣': 'On hold for this summon', '召唤失败全额退还 · 悟空进洞府时扣除': 'Refunded if no match · Charged on move-in', '修炼值怎么算': 'How value works', '本轮修炼值 · 成功后向传承人支付': 'Value · Paid to the keeper if matched',
+  '预计传承所得': 'Est. payout', '蟠桃怎么算': 'Peach costs', '召唤 · 现在暂扣': 'Summon · Held now', '修炼 · 进洞府后每天点修炼时扣': 'Training · Charged each day you train', '本阶段召唤与修炼均不消耗蟠桃。': 'This stage costs no Peaches.',
   '修炼要每天自己点：当天没点，就没有当天的修炼加成，过后不能补；一天都没点，按原修炼值传承。召唤成功却逾期未支付，暂扣的召唤蟠桃全部转给传承人。': "You train by hand each day. Miss a day and that day's growth is gone for good. Never train and it passes on at its original value. Miss the payment window and your held Peaches go to the keeper.",
   '我的余额': 'My balance', '本轮召唤已截止。': 'This round is closed.', 'USDT 余额不足以完成本轮修炼值的支付结算。': 'Not enough USDT to cover this round.', '暂不召唤': 'Not Now',
   '不需要再操作，结果会通知你': "Nothing more to do — we'll notify you", '查看暂扣明细': 'View holds',
   // 匹配
   '排队中': 'In queue', '正在为你匹配': 'Finding your match', '结果即将揭晓': 'Result incoming', '去看': 'View',
-  '结契成功': 'Bonded', '结契消耗': 'Cost', '修炼增幅': 'Growth', '本期修炼所需': 'Training cost', '前往猴舍查看修炼进度': 'See progress in your Den', '稍后修炼': 'Later',
-  // ── 猴舍 ──
-  '我的猴舍': 'My Den', '只悟空': 'Wukong', '传承历史': 'History', '猴舍里还没有悟空。': 'No Wukong here yet.', '召唤成功并完成支付结算后，悟空会住进来。': 'Summon one and complete payment — it moves in here.', '召唤你的第一只悟空': 'Summon Your First',
+  '结契成功': 'Bonded', '结契消耗': 'Cost', '修炼增幅': 'Growth', '本期修炼所需': 'Training cost', '前往洞府查看修炼进度': 'See progress in your Den', '稍后修炼': 'Later',
+  // ── 洞府 ──
+  '我的洞府': 'My Den', '只悟空': 'Wukong', '传承历史': 'History', '洞府里还没有悟空。': 'No Wukong here yet.', '召唤成功并完成支付结算后，悟空会住进来。': 'Summon one and complete payment — it moves in here.', '召唤你的第一只悟空': 'Summon Your First',
   '今日待修炼': 'To train today', '逐只去修炼': 'One by one', '· 消耗': '· Cost', '去购买蟠桃': 'Buy Peaches', '按住不放，运功完成后一次修炼全部；没修炼的那天没有修炼加成。': 'Hold to train them all at once. Missed days earn no growth.',
   '没有修炼中的悟空，等待传承。': 'None in training — awaiting successors.', '七间修炼室': 'Seven Training Halls', '还没有，去召唤': 'Empty — summon one', '· 承接人已支付': '· Paid', '本次传承所得': 'Payout', '确认收款': 'Confirm Receipt',
   '修炼室': 'Training Hall', '七境修行 · 各有所归': 'Seven realms, seven paths', '修炼有时，传承有序。': 'Train in time. Pass on in turn.',
@@ -82,23 +82,23 @@ export const PAGES: Record<string, string> = {
   '匹配时间': 'Match time', '结果时间': 'Result time', '参与时间': 'Joined', '消耗召唤蟠桃': 'Summon Peaches', '本阶段不消耗': 'None for this stage',
   '已消耗': 'Used', '已返还': 'Returned', '未返还': 'Not returned',
   '到点系统自动匹配，不需要再操作': 'The system matches automatically on the hour. Nothing more to do.', '系统正在匹配，马上出结果': 'Matching now. Result in a moment.', '本轮没有匹配到，可以再次召唤': 'No match this round. You can summon again.',
-  '没有在时限内完成支付，召唤蟠桃已转给传承人': 'Payment was not made in time. The summon Peaches went to the keeper.', '悟空已进猴舍': 'Your Wukong is in the Den', '待你支付修炼值': 'Waiting for your payment', '已支付，等传承人确认收款': 'Paid. Waiting for the keeper to confirm.',
+  '没有在时限内完成支付，召唤蟠桃已转给传承人': 'Payment was not made in time. The summon Peaches went to the keeper.', '悟空已进洞府': 'Your Wukong is in the Den', '待你支付修炼值': 'Waiting for your payment', '已支付，等传承人确认收款': 'Paid. Waiting for the keeper to confirm.',
   '还没有召唤过': 'No summons yet', '参与召唤后，每一次的结果、时间和消耗都会记在这里。': 'Once you summon, every result, time and cost is listed here.', '去召唤': 'Go summon', '查看召唤记录': 'View summon records', '每次召唤的结果、时间和消耗': 'Result, time and cost of each summon',
   '我的蟠桃余额（体验）': 'My Peach balance (trial)', '我的 USDT 余额（体验）': 'My USDT balance (trial)', '我的蟠桃余额': 'My Peach balance', '我的 USDT 余额': 'My USDT balance',
   '全部仙境': 'All realms', '这个仙境还没有召唤过': 'No summons in this realm yet', '本仙境每次召唤的结果、时间和消耗': 'Result, time and cost of each summon here', '看哪些记录': 'Which records',
   '累计消耗': 'Spent so far', '每天的明细': 'Day by day', '第几天': 'Day', '日期': 'Date', '消耗': 'Cost', '等待修炼': 'Waiting to train', '未修炼': 'Not trained',
   '去修炼室': 'Open hall', '已传承': 'Passed on', '待确认收款': 'Confirm receipt', '未修炼的那天没有修炼加成，也不能补。': 'A day not trained earns no growth and cannot be made up.',
-  '还没有修炼记录': 'No training yet', '召唤成功、悟空进猴舍之后，每一只的修炼情况都会记在这里。': 'Once a Wukong moves into your Den, its training is recorded here.', '去猴舍': 'Go to the Den',
+  '还没有修炼记录': 'No training yet', '召唤成功、悟空进洞府之后，每一只的修炼情况都会记在这里。': 'Once a Wukong moves into your Den, its training is recorded here.', '去洞府': 'Go to the Den',
   '开始修炼': 'Started', '待处理': 'Action needed', '时间': 'Time',
   '待修炼': 'To train', '按住': 'Hold to ', '已修炼 ✓': 'Trained ✓', '进修炼室亲手修炼': 'Go train by hand', '每只悟空都要进它的修炼室，按住运功才算；没修炼的那天没有修炼加成。': 'Each Wukong is trained in its own hall: press and hold. A day not trained earns no growth.',
   '每修炼一天': 'Per day trained', '已修炼的加成': 'Gain earned so far', '期满修炼值': 'Value at the end', '平台手续费（加成的 5%）': 'Platform fee (5% of gain)',
-  '修炼手记': 'Training log', '修炼详情': 'Details', '已消耗修炼蟠桃': 'Peaches spent', '猴舍尚无悟空': 'No Wukong yet', '对应悟空': 'Wukong',
-  '按悟空类型筛选历史': 'Filter by type', '传承完成 · 已到账': 'Passed on · Paid out', '传承完成并确认收款后，可以在这里查看。': 'Completed pass-ons show up here.', '返回猴舍': 'Back to Den',
+  '修炼手记': 'Training log', '修炼详情': 'Details', '已消耗修炼蟠桃': 'Peaches spent', '洞府尚无悟空': 'No Wukong yet', '对应悟空': 'Wukong',
+  '按悟空类型筛选历史': 'Filter by type', '传承完成 · 已到账': 'Passed on · Paid out', '传承完成并确认收款后，可以在这里查看。': 'Completed pass-ons show up here.', '返回洞府': 'Back to Den',
   '关闭结算弹窗': 'Close', '修炼值不参与平台手续费；结算以 USDT 计，确认后转入 USDT 余额；已消耗的召唤与修炼蟠桃不退还。确认后本次传承归档至传承历史。': 'The fee applies to growth only. Payout is in USDT and goes to your balance once confirmed. Peaches already spent are not refunded.',
   '确认支付': 'Confirm', '稍后再看': 'Later', '正在开启修炼之境…': 'Opening the hall…',
-  '传承历史 | AI WUKONG': 'History | AI WUKONG', '猴舍 · 修炼之境 | AI WUKONG': 'Den | AI WUKONG', '七境修炼、悟空养成与传承历史。': 'Train your Wukong and view your history.', '修炼室 | AI WUKONG': 'Training Hall | AI WUKONG', '未找到该修炼室': 'Hall not found',
+  '传承历史 | AI WUKONG': 'History | AI WUKONG', '洞府 · 修炼之境 | AI WUKONG': 'Den | AI WUKONG', '七境修炼、悟空养成与传承历史。': 'Train your Wukong and view your history.', '修炼室 | AI WUKONG': 'Training Hall | AI WUKONG', '未找到该修炼室': 'Hall not found',
   // ── 交易 ──
-  '召唤成功 · 匹配传承人': 'Matched with keeper', '向传承人支付': 'Pay the keeper', '传承人确认到账': 'Keeper confirms', '悟空进入猴舍': 'Wukong moves in',
+  '召唤成功 · 匹配传承人': 'Matched with keeper', '向传承人支付': 'Pay the keeper', '传承人确认到账': 'Keeper confirms', '悟空进入洞府': 'Wukong moves in',
   '传承 · 匹配承接人': 'Matched with successor', '承接人支付': 'Successor pays', '我确认到账': 'You confirm', '传承完成 · 所得到账': 'Payout received', '承接人支付剩余': 'Successor has',
   '正在读取交易…': 'Loading trade…', '交易详情': 'Trade', '没有找到这笔交易': 'Trade not found', '这笔交易可能已经归档。': 'It may have been archived.',
   '交易金额': 'Amount', '应支付修炼值': 'Value to pay', '本次传承应收': 'To receive', '支付剩余时间': 'Time left to pay', '承接人支付剩余时间': 'Successor has',
@@ -108,14 +108,14 @@ export const PAGES: Record<string, string> = {
   '请核实承接人的支付款已实际到账、金额无误后再确认。确认后交易完成，无法撤回；不得无故拖延或拒绝确认。': 'Make sure the payment has really arrived and the amount is right. Confirming is final. Please do not delay without reason.',
   '确认已收到承接人的支付款': 'Confirm you received the payment', '再核实一下': 'Check Again', '确认已收到': 'Confirm',
   '已匹配到承接人，等待对方在支付期内完成支付结算。到账后这里会提示你确认收款。': "Matched with a successor. Once they pay, you'll confirm receipt here.",
-  '进入猴舍修炼': 'Go Train', '查看传承历史': 'View History', '暂扣的召唤蟠桃已全部转给传承人，不予退还，系统保留违约记录。可继续参与后续召唤。': 'Your held Peaches went to the keeper and this is on record. You can still join later rounds.',
+  '进入洞府修炼': 'Go Train', '查看传承历史': 'View History', '暂扣的召唤蟠桃已全部转给传承人，不予退还，系统保留违约记录。可继续参与后续召唤。': 'Your held Peaches went to the keeper and this is on record. You can still join later rounds.',
   '这笔交易有问题？': 'Problem with this trade?', '联系客服申诉': 'Contact Support',
   '我的交易': 'My Trades', '召唤成功后向传承人支付（我是承接人），传承时等承接人支付并确认收款（我是传承人）。时间均为北京时间。': 'After a match you pay the keeper. When passing on, your successor pays and you confirm. Times are Beijing time (UTC+8).',
   '暂无交易': 'No trades yet', '召唤成功或悟空进入传承后，交易会出现在这里。': 'Trades appear after a match or when a Wukong is passed on.', '等待对方': 'Waiting on them', '传承中 · 等待匹配承接人': 'Passing on · Finding successor', '预计应收': 'Est. to receive',
   '交易详情 · AI WUKONG': 'Trade · AI WUKONG', '我的交易 · AI WUKONG': 'My Trades · AI WUKONG',
   // ── 暂扣 ──
   '暂扣中的蟠桃': 'Peaches On Hold', '暂扣合计': 'Total on hold', '一共暂扣': 'Total on hold', '现在没有暂扣的蟠桃': 'Nothing on hold right now', '没有暂扣': 'Nothing on hold', '点召唤时会暂扣召唤蟠桃，在这里可以看到每一笔。': 'Summon fees are held when you tap Summon. Each one is listed here.',
-  '暂扣规则': 'Hold rules', '暂扣的蟠桃会怎样': 'What happens to held Peaches', '召唤失败：全额退还。': 'No match: fully refunded.', '悟空进猴舍：正式扣除。': 'Wukong moves in: charged.', '召唤成功却逾期未支付：全部转给传承人，不退还。': 'Matched but payment missed: goes to the keeper.', '全部资产明细': 'All Activity',
+  '暂扣规则': 'Hold rules', '暂扣的蟠桃会怎样': 'What happens to held Peaches', '召唤失败：全额退还。': 'No match: fully refunded.', '悟空进洞府：正式扣除。': 'Wukong moves in: charged.', '召唤成功却逾期未支付：全部转给传承人，不退还。': 'Matched but payment missed: goes to the keeper.', '全部资产明细': 'All Activity',
   // ── 资产 ──
   '充值': 'Deposit', '我的资产': 'My Assets', '操作': 'Actions', '充值 USDT': 'Deposit USDT',
   '只能转给自己团队里的下级成员，数量须为': 'Peaches can only be sent to members below you in your own team, in multiples of', '的倍数。体验蟠桃和体验 USDT 不能转账。': '. Trial Peaches and Trial USDT cannot be transferred.', '下级成员的钱包地址': "Downline member's address", '这个地址不在你的团队里。只能转给自己团队里的下级成员。': 'This address is not in your team. You can only send to members below you.', '只能转给自己团队里的下级成员。': 'You can only send to members below you in your own team.', '转账数量必须是': 'Amount must be a multiple of', '的倍数。': '.', '的倍数': 'multiples', '最多': 'Max',
@@ -174,7 +174,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['我的往期召唤 · (\\d+)', 'Past summons · $1'],
   ['(明日 )?(\\d\\d:\\d\\d) 自动匹配', (m) => `Matches ${m[2]}${m[1] ? ' tomorrow' : ''}`],
   ['请在 (\\d+) 小时内完成支付结算', 'Pay within $1h'], ['修炼值 · (.+)', 'Value · $1'], ['超过 (\\d+) 小时未支付判定逾期违约，暂扣的(召唤)?蟠桃全部转给传承人(、不予退还)?。', 'Miss the $1h window and your held Peaches go to the keeper.'],
-  ['传承人确认到账后，(.+?)进入猴舍。', 'Once the keeper confirms, $1 moves into the Den.'], ['(.+?)现世 · 已进入猴舍', '$1 · In the Den'],
+  ['传承人确认到账后，(.+?)进入洞府。', 'Once the keeper confirms, $1 moves into the Den.'], ['(.+?)现世 · 已进入洞府', '$1 · In the Den'],
   ['已修炼 (\\d+) / (\\d+) 天 · 每天进修炼室点一次', 'Trained $1/$2d · Train once a day'],
   ['已修炼 (\\d+) / (\\d+) 天', 'Trained $1 / $2 days'], ['漏修 (\\d+) 天', 'Missed $1'], ['第 (\\d+) 天', 'Day $1'],
   ['召唤成功后 (\\d+) 小时内未完成修炼值的支付结算，判定逾期违约：.+', 'Payment was not made within $1h. Your held Peaches went to the keeper. You can still join later rounds.'],
@@ -183,7 +183,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   [`(明日 )?${T}（北京时间）系统自动匹配并公布结果，.+?成功后须在 (\\d+) 小时内.+`, 'Matching runs at $2 (Beijing time). Joining does not guarantee a match. If matched, pay the keeper within $3h. Payout is an estimate.'],
   [`(明日 )?${T}（北京时间）系统自动匹配`, 'Auto-match at $2 (Beijing time)'], ['召唤成功后要在 (\\d+) 小时内完成支付结算，请留意通知。', 'If matched, pay within $1h. Watch your notifications.'],
   [`${NAME} · (\\d+) 秒后开始匹配`, '$1 · Matching in $2s'],
-  // 猴舍
+  // 洞府
   ['(\\d+) ?只悟空', '$1 Wukong'], ['按住一键修炼(.*)', 'Hold to Train All$1'], [`(\\d+) 只${NAME}，进入修炼室(.*)`, '$1 $2, enter hall$3'], ['，(\\d+) 只今日待修炼', ', $1 to train today'],
   [`${NAME} · 当前悟空 (\\d+) 只(.*)`, '$1 · $2 here$3'], ['· 修炼中 (\\d+) 只', '· $1 training'], [`${NAME}修炼之境`, '$1 Hall'], ['本室共 (\\d+) 只 · 待修炼 (\\d+) 只 · 往下滑，点哪只展开哪只', '$1 here · $2 to train · Scroll down, tap one to open'], ['本室共 (\\d+) 只 · 今日都已修炼 · 往下滑，点哪只展开哪只', '$1 here · All trained today · Scroll down, tap one to open'], ['(.+?) · 修炼有时，传承有序。', '$1 · Train in time. Pass on in turn.'],
   [`${NAME}未开放`, '$1 locked'], [`(.+?)，${NAME}未开放`, '$1, $2 locked'], [`(.+?)，暂无修炼中的${NAME}，前往召唤`, '$1 — none in training. Summon one'], [`暂无修炼中的${NAME}，前往召唤`, 'No $1 in training. Summon one'], [`暂无修炼中的${NAME}`, 'No $1 in training'],
@@ -203,7 +203,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['(\\d+)天 (\\d\\d:\\d\\d:\\d\\d)', '$1d $2'],
   // 交易
   ['(.+?) · 匹配于 (.+?)（北京时间）', '$1 · Matched $2 (UTC+8)'], ['(传承人|承接人)钱包地址', '$1 wallet'],
-  [`立即支付 ${N} USDT`, 'Pay $1 USDT'], [`确认已收到 ${N} USDT`, 'Confirm $1 USDT'], ['已支付，等待传承人核实到账并确认。确认后 (.+?) 自动进入猴舍。', 'Paid. Once the keeper confirms, $1 moves into the Den.'],
+  [`立即支付 ${N} USDT`, 'Pay $1 USDT'], [`确认已收到 ${N} USDT`, 'Confirm $1 USDT'], ['已支付，等待传承人核实到账并确认。确认后 (.+?) 自动进入洞府。', 'Paid. Once the keeper confirms, $1 moves into the Den.'],
   [`传承完成，${N} USDT 已转入 USDT 余额`, 'Passed on. $1 USDT added to your balance'], ['召唤成功后 (\\d+) 小时内未完成支付结算，判定逾期违约', 'Payment not made within $1h'], ['待我处理 · (\\d+)', 'Needs you · $1'],
   // 暂扣、资产
   [`共 (\\d+) 笔 · 可用蟠桃 ${N}`, '$1 holds · $2 Peaches available'], ['· 剩 (.+)', '· $1 left'], [`转出后蟠桃将少于 ${N} 个，你将不再是有效用户，无法获得同行与部族奖励。`, "This leaves you under $1 Peaches — you'd no longer be active or earn rewards."],

@@ -14,7 +14,7 @@ import { needsMyAction } from '@/lib/trade'
 
 /**
  * 「我的」只放账户相关的四块：资产、进行中的交易（有才显示）、团队、记录与服务。
- * 悟空在猴舍看，召唤在悟空世界看，这里不重复。
+ * 悟空在洞府看，召唤在悟空世界看，这里不重复。
  */
 export function MeView() {
   const { playerId } = useGame()

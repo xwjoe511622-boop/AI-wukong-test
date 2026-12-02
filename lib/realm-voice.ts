@@ -6,7 +6,7 @@
  * 只在被点的时候说一句，不自己开口：这里是主角亮相，不是首页那只陪你的小石猴。
  */
 export type Line = [string, string]
-/** idle 可以召唤；waiting 已报名等匹配；matching 正在匹配；pay 召唤成功待付账；owned 这一阶段的悟空已在猴舍；missed 这轮没匹配上；short 蟠桃不够；closed 本轮已截止 */
+/** idle 可以召唤；waiting 已报名等匹配；matching 正在匹配；pay 召唤成功待付账；owned 这一阶段的悟空已在洞府；missed 这轮没匹配上；short 蟠桃不够；closed 本轮已截止 */
 export type RealmState = 'idle' | 'waiting' | 'matching' | 'pay' | 'owned' | 'missed' | 'short' | 'closed'
 type Voice = { lore: Line[] } & Record<RealmState, Line[]>
 
@@ -35,7 +35,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     waiting: [['是你吗？是你吗？', 'Is it you? Is it you?'], ['你报上名了！俺都等不及了。', 'You are in! I cannot wait.']],
     matching: [['来了来了！别眨眼！', 'Here it comes! Do not blink!']],
     pay: [['真是你！快把账付了，俺好跟你走！', 'It really is you! Pay up so I can come with you!'], ['付账付账！俺行李都收拾好了。', 'Pay, pay! I am all packed.']],
-    owned: [['咦，俺不是在你猴舍里吗？', 'Wait, am I not already in your Den?'], ['今天练了没？俺想学新的！', 'Did we train today? I want to learn something new!']],
+    owned: [['咦，俺不是在你洞府里吗？', 'Wait, am I not already in your Den?'], ['今天练了没？俺想学新的！', 'Did we train today? I want to learn something new!']],
     missed: [['这回不是你呀……明天再来嘛！', 'Not you this time... Come back tomorrow!'], ['没轮上。别走远，俺明天还在。', 'Missed it. Do not go far. I will be here tomorrow.']],
     short: [['你的桃不够呀。去弄点来！', 'You do not have enough Peaches. Go get some!'], ['没桃俺可走不了。', 'I cannot go without Peaches.']],
     closed: [['今天收啦！晚上七点再来叫俺。', 'Closed for today! Come call me at seven tonight.'], ['来晚了一步。晚上见！', 'A little late. See you tonight!']],
@@ -52,8 +52,8 @@ export const REALM_VOICE: Record<string, Voice> = {
     idle: [['想带俺走？下面点召唤，到点见分晓。', 'Want to take me? Tap Summon below. We will know on the hour.'], ['想召唤俺？得看你接不接得住。', 'Want to summon me? Let us see if you can keep up.']],
     waiting: [['你报上名了。到点俺看看是不是你。', 'You are in. On the hour I will see if it is you.'], ['等着。该你的跑不了。', 'Wait. What is yours will not run.']],
     matching: [['就这一下。看好了。', 'This is it. Watch.']],
-    pay: [['是你了。把账付了，俺就跟你走。', 'It is you. Pay, and I go with you.'], ['别磨蹭，付了账带俺回猴舍。', 'Do not dawdle. Pay and take me to the Den.']],
-    owned: [['俺不是在你猴舍里吗？今天练了没？', 'Am I not in your Den already? Did we train today?'], ['别在这儿看了，回去带俺修炼。', 'Stop staring here. Go back and train me.']],
+    pay: [['是你了。把账付了，俺就跟你走。', 'It is you. Pay, and I go with you.'], ['别磨蹭，付了账带俺回洞府。', 'Do not dawdle. Pay and take me to the Den.']],
+    owned: [['俺不是在你洞府里吗？今天练了没？', 'Am I not in your Den already? Did we train today?'], ['别在这儿看了，回去带俺修炼。', 'Stop staring here. Go back and train me.']],
     missed: [['这回不是你。明天再来，俺还在。', 'Not you this time. Come back tomorrow. I will be here.'], ['没轮上不丢人。明天再试。', 'No shame in missing. Try again tomorrow.']],
     short: [['桃不够，俺想跟你走也走不了。', 'Not enough Peaches. I could not go with you even if I wanted to.'], ['先把蟠桃备齐，再来叫俺。', 'Stock up on Peaches first. Then call me.']],
     closed: [['今天收了。晚上七点再来叫俺。', 'Closed for today. Call me again at seven tonight.'], ['这一轮过了。下一轮别迟到。', 'This round is over. Do not be late for the next.']],
@@ -71,7 +71,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     waiting: [['报了名就别怂。等着。', 'You signed up. No backing out. Wait.'], ['到点见真章。', 'On the hour we find out.']],
     matching: [['来了。站稳。', 'Here it comes. Stand firm.']],
     pay: [['是你。付账，上路。', 'It is you. Pay. We move.'], ['赢了就别拖。账付了。', 'You won. Do not stall. Pay.']],
-    owned: [['俺在你猴舍。今天的功呢？', 'I am in your Den. Where is today\'s training?'], ['看什么看。回去练。', 'What are you looking at. Go train.']],
+    owned: [['俺在你洞府。今天的功呢？', 'I am in your Den. Where is today\'s training?'], ['看什么看。回去练。', 'What are you looking at. Go train.']],
     missed: [['输一回算什么。明天再战。', 'One loss is nothing. Fight again tomorrow.'], ['不是你。别泄气，再来。', 'Not you. Chin up. Again.']],
     short: [['桃都没备够，就想带俺走？', 'Not enough Peaches and you want to take me?'], ['粮草不足，不出征。', 'No supplies, no campaign.']],
     closed: [['收兵了。晚上七点再战。', 'Battle is done. We fight again at seven tonight.'], ['来迟了。下一轮早点。', 'You are late. Be early next round.']],
@@ -89,7 +89,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     waiting: [['想带走俺的人多了。看你的运气。', 'Many want to take me. Let us see your luck.'], ['名字递上来了？候着。', 'Your name is in? Then wait.']],
     matching: [['睁大眼。', 'Eyes open.']],
     pay: [['算你有本事。付了账，本大圣随你走一趟。', 'You have some skill. Pay, and the Great Sage will walk with you.'], ['是你。别让本大圣等。', 'It is you. Do not keep the Great Sage waiting.']],
-    owned: [['本大圣已在你猴舍。今日的功，别落下。', 'The Great Sage is in your Den already. Do not skip today\'s training.'], ['还在这儿看？回去伺候修炼。', 'Still looking? Go tend to the training.']],
+    owned: [['本大圣已在你洞府。今日的功，别落下。', 'The Great Sage is in your Den already. Do not skip today\'s training.'], ['还在这儿看？回去伺候修炼。', 'Still looking? Go tend to the training.']],
     missed: [['不是你。天宫俺都闹过，你怕什么，明天再来。', 'Not you. I stormed heaven itself. What are you afraid of? Come back tomorrow.'], ['这一回缘分没到。', 'Fate was not with you this time.']],
     short: [['这点蟠桃，也想请动本大圣？', 'This few Peaches, to move the Great Sage?'], ['备足了桃再来。', 'Come back with enough Peaches.']],
     closed: [['今日不见客了。晚上七点再来。', 'No more visitors today. Return at seven tonight.'], ['迟了。本大圣的时辰不等人。', 'Late. My hour waits for no one.']],

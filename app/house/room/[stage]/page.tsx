@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function RoomPage({ params }: { params: Params }) {
   const { stage } = await params
   if (!isStage(stage)) {
-    return <div className="py-16 text-center"><h1 className="font-display text-base text-amber-100">未找到该修炼室</h1><Link href="/house" className="cultivation-secondary mt-5">返回猴舍</Link></div>
+    return <div className="py-16 text-center"><h1 className="font-display text-base text-amber-100">未找到该修炼室</h1><Link href="/house" className="cultivation-secondary mt-5">返回洞府</Link></div>
   }
   return <RoomView stage={stage} />
 }

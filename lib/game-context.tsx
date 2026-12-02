@@ -32,7 +32,7 @@ export function GameProvider({ children, initialNow }: { children: React.ReactNo
   const value: GameState = {
     balance: (state?.balance ?? 0) / 100, owned, ledger, playerId: state?.playerId,
     loading: !ready, error: null, pending: !ready, retry: () => {},
-    summon: async () => { throw new Error('请前往悟空世界发起召唤，成功即进入猴舍。') },
+    summon: async () => { throw new Error('请前往悟空世界发起召唤，成功即进入洞府。') },
     completeCycle: async (id) => {
       const estimate = quote(state?.contracts.filter(c => c.id === id) ?? [], now, false)
       act({ type: 'cultivate', action: { type: 'train', ids: [id], accelerate: false, expected: estimate.total } })

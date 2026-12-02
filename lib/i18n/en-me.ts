@@ -66,7 +66,7 @@ export const ME: Record<string, string> = {
   '输入同行者分享的邀请码，建立同行关系。只能接受一次，不能接受自己的邀请。': "Enter an ally's invite code. You can accept only once, and not your own.", '同行之缘，已然缔结': "You're now allies", '返回我的': 'Back to Me', '请输入 WK 开头的 18 位邀请码。': 'Enter the 18-character code starting with WK.', '正在建立同行关系…': 'Linking…', '确认接受邀请': 'Accept',
   // 公告、客服
   '暂无新公告': 'No news yet', '世界动态与功能开放信息将在这里公布。': 'Updates and new features will be posted here.', '玩法提示': 'How to play',
-  '截止前点一次召唤，到点系统自动匹配；召唤成功后向传承人完成支付结算，传承人确认到账即进入猴舍，之后每天点一次修炼；传承时由承接人向你支付，确认收款后传承完成。待办会显示在首页。': 'Tap Summon once before cutoff and matching runs on the hour. If matched, pay the keeper; once they confirm, your Wukong moves into the Den. Train once a day. At the end, your successor pays you and you confirm. Your to-dos are on Home.',
+  '截止前点一次召唤，到点系统自动匹配；召唤成功后向传承人完成支付结算，传承人确认到账即进入洞府，之后每天点一次修炼；传承时由承接人向你支付，确认收款后传承完成。待办会显示在首页。': 'Tap Summon once before cutoff and matching runs on the hour. If matched, pay the keeper; once they confirm, your Wukong moves into the Den. Train once a day. At the end, your successor pays you and you confirm. Your to-dos are on Home.',
   '查看悟空百科': 'Open the Guide', '常见疑问': 'FAQ', '为什么看不到奖励？': "Why don't I see rewards?",
   '需先建立同行关系，相关成员实际完成传承并产生修炼增长。同行奖励只算你直接邀请的同行者，为其修炼增长的 10%；部族奖励需有效同行者数与部族有效成员数同时达标；持有不少于 50 个蟠桃才算有效用户：未达标的成员不产生奖励，自己未达标也不能拿奖励。奖励全部返 USDT。暂无符合条件的奖励时，明细为空。': 'Rewards come when your members pass on a Wukong with real growth. Ally rewards are 10% of growth from people you invited directly. Clan rewards need both tier targets met. Only active users (50+ Peaches) count — and you must be active to earn. All rewards are paid in USDT.',
   '同行者与部族成员有什么区别？': 'Allies vs. Clan — what is the difference?',

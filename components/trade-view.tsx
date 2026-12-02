@@ -69,11 +69,11 @@ export function TradeView({ id }: { id: string }) {
         : <div className="mt-3"><ProfileButton size="large" onClick={() => setConfirming(true)}>确认已收到 {money(trade.amountCents)} USDT</ProfileButton></div>}
     </section>}
 
-    {trade.status === 'awaiting_confirm' && payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已支付，等待传承人核实到账并确认。确认后 {level.name} 自动进入猴舍。</p>}
+    {trade.status === 'awaiting_confirm' && payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已支付，等待传承人核实到账并确认。确认后 {level.name} 自动进入洞府。</p>}
     {trade.status === 'awaiting_payment' && !payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已匹配到承接人，等待对方在支付期内完成支付结算。到账后这里会提示你确认收款。</p>}
     {trade.status === 'completed' && <section className="profile-surface text-center">
-      <p className="text-sm text-[var(--gold-100)]">{payer ? `交易完成，${level.name}已进入猴舍` : `传承完成，${money(trade.amountCents)} USDT 已转入 USDT 余额`}</p>
-      <div className="mt-3 flex justify-center">{payer ? <Link href={`/house/room/${trade.stage}`} className="btn-gold profile-button inline-flex items-center justify-center">进入猴舍修炼</Link> : <Link href="/house/history" className="btn-ghost-gold profile-button inline-flex items-center justify-center">查看传承历史</Link>}</div>
+      <p className="text-sm text-[var(--gold-100)]">{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，${money(trade.amountCents)} USDT 已转入 USDT 余额`}</p>
+      <div className="mt-3 flex justify-center">{payer ? <Link href={`/house/room/${trade.stage}`} className="btn-gold profile-button inline-flex items-center justify-center">进入洞府修炼</Link> : <Link href="/house/history" className="btn-ghost-gold profile-button inline-flex items-center justify-center">查看传承历史</Link>}</div>
     </section>}
     {trade.status === 'overdue' && trade.role === 'receiver' && <section className="profile-surface text-center">
       <p className="text-sm text-[#f0b49a]">承接人在 {PAYMENT_WINDOW_HOURS} 小时内未完成支付结算，这笔交易已作废</p>

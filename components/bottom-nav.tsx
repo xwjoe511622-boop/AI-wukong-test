@@ -12,7 +12,7 @@ import { useProduct } from './product-provider'
 const ITEMS = [
   { href: '/', label: '首页', asset: 'home' },
   { href: '/world', label: '召唤', asset: 'world' },
-  { href: '/house', label: '猴舍', asset: 'house' },
+  { href: '/house', label: '洞府', asset: 'house' },
   { href: '/me', label: '我的', asset: 'me' },
 ] as const
 
@@ -54,7 +54,7 @@ export function BottomNav() {
                 className="pointer-events-auto relative block w-1/4 max-w-[104px] rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--gold-300)]"
               >
                 <Image
-                  src={`/assets/nav-${asset}-default.png?v=3`}
+                  src={`/assets/nav-${asset}-default.png?v=4`}
                   alt=""
                   width={274}
                   height={332}
@@ -62,7 +62,7 @@ export function BottomNav() {
                   className={cn('block h-auto w-full transition-opacity duration-200 motion-reduce:transition-none', active ? 'opacity-0' : 'opacity-100')}
                 />
                 <Image
-                  src={`/assets/nav-${asset}-active.png?v=3`}
+                  src={`/assets/nav-${asset}-active.png?v=4`}
                   alt=""
                   width={274}
                   height={332}

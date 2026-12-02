@@ -39,7 +39,7 @@ export const FAQ: FaqGroup[] = [
     { q: ['怎么充值？', 'How do I deposit?'], a: ['「我的」页面点「充值」，输入数量，在钱包里确认。充的是 BSC 链上的 USDT，钱包里需要少量 BNB 作矿工费。', 'On the Me page tap Deposit, enter an amount and confirm in your wallet. Deposits are USDT on BSC; you need a little BNB for gas.'] },
     { q: ['怎么购买蟠桃？', 'How do I buy Peaches?'], a: ['「我的」页面点「购买蟠桃」，用 USDT 购买，1 蟠桃 = 1 USDT，立即到账。', 'On the Me page tap Buy. Peaches cost 1 USDT each and arrive instantly.'] },
     { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['转的是蟠桃，只能转给自己团队里的下级成员，数量须为 50 的倍数。转出后无法撤回，请核对地址。请勿私下向任何个人转 USDT。', 'You transfer Peaches, only to members below you in your own team, in multiples of 50. Transfers cannot be undone, so check the address. Never send USDT privately to any individual.'] },
-    { q: ['「暂扣」是什么意思？', 'What does On hold mean?'], a: ['参与召唤时先扣下的召唤蟠桃。没匹配上全额退回；匹配成功，悟空进猴舍时才真正扣除。', 'Peaches set aside when you summon. They are returned in full if there is no match, and only spent when your Wukong moves into the Den.'] },
+    { q: ['「暂扣」是什么意思？', 'What does On hold mean?'], a: ['参与召唤时先扣下的召唤蟠桃。没匹配上全额退回；匹配成功，悟空进洞府时才真正扣除。', 'Peaches set aside when you summon. They are returned in full if there is no match, and only spent when your Wukong moves into the Den.'] },
   ] },
   { id: 'team', title: ['团队', 'Team'], items: [
     { q: ['怎么邀请别人？', 'How do I invite someone?'], a: ['「我的 → 我的团队」里复制邀请链接或邀请码发给对方。对方通过它进来，就成为你的同行者。', 'Under Me → My Team, copy your invite link or code and send it. Anyone who joins through it becomes your Ally.'] },

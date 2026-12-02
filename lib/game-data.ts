@@ -71,7 +71,7 @@ export interface WukongLevel {
   card: string
   /** 仙境封面图（占位，后续替换） */
   realmCover: string
-  /** 猴舍修炼室门内封面（占位，后续替换） */
+  /** 洞府修炼室门内封面（占位，后续替换） */
   roomCover: string
   /** 修炼室动画与静态帧（占位，后续替换） */
   /** 修炼动画：会动的图片，不是视频 */
@@ -412,6 +412,6 @@ export const starText = (stars: number) => '★'.repeat(stars) + '☆'.repeat(MA
 export const TAB_LABELS = {
   home: '首页',
   world: '悟空世界',
-  house: '猴舍',
+  house: '洞府',
   me: '我的',
 } as const

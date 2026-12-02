@@ -2,7 +2,7 @@
 export const CORE: Record<string, string> = {
   // 通用
   '1蟠桃 = 1 USDT': '1 Peach = 1 USDT', '体验版': 'Trial', '正式版': 'Live', '明日': 'Tomorrow', '第一轮': 'Round 1',
-  '蟠桃': 'Peach', '悟空': 'Wukong', '首页': 'Home', '悟空世界': 'World of Wukong', '猴舍': 'Den', '我的': 'Me',
+  '蟠桃': 'Peach', '悟空': 'Wukong', '首页': 'Home', '悟空世界': 'World of Wukong', '洞府': 'Den', '我的': 'Me',
   '召唤': 'Summon', '修炼': 'Train', '收款': 'Receive', '支付结算': 'Payment', '转账': 'Transfer',
   // 七阶段
   '石灵': 'Stoneborn', '灵猴': 'Spirit Monkey', '斗战悟空': 'Warrior Wukong', '齐天大圣': 'Great Sage', '天命大圣': 'Destined Sage', '无极大圣': 'Limitless Sage',
@@ -39,7 +39,7 @@ export const CORE: Record<string, string> = {
   '去召唤': 'Summon', '今日召唤已完成': 'Summons done for today', '今日召唤已全部截止': 'All summons closed for today', '今晚 19:00 起可召唤明日的悟空': "Tomorrow's summons open at 19:00",
   'USDT 余额不足，请先充值': 'Not enough USDT — deposit first', '去支付': 'Pay', '无待支付': 'Nothing to pay', '召唤成功后，在这里完成支付结算': 'Pay here after a match',
   '蟠桃不足，请先购买蟠桃': 'Not enough Peaches — buy more first', '过时不能补': 'no make-ups', '去修炼': 'Train', '今日修炼已完成': 'Training done for today',
-  '猴舍里没有修炼中的悟空': 'No Wukong in training', '悟空进猴舍后，每天在这里提醒你修炼': 'Daily reminders show here',
+  '洞府里没有修炼中的悟空': 'No Wukong in training', '悟空进洞府后，每天在这里提醒你修炼': 'Daily reminders show here',
   '承接人已支付，核实到账后确认': 'Successor paid — confirm', '去确认': 'Confirm', '传承已匹配到承接人': 'Matched with a successor', '传承中': 'Passing on',
   '等待下一轮召唤匹配承接人': 'Finding a successor next round', '无待收款': 'Nothing to receive', '悟空传承时，在这里确认收款': 'Confirm payouts here',
   // 召唤
@@ -54,9 +54,9 @@ export const CORE: Record<string, string> = {
   '召唤支付结算': 'Summon payment', '传承收款': 'Pass-on payout',
   // 暂扣
   '已参与召唤 · 等待匹配': 'Joined · Awaiting match', '召唤成功 · 待我支付': 'Matched · Pay now', '已支付 · 等传承人确认': 'Paid · Awaiting keeper',
-  '召唤失败全额退还；召唤成功并完成支付结算、悟空进猴舍时扣除。': 'Fully refunded if the summon fails. Charged when your Wukong moves into the Den.',
-  '按时完成支付结算、传承人确认后，悟空进猴舍并扣除；逾期未支付全部转给传承人。': 'Pay on time and it is charged once your Wukong moves in. Miss the deadline and it goes to the keeper.',
-  '传承人确认到账后，悟空进猴舍并扣除。': 'Charged once the keeper confirms and your Wukong moves in.',
+  '召唤失败全额退还；召唤成功并完成支付结算、悟空进洞府时扣除。': 'Fully refunded if the summon fails. Charged when your Wukong moves into the Den.',
+  '按时完成支付结算、传承人确认后，悟空进洞府并扣除；逾期未支付全部转给传承人。': 'Pay on time and it is charged once your Wukong moves in. Miss the deadline and it goes to the keeper.',
+  '传承人确认到账后，悟空进洞府并扣除。': 'Charged once the keeper confirms and your Wukong moves in.',
   // 部族与明细类型
   '第一代': 'Gen 1', '第二代': 'Gen 2', '更深层': 'Deeper', '部族成员': 'Clan members',
   '新手赠送': 'Welcome gift', '召唤成功': 'Summon matched', '历史契约': 'Legacy record', '修炼消耗': 'Training cost', '传承所得': 'Payout', '召唤暂扣': 'Summon hold', '召唤退还': 'Summon refund',
@@ -73,11 +73,11 @@ export const CORE_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)]
   ['成功 (.+)', 'Matched: $1'], ['(?:未成功|失败) (\\d+) 个，蟠桃已退还', '$1 missed, refunded'],
   [`${NAME} · 待我支付`, '$1 · Pay'], ['(.+?)（共 (\\d+) 笔）', '$1 ($2 total)'], ['(.+?)（(\\d+) 笔）', '$1 ($2)'],
   ['逾期 (\\d+) 小时未支付，暂扣的蟠桃全部转给传承人', 'Pay within $1h or lose your fee'],
-  ['已支付 · 等待传承人确认', 'Paid · Awaiting keeper'], ['确认到账后，(.+?)进入猴舍', 'Once confirmed, $1 moves into the Den'],
+  ['已支付 · 等待传承人确认', 'Paid · Awaiting keeper'], ['确认到账后，(.+?)进入洞府', 'Once confirmed, $1 moves into the Den'],
   ['(\\d+) 只悟空待修炼', '$1 Wukong to train'], ['需 (.+?) 蟠桃', '$1 Peaches'], ['(.+?) 修炼中', '$1 in training'],
   ['(.+?) · 确认收款', '$1 · Confirm'], ['(.+?) · 等待承接人支付', '$1 · Awaiting payment'],
   // 召唤
   ['(.+?)尚未开放，暂不可召唤。', '$1 is not open yet.'], ['已参与召唤，(.+?) 系统自动匹配；(.+?)，失败全额退还。', 'Joined. Matching at $1; $2, fully refunded if it fails.'],
-  ['召唤成功，请在规定时间内完成支付结算，(.+?)随后进入猴舍。', 'Matched! Pay in time and $1 moves into the Den.'],
+  ['召唤成功，请在规定时间内完成支付结算，(.+?)随后进入洞府。', 'Matched! Pay in time and $1 moves into the Den.'],
   [`${NAME}修炼室`, '$1 Hall'],
 ]

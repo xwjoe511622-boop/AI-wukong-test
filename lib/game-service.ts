@@ -74,7 +74,7 @@ export async function executeGame(userId: string, command: GameCommand): Promise
     if (command.action === 'summon') {
       const level = LEVEL_BY_ID[command.stage]
       if (!isRealmOpen(level, new Date(now))) throw new GameError('尚未到北京时间召唤时刻。')
-      if (owned.length >= 200) throw new GameError('猴舍已满，请先完成传承。')
+      if (owned.length >= 200) throw new GameError('洞府已满，请先完成传承。')
       delta = -cents(level.cost)
       const monkey: OwnedMonkey = {
         id: randomUUID(), stage: level.id, status: 'cultivating', contractValue: level.cost,

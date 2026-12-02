@@ -92,7 +92,7 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   const paid = state.trades.filter(t => t.role === 'payer' && t.status === 'awaiting_confirm')
   let pay: DailyTodo
   if (toPay.length) { const short = state.usdt < toPay[0].amountCents; pay = { kind: 'pay', label: '支付结算', status: 'todo', title: `${LEVEL_BY_ID[toPay[0].stage].name} · 待我支付${toPay.length > 1 ? `（共 ${toPay.length} 笔）` : ''}`, sub: short ? 'USDT 余额不足，请先充值' : `逾期 ${PAYMENT_WINDOW_HOURS} 小时未支付，暂扣的蟠桃全部转给传承人`, until: toPay[0].deadline, amountCents: toPay[0].amountCents, href: tradeHref(toPay), cta: '去支付', warn: short } }
-  else if (paid.length) pay = { kind: 'pay', label: '支付结算', status: 'wait', title: `已支付 · 等待传承人确认${paid.length > 1 ? `（${paid.length} 笔）` : ''}`, sub: `确认到账后，${names(paid.map(t => t.stage))}进入猴舍`, href: tradeHref(paid) }
+  else if (paid.length) pay = { kind: 'pay', label: '支付结算', status: 'wait', title: `已支付 · 等待传承人确认${paid.length > 1 ? `（${paid.length} 笔）` : ''}`, sub: `确认到账后，${names(paid.map(t => t.stage))}进入洞府`, href: tradeHref(paid) }
   else pay = { kind: 'pay', label: '支付结算', status: 'none', title: '无待支付', sub: '召唤成功后，在这里完成支付结算', href: '/me/trades' }
 
   // 3. 修炼：每天自己点，没点的那天没有修炼加成，过后不能补
@@ -106,7 +106,7 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
     const until = Math.min(...dues.map(c => Math.min(endsAt(c), c.started + (dayIndex(c, now) + 1) * 86_400_000)))
     train = { kind: 'train', label: '修炼', status: 'todo', title: `${dues.length} 只悟空待修炼`, sub: short ? '蟠桃不足，请先购买蟠桃' : `${names(dues.map(c => c.stage))} · 需 ${(cost / 100).toLocaleString('zh-CN')} 蟠桃 · 过时不能补`, until, href: dues.length === 1 ? `/house/room/${dues[0].stage}` : '/house', cta: '去修炼', warn: short }
   } else if (training.length) train = { kind: 'train', label: '修炼', status: 'done', title: '今日修炼已完成', sub: `${names(training.map(c => c.stage))} 修炼中`, href: '/house' }
-  else train = { kind: 'train', label: '修炼', status: 'none', title: '猴舍里没有修炼中的悟空', sub: '悟空进猴舍后，每天在这里提醒你修炼', href: '/house' }
+  else train = { kind: 'train', label: '修炼', status: 'none', title: '洞府里没有修炼中的悟空', sub: '悟空进洞府后，每天在这里提醒你修炼', href: '/house' }
 
   // 4. 收款（传承，我是传承人）
   const toConfirm = state.trades.filter(t => t.role === 'receiver' && t.status === 'awaiting_confirm')

@@ -18,7 +18,7 @@ export function useWallet() {
 }
 
 /**
- * 钱包登录：不连接也能进来逛，用到账户时（召唤、猴舍、我的、支付结算、转账）再连接。
+ * 钱包登录：不连接也能进来逛，用到账户时（召唤、洞府、我的、支付结算、转账）再连接。
  * 连接分两步：连接钱包拿地址 → 对登录消息签名。钱包地址就是用户身份，每个地址各有各的存档。
  * 在钱包里切换账户会退出登录，需要用新地址重新签名。
  */
@@ -117,7 +117,7 @@ export function WalletButton() {
 }
 
 /** 需要账户的页面在没连接时显示的卡片 */
-export function ConnectCard({ title = '连接钱包，开启你的悟空之旅', note = '连接后可以召唤悟空、进入猴舍、查看资产与交易。', links = false }: { title?: string; note?: string; links?: boolean }) {
+export function ConnectCard({ title = '连接钱包，开启你的悟空之旅', note = '连接后可以召唤悟空、进入洞府、查看资产与交易。', links = false }: { title?: string; note?: string; links?: boolean }) {
   const { connect, loading } = useWallet()
   if (loading) return <div role="status" className="py-16 text-center text-sm text-stone-400">正在读取…</div>
   return <div className="flex flex-col gap-4 pt-6">

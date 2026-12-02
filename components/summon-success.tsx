@@ -74,7 +74,7 @@ export function SummonSuccess({ monkey, onClose }: { monkey: OwnedMonkey | null;
               className="btn-gold flex items-center justify-center gap-2 rounded-xl py-3 font-display text-sm font-black tracking-wide"
             >
               <Jewel className="h-2 w-2 !bg-[#3a2504]" />
-              前往猴舍查看修炼进度
+              前往洞府查看修炼进度
             </button>
             <button
               onClick={() => {

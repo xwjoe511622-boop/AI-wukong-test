@@ -25,12 +25,12 @@ export function monkeyLines(todos: DailyTodo[], now: number, guest: boolean): Mo
   if (pay?.status === 'todo') {
     if (pay.warn) add(1, pay, 'rush', 'pay-short', ['该付账了，可你的钱不够。', 'Payment is due, and you are short.'], ['账要付，钱不够。先想想办法。', 'The bill is due and you are short. Sort it out.'])
     else if (soon(pay, now)) add(1, pay, 'rush', 'pay-rush', ['再不付，就来不及了。快去！', 'Pay now or it will be too late. Go!'], ['快到点了！付账去！', 'Almost out of time! Go pay!'], ['别磨蹭了，那只悟空要等不及了。', 'Stop dawdling. That Wukong cannot wait much longer.'])
-    else add(3, pay, 'calm', 'pay', ['有只悟空等着你付账呢，别拖。', 'A Wukong is waiting on your payment. Do not stall.'], ['召唤成了，该付账了。', 'You got matched. Time to pay.'], ['俺兄弟等着进猴舍呢，先把账付了。', 'My brother is waiting to move in. Pay first.'])
+    else add(3, pay, 'calm', 'pay', ['有只悟空等着你付账呢，别拖。', 'A Wukong is waiting on your payment. Do not stall.'], ['召唤成了，该付账了。', 'You got matched. Time to pay.'], ['俺兄弟等着进洞府呢，先把账付了。', 'My brother is waiting to move in. Pay first.'])
   }
   if (receive?.status === 'todo') add(2, receive, 'calm', 'receive', ['承接人把钱付了，该你点一下确认。', 'The successor has paid. Your turn to confirm.'], ['钱到了，你去看一眼，没错就确认。', 'The money is in. Check it and confirm.'], ['下一位召唤者付过账了，就等你点头。', 'The next Summoner has paid. Just waiting on your nod.'])
   if (train?.status === 'todo') {
     if (train.warn) add(4, train, 'calm', 'train-short', ['该修炼了，可蟠桃不够。', 'Time to train, but you are out of Peaches.'], ['想练，没桃。先去弄点蟠桃。', 'Ready to train, but no Peaches. Go get some.'])
-    else add(4, train, 'calm', 'train', ['有悟空今天还没练。过了今天，可就补不回来了。', 'One of yours has not trained today. Miss it and it is gone.'], ['猴舍里有人等你练功呢。', 'Someone in the Den is waiting to train.'], ['今天的功还没练。去按一下，俺替他谢你。', 'Today has not been trained yet. Go do it. I will thank you for him.'])
+    else add(4, train, 'calm', 'train', ['有悟空今天还没练。过了今天，可就补不回来了。', 'One of yours has not trained today. Miss it and it is gone.'], ['洞府里有人等你练功呢。', 'Someone in the Den is waiting to train.'], ['今天的功还没练。去按一下，俺替他谢你。', 'Today has not been trained yet. Go do it. I will thank you for him.'])
   }
   if (summon?.status === 'todo' && !summon.live) {
     if (soon(summon, now)) add(5, summon, 'rush', 'summon-rush', ['这一轮快截止了，你还没召唤。', 'This round is closing and you have not summoned.'], ['要截止了！想召唤就趁现在。', 'Closing soon! Summon now if you want in.'])
@@ -177,8 +177,8 @@ const CHATTER: Chatter[] = [
   { line: ['俺数过了，你的蟠桃俺一个没偷。', 'I counted. I have not stolen a single one of your Peaches.'] },
   { line: ['蟠桃留着练功，别乱花。', 'Save your Peaches for training. Do not waste them.'] },
   { line: ['俺梦见过一棵结满桃的树。', 'I dreamed of a tree heavy with peaches.'] },
-  { line: ['你去猴舍看过他们了吗？', 'Have you been to the Den to see them?'] },
-  { line: ['猴舍里那几个，都是俺兄弟。对他们好点。', 'Those ones in the Den are my brothers. Be good to them.'] },
+  { line: ['你去洞府看过他们了吗？', 'Have you been to the Den to see them?'] },
+  { line: ['洞府里那几个，都是俺兄弟。对他们好点。', 'Those ones in the Den are my brothers. Be good to them.'] },
   { line: ['仙境里还有好多石头没裂开。', 'Plenty of rocks in the realms have not cracked open yet.'] },
   { line: ['每块石头里都有一个俺。', 'There is a me inside every rock.'] },
   { line: ['你带朋友来，俺兄弟就多一个家。', 'Bring a friend, and one more of my brothers gets a home.'] },
