@@ -1,6 +1,7 @@
 'use client'
 
 import { CopyIcon } from './copy-icon'
+import { ANNOUNCEMENTS } from '@/lib/announcements'
 import { uidOf } from '@/lib/wallet'
 import { useWallet } from './wallet-gate'
 import { LangSwitch } from './lang-provider'
@@ -34,7 +35,7 @@ export function ProfileServicePage({ section, initialCode = '' }: { section: str
     finally { setPending(false) }
   }
   return <div className="flex flex-col gap-5"><ProfilePageHeader title={titles[section]} />
-    {section === 'announcements' && <><ProfileEmpty title="暂无新公告">世界动态与功能开放信息将在这里公布。</ProfileEmpty><div className="profile-article profile-surface"><h2>玩法提示</h2><p>截止前点一次召唤，到点系统自动匹配；召唤成功后向传承人完成支付结算，传承人确认到账即进入洞府，之后每天点一次修炼；传承时由承接人向你支付，确认收款后传承完成。待办会显示在首页。</p><ProfileButtonLink href="/me/encyclopedia" size="small">查看悟空百科</ProfileButtonLink></div></>}
+    {section === 'announcements' && <>{ANNOUNCEMENTS.length ? <ul className="flex flex-col gap-3">{ANNOUNCEMENTS.map(a => <li key={a.id} className="profile-surface profile-article"><p className="flex items-center justify-between gap-2 text-[12px] text-[var(--profile-muted)]"><span className="announce-bar-tag">公告</span><span className="num" data-no-i18n>{a.date.replaceAll('-', '/')}</span></p><h2 className="!mt-2">{a.title}</h2><p>{a.body}</p></li>)}</ul> : <ProfileEmpty title="暂无新公告">世界动态与功能开放信息将在这里公布。</ProfileEmpty>}<div className="profile-article profile-surface"><h2>玩法提示</h2><p>截止前点一次召唤，到点系统自动匹配；召唤成功后向传承人完成支付结算，传承人确认到账即进入洞府，之后每天点一次修炼；传承时由承接人向你支付，确认收款后传承完成。待办会显示在首页。</p><ProfileButtonLink href="/me/encyclopedia" size="small">查看悟空百科</ProfileButtonLink></div></>}
     {section === 'support' && <SupportCenter address={playerId} />}
     {section === 'security' && <><AvatarSetting /><section className="profile-surface flex items-center justify-between gap-3"><h2 className="font-display text-base text-[#e5d5b1]">语言 / Language</h2><LangSwitch label /></section><section className="profile-surface profile-article"><h2>悟空世界身份</h2><p>悟空召唤者</p><p className="text-[12px] text-[var(--profile-muted)]">钱包地址{wallet.session?.demo ? '（演示地址，未连接钱包）' : ''}</p><p className="flex items-start gap-1.5"><span className="select-text break-all font-mono text-xs">{playerId}</span><CopyIcon value={playerId} label="钱包地址" className="!mt-[-5px]" /></p>{playerId && <><p className="mt-2 text-[12px] text-[var(--profile-muted)]">UID</p><p className="flex items-center gap-1.5"><span className="font-mono text-xs" data-no-i18n>{uidOf(playerId)}</span><CopyIcon value={uidOf(playerId)} label="UID" /></p></>}<div className="mt-2 flex flex-wrap gap-2"><ProfileButton size="small" secondary onClick={wallet.disconnect}>{wallet.session?.demo ? '退出并连接钱包' : '断开钱包'}</ProfileButton></div></section><section className="profile-surface profile-article"><h2>账户安全</h2><p>钱包地址就是你在悟空世界的身份，客服核实问题时会用到。断开钱包不会清除这个地址下的记录，重新连接同一个地址即可继续。</p><p>请勿向任何人透露账户信息；所有支付结算都在平台内完成，不要私下向个人转账，也不要向别人的钱包地址直接转账。</p></section></>}
     {section === 'language' && <section className="profile-surface profile-article"><h2>当前语言</h2><p>简体中文 · 已启用</p><p>目前仅支持简体中文，后续语言开放后可在此切换。</p></section>}

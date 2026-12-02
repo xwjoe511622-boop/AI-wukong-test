@@ -1,6 +1,8 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '公告': 'Notice',
+  '修炼周期说明': 'Training cycle',
   '加入时间': 'Joined',
   '召唤达标奖励': 'Summon milestone reward',
   '只有一次': 'One-time',

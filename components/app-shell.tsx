@@ -3,13 +3,13 @@
 import { usePathname } from 'next/navigation'
 import { BottomNav } from './bottom-nav'
 import { useGame } from '@/lib/game-context'
-import { TrialRibbon } from './trial-notice'
-import { NoticeBell, NoticeToast } from './notifications'
+import { NoticeBell } from './notifications'
 import { MatchBanner } from './summon-matching'
 import { ConnectCard, WalletButton, useWallet } from './wallet-gate'
 import { LangSwitch } from './lang-provider'
 
 import { BonusDialog } from './account-notices'
+import { AnnounceBar } from './announce-bar'
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { loading, error, retry } = useGame()
   const pathname = usePathname()
@@ -21,12 +21,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (pathname === '/') return (
     <div className="relative isolate min-h-dvh">
-      <TrialRibbon />
-      <NoticeToast />
       <BonusDialog />
       <MatchBanner />
       {/* 钱包和通知铃铛只在首页左上角显示，其他页面不显示 */}
       <div className="home-tools"><WalletButton />{connected && <NoticeBell />}<LangSwitch /></div>
+      <AnnounceBar />
       <main>{children}</main>
       <BottomNav />
     </div>
@@ -35,8 +34,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isCultivationPreview = pathname === '/house' || pathname.startsWith('/house/') || pathname === '/world' || pathname.startsWith('/world/')
   return (
     <div className="app-plain relative isolate min-h-dvh">
-      <TrialRibbon />
-      <NoticeToast />
       <BonusDialog />
       <MatchBanner />
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">

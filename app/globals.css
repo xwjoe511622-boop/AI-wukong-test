@@ -1655,3 +1655,7 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .profit-summary-facts > div { display: flex; flex-direction: column; gap: 3px; }
 .profit-summary-facts dt { color: var(--profile-muted); }
 .profit-summary-facts dd { color: var(--gold-100); }
+
+/* 首页公告条：常驻在顶部工具栏下方，浮在首页画面上，不占版面 */
+.announce-bar { position: fixed; z-index: 44; top: calc(58px + env(safe-area-inset-top)); left: max(12px, calc(50% - 228px)); right: max(12px, calc(50% - 228px)); display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid #c59b5288; background: linear-gradient(90deg, #2a1c06f2, #17110af2); font-size: 12px; color: var(--gold-100); box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 1px 0 #ffe2a01a; backdrop-filter: blur(4px); }
+.announce-bar-tag { flex: none; padding: 1px 7px; border-radius: 6px; background: linear-gradient(180deg, #ffd862, #c8922c); font-size: 11px; font-weight: 700; color: #2a1a06; letter-spacing: .08em; }

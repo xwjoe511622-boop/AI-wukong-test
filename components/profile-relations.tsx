@@ -41,7 +41,6 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
           <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(1)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation1}%</span></div>
           <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(2)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation2}%</span></div>
         </div>
-        <p className="mt-2 text-[12px] leading-5 text-[var(--profile-muted)]">比例按同行者的修炼增长算，奖励发蟠桃。</p>
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计同行奖励</p><ProfileAmount cents={data.companionCents} /></div><ProfileButtonLink href="/me/rewards?filter=companion" size="small" secondary>同行奖励明细</ProfileButtonLink></div>
       </section>}
 
