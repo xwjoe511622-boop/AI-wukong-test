@@ -1,5 +1,6 @@
 'use client'
 
+import { UserName } from './user-name'
 import Link from 'next/link'
 import { ChevronRight, Crown, ScrollText } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -17,8 +18,9 @@ const left = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); con
 const PLACE = { 1: '冠军', 2: '亚军', 3: '季军' } as const
 
 /** UID 和地址各带一个复制图标 */
-function Who({ uid, address, center = false }: { uid: string; address: string; center?: boolean }) {
+function Who({ uid, address, nickname, center = false }: { uid: string; address: string; nickname?: string; center?: boolean }) {
   return <span className={`rank-who ${center ? 'items-center' : ''}`}>
+    {nickname !== undefined && <span className="rank-name"><UserName address={address} nickname={nickname} /></span>}
     <span className="rank-uid"><span data-no-i18n>UID {uid}</span><CopyIcon value={uid} label="UID" /></span>
     <span className="rank-addr"><span data-no-i18n>{shortAddress(address)}</span><CopyIcon value={address} label="钱包地址" /></span>
   </span>
@@ -38,7 +40,7 @@ function Podium({ rows }: { rows: RankingRow[] }) {
       <span className="rank-medal num" data-no-i18n>{r.rank}</span>
     </div>
     <p className="rank-place">{PLACE[r.rank as 1 | 2 | 3]}</p>
-    <Who uid={r.uid} address={r.address} center />
+    <Who uid={r.uid} address={r.address} nickname={r.nickname ?? ''} center />
     <p className="mt-1.5"><Profit cents={r.profitCents} big={r.rank === 1} /></p>
     <div className="rank-block" aria-hidden><span className="num">{r.rank}</span></div>
   </div>)}</div>
@@ -96,7 +98,7 @@ export function ProfileRanking() {
     </section>
     {state && <section className="rank-mine">
       <span className="rank-ring is-me"><Avatar src={state.avatar} size={48} className="!rounded-full !border-0" /></span>
-      <div className="min-w-0 flex-1"><p className="truncate font-display text-sm text-[var(--gold-100)]" data-no-i18n={state.nickname ? true : undefined}>{state.nickname || '我'}</p><Who uid={uidOf(state.playerId)} address={state.playerId} /></div>
+      <div className="min-w-0 flex-1"><p className="truncate font-display text-sm"><UserName address="" nickname={state.nickname} /></p><Who uid={uidOf(state.playerId)} address={state.playerId} /></div>
       <div className="shrink-0 text-right"><p className="font-display text-lg text-gold">{board.mine.rank ? <span className="num" data-no-i18n>第 {board.mine.rank} 名</span> : '未上榜'}</p><Link href="/house/history" className="mt-0.5 inline-flex items-center gap-0.5" aria-label="我的盈利明细，在传承历史查看"><Profit cents={board.mine.profitCents} /><ChevronRight className="size-3.5 text-[var(--gold-300)]" aria-hidden /></Link></div>
     </section>}
 
@@ -107,7 +109,7 @@ export function ProfileRanking() {
         {rest.length > 0 && <ol className="rank-list" start={4}>{rest.map(r => <li key={r.rank} className="rank-row">
           <span className="rank-no num" data-no-i18n>{r.rank}</span>
           <span className="rank-ring is-small"><Avatar src={r.avatar} size={36} className="!rounded-full !border-0" /></span>
-          <span className="min-w-0 flex-1"><Who uid={r.uid} address={r.address} /></span>
+          <span className="min-w-0 flex-1"><Who uid={r.uid} address={r.address} nickname={r.nickname ?? ''} /></span>
           <Profit cents={r.profitCents} />
         </li>)}</ol>}
       </>}

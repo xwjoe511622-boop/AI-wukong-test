@@ -1,7 +1,8 @@
 'use client'
 
+import { UserName } from './user-name'
 import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
-import { shortAddress } from '@/lib/wallet'
+import { shortAddress, uidOf } from '@/lib/wallet'
 import Link from 'next/link'
 import { useState } from 'react'
 import { AlertTriangle, ShieldCheck } from 'lucide-react'
@@ -46,6 +47,7 @@ export function TradeView({ id }: { id: string }) {
     <section className="profile-surface" aria-label={payer ? '传承人信息' : '承接人信息'}>
       <h2 className="profile-heading mb-3">{payer ? '传承人信息' : '承接人信息'}</h2>
       <dl className="flex flex-col gap-3">
+        <div className="trade-field"><dt>{payer ? '传承人' : '承接人'}</dt><dd className="font-display"><UserName address={trade.counterparty.uid} nickname={trade.counterparty.nickname} /> <span className="ml-1 font-mono text-[12px] text-[var(--profile-muted)]" data-no-i18n>UID {uidOf(trade.counterparty.uid)}</span></dd></div>
         <div className="trade-field"><dt>{payer ? '传承人' : '承接人'}钱包地址</dt><dd><code className="break-all">{trade.counterparty.uid}</code></dd></div>
         <p className="rounded-lg border border-[#e0a05a66] bg-[#3a220c80] px-3 py-2 text-[12px] leading-5 text-[#f3d6a8]">支付结算在平台内完成，从你的 USDT 余额扣除。请勿向该地址直接转账，链上转账无法到账，也无法找回。</p>
         {trade.paidAt && <div className="trade-field"><dt>支付时间</dt><dd>{dateTime(trade.paidAt)}</dd></div>}

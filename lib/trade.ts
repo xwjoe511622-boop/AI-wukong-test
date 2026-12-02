@@ -25,7 +25,8 @@ export type Trade = {
   /** 承接人支付结算截止时刻 */
   deadline: number
   /** 系统匹配的对方：uid 字段里存的是对方的钱包地址，页面只展示地址，支付结算在平台内 USDT 余额间划转 */
-  counterparty: { uid: string }
+  /** 对方：钱包地址和用户名（用户名后端给，没有则显示默认名） */
+  counterparty: { uid: string; nickname?: string }
   status: TradeStatus
   paidAt?: number
   confirmedAt?: number

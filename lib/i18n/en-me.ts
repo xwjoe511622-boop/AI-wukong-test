@@ -139,6 +139,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['搜索(.+?)名字、UID 或地址', 'Search name, UID or address'], ['检查一下名字、UID 或地址，或换一个分类。', 'Check the name, UID or address, or try another filter.'],
   ['奖励比例 (\\d+)%', 'Reward $1%'],
   ['累计召唤满 ([\\d,]+) USDT，送', 'Summon $1 USDT in total and get'], ['已累计 ([\\d,.]+) / ([\\d,]+) USDT', '$1 / $2 USDT so far'], ['(.+?) 已发放', 'Paid $1'],
   ['召唤到手的悟空修炼值累计满 ([\\d,]+) USDT，额外奖励', 'Summon Wukong worth $1 USDT in total for a bonus'], ['召唤到手的修炼值累计满 ([\\d,]+) USDT', 'Summoned value reaches $1 USDT'], ['还差 ([\\d,.]+) USDT', '$1 USDT to go'],

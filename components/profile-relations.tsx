@@ -1,5 +1,6 @@
 'use client'
 
+import { UserName } from './user-name'
 import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { useState } from 'react'
@@ -89,7 +90,7 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
   const name = section === 'tribe' ? '部族成员' : '同行者'
   return <div role="tabpanel" className="mt-3">
     <div className="flex gap-2">
-      <label className="relation-search min-w-0 flex-1"><Search className="size-4 shrink-0 text-[var(--gold-400)]" aria-hidden /><input type="search" inputMode="search" value={keyword} onChange={event => { setKeyword(event.target.value); setPage(0) }} placeholder={`搜索${name} UID 或地址`} aria-label={`搜索${name}钱包地址`} />{keyword && <button type="button" onClick={() => { setKeyword(''); setPage(0) }} aria-label="清空搜索"><X className="size-4" /></button>}</label>
+      <label className="relation-search min-w-0 flex-1"><Search className="size-4 shrink-0 text-[var(--gold-400)]" aria-hidden /><input type="search" inputMode="search" value={keyword} onChange={event => { setKeyword(event.target.value); setPage(0) }} placeholder={`搜索${name}名字、UID 或地址`} aria-label={`搜索${name}钱包地址`} />{keyword && <button type="button" onClick={() => { setKeyword(''); setPage(0) }} aria-label="清空搜索"><X className="size-4" /></button>}</label>
       <label className="relation-sort"><ArrowUpDown className="size-3.5 shrink-0 text-[var(--gold-400)]" aria-hidden /><select value={sort} onChange={event => { setSort(event.target.value as MemberSort); setPage(0) }} aria-label="排序方式">{MEMBER_SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
     </div>
     {<div className="my-3 flex items-center gap-2">
@@ -101,11 +102,11 @@ function MemberDetail({ section, empty, count, now, invalid }: { section: Sectio
     </div>
     {!members.data ? <p role="status" className="text-xs">正在读取成员…</p>
       : empty ? <ProfileEmpty title="同行之路，从一份邀请开始">目前还没有{name}。<div className="mt-3"><ProfileButtonLink href="/me" size="small">邀请同行者</ProfileButtonLink></div></ProfileEmpty>
-      : !members.data.members.length ? <ProfileEmpty title={`没有符合条件的${name}`}>{keyword ? '检查一下 UID 或地址，或换一个分类。' : '换一个分类看看。'}</ProfileEmpty>
+      : !members.data.members.length ? <ProfileEmpty title={`没有符合条件的${name}`}>{keyword ? '检查一下名字、UID 或地址，或换一个分类。' : '换一个分类看看。'}</ProfileEmpty>
       : <ul className="flex flex-col gap-2.5">{members.data.members.map(m => <li key={`${m.uid}-${m.joinedAt}`} className="member-card">
         <div className="flex items-center gap-3">
           <span className="avatar-ring"><Avatar src={m.avatar} size={40} /></span>
-          <div className="min-w-0 flex-1"><p className="flex items-center gap-1.5"><span className="font-mono text-[14px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="truncate font-mono text-[12px] text-[var(--profile-muted)]" title={m.uid} data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></p></div>
+          <div className="min-w-0 flex-1"><p className="truncate font-display text-[15px]"><UserName address={m.uid} nickname={m.nickname} /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="font-mono text-[13px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></p><p className="mt-0.5 flex items-center gap-1.5"><span className="truncate font-mono text-[12px] text-[var(--profile-muted)]" title={m.uid} data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></p></div>
           {!!m.rewardCents && <ProfileAmount cents={m.rewardCents} size="sm" signed />}
         </div>
         <dl className="member-facts">

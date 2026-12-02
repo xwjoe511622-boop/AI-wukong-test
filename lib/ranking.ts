@@ -11,7 +11,7 @@ import type { ProductState } from './product-state'
  */
 export const RANKING_SIZE = 100
 /** avatar：用户自己设置的头像（后端给的图片地址或 data URL）；没有就显示默认头像 */
-export type RankingRow = { rank: number; uid: string; address: string; profitCents: number; avatar?: string }
+export type RankingRow = { rank: number; uid: string; address: string; profitCents: number; avatar?: string; /** 用户名；没有则显示默认名 */ nickname?: string }
 /** trial：体验版的每日榜，比的是体验资产 */
 export type Ranking = { weekly: boolean; trial: boolean; from: number; to: number; rows: RankingRow[]; mine: { rank: number | null; profitCents: number }; demo: boolean }
 

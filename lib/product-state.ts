@@ -43,6 +43,8 @@ export type ProductState = {
   summonBonus?: { at: number; cents: number; pending?: boolean };
   /** 邀请我进来的人的钱包地址：用户凭邀请码进来时由后端记下，前端只显示 */
   inviterAddress?: string;
+  /** 邀请人的用户名（后端给） */
+  inviterName?: string;
   /** 自己设置的头像（缩小后的图片 data URL）；未设置时显示默认图标 */
   avatar?: string;
   /** balance = 蟠桃（分）；usdt = USDT 余额（分） */

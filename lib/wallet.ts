@@ -6,7 +6,7 @@ export const isAddress = (value: string) => /^0x[0-9a-fA-F]{40}$/.test(value)
 /** 页面上显示的缩写：0x3f9A…c21B；不是地址的原样返回 */
 export const shortAddress = (value: string | null | undefined) => !value ? '' : isAddress(value) ? `${value.slice(0, 6)}…${value.slice(-4)}` : value
 
-function hashOf(seed: string) {
+export function hashOf(seed: string) {
   let hash = 2166136261
   for (const ch of seed) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0
   return hash
