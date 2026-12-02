@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ChevronRight, Megaphone } from 'lucide-react'
 import { ANNOUNCEMENTS } from '@/lib/announcements'
 
-/** 首页公告条：常驻在顶部工具栏下方，显示最新一条平台公告，点了去公告中心。没有公告就不显示 */
+/** 首页公告条：常驻在悟空下方、今日待办上方，显示最新一条平台公告，点了去公告中心。没有公告就不显示 */
 export function AnnounceBar() {
   const latest = ANNOUNCEMENTS[0]
   if (!latest) return null

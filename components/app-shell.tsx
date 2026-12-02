@@ -9,7 +9,6 @@ import { ConnectCard, WalletButton, useWallet } from './wallet-gate'
 import { LangSwitch } from './lang-provider'
 
 import { BonusDialog } from './account-notices'
-import { AnnounceBar } from './announce-bar'
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { loading, error, retry } = useGame()
   const pathname = usePathname()
@@ -25,7 +24,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <MatchBanner />
       {/* 钱包和通知铃铛只在首页左上角显示，其他页面不显示 */}
       <div className="home-tools"><WalletButton />{connected && <NoticeBell />}<LangSwitch /></div>
-      <AnnounceBar />
       <main>{children}</main>
       <BottomNav />
     </div>

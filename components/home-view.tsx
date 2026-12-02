@@ -1,5 +1,6 @@
 'use client'
 
+import { AnnounceBar } from './announce-bar'
 import Link from 'next/link'
 import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon } from 'lucide-react'
 import { contractDay, money } from '@/lib/cultivation-preview'
@@ -38,6 +39,7 @@ export function HomeView() {
         <div><p className="home-date">{ready ? `${contractDay(now)}日 · ${weekday(now)}` : ' '}</p><h2 id="home-title" className="home-title">今日待办</h2></div>
         {ready && <p className="home-count">{guest ? '未连接钱包' : open ? <><strong>{open}</strong> 项待处理</> : '今日暂无待处理'}</p>}
       </header>
+      <AnnounceBar />
       {!ready || !state ? <p role="status" className="py-10 text-center text-sm text-stone-400">正在读取…</p>
         : <ol className={`home-list ${guest ? 'is-guest' : ''}`}>{guest && <li className="home-connect"><button type="button" className="home-row" onClick={wallet.connect}><span className="home-node" aria-hidden><Wallet className="size-4" /></span><span className="min-w-0 flex-1"><span className="home-row-title">连接钱包后查看你的待办</span><span className="home-sub">召唤、支付结算、修炼、收款都在这里提醒你</span></span><span className="home-cta">连接钱包<ChevronRight className="size-3.5" /></span></button></li>}{todos.map(todo => <li key={todo.kind} className={`is-${todo.status} ${todo.live ? 'is-live' : ''}`}><Row todo={todo} now={now} /></li>)}</ol>}
     </section>
