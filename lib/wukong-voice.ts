@@ -44,7 +44,7 @@ const LINES: Record<Voice, Partial<Record<Mood, Line[]>> & { plain: Line[] }> = 
     stern: [['该打的，一棒不少。这是规矩。', 'What is owed gets paid in full. That is the rule.'], ['今天没留手。心里反倒干净。', 'No holding back today. Feels cleaner that way.'], ['对错要分清。俺不替人糊涂。', 'Right is right. I will not blur it for anyone.']],
     plain: [['筋骨开了。明日再来。', 'Body is loose now. Come again tomorrow.'], ['这一趟练得不坏。', 'That was a decent session.'], ['俺好像又记住了点什么。', 'I think I learned something again.'], ['汗出透了，脑子倒清楚。', 'Soaked in sweat, and my head is clear.'], ['你在旁边，俺练得认真些。', 'I train harder when you are watching.'], ['今天的云，比昨天矮。', 'The clouds sit lower than yesterday.']],
   },
-  // 无极大圣：话少，每句都重
+  // 逆天行者：话少，每句都重
   sage: {
     first: [['你来了。坐。', 'You came. Sit.'], ['万象归一。从你开始。', 'All things become one. Starting with you.']],
     inherit: [['许多人教过俺。你是下一个。', 'Many have taught me. You are next.']],
