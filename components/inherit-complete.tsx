@@ -3,7 +3,7 @@
 import { Modal } from './modal'
 import { GoldDivider } from './ornate'
 import { PeachAmount } from './peach'
-import { LEVEL_BY_ID, INHERITANCE_FEE_PCT } from '@/lib/game-data'
+import { LEVEL_BY_ID, AI_CUSTODY_FEE_PCT } from '@/lib/game-data'
 import type { InheritResult } from '@/lib/game-context'
 
 export function InheritComplete({ result, onClose }: { result: InheritResult | null; onClose: () => void }) {
@@ -32,7 +32,7 @@ export function InheritComplete({ result, onClose }: { result: InheritResult | n
             <Row label="修炼增长">
               <PeachAmount value={result.profit} size="sm" sign="+" />
             </Row>
-            <Row label={`平台手续费（修炼增长的 ${INHERITANCE_FEE_PCT}%）`}>
+            <Row label={`AI 托管费（托管过才收，修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}>
               <PeachAmount value={result.fee} size="sm" sign="-" />
             </Row>
           </dl>

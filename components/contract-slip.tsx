@@ -6,13 +6,14 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { Bot, ChevronDown, Hourglass } from 'lucide-react'
-import { DAY, RULES, money, dateTime, custodyCount, custodyQuote, dayIndex, due, endsAt, inCustody, journal, liveCents, phase, profitAfter, settlement, progress, shownDays, streak, trainedDays, type Contract } from '@/lib/cultivation-preview'
+import { DAY, RULES, money, dateTime, custodyQuote, dayIndex, due, endsAt, inCustody, journal, liveCents, phase, profitAfter, settlement, progress, shownDays, streak, trainedDays, type Contract } from '@/lib/cultivation-preview'
 import { useCultivationPreview } from './cultivation-preview-provider'
 import { PeachValue, UsdtValue } from './peach-value'
-import { AI_CUSTODY_FEE_PCT, INHERITANCE_FEE_PCT, cycleText } from '@/lib/game-data'
+import { AI_CUSTODY_FEE_PCT, cycleText } from '@/lib/game-data'
 import { durationText } from '@/lib/summon-preview'
 import { liveTradeFor, nextMatchAfter } from '@/lib/trade'
 import { useProduct } from './product-provider'
+import { isBanned } from '@/lib/product-state'
 import { useSound } from '@/lib/sound'
 import { HoldButton } from './hold-button'
 import { keeperCount, speech } from '@/lib/wukong-voice'
@@ -30,7 +31,9 @@ const HOLD_BY_STAGE: Record<string, number> = { stone_spirit: 1000, spirit_monke
 /** compact：本室有多只悟空、上下排成一列时用——省掉修炼手记等次要内容，让下面几只尽量露在一屏里 */
 export function ContractSlip({ contract: c, compact = false }: { contract: Contract; compact?: boolean }) {
   const { now, act, state } = useCultivationPreview()
-  const trades = useProduct().state?.trades ?? []
+  const product = useProduct()
+  const trades = product.state?.trades ?? []
+  const banned = isBanned(product.state, now)
   const trade = liveTradeFor(trades, c.id)
   // 上一位承接人逾期未支付：召唤蟠桃已转给我，次日优先匹配
   const missed = trades.some(t => t.contractId === c.id && t.status === 'overdue')
@@ -95,19 +98,20 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
     </section>
 
     <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-      {status === '修炼中' && (canTrain ? <>
+      {status === '修炼中' && banned && canTrain && <p role="alert" className="rounded-lg border border-[#d9534a99] bg-[#3a14124d] px-3 py-2.5 text-center text-xs leading-5 text-[#f6b3ac]">账户限制中，暂时不能修炼。解除时间 <span className="num" data-no-i18n>{dateTime(product.state!.bannedUntil!)}</span></p>}
+      {status === '修炼中' && !(banned && canTrain) && (canTrain ? <>
         <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
         <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? (PREHEAT ? '体验蟠桃不足，这次修炼不了。' : <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></>) : rule.days > 1 ? '按住不放，运功完成才算；过了今天不能补。' : '按住不放，运功完成才算；修炼周期结束后不能补。'}</p>
       </> : <p className="rounded-lg border border-[var(--gold-600)]/30 bg-black/30 py-2.5 text-center text-xs text-[var(--gold-100)]"><span className="inline-flex flex-wrap items-center justify-center gap-1">{rule.days > 1 ? '今日已修炼' : '已修炼'} ✓{rule.daily > 0 && <> · 本次消耗 <PeachValue cents={rule.daily} size="sm" /></>}</span>{rule.days > 1 && run > 1 ? ` · 已连续修炼 ${shownDays(c.stage, run)} 天` : ''}{custody ? '' : rule.days > 1 && current < rule.days - 1 ? ' · 明天记得再来' : ''}</p>)}
       {status === '修炼中' && custody && <p className="slip-custody-on"><Bot className="size-4 shrink-0" aria-hidden /><span>AI 托管中 · 余下的天数由 AI 分身自动修炼，不用每天再来</span></p>}
-      {status === '修炼中' && offer.days > 0 && (asking ? <div role="alert" className="trade-confirm text-xs leading-6">
+      {status === '修炼中' && !banned && offer.days > 0 && (asking ? <div role="alert" className="trade-confirm text-xs leading-6">
         <p className="font-display text-sm text-[var(--gold-100)]">AI 托管修炼</p>
         <dl className="cultivation-facts mt-2">
           <div><dt>托管天数</dt><dd>余下 {shownDays(c.stage, offer.days)} 天</dd></div>
           <div><dt>现在一次消耗</dt><dd>{offer.cost > 0 ? <PeachValue cents={offer.cost} size="xs" /> : '不消耗'}</dd></div>
-          <div><dt>{`AI 托管费（这几天修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(offer.fee)} USDT`}</dd></div>
+          <div><dt>{`AI 托管费（全部修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(offer.fee)} USDT`}</dd></div>
         </dl>
-        <p className="mt-2 text-stone-300">AI 托管费在传承结算时从修炼增长里扣，现在不收。之前漏掉的天数不补。托管后不能取消。</p>
+        <p className="mt-2 text-stone-300">AI 托管费按这只悟空期满的全部修炼增长算，不管之前自己修了几天；传承结算时扣，现在不收。之前漏掉的天数不补。托管后不能取消。</p>
         {state.balance < offer.cost && <p className="mt-1 text-[#f0a58a]">{PREHEAT ? '体验蟠桃不足，暂时托管不了。' : '蟠桃不足，暂时托管不了。'}</p>}
         <div className="mt-3 flex gap-2"><button type="button" className="cultivation-primary flex-1" disabled={state.balance < offer.cost} onClick={entrust}>确认托管</button><button type="button" className="cultivation-secondary flex-1" onClick={() => setAsking(false)}>再想想</button></div>
       </div> : <div className="slip-custody">
@@ -123,6 +127,6 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
         <ol className="slip-journal">{notes.map(n => <li key={n.day} className={`${n.missed ? 'is-missed' : ''} ${burst && !n.missed && n.day === notes[0].day ? 'is-new' : ''}`}><span>第{n.day}日</span>{n.missed ? n.text : <q data-no-i18n>{say(speech(c, slot(n.day - 1))?.line ?? [n.text, n.text])}</q>}</li>)}</ol>
       </section>}
     </div>
-    <details className="cultivation-details !mx-4"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs text-stone-300">修炼详情<ChevronDown className="size-4" aria-hidden /></summary><dl className="cultivation-facts pb-4"><div><dt>本轮修炼值</dt><dd><UsdtValue cents={c.principal} size="xs" muted /></dd></div><div><dt>修炼天数</dt><dd>{cycleText(rule)}</dd></div><div><dt>修炼加成</dt><dd>+{rule.gain}%</dd></div><div><dt>每日修炼消耗</dt><dd>{rule.perCycleCost ? <PeachValue cents={Math.round(rule.perCycleCost * 100)} size="xs" muted /> : '不消耗'}</dd></div><div><dt>每修炼一天</dt><dd data-no-i18n>{`${perDayExact ? '' : lang === 'en' ? '≈ ' : '约 '}+${money(Math.round(perDay))} USDT`}</dd></div><div><dt>已修炼</dt><dd>{doneDays} / {p.total} 天</dd></div><div><dt>{custody ? '修炼加成（含托管天数）' : '已修炼的加成'}</dt><dd data-no-i18n>{`+${money(final.profit)} USDT`}</dd></div><div><dt>期满修炼值</dt><dd><UsdtValue cents={c.principal + final.profit} size="xs" muted /></dd></div><div><dt>{`平台手续费（加成的 ${INHERITANCE_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(final.fee)} USDT`}</dd></div>{custody && <div><dt>{`AI 托管费（托管 ${shownDays(c.stage, custodyCount(c))} 天加成的 ${AI_CUSTODY_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(final.custodyFee)} USDT`}</dd></div>}<div><dt>传承所得</dt><dd><UsdtValue cents={final.received} size="xs" muted /></dd></div><div><dt>已消耗修炼蟠桃</dt><dd>{rule.perCycleCost ? <PeachValue cents={c.completed * rule.daily} size="xs" muted /> : '不消耗'}</dd></div></dl></details>
+    <details className="cultivation-details !mx-4"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs text-stone-300">修炼详情<ChevronDown className="size-4" aria-hidden /></summary><dl className="cultivation-facts pb-4"><div><dt>本轮修炼值</dt><dd><UsdtValue cents={c.principal} size="xs" muted /></dd></div><div><dt>修炼天数</dt><dd>{cycleText(rule)}</dd></div><div><dt>修炼加成</dt><dd>+{rule.gain}%</dd></div><div><dt>每日修炼消耗</dt><dd>{rule.perCycleCost ? <PeachValue cents={Math.round(rule.perCycleCost * 100)} size="xs" muted /> : '不消耗'}</dd></div><div><dt>每修炼一天</dt><dd data-no-i18n>{`${perDayExact ? '' : lang === 'en' ? '≈ ' : '约 '}+${money(Math.round(perDay))} USDT`}</dd></div><div><dt>已修炼</dt><dd>{doneDays} / {p.total} 天</dd></div><div><dt>{custody ? '修炼加成（含托管天数）' : '已修炼的加成'}</dt><dd data-no-i18n>{`+${money(final.profit)} USDT`}</dd></div><div><dt>期满修炼值</dt><dd><UsdtValue cents={c.principal + final.profit} size="xs" muted /></dd></div>{custody && <div><dt>{`AI 托管费（修炼加成的 ${AI_CUSTODY_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(final.custodyFee)} USDT`}</dd></div>}<div><dt>传承所得</dt><dd><UsdtValue cents={final.received} size="xs" muted /></dd></div><div><dt>已消耗修炼蟠桃</dt><dd>{rule.perCycleCost ? <PeachValue cents={c.completed * rule.daily} size="xs" muted /> : '不消耗'}</dd></div></dl></details>
   </article>
 }

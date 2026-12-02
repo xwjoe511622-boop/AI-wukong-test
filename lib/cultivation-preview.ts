@@ -1,4 +1,4 @@
-import { LEVELS, INHERITANCE_FEE_PCT, AI_CUSTODY_FEE_PCT, type Stage } from './game-data'
+import { LEVELS, AI_CUSTODY_FEE_PCT, type Stage } from './game-data'
 
 export const DAY = 86_400_000
 export const RULES = Object.fromEntries(LEVELS.map(level => [level.id, {
@@ -113,21 +113,20 @@ export function custodySlots(c: Contract, now: number) {
   return Array.from({ length: days - dayIndex(c, now) }, (_, i) => dayIndex(c, now) + i).filter(i => !trained.has(i))
 }
 /**
- * AI 托管修炼的报价：余下几天、一次要扣多少蟠桃（分）、托管这几天的修炼增长（USDT 分）、
- * 以及传承结算时要收的 AI 托管费（USDT 分）。和最后的结算是同一个算法。
+ * AI 托管修炼的报价：余下几天、一次要扣多少蟠桃（分）、托管后期满的全部修炼增长（USDT 分）、
+ * 以及传承结算时要收的 AI 托管费（USDT 分）——全部修炼增长的 5%，不管之前自己修了几天。和最后的结算是同一个算法。
  */
 export function custodyQuote(c: Contract, now: number) {
   const slots = custodySlots(c, now)
-  const growth = profitAfter(c, c.completed + slots.length) - profitAfter(c, c.completed)
+  const growth = profitAfter(c, c.completed + slots.length)
   return { slots, days: slots.length, cost: slots.length * RULES[c.stage].daily, growth, fee: Math.round(growth * AI_CUSTODY_FEE_PCT / 100) }
 }
 export function settlement(c: Contract) {
   // 修炼增长只算点过修炼的次数：一次没点就按原修炼值传承
   const profit = profitAfter(c, c.completed)
-  const fee = Math.round(profit * INHERITANCE_FEE_PCT / 100)
-  // AI 托管费：只按 AI 分身替我修的那几天带来的修炼增长收
-  const custodyGrowth = profit - profitAfter(c, c.completed - Math.min(c.completed, custodyCount(c)))
-  const custodyFee = Math.round(custodyGrowth * AI_CUSTODY_FEE_PCT / 100)
+  // 传承不收平台手续费。只有交给 AI 托管过的悟空收 AI 托管费：全部修炼增长的 5%
+  const fee = 0
+  const custodyFee = inCustody(c) ? Math.round(profit * AI_CUSTODY_FEE_PCT / 100) : 0
   return { profit, fee, custodyFee, received: c.principal + profit - fee - custodyFee }
 }
 export function quote(contracts: Contract[], now: number, accelerate: boolean) {

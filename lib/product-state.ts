@@ -1,6 +1,6 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
-import { AI_CUSTODY_FEE_PCT, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
+import { AI_CUSTODY_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -33,6 +33,14 @@ export type ProductState = {
   version: 6; playerId: string; inviteCode: string; inviter?: string;
   /** 用户自己起的名字；没起过就没有 */
   nickname?: string;
+  /** 盈利排行榜：全站数据，由后端给；没有就是还没出榜 */
+  ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
+  /** 账户限制：召唤成功却逾期未支付，到这个时刻之前不能修炼、不能发起新的召唤 */
+  bannedUntil?: number;
+  /** 累计召唤奖励：到手的悟空修炼值累计（USDT 分） */
+  summonedCents?: number;
+  /** 累计召唤奖励已发的时刻；pending 表示弹窗还没给用户看过 */
+  summonBonus?: { at: number; cents: number; pending?: boolean };
   /** 邀请我进来的人的钱包地址：用户凭邀请码进来时由后端记下，前端只显示 */
   inviterAddress?: string;
   /** 自己设置的头像（缩小后的图片 data URL）；未设置时显示默认图标 */
@@ -59,6 +67,7 @@ export type ProductAction =
   | { type: 'cultivate'; action: CultivationAction }
   | { type: 'invite'; code: string }
   | { type: 'set-name'; name: string }
+  | { type: 'ack-bonus' }
   /** 把站内通知全部标为已读 */
   | { type: 'read-notifications' }
   /** 设置头像；传 null 恢复默认图标 */
@@ -140,12 +149,26 @@ const updateTrade = (state: ProductState, id: string, patch: Partial<Trade>): Pr
 const maturedAt = (c: Contract) => endsAt(c)
 
 /** 传承人已确认到账：承接人交易完成，悟空进入洞府（生命周期仍从召唤成功时刻起算） */
+/** 到手的悟空修炼值累计（USDT 分）：现在洞府里的和已经传承出去的都算，每只只算一次 */
+export const summonedTotal = (state: Pick<ProductState, 'contracts' | 'history'>) => [...state.contracts, ...state.history].reduce((sum, c) => sum + c.principal, 0)
+/** 账户是否在限制期内（召唤成功却逾期未支付） */
+export const isBanned = (state: Pick<ProductState, 'bannedUntil'> | null | undefined, now: number) => !!state?.bannedUntil && now < state.bannedUntil
 function payeeConfirms(state: ProductState, trade: Trade, at: number): ProductState {
   const entry = state.entries.find(e => e.key === trade.entryKey)
   let next = updateTrade(state, trade.id, { status: 'completed', confirmedAt: at })
   if (entry) {
     const contract = summonedContract(entry)
-    if (![...next.contracts, ...next.history].some(c => c.id === contract.id)) next = { ...next, contracts: [...next.contracts, contract] }
+    if (![...next.contracts, ...next.history].some(c => c.id === contract.id)) {
+      next = { ...next, contracts: [...next.contracts, contract] }
+      // 累计召唤奖励：到手的悟空修炼值累计满 5,000 USDT，额外送 500 蟠桃，只送一次
+      const total = summonedTotal(next)
+      next = { ...next, summonedCents: total }
+      if (!next.summonBonus && total >= SUMMON_BONUS.thresholdUsdt * 100) {
+        const cents = SUMMON_BONUS.peach * 100
+        next = { ...next, balance: next.balance + cents, summonBonus: { at, cents, pending: true } }
+        next = record(next, 'summon_bonus', cents, `累计召唤的悟空修炼值达到 ${SUMMON_BONUS.thresholdUsdt.toLocaleString('en-US')} USDT，额外奖励 ${SUMMON_BONUS.peach} 蟠桃。`, at)
+      }
+    }
   }
   next = notify(next, `housed-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name}已进入洞府`, '传承人已确认到账。记得每天进修炼室点修炼，没点的那天没有修炼加成。', at, `/house/room/${trade.stage}`)
   return record(next, 'summon', 0, `传承人已确认收到修炼值 ${money(trade.amountCents)} USDT，交易完成；${LEVEL_BY_ID[trade.stage].name}已进入洞府，暂扣的召唤蟠桃正式扣除。`, at)
@@ -203,8 +226,10 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
     if (trade.role === 'payer' && trade.status === 'awaiting_payment' && now >= trade.deadline) {
       next = updateTrade(next, trade.id, { status: 'overdue', overdueAt: trade.deadline })
       next = { ...next, entries: next.entries.map(e => e.key === trade.entryKey ? { ...e, status: 'forfeited' as const } : e) }
-      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_WINDOW_HOURS} 小时内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人。`, trade.deadline)
-      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未支付`, '已判定违约，暂扣的召唤蟠桃全部转给传承人。', trade.deadline, tradeLink(trade.id))
+      // 账户限制：从逾期那一刻起 48 小时内不能修炼、不能发起新的召唤（多次逾期取最晚的）
+      next = { ...next, bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + OVERDUE_BAN_HOURS * 3_600_000) }
+      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_WINDOW_HOURS} 小时内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人；${OVERDUE_BAN_HOURS} 小时内不能修炼、不能发起新的召唤。`, trade.deadline)
+      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未支付`, `已判定违约，暂扣的召唤蟠桃全部转给传承人；${OVERDUE_BAN_HOURS} 小时内不能修炼、不能发起新的召唤。`, trade.deadline, tradeLink(trade.id))
       message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
       next = payeeConfirms(next, trade, (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS)
@@ -303,7 +328,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     let next: ProductState = { ...state, usdt: state.usdt + amounts.received, contracts: result.state.contracts, history: result.state.history }
     next = updateTrade(next, trade.id, { status: 'completed', confirmedAt: now })
     next = notify(next, `settled-${trade.id}`, `${RULES[contract.stage].name} · 传承所得已到账`, `${money(amounts.received)} USDT 已转入你的 USDT 余额。`, now, '/me/wallet')
-    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，平台手续费 ${money(amounts.fee)} USDT，${amounts.custodyFee ? `AI 托管费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
+    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，${amounts.custodyFee ? `AI 托管费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
     return { state: next, message: `已确认收款，传承所得 ${money(amounts.received)} USDT 已转入 USDT 余额，本次传承已归档。` }
   }
   if (action.type === 'demo-counterparty') {
@@ -334,6 +359,10 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!isAvatar(action.dataUrl)) return { state, message: '头像图片无效或过大，请换一张。' }
     return { state: { ...state, avatar: action.dataUrl }, message: '头像已更新。' }
   }
+  if (action.type === 'ack-bonus') {
+    if (!state.summonBonus?.pending) return { state, message: '' }
+    return { state: { ...state, summonBonus: { at: state.summonBonus.at, cents: state.summonBonus.cents } }, message: '' }
+  }
   if (action.type === 'set-name') {
     const name = action.name.trim().replace(/\s+/g, ' ')
     if (!name) { const { nickname: _removed, ...rest } = state; return { state: rest, message: '已恢复默认名称。' } }
@@ -350,6 +379,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
+    if (isBanned(state, now)) return { state, message: `账户限制中：召唤成功后逾期未支付，${dateTime(state.bannedUntil!)} 前不能发起新的召唤。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }
@@ -439,6 +469,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
   }
+  // 账户限制期内不能修炼，也不能新开 AI 托管；已经托管的悟空照常自动修炼（蟠桃早已付过）
+  if ((operation.type === 'train' || operation.type === 'custody') && isBanned(state, now)) return { state, message: `账户限制中：召唤成功后逾期未支付，${dateTime(state.bannedUntil!)} 前不能修炼。` }
   if (operation.type === 'custody') {
     const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
     const target = state.contracts.find(c => c.id === operation.id)
@@ -446,7 +478,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     if (result.state === input || !target || !offer) return { state, message: result.message }
     const next = { ...state, balance: result.state.balance, contracts: result.state.contracts }
-    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · AI 托管修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时另收这几天修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
+    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · AI 托管修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时收这只悟空全部修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
   }
   if (operation.type !== 'train') return { state, message: '当前操作不可用。' }
   const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
@@ -476,6 +508,9 @@ export function parseProduct(raw: string): ProductState {
   // 旧存档里的真实蟠桃是早先测试功能留下的，不是真的：清零一次
   if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
+  if (data.bannedUntil !== undefined && !Number.isFinite(data.bannedUntil)) delete data.bannedUntil
+  if (data.summonedCents !== undefined && !(Number.isSafeInteger(data.summonedCents) && data.summonedCents >= 0)) delete data.summonedCents
+  if (data.summonBonus !== undefined && !(data.summonBonus && Number.isFinite(data.summonBonus.at) && Number.isSafeInteger(data.summonBonus.cents))) delete data.summonBonus
   if (data.nickname !== undefined && !(typeof data.nickname === 'string' && [...data.nickname].length >= NICKNAME_MIN && [...data.nickname].length <= NICKNAME_MAX)) delete data.nickname
   if (data.avatar !== undefined && !isAvatar(data.avatar)) delete data.avatar
   if (data.inviterAddress !== undefined && !(typeof data.inviterAddress === 'string' && isAddress(data.inviterAddress))) delete data.inviterAddress

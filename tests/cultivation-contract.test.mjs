@@ -98,7 +98,7 @@ test('修炼值算得清：每天涨的数加起来 = 期满的修炼增长 = �
 })
 // AI 托管修炼只在正式周期（一只悟空要修炼多天）里有意义；体验版把整个周期压成一次修炼，没有托管
 const multiDay = RULES.great_sage.days > 1
-test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动算加成；托管费只按托管那几天的增长收 5%，结算时扣', { skip: !multiDay }, () => {
+test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动算加成；只要托管过，托管费按全部修炼增长收 5%（不管之前自己修了几天），结算时扣；传承不收平台手续费', { skip: !multiDay }, () => {
   const days = RULES.great_sage.days, daily = RULES.great_sage.daily
   // 第 4 天（序号 3）：前 3 天里修了 2 天、漏了 1 天，今天还没修
   const c = { id: 'gs', stage: 'great_sage', principal: 120000, started: now - DAY * 3.5, completed: 2, trainedDays: [0, 2] }
@@ -106,7 +106,7 @@ test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动�
   const q = custodyQuote(c, now)
   assert.deepEqual(q.slots, Array.from({ length: days - 3 }, (_, i) => i + 3))
   assert.equal(q.cost, (days - 3) * daily)
-  assert.equal(q.growth, profitAfter(c, 2 + days - 3) - profitAfter(c, 2))
+  assert.equal(q.growth, profitAfter(c, 2 + days - 3))
   assert.equal(q.fee, Math.round(q.growth * 5 / 100))
   // 报价不对、蟠桃不够：不动
   assert.equal(transition(state, { type: 'custody', id: c.id, expected: q.cost + 1 }, now).state, state)
@@ -125,10 +125,11 @@ test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动�
   // 修炼值照常一天天涨：还没到的天不提前算
   assert.ok(liveCents(k, now + DAY) < liveCents(k, now + DAY * 3))
   assert.equal(liveCents(k, endsAt(k)), k.principal + profitAfter(k, days - 1))
-  // 结算：平台手续费按全部增长，托管费只按托管那几天的增长；和托管时的报价一分不差
+  // 结算：没有平台手续费，托管费按全部增长；和托管时的报价一分不差
   const s = settlement(k)
   assert.equal(s.profit, profitAfter(k, days - 1))
-  assert.equal(s.fee, Math.round(s.profit * 5 / 100))
+  assert.equal(s.fee, 0)
+  assert.equal(s.custodyFee, Math.round(s.profit * 5 / 100))
   assert.equal(s.custodyFee, q.fee)
   assert.equal(s.received, k.principal + s.profit - s.fee - s.custodyFee)
   // 没托管的悟空没有托管费

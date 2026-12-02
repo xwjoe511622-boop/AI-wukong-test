@@ -19,6 +19,7 @@ import { PeachValue, PeachText, UsdtValue } from './peach-value'
 /** 徽章下的短名（英文） */
 const EN_SHORT: Record<string, string> = { stone_spirit: 'Stone', spirit_monkey: 'Spirit', wukong: 'Wukong', battle_wukong: 'Warrior', great_sage: 'Sage', destiny_sage: 'Destined', infinite_sage: 'Limitless' }
 
+import { BanNotice } from './account-notices'
 export function HouseView() {
   const { lang } = useLang()
   const { state, now, message } = useCultivationPreview()
@@ -29,6 +30,7 @@ export function HouseView() {
   return <div className="house-overview flex flex-col gap-5">
     <h1 className="sr-only">洞府</h1>
 
+    <BanNotice />
     <TestTrainee />
 
     {/* ① 我的洞府总览 */}

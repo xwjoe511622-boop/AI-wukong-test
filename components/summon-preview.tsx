@@ -6,10 +6,11 @@ import { RealmCardHero } from './realm-card-hero'
 import type { RealmState } from '@/lib/realm-voice'
 import Link from 'next/link'
 import { ChevronRight, ScrollText } from 'lucide-react'
-import { LEVEL_BY_ID, INHERITANCE_FEE_PCT, PEACH_UNIT_TEXT, PAYMENT_WINDOW_HOURS, isFreeStage, type Stage } from '@/lib/game-data'
+import { LEVEL_BY_ID, PEACH_UNIT_TEXT, PAYMENT_WINDOW_HOURS, isFreeStage, type Stage } from '@/lib/game-data'
 import { roundFor, durationText, peachText, peachWhole, rangePosition, costCents, matchAt, lockCents as lockOf, matchStage, ROUND_LABEL } from '@/lib/summon-preview'
 import { useSummonPreview } from './summon-preview-provider'
 import { SummonPreviewConfirm, SummonReserved } from './summon-preview-confirm'
+import { BanNotice } from './account-notices'
 import { SummonPreviewEntry } from './summon-preview-entry'
 import { MATCH_STEPS, matchStep } from './summon-matching'
 import { PeachIcon } from './peach'
@@ -76,6 +77,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     {ready && settled && <div id="summon-action" className="scroll-mt-20"><SummonPreviewEntry entry={entry} /></div>}
 
     {/* 本轮数据：修炼值、修炼天数、修炼加成、每日修炼消耗、修炼范围 */}
+    <BanNotice />
     <section aria-labelledby="round-title" className="hud-panel rounded-xl px-4 py-4">
       <h2 id="round-title" className="text-[12px] tracking-wider text-[var(--gold-200)]/80">{ROUND_LABEL} · {level.name}</h2>
       <dl className="stage-sum mt-3">
@@ -110,7 +112,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
         <li>{free ? '本阶段不需要消耗蟠桃：召唤与修炼均不扣费。' : `蟠桃消耗：召唤 ${peachWhole(level.summonCost)}，点召唤时暂扣，召唤失败全额退还，悟空进洞府时正式扣除；修炼每日 ${peachWhole(level.perCycleCost)}，每天点修炼时扣当天的。`}</li>
         <li>召唤成功后，承接人须在 {PAYMENT_WINDOW_HOURS} 小时内向系统匹配的传承人完成支付结算（从 USDT 余额扣除）；传承人确认到账后，悟空进入洞府。超过 {PAYMENT_WINDOW_HOURS} 小时未支付判定逾期违约，暂扣的召唤蟠桃全部转给传承人、不予退还。</li>
         <li>修炼周期 {level.cycleDays} 天，从召唤成功时刻起算。需要每天进修炼室点一次「修炼」：点了扣当天的蟠桃、算当天的修炼加成；当天没点就没有当天的加成，过后不能补。周期结束后进入传承。</li>
-        <li>修炼加成 +{level.gainPct}% 是每天都修炼时的总加成，按实际修炼的天数计：修炼增长 = 修炼值 × {level.gainPct}% × 已修炼天数 ÷ {level.cycleDays}。一天都没修炼，就按原修炼值传承。传承时平台只对修炼增长收取 {INHERITANCE_FEE_PCT}% 手续费，不对修炼值收费。</li>
+        <li>修炼加成 +{level.gainPct}% 是每天都修炼时的总加成，按实际修炼的天数计：修炼增长 = 修炼值 × {level.gainPct}% × 已修炼天数 ÷ {level.cycleDays}。一天都没修炼，就按原修炼值传承。传承不收平台手续费。</li>
       </ul>
     </details>
 

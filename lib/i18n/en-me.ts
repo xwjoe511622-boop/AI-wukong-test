@@ -1,6 +1,7 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '盈利排行榜': 'Profit leaderboard', '每日盈利排行榜': 'Daily profit leaderboard', '每周盈利排行榜': 'Weekly profit leaderboard', '我的名次': 'My rank', '我的盈利': 'My profit', '未上榜': 'Not ranked', '榜单生成中': 'Leaderboard pending', '获得蟠桃奖励': 'Peach reward', '累计召唤奖励': 'Summon milestone reward', '额外奖励': 'Bonus', '收下': 'Collect', '预览页示例数据，线上以后端榜单为准': 'Sample data in preview',
   '修改用户名': 'Edit name', '用户名': 'Name', '保存': 'Save', '账户状态': 'Status', '账户层级': 'Tier', '账户级别': 'Rank', '创建日期': 'Joined', '下级成员的 UID': "Downline member's UID", '对方的 UID': "Recipient's UID", '这个 UID 不在你的团队里。只能转给自己团队里的下级成员。': 'This UID is not in your team. You can only send to members below you.', '请输入 7 位数字邀请码。': 'Enter the 7-digit invite code.', '用户名已更新。': 'Name updated.', '已恢复默认名称。': 'Default name restored.', '请输入对方的 7 位 UID。': "Enter the recipient's 7-digit UID.",
   '我的邀请人': 'Invited by', '暂无邀请人': 'No inviter', '复制地址': 'Copy address', '已复制': 'Copied', '复制邀请人的完整钱包地址': "Copy inviter's full wallet address", '没能自动复制，请长按上方地址手动复制。': 'Could not copy. Press and hold the address to copy it.',
   // 推荐奖励新规则、AI 托管修炼
@@ -82,6 +83,13 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['账户限制中 · 禁止修炼 (\\d+) 小时', 'Account restricted · no training for $1 hours'], ['召唤成功后逾期未支付。限制期内不能修炼，也不能发起新的召唤。', 'You were matched but did not pay in time. During the restriction you cannot train or start a new summon.'],
+  ['账户限制中：召唤成功后逾期未支付，(.+?) 前不能修炼。', 'Account restricted: no training until $1.'], ['账户限制中：召唤成功后逾期未支付，(.+?) 前不能发起新的召唤。', 'Account restricted: no new summons until $1.'],
+  ['每周结算一次，前 (\\d+) 名发放蟠桃奖励。', 'Settled weekly. The top $1 receive Peach rewards.'], ['前 (\\d+) 名', 'Top $1'], ['第 (\\d+) 名', 'No. $1'],
+  ['你召唤的悟空修炼值累计已达 5,000 USDT，奖励已发到(体验)?蟠桃余额。', 'The Wukong you have summoned total 5,000 USDT in value. The reward is in your Peach balance.'],
+  ['传承不收平台手续费。只有用过「AI 托管修炼」的悟空.+', 'There is no platform fee on pass-on. Only a Wukong that used AI auto-training pays a share of its total growth as the AI fee.'],
+  ['AI 托管费（全部修炼增长的 (\\d+)%）', 'AI fee ($1% of total growth)'], ['AI 托管费（修炼加成的 (\\d+)%）', 'AI fee ($1% of growth)'], ['AI 托管费（修炼增长的 (\\d+)%）', 'AI fee ($1% of growth)'],
+  ['AI 托管费按这只悟空期满的全部修炼增长算.+', 'The AI fee is based on the total growth at the end, however many days you trained yourself. It is taken at pass-on, not now. Missed days are not made up. This cannot be cancelled.'],
   [`已达最高阶。部族奖励为部族修炼增长的 ${N}%，按级差发蟠桃。`, 'Top tier reached. You earn up to $1% of clan growth, by rank difference, in Peaches.'],
   [`同行奖励：一代同行者完成传承，按其修炼增长的 ${N}% 发蟠桃；二代同行者按 ${N}%。.+`, 'Ally rewards: when a Gen 1 Ally passes on, you earn $1% of their growth in Peaches; for a Gen 2 Ally, $2%. From the third generation down there is no Ally reward, but they count toward your Clan.'],
   ['部族奖励：有效一代同行者人数与部族有效成员人数同时达标后，按部族修炼增长的 (.+?) 产生奖励，发蟠桃。', "Clan rewards: hit both targets and earn $1 of your clan's growth, in Peaches."],

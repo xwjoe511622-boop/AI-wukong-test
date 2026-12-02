@@ -1572,3 +1572,15 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .member-facts > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .member-facts dt { flex: none; color: var(--profile-muted); }
 .member-facts dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gold-100); }
+
+/* 账户限制提示 */
+.ban-notice { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid #d9534a99; background: #3a14124d; font-size: 12px; line-height: 1.6; color: #f6b3ac; }
+.ban-notice p:first-child { font-size: 13px; color: #ffcdc7; }
+/* 盈利排行榜 */
+.rank-list { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--profile-border); background: linear-gradient(135deg, rgba(22,21,19,.9), rgba(14,15,17,.9)); }
+.rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--profile-border); }
+.rank-row:last-child { border-bottom: 0; }
+.rank-no { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; border: 1px solid #b0904b55; font-size: 13px; color: var(--gold-200); }
+.rank-row.is-top .rank-no { border-color: #ffcf5c; background: linear-gradient(180deg, #5a4318, #2e220d); color: #ffe9c2; font-weight: 700; box-shadow: 0 0 10px #ffcf5c33; }
+.rank-row.is-2 .rank-no { border-color: #cfd6de; color: #eef2f6; background: linear-gradient(180deg, #4a5058, #262a2f); box-shadow: none; }
+.rank-row.is-3 .rank-no { border-color: #d59a6a; color: #ffd9bb; background: linear-gradient(180deg, #5a3a22, #2c1d12); box-shadow: none; }

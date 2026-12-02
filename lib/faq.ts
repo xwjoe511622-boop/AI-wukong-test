@@ -1,4 +1,4 @@
-import { AI_CUSTODY_FEE_PCT, COMPANION_REWARD, INHERITANCE_FEE_PCT, TRIAL_MODE, TRIBE_REWARD, PAYMENT_WINDOW_HOURS, PREHEAT, RESERVATION_CUTOFF_MINUTES, VALID_USER_MIN_PEACH } from './game-data'
+import { AI_CUSTODY_FEE_PCT, COMPANION_REWARD, TRIAL_MODE, TRIBE_REWARD, PAYMENT_WINDOW_HOURS, PREHEAT, RESERVATION_CUTOFF_MINUTES, VALID_USER_MIN_PEACH } from './game-data'
 
 /**
  * 常见疑问：按「用户会在哪儿卡住」分组，一问一答，两三句说清楚。都是 [中文, 英文]。
@@ -7,7 +7,7 @@ import { AI_CUSTODY_FEE_PCT, COMPANION_REWARD, INHERITANCE_FEE_PCT, TRIAL_MODE, 
  */
 type Pair = [string, string]
 export type FaqGroup = { id: string; title: Pair; items: { q: Pair; a: Pair }[] }
-const H = PAYMENT_WINDOW_HOURS, FEE = INHERITANCE_FEE_PCT, MIN = VALID_USER_MIN_PEACH, CUT = RESERVATION_CUTOFF_MINUTES, G1 = COMPANION_REWARD.generation1, G2 = COMPANION_REWARD.generation2, T = Object.values(TRIBE_REWARD), CUSTODY = AI_CUSTODY_FEE_PCT
+const H = PAYMENT_WINDOW_HOURS, MIN = VALID_USER_MIN_PEACH, CUT = RESERVATION_CUTOFF_MINUTES, G1 = COMPANION_REWARD.generation1, G2 = COMPANION_REWARD.generation2, T = Object.values(TRIBE_REWARD), CUSTODY = AI_CUSTODY_FEE_PCT
 
 export const FAQ: FaqGroup[] = [
   { id: 'summon', title: ['召唤', 'Summoning'], items: [
@@ -25,13 +25,13 @@ export const FAQ: FaqGroup[] = [
   { id: 'train', title: ['修炼', 'Training'], items: [
     { q: ['每天都要修炼吗？', 'Do I have to train every day?'], a: ['要。每只悟空每天进它的修炼室按住修炼一次。修炼了才有当天的修炼加成。', 'Yes. Each Wukong needs one press-and-hold in its training hall every day. Only trained days earn growth.'] },
     { q: ['漏了一天会怎样？能补吗？', 'What if I miss a day? Can I make it up?'], a: ['那一天没有修炼加成，不扣蟠桃，也不能补。修炼值按实际修炼的天数算。', 'That day earns no growth and costs no Peaches, and it cannot be made up. Value is counted by the days you actually trained.'] },
-    ...(TRIAL_MODE ? [] : [{ q: ['什么是 AI 托管修炼？', 'What is AI auto-training?'] as Pair, a: [`悟空分出 AI 分身，替你修完余下的天数，之后不用每天再来。余下天数的修炼蟠桃在托管时一次扣完；传承结算时，另收托管那几天修炼增长的 ${CUSTODY}% 作为 AI 托管费。之前漏掉的天数不补。石灵只修炼一天，没有托管。`, `Wukong sends an AI double to finish the remaining days for you, so you need not come back daily. The Peaches for the remaining days are charged at once; when it is passed on, a further ${CUSTODY}% of the growth from those days is charged as the AI auto-training fee. Days already missed are not made up. Stone Spirit trains for one day only, so it has no auto-training.`] as Pair }]),
+    ...(TRIAL_MODE ? [] : [{ q: ['什么是 AI 托管修炼？', 'What is AI auto-training?'] as Pair, a: [`悟空分出 AI 分身，替你修完余下的天数，之后不用每天再来。余下天数的修炼蟠桃在托管时一次扣完；传承结算时，收这只悟空全部修炼增长的 ${CUSTODY}% 作为 AI 托管费，不管之前自己修了几天。之前漏掉的天数不补。石灵只修炼一天，没有托管。`, `Wukong sends an AI double to finish the remaining days for you, so you need not come back daily. The Peaches for the remaining days are charged at once; when it is passed on, ${CUSTODY}% of its total growth is charged as the AI auto-training fee, however many days you trained yourself. Days already missed are not made up. Stone Spirit trains for one day only, so it has no auto-training.`] as Pair }]),
     { q: ['修炼值是怎么算的？', 'How is the value calculated?'], a: ['修炼增长 = 修炼值 × 本阶段加成 × 已修炼天数 ÷ 总天数。修炼室的「修炼详情」里能看到每天涨多少、期满多少、到手多少。', 'Growth = value × the stage rate × days trained ÷ total days. Training details in the hall show the daily gain, the end value and what you receive.'] },
     { q: ['为什么按住修炼没反应？', 'Why does holding to train do nothing?'], a: ['要按住不放直到运功完成，中途松手不算。如果按钮是灰的，多半是蟠桃不够这次修炼。', 'Keep holding until it completes; letting go early does not count. If the button is grey, you probably do not have enough Peaches for this session.'] },
   ] },
   { id: 'pass', title: ['传承', 'Passing on'], items: [
     { q: ['什么时候传承？要我操作吗？', 'When does passing on happen? Do I need to act?'], a: ['修炼周期结束后自动进入传承，系统为悟空匹配下一位召唤者。对方支付后，你核实到账并点「确认收款」。', 'It starts automatically when the training cycle ends: the system finds the next Summoner. Once they pay, check the payment and tap Confirm receipt.'] },
-    { q: ['手续费怎么收？', 'How is the fee charged?'], a: [`只对修炼增长收 ${FEE}%，不对原修炼值收。比如增长 60 USDT，手续费 3 USDT。`, `${FEE}% of the growth only, never of the original value. For example, on 60 USDT of growth the fee is 3 USDT.`] },
+    { q: ['手续费怎么收？', 'How is the fee charged?'], a: [`传承不收平台手续费。只有用过「AI 托管修炼」的悟空，传承时收它全部修炼增长的 ${CUSTODY}% 作为 AI 托管费。比如增长 60 USDT，托管费 3 USDT；自己每天修炼的不收。`, `There is no platform fee on pass-on. Only a Wukong that used AI auto-training pays ${CUSTODY}% of its total growth as the AI fee. For example, on 60 USDT of growth the fee is 3 USDT; if you train it yourself every day, nothing is charged.`] },
     { q: ['承接人逾期不付怎么办？', 'What if the successor does not pay in time?'], a: ['对方暂扣的召唤蟠桃会转给你，你的悟空第二天优先匹配，不需要你操作。', 'Their held summon Peaches go to you, and your Wukong gets priority in the next day\'s matching. You do not need to do anything.'] },
   ] },
   { id: 'asset', title: ['资产', 'Assets'], items: [

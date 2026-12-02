@@ -9,6 +9,7 @@ import { useCultivationPreview } from './cultivation-preview-provider'
 import { CultivationVideo } from './cultivation-video'
 import { ContractSlip } from './contract-slip'
 import { PageBar } from './profile-ui'
+import { BanNotice } from './account-notices'
 import { useProduct } from './product-provider'
 import { liveTradeFor } from '@/lib/trade'
 import { PeachValue, PeachText } from './peach-value'
@@ -41,6 +42,7 @@ export function RoomView({ stage }: { stage: Stage }) {
 
   return <div className="house-overview flex flex-col gap-4">
     <PageBar title={room.room} back="/house" />
+    <BanNotice />
     <section aria-label={`${rule.name}修炼之境`} className="cultivation-current">
       <CultivationVideo key={`${stage}-${contracts.length > 0}`} stage={stage} locked={!contracts.length} empty={!state.contracts.length} active={active} idleText={idleText} />
     </section>

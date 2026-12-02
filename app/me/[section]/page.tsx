@@ -8,6 +8,7 @@ import { ProfileWallet } from '@/components/profile-wallet'
 import { ProfileLocked } from '@/components/profile-locked'
 import { ProfileSummons } from '@/components/profile-summons'
 import { ProfileCultivation } from '@/components/profile-cultivation'
+import { ProfileRanking } from '@/components/profile-ranking'
 import { NotificationList } from '@/components/notifications'
 import { TRIAL_MODE } from '@/lib/game-data'
 
@@ -22,6 +23,7 @@ export default async function ProfileSectionPage({ params, searchParams }: { par
   if (section === 'locked') return <ProfileLocked />
   if (section === 'summons') return <ProfileSummons key={search.stage ?? 'all'} stage={search.stage} />
   if (section === 'cultivation') return <ProfileCultivation />
+  if (section === 'ranking') return <ProfileRanking />
   if (section === 'wallet') return <ProfileWallet key={search.mode ?? 'default'} initialMode={search.mode} />
   const records: Record<string, { title: string; kind: string }> = {
     ledger: { title: '资产明细', kind: 'all' },

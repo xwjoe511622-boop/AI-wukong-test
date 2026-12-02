@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Bell, BookOpen, ChevronRight, Headphones, Info, Megaphone, ScrollText, Settings, Wallet, Award, History, Sparkles, Flame } from 'lucide-react'
+import { Bell, BookOpen, ChevronRight, Headphones, Info, Megaphone, ScrollText, Settings, Wallet, Award, History, Sparkles, Flame, Trophy } from 'lucide-react'
 import { useGame } from '@/lib/game-context'
 import { useProduct } from './product-provider'
 import { useProfile } from '@/lib/use-profile'
@@ -58,7 +58,7 @@ export function MeView() {
     </section>
 
     <ProfileMenu title="我的记录" items={[
-      { label: '召唤记录', href: '/me/summons', icon: Sparkles }, { label: '修炼记录', href: '/me/cultivation', icon: Flame }, { label: '资产明细', href: '/me/ledger', icon: Wallet }, { label: '交易记录', href: '/me/trades', icon: ScrollText }, { label: '奖励明细', href: '/me/rewards', icon: Award }, { label: '传承历史', href: '/house/history', icon: History },
+      { label: '盈利排行榜', href: '/me/ranking', icon: Trophy }, { label: '召唤记录', href: '/me/summons', icon: Sparkles }, { label: '修炼记录', href: '/me/cultivation', icon: Flame }, { label: '资产明细', href: '/me/ledger', icon: Wallet }, { label: '交易记录', href: '/me/trades', icon: ScrollText }, { label: '奖励明细', href: '/me/rewards', icon: Award }, { label: '传承历史', href: '/house/history', icon: History },
     ]} />
     <ProfileMenu title="服务" items={[
       { label: '通知', href: '/me/notifications', icon: Bell }, { label: '悟空百科', href: '/me/encyclopedia', icon: BookOpen }, { label: '公告中心', href: '/me/announcements', icon: Megaphone }, { label: '客服中心', href: '/me/support', icon: Headphones }, { label: '设置', href: '/me/security', icon: Settings }, { label: '关于 AI WUKONG', href: '/me/about', icon: Info },

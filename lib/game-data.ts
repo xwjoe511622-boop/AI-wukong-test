@@ -36,8 +36,12 @@ export const TRIAL_USDT = 5000
 export const VALID_USER_MIN_PEACH = 50
 /** 召唤周期时长：小时 */
 export const MATCH_WINDOW_HOURS = 1
-export const PLATFORM_PROFIT_FEE = 0.05
-export const INHERITANCE_FEE_PCT = PLATFORM_PROFIT_FEE * 100
+/** 召唤成功却逾期未支付：除了扣掉召唤蟠桃，还禁止修炼和新的召唤这么多小时 */
+export const OVERDUE_BAN_HOURS = 48
+/** 累计召唤奖励：召唤到手的悟空修炼值累计达到这么多 USDT，额外送这么多蟠桃（只送一次） */
+export const SUMMON_BONUS = { thresholdUsdt: 5_000, peach: 500 } as const
+/** 传承不收平台手续费。唯一的收费是 AI 托管费（见 AI_CUSTODY_FEE_PCT） */
+export const PLATFORM_PROFIT_FEE = 0
 /** 同行奖励：两代——自己直接邀请的（一代同行者）10%，一代同行者再邀请的（二代同行者）5%。两代都叫同行者；第三代起是部族成员。奖励发蟠桃 */
 export const COMPANION_REWARD = { generation1: 10, generation2: 5 } as const
 /**
@@ -49,7 +53,7 @@ export const TRIBE_REWARD = {
   level2: { direct: 20, members: 200, rate: 10 },
   level3: { direct: 30, members: 300, rate: 15 },
 } as const
-/** AI 托管修炼：悟空分出 AI 分身替你修完余下的天数；传承结算时收托管那几天修炼增长的 5% */
+/** AI 托管修炼：悟空分出 AI 分身替你修完余下的天数；只要托管过，传承结算时收这只悟空全部修炼增长的 5%（不管之前自己修了几天） */
 export const AI_CUSTODY_FEE_PCT = 5
 /** 支付期：召唤成功后 1 小时内完成支付结算；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
 export const PAYMENT_WINDOW_HOURS = 1

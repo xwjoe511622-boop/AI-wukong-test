@@ -77,8 +77,16 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进洞府后点一次修
   const end = nextMatchAfter('infinite_sage', pub + DAY) + COUNTERPARTY_DELAY_MS
   s = transition(parseProduct(JSON.stringify(s)), { type: 'tick' }, end).state
   s = transition(s, { type: 'cultivate', action: { type: 'claim', id: c.id } }, end).state
-  assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500 - 6_875)
-  assert.equal(s.balance, rich.balance - 30_000)
+  assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500) // 传承不收平台手续费
+  // 累计召唤奖励：到手的悟空修炼值累计满 5,000 USDT（这只 5,500），额外送 500 蟠桃，只送一次，弹窗看过就不再弹
+  assert.equal(s.balance, rich.balance - 30_000 + 50_000)
+  assert.equal(s.summonBonus.cents, 50_000)
+  assert.equal(s.summonBonus.pending, true)
+  assert.equal(s.records.filter(r => r.kind === 'summon_bonus').length, 1)
+  const seen = transition(s, { type: 'ack-bonus' }, end).state
+  assert.equal(seen.summonBonus.pending, undefined)
+  assert.equal(seen.balance, s.balance)
+  assert.equal(transition(seen, { type: 'ack-bonus' }, end).state, seen)
 })
 test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召唤蟠桃全部转给传承人', () => {
   const round = roundFor('infinite_sage', now)
@@ -94,6 +102,19 @@ test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召�
   assert.equal(s.balance, rich.balance - 10_000)
   assert.equal(s.usdt, 100_000)
   assert.deepEqual(parseProduct(JSON.stringify(parseProduct(JSON.stringify(s)))), parseProduct(JSON.stringify(s)))
+  // 账户限制：从逾期那一刻起 48 小时内不能修炼、不能发起新的召唤；到点自动解除
+  const overdueAt = pub + PAYMENT_WINDOW_MS
+  assert.equal(s.bannedUntil, overdueAt + 48 * 3_600_000)
+  const held = { ...s, usdt: rich.usdt, contracts: [{ id: 'old', stage: 'stone_spirit', principal: 10_000, started: overdueAt - 1000, completed: 0 }] }
+  const train = st => transition(st, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(st.contracts, overdueAt + 60_000, false).total } }, overdueAt + 60_000)
+  assert.equal(train(held).state, held)
+  assert.match(train(held).message, /账户限制中/)
+  const again = transition(held, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: overdueAt + 60_000 } }, overdueAt + 60_000)
+  assert.equal(again.state, held)
+  assert.match(again.message, /不能发起新的召唤/)
+  const free = { ...held, contracts: [{ ...held.contracts[0], started: s.bannedUntil - 1000 }] }
+  const later = s.bannedUntil + 1
+  assert.notEqual(transition(free, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(free.contracts, later, false).total } }, later).state, free)
 })
 test('USDT 余额不足时不能提交召唤', () => {
   const poor = { ...initial, usdt: 100 }

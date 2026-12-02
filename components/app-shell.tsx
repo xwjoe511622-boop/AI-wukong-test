@@ -9,6 +9,7 @@ import { MatchBanner } from './summon-matching'
 import { ConnectCard, WalletButton, useWallet } from './wallet-gate'
 import { LangSwitch } from './lang-provider'
 
+import { BonusDialog } from './account-notices'
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { loading, error, retry } = useGame()
   const pathname = usePathname()
@@ -22,6 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="relative isolate min-h-dvh">
       <TrialRibbon />
       <NoticeToast />
+      <BonusDialog />
       <MatchBanner />
       {/* 钱包和通知铃铛只在首页左上角显示，其他页面不显示 */}
       <div className="home-tools"><WalletButton />{connected && <NoticeBell />}<LangSwitch /></div>
@@ -35,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-plain relative isolate min-h-dvh">
       <TrialRibbon />
       <NoticeToast />
+      <BonusDialog />
       <MatchBanner />
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">
         <main className="flex-1 px-4 pb-40 pt-4">
