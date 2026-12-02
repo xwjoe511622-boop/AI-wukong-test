@@ -37,7 +37,7 @@ export type RewardRecord = {
   /** 部族奖励按级差算时，线上已经发掉的比例；没有则不写 */
   lineRate?: number;
 }
-export type MemberRecord = { uid: string; joinedAt: string; days: number; valid?: boolean; generation?: number; /** 这条线上、我和这位成员之间最高的部族阶位（级差用）；没有则按 0 */ lineLevel?: number; /** 成员自己设置的头像；没有则显示默认图标 */ avatar?: string; /** 这位成员累计为我带来的奖励（分） */ rewardCents?: number }
+export type MemberRecord = { uid: string; joinedAt: string; days: number; valid?: boolean; generation?: number; /** 这条线上、我和这位成员之间最高的部族阶位（级差用）；没有则按 0 */ lineLevel?: number; /** 成员自己的部族阶位（账户级别）；没有则未入阶 */ level?: number; /** 成员自己设置的头像；没有则显示默认图标 */ avatar?: string; /** 这位成员累计为我带来的奖励（分） */ rewardCents?: number }
 /** currency 缺省为蟠桃；usdt 记录显示为 USDT */
 export type AccountRecord = { id: string; kind: string; amountCents: number; createdAt: string; description: string; currency?: 'peach' | 'usdt' | 'real' | 'real_usdt' }
 export type ProfileList = { rewards: RewardRecord[]; members: MemberRecord[]; records: AccountRecord[]; hasMore: boolean }

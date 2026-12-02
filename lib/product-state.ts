@@ -2,7 +2,7 @@ import { createPreview, isPreview, transition as cultivate, endsAt, quote, settl
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
-import { demoAddress, isAddress, shortAddress } from './wallet'
+import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
@@ -10,6 +10,8 @@ import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type Rew
 export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v10' : 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
 export const REAL_TRANSFER_STEP_CENTS = 5_000
+/** 用户名的长度（按字数算） */
+export const NICKNAME_MIN = 2, NICKNAME_MAX = 12
 export type DemoMember = MemberRecord & { generation: number }
 /**
  * peach、usdt：召唤和修炼用的资产（预热期是体验资产）；
@@ -23,13 +25,14 @@ export const walletAddress = (playerId: string) => { const hex = playerId.replac
 /** 头像只接受缩小后的图片 data URL，限制大小以免撑爆本地存档 */
 export const AVATAR_MAX_CHARS = 200_000
 export const isAvatar = (value: unknown): value is string => typeof value === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(value) && value.length <= AVATAR_MAX_CHARS
-/** 旧版 UID 的格式；现在身份统一用钱包地址，转账等处改用 isAddress */
-export const isUid = (value: string) => /^[A-Za-z0-9-]{8,64}$/.test(value)
 export const isWalletAddress = (value: string) => /^0x[0-9a-fA-F]{40}$/.test(value)
 /** 站内通知：召唤结果、待支付结算、入舍、匹配到承接人、待确认收款、到账、违约 */
 export type Notice = { id: string; title: string; body: string; at: number; href: string; read?: boolean }
 export type ProductState = {
+  /** inviteCode：7 位 UID，既是用户编号也是邀请码 */
   version: 6; playerId: string; inviteCode: string; inviter?: string;
+  /** 用户自己起的名字；没起过就没有 */
+  nickname?: string;
   /** 邀请我进来的人的钱包地址：用户凭邀请码进来时由后端记下，前端只显示 */
   inviterAddress?: string;
   /** 自己设置的头像（缩小后的图片 data URL）；未设置时显示默认图标 */
@@ -55,6 +58,7 @@ export type ProductAction =
   | { type: 'summon-cast'; key: string }
   | { type: 'cultivate'; action: CultivationAction }
   | { type: 'invite'; code: string }
+  | { type: 'set-name'; name: string }
   /** 把站内通知全部标为已读 */
   | { type: 'read-notifications' }
   /** 设置头像；传 null 恢复默认图标 */
@@ -107,14 +111,16 @@ function sampleMembers(now: number): DemoMember[] {
   return Array.from({ length: 320 }, (_, index) => {
     const generation = index < 32 ? 1 : index < 120 ? 2 : 3
     const lineLevel = generation === 1 ? 0 : index % 7 === 0 ? 2 : index % 3 === 0 ? 1 : 0
-    return { uid: demoAddress(`member-${index + 1}`), generation, ...(lineLevel ? { lineLevel } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
+    // 成员自己的部族阶位（成员列表上的「账户级别」）
+    const level = index % 23 === 0 ? 2 : index % 9 === 0 ? 1 : 0
+    return { uid: demoAddress(`member-${index + 1}`), generation, ...(lineLevel ? { lineLevel } : {}), ...(level ? { level } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
   })
 }
 /** 新存档的初始内容。正式版从零开始；体验版只多赠送余额，不预置悟空和成员 */
 export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
 export const defaultSeed = (): ProductSeed => TRIAL_MODE ? { balance: TRIAL_PEACH * 100, usdt: TRIAL_USDT * 100 } : { balance: 0, usdt: 0 }
 export function createProduct(now: number, playerId: string, seed: ProductSeed = defaultSeed()): ProductState {
-  return { version: 6, realCleared: 1, playerId, inviteCode: `WK${playerId.replace(/^0x/i, '').replaceAll('-', '').slice(0, 16).toUpperCase()}`, balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
+  return { version: 6, realCleared: 1, playerId, inviteCode: uidOf(playerId), balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
 }
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
   return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency !== 'peach' ? { currency } : {}) }, ...state.records] }
@@ -328,9 +334,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!isAvatar(action.dataUrl)) return { state, message: '头像图片无效或过大，请换一张。' }
     return { state: { ...state, avatar: action.dataUrl }, message: '头像已更新。' }
   }
+  if (action.type === 'set-name') {
+    const name = action.name.trim().replace(/\s+/g, ' ')
+    if (!name) { const { nickname: _removed, ...rest } = state; return { state: rest, message: '已恢复默认名称。' } }
+    if ([...name].length < NICKNAME_MIN || [...name].length > NICKNAME_MAX) return { state, message: `用户名需要 ${NICKNAME_MIN}–${NICKNAME_MAX} 个字。` }
+    if (/[<>\u0000-\u001f]/.test(name)) return { state, message: '用户名里有不能使用的字符。' }
+    return { state: { ...state, nickname: name }, message: '用户名已更新。' }
+  }
   if (action.type === 'invite') {
-    const code = action.code.trim().toUpperCase()
-    if (!/^WK[A-F0-9]{16}$/.test(code)) return { state, message: '请输入有效的18位邀请码。' }
+    const code = action.code.trim()
+    if (!isUid(code)) return { state, message: '请输入有效的 7 位邀请码。' }
     if (code === state.inviteCode) return { state, message: '不能接受自己的邀请。' }
     if (state.inviter) return { state, message: '你已建立同行关系，无需重复接受。' }
     return { state: { ...state, inviter: code }, message: '已接受邀请，同行关系已建立。' }
@@ -379,17 +392,17 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const uid = action.uid.trim()
     if (!label) return { state, message: '不支持的资产类型。' }
     if (PREHEAT && action.currency !== 'real') return { state, message: action.currency === 'real_usdt' ? '预热期只有蟠桃可以转账。' : '体验资产不能转账，只有蟠桃可以转。' }
-    if (!isAddress(uid)) return { state, message: '请输入对方的钱包地址（0x 开头，共 42 位）。' }
-    if (uid.toLowerCase() === state.playerId.toLowerCase()) return { state, message: '不能转给自己。' }
+    if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }
+    if (uid === state.inviteCode) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    // 真实蟠桃：只能在自己的网体里往下转（收款人必须是自己团队里的下级），数量必须是 50 的倍数
-    if (action.currency === 'real') {
+    // 蟠桃转账：只能在自己的网体里往下转（收款人必须是自己团队里的下级），数量必须是 50 的倍数。用对方的 7 位 UID 转
+    if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
-      if (!state.members.some(m => m.uid.toLowerCase() === uid.toLowerCase())) return { state, message: '只能转给自己团队里的下级成员。' }
+      if (!state.members.some(m => uidOf(m.uid) === uid)) return { state, message: '只能转给自己团队里的下级成员。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
-    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 ${shortAddress(uid)}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 ${shortAddress(uid)} 转出 ${money(action.amountCents)} ${label}。` }
+    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 UID ${uid}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 UID ${uid} 转出 ${money(action.amountCents)} ${label}。` }
   }
   if (action.type === 'transfer' || action.type === 'demo-receive') {
     const label = CURRENCY_LABEL[action.currency]
@@ -449,7 +462,10 @@ export function parseProduct(raw: string): ProductState {
   const data = JSON.parse(raw)
   // v5 存档没有交易记录：补上空列表后继续使用，原有悟空与余额保留
   if (data && data.version === 5) Object.assign(data, { version: 6, trades: [] })
-  if (!data || data.version !== 6 || !Number.isSafeInteger(data.usdt) || data.usdt < 0 || data.usdt > 1e12 || typeof data.playerId !== 'string' || !/^WK[A-F0-9]{16}$/.test(data.inviteCode) || !Number.isFinite(data.offset) || Math.abs(data.offset) > 36600 * 86400000 || !['success', 'refunded'].includes(data.demoOutcome)) throw new Error('V2存档格式无效')
+  // 旧存档的邀请码是 WK 开头的 18 位：换成 7 位 UID（UID 就是邀请码）；旧格式的邀请人记录作废
+  if (data && typeof data.playerId === 'string' && typeof data.inviteCode === 'string' && /^WK[A-F0-9]{16}$/.test(data.inviteCode)) data.inviteCode = uidOf(data.playerId)
+  if (data && data.inviter !== undefined && !(typeof data.inviter === 'string' && isUid(data.inviter))) delete data.inviter
+  if (!data || data.version !== 6 || !Number.isSafeInteger(data.usdt) || data.usdt < 0 || data.usdt > 1e12 || typeof data.playerId !== 'string' || !isUid(data.inviteCode) || !Number.isFinite(data.offset) || Math.abs(data.offset) > 36600 * 86400000 || !['success', 'refunded'].includes(data.demoOutcome)) throw new Error('V2存档格式无效')
   if (!Array.isArray(data.records) || !data.records.every((r: AccountRecord) => typeof r.id === 'string' && typeof r.kind === 'string' && Number.isSafeInteger(r.amountCents) && typeof r.description === 'string' && Number.isFinite(Date.parse(r.createdAt)))) throw new Error('账本格式无效')
   if (!isPreview({ version: 2, balance: data.balance, contracts: data.contracts, history: data.history })) throw new Error('生命周期格式无效')
   parsePreview(JSON.stringify({ version: 2, balance: data.balance, offset: data.offset, entries: data.entries }))
@@ -460,6 +476,7 @@ export function parseProduct(raw: string): ProductState {
   // 旧存档里的真实蟠桃是早先测试功能留下的，不是真的：清零一次
   if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
+  if (data.nickname !== undefined && !(typeof data.nickname === 'string' && [...data.nickname].length >= NICKNAME_MIN && [...data.nickname].length <= NICKNAME_MAX)) delete data.nickname
   if (data.avatar !== undefined && !isAvatar(data.avatar)) delete data.avatar
   if (data.inviterAddress !== undefined && !(typeof data.inviterAddress === 'string' && isAddress(data.inviterAddress))) delete data.inviterAddress
   // 旧存档没有站内通知

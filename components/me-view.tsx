@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { Bell, BookOpen, ChevronRight, Headphones, Info, Megaphone, ScrollText, Settings, Wallet, Award, History, Sparkles, Flame } from 'lucide-react'
 import { useGame } from '@/lib/game-context'
@@ -7,6 +8,7 @@ import { useProduct } from './product-provider'
 import { useProfile } from '@/lib/use-profile'
 import { PlayerIdentity } from './player-identity'
 import { tribeTier } from '@/lib/profile-rules'
+import { RenameDialog } from './rename-dialog'
 import { ProfileInvite } from './profile-invite'
 import { AssetCard } from './asset-card'
 import { ProfileMenu } from './profile-ui'
@@ -19,6 +21,7 @@ import { needsMyAction } from '@/lib/trade'
 export function MeView() {
   const { playerId } = useGame()
   const { state } = useProduct()
+  const [renaming, setRenaming] = useState(false)
   const { data } = useProfile()
   const active = (state?.trades ?? []).filter(t => t.status === 'awaiting_payment' || t.status === 'awaiting_confirm')
   const todo = active.filter(needsMyAction)
@@ -26,7 +29,9 @@ export function MeView() {
   const members = state?.members ?? []
   const tier = tribeTier(members.filter(m => m.generation === 1 && m.valid !== false).length, members.filter(m => m.valid !== false).length)
   return <div className="flex flex-col gap-5">
-    <PlayerIdentity playerId={playerId} settingsHref="/me/security" avatar={state?.avatar} tier={state ? tier?.name.replace('部族', '部族 ').replace('阶', ' 阶') ?? null : undefined} />
+    <PlayerIdentity playerId={playerId} settingsHref="/me/security" avatar={state?.avatar} name={state?.nickname} onRename={state ? () => setRenaming(true) : undefined} tier={state ? tier?.name.replace('部族', '部族 ').replace('阶', ' 阶') ?? null : undefined} />
+
+    {renaming && <RenameDialog onClose={() => setRenaming(false)} />}
 
     {/* 资产 */}
     <section aria-labelledby="me-assets">

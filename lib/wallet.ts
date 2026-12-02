@@ -11,6 +11,13 @@ function hashOf(seed: string) {
   for (const ch of seed) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0
   return hash
 }
+/** 7 位 UID 的样子 */
+export const isUid = (value: string) => /^[1-9]\d{6}$/.test(value)
+/**
+ * 7 位 UID：既是用户编号，也是邀请码。正式的号由后端发；没有后端时按钱包地址算出一个固定的 7 位数顶着，
+ * 同一个地址永远得到同一个号（不同地址有极小概率撞号，以后端发的为准）。
+ */
+export const uidOf = (address: string) => String(1_000_000 + hashOf(`uid:${address.toLowerCase()}`) % 9_000_000)
 /** 演示用地址：由一段文字确定性生成，不是真实钱包。没有后端时，用它代表对方和示例成员 */
 export function demoAddress(seed: string) {
   let out = ''

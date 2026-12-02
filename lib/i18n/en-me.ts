@@ -1,6 +1,7 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '修改用户名': 'Edit name', '用户名': 'Name', '保存': 'Save', '账户状态': 'Status', '账户层级': 'Tier', '账户级别': 'Rank', '创建日期': 'Joined', '下级成员的 UID': "Downline member's UID", '对方的 UID': "Recipient's UID", '这个 UID 不在你的团队里。只能转给自己团队里的下级成员。': 'This UID is not in your team. You can only send to members below you.', '请输入 7 位数字邀请码。': 'Enter the 7-digit invite code.', '用户名已更新。': 'Name updated.', '已恢复默认名称。': 'Default name restored.', '请输入对方的 7 位 UID。': "Enter the recipient's 7-digit UID.",
   '我的邀请人': 'Invited by', '暂无邀请人': 'No inviter', '复制地址': 'Copy address', '已复制': 'Copied', '复制邀请人的完整钱包地址': "Copy inviter's full wallet address", '没能自动复制，请长按上方地址手动复制。': 'Could not copy. Press and hold the address to copy it.',
   // 推荐奖励新规则、AI 托管修炼
   '你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。': 'People you invite (Gen 1 Allies) and the people they invite (Gen 2 Allies) are your Allies. Together with everyone deeper, they form your Clan.',

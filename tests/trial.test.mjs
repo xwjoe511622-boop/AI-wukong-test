@@ -9,6 +9,7 @@ const { LEVELS, TRIAL_MODE } = require('../lib/game-data.ts')
 const { RULES, DAY, quote } = require('../lib/cultivation-preview.ts')
 const { roundFor, matchAt } = require('../lib/summon-preview.ts')
 const { createProduct, productTransition: transition, parseProduct, walletAddress } = require('../lib/product-state.ts')
+const { uidOf } = require('../lib/wallet.ts')
 const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter } = require('../lib/trade.ts')
 // 承接人完成支付结算后，传承人（模拟）确认到账，悟空入舍
 const payAndEnter = (s, at) => transition(transition(s, { type: 'trade-pay', id: s.trades.find(t => t.role === 'payer' && t.status === 'awaiting_payment').id }, at).state, { type: 'tick' }, at + COUNTERPARTY_DELAY_MS).state
@@ -134,7 +135,7 @@ test('预热期购买蟠桃：用充值进来的真实 USDT 买真实蟠桃，1�
   for (const amountCents of [0, -5, 1.5, 30_001]) assert.equal(transition(funded, { type: 'buy-peach', amountCents }, now).state, funded)
   // 买来的真实蟠桃可以转账
   const team = transition(s, { type: 'demo-network' }, now + 1).state
-  const sent = transition(team, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: team.members[0].uid }, now + 2).state
+  const sent = transition(team, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: uidOf(team.members[0].uid) }, now + 2).state
   assert.equal(sent.realPeach, 20_050)
 })
 test('体验版只是时间加速：各阶段蟠桃消耗与正式版相同', () => {
@@ -197,7 +198,7 @@ test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给�
 })
 
 test('预热期：体验资产不能转账，真实蟠桃由团队转入后可以互转；充值进真实 USDT，购买的是体验蟠桃', () => {
-  const to = '0x1111111111111111111111111111111111111111'
+  const to = uidOf('0x1111111111111111111111111111111111111111')
   // 体验蟠桃、体验 USDT 都转不出去
   for (const currency of ['peach', 'usdt']) {
     const r = transition(initial, { type: 'transfer-to', currency, amountCents: 100, uid: to }, now)
@@ -213,7 +214,7 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   // 还没有团队成员时，谁也转不了
   assert.match(transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: to }, now + 1).message, /只能转给自己团队里的下级成员/)
   s = transition(s, { type: 'demo-network' }, now).state
-  const down = s.members.find(m => m.generation === 3).uid
+  const down = uidOf(s.members.find(m => m.generation === 3).uid)
   // 只能往下转：不在自己团队里的地址转不了
   const outside = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: to }, now + 1)
   assert.equal(outside.state, s)
@@ -225,7 +226,7 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
     assert.match(r.message, /50 的倍数/)
   }
   // 转给下级（不限第几代）50 个
-  s = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: down.toUpperCase().replace('0X', '0x') }, now + 1).state
+  s = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, uid: down }, now + 1).state
   assert.equal(s.realPeach, 7_000)
   assert.equal(s.balance, initial.balance)
   assert.equal(s.usdt, initial.usdt)

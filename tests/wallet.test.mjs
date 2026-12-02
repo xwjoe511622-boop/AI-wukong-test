@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
-const { isAddress, shortAddress, demoAddress } = require('../lib/wallet.ts')
+const { isAddress, shortAddress, demoAddress, uidOf } = require('../lib/wallet.ts')
 const { createProduct, productTransition: transition, parseProduct } = require('../lib/product-state.ts')
 const now = Date.parse('2026-09-19T10:00:00+08:00')
 const me = '0x3f9a11112222333344445555666677778888c21b'
@@ -27,18 +27,26 @@ test('演示地址由文字确定性生成，格式合法且互不相同', () =>
 test('以钱包地址作为身份建档：邀请码合法，存档可读回，对方与成员都是地址', () => {
   const s = createProduct(now, me, { balance: 100_000, usdt: 1_000_000 })
   assert.equal(s.playerId, me)
-  assert.match(s.inviteCode, /^WK[A-F0-9]{16}$/)
+  // UID 就是邀请码：7 位数字，同一个地址永远是同一个号
+  assert.match(s.inviteCode, /^[1-9]\d{6}$/)
+  assert.equal(s.inviteCode, uidOf(me))
+  assert.equal(uidOf(me.toUpperCase().replace('0X', '0x')), uidOf(me))
+  // 旧存档里 WK 开头的邀请码自动换成 7 位 UID
+  assert.equal(parseProduct(JSON.stringify({ ...s, inviteCode: 'WK9C37096F9B3707DC', inviter: 'WK1111111111111111' })).inviteCode, uidOf(me))
+  assert.equal(parseProduct(JSON.stringify({ ...s, inviteCode: 'WK9C37096F9B3707DC', inviter: 'WK1111111111111111' })).inviter, undefined)
   assert.deepEqual(parseProduct(JSON.stringify(s)).playerId, me)
   const net = transition(s, { type: 'demo-network' }, now).state
   assert.ok(net.members.every(m => isAddress(m.uid)))
   assert.equal(new Set(net.members.map(m => m.uid)).size, net.members.length)
 })
-test('转账按钱包地址：不是地址不转，不能转给自己（不分大小写）', () => {
+test('转账按 7 位 UID：不是 UID 不转，不能转给自己', () => {
   const s = createProduct(now, me, { balance: 100_000, usdt: 1_000_000 })
   const to = uid => transition(s, { type: 'transfer-to', currency: 'usdt', amountCents: 5000, uid }, now).state
   assert.equal(to('some-uid-12345678'), s)
-  assert.equal(to(me.toUpperCase().replace('0X', '0x')), s)
-  assert.equal(to(demoAddress('friend')).usdt, s.usdt - 5000)
+  assert.equal(to(demoAddress('friend')), s)
+  assert.equal(to('0123456'), s)
+  assert.equal(to(s.inviteCode), s)
+  assert.equal(to(uidOf(demoAddress('friend'))).usdt, s.usdt - 5000)
 })
 
 test('充值到账：USDT 余额增加、明细多一笔充值；同一笔链上转账只入账一次', () => {
@@ -49,4 +57,15 @@ test('充值到账：USDT 余额增加、明细多一笔充值；同一笔链上
   assert.equal(once.records[0].currency, 'usdt')
   assert.equal(transition(once, { type: 'deposit', amountCents: 12_345, txHash: '0xabc' }, now).state.usdt, once.usdt)
   assert.equal(transition(s, { type: 'deposit', amountCents: 0, txHash: '0xdef' }, now).state.usdt, s.usdt)
+})
+
+test('修改用户名：2–12 个字，可以反复改，清空恢复默认；存档能读回', () => {
+  const s = createProduct(now, me, { balance: 100_000, usdt: 1_000_000 })
+  assert.equal(s.nickname, undefined)
+  const named = transition(s, { type: 'set-name', name: '  花果山  小圣 ' }, now).state
+  assert.equal(named.nickname, '花果山 小圣')
+  assert.equal(parseProduct(JSON.stringify(named)).nickname, '花果山 小圣')
+  for (const name of ['悟', '一二三四五六七八九十一二三', '<b>悟空</b>']) assert.equal(transition(named, { type: 'set-name', name }, now).state, named)
+  assert.equal(transition(named, { type: 'set-name', name: 'Wukong No.1' }, now).state.nickname, 'Wukong No.1')
+  assert.equal(transition(named, { type: 'set-name', name: '   ' }, now).state.nickname, undefined)
 })

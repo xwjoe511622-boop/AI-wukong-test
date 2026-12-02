@@ -28,6 +28,6 @@ export default async function ProfileSectionPage({ params, searchParams }: { par
 inheritance: { title: '传承记录', kind: 'inherit' },
   }
   if (records[section]) return <ProfileRecordList key={section} {...records[section]} />
-  if (['announcements', 'support', 'security', 'language', 'about', 'join'].includes(section)) return <ProfileServicePage key={section} section={section} initialCode={typeof search.code === 'string' ? search.code.slice(0, 18) : ''} />
+  if (['announcements', 'support', 'security', 'language', 'about', 'join'].includes(section)) return <ProfileServicePage key={section} section={section} initialCode={typeof search.code === 'string' ? search.code.slice(0, 7) : ''} />
   notFound()
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { isAddress } from '@/lib/wallet'
+import { isUid, shortAddress, uidOf } from '@/lib/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { PEACH_NAME, PEACH_UNIT_TEXT, PREHEAT, USDT_NAME, VALID_USER_MIN_PEACH } from '@/lib/game-data'
@@ -35,11 +35,12 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const payable = PREHEAT ? realUsdt : usdt
   const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : currency === 'real' ? real : peach
   // 真实蟠桃：只能转给自己团队里的下级，数量是 50 的倍数
-  const stepped = mode === 'transfer' && currency === 'real'
+  const stepped = mode === 'transfer' && (currency === 'real' || currency === 'peach')
   const step = REAL_TRANSFER_STEP_CENTS
   const badStep = stepped && Number.isFinite(cents) && cents > 0 && cents % step !== 0
-  const target = uid.trim().toLowerCase()
-  const notDownline = stepped && isAddress(uid.trim()) && !(state?.members ?? []).some(m => m.uid.toLowerCase() === target)
+  const target = uid.trim()
+  const receiver = (state?.members ?? []).find(m => uidOf(m.uid) === target)
+  const notDownline = stepped && isUid(target) && !receiver
   const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep
   const belowValid = mode === 'transfer' && currency === 'peach' && Number.isFinite(cents) && peach >= VALID_USER_MIN_PEACH * 100 && peach - cents < VALID_USER_MIN_PEACH * 100
   const pick = (next: WalletMode) => { onMode(next); setConfirming(false); setAmount('') }
@@ -55,21 +56,21 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
       {PREHEAT ? <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转给自己团队里的下级成员，数量须为 {step / 100} 的倍数。体验蟠桃和体验 USDT 不能转账。</p>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">填对方的 7 位 UID。只能转给自己团队里的下级成员，数量须为 {step / 100} 的倍数。体验蟠桃和体验 USDT 不能转账。</p>
         <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={real} size="md" currency="real" /></div>
       </> : <>
         <span className="asset-label !mt-3">转哪种资产</span>
         <div role="group" aria-label="转账资产" className="asset-pick">{(['usdt', 'peach'] as const).map(id => <button type="button" key={id} aria-pressed={currency === id} onClick={() => { setCurrency(id); setConfirming(false) }}>{CURRENCY_LABEL[id]}<strong>{money(id === 'usdt' ? usdt : peach)}</strong></button>)}</div>
       </>}
-      <label htmlFor="transfer-uid" className="asset-label">{stepped ? '下级成员的钱包地址' : '对方钱包地址'}</label>
-      <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value); setConfirming(false) }} placeholder="0x 开头的钱包地址" autoComplete="off" spellCheck={false} className="font-mono !text-sm" /></div>
-      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个地址不在你的团队里。只能转给自己团队里的下级成员。</p>}
+      <label htmlFor="transfer-uid" className="asset-label">{stepped ? '下级成员的 UID' : '对方的 UID'}</label>
+      <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} placeholder="7 位 UID" inputMode="numeric" autoComplete="off" spellCheck={false} className="num" /></div>
+      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个 UID 不在你的团队里。只能转给自己团队里的下级成员。</p>}
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}
       {belowValid && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转出后蟠桃将少于 {VALID_USER_MIN_PEACH} 个，你将不再是有效用户，无法获得同行与部族奖励。</p>}
-      {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 <code className="break-all text-[var(--gold-100)]">{uid.trim()}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
-      <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownline || !isAddress(uid.trim())} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
+      {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 <code className="break-all text-[var(--gold-100)]">UID {target}{receiver ? `（${shortAddress(receiver.uid)}）` : ''}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
+      <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownline || !isUid(target)} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
     </div>}
 
     {mode === 'buy' && <div role="tabpanel">
