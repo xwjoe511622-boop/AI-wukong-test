@@ -25,7 +25,7 @@ function countdown(ms: number) {
 }
 
 /** 同类型角色以召唤日期、修炼值和进度区分，不显示编号。 */
-/** 阶段越高，运功越久（毫秒）：石灵一按就成，逆天行者要沉住气 */
+/** 阶段越高，运功越久（毫秒）：石灵一按就成，逆天行·悟空要沉住气 */
 const HOLD_BY_STAGE: Record<string, number> = { stone_spirit: 1000, spirit_monkey: 1200, wukong: 1400, battle_wukong: 1700, great_sage: 2000, destiny_sage: 2300, infinite_sage: 2600 }
 
 /** compact：本室有多只悟空、上下排成一列时用——省掉修炼手记等次要内容，让下面几只尽量露在一屏里 */

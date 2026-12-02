@@ -99,7 +99,7 @@ export type ProductAction =
   | { type: 'demo-match'; contractId: string }
   /** 仅预览页的测试入口：立刻送一只这个阶段、还没修炼的悟空，并补上这次修炼要用的蟠桃 */
   | { type: 'demo-trainee'; stage: Contract['stage'] }
-// 初始洞府：除逆天行者外每个仙境各一只，刚完成第一天修炼。
+// 初始洞府：除逆天行·悟空外每个仙境各一只，刚完成第一天修炼。
 const STARTER_STAGES = ['stone_spirit', 'spirit_monkey', 'wukong', 'battle_wukong', 'great_sage', 'destiny_sage'] as const
 function starterContracts(now: number): Contract[] {
   const started = now - 0.3 * 86400000

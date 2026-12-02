@@ -174,7 +174,7 @@ export const RIGS: Record<string, Rig> = {
     flow: { a: [.920, .050], b: [.780, .930], w: .075, speed: 2.4, freq: 16, k: 1.3 },
     hop: 0, tap: 'gust', intro: 'gust', eyesDelay: 1500, pace: 1.8,
   },
-  // 逆天行者：几乎不动，只有衣袂和光在流
+  // 逆天行·悟空：几乎不动，只有衣袂和光在流
   infinite_sage: {
     src: L + 'infinite_sage.webp', size: [1024, 1536],
     eyes: [],

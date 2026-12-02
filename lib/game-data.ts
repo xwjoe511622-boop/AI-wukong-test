@@ -326,7 +326,7 @@ const SEEDS: StageSeed[] = [
     id: 'infinite_sage',
     realm: '无极神境',
     realmEn: 'REALM OF THE INFINITE',
-    name: '逆天行者',
+    name: '逆天行·悟空',
     nameEn: 'INFINITE SAGE',
     // 正式版未开放，体验版开放；立绘暂借天命大圣
     isOpen: TRIAL_MODE,
@@ -345,7 +345,7 @@ const SEEDS: StageSeed[] = [
     cultivationCost: 10,
     lifeStage: '无极之境',
     lifeDescription: '无极之境，超越天命，万象归一。',
-    tagline: '逆天行者，万象归一',
+    tagline: '逆天行·悟空，万象归一',
     lore: '无极之境，万象归一。',
   },
 ]

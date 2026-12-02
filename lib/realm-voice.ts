@@ -119,7 +119,7 @@ export const REALM_VOICE: Record<string, Voice> = {
       ['前头还有一步。', 'There is one more step ahead.'],
     ],
   },
-  // 逆天行者：话最少，已经不必说了
+  // 逆天行·悟空：话最少，已经不必说了
   infinite_sage: {
     idle: [['来。', 'Come.'], ['在下面。', 'It is below.']],
     waiting: [['等。', 'Wait.'], ['到时便知。', 'You will know when it is time.']],

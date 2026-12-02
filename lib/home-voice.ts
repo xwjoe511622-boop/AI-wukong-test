@@ -184,7 +184,7 @@ const CHATTER: Chatter[] = [
   { line: ['你带朋友来，俺兄弟就多一个家。', 'Bring a friend, and one more of my brothers gets a home.'] },
   { line: ['说好的事要做到。俺们猴子最讲这个。', 'Keep your word. We monkeys care about that most.'] },
   { line: ['别让下一位召唤者等太久。', 'Do not keep the next Summoner waiting.'] },
-  { line: ['石灵是俺小时候。逆天行者是俺以后。', 'Stoneborn is me as a child. The Heaven Defier is me someday.'] },
+  { line: ['石灵是俺小时候。逆天行·悟空是俺以后。', 'Stoneborn is me as a child. The Wukong Against Heaven is me someday.'] },
   { line: ['大闹天宫？那是后头的事。', 'Havoc in heaven? That comes later.'] },
   { line: ['斗战悟空长什么样？俺也想看看。', 'What does Battle Wukong look like? I want to see too.'] },
   { line: ['俺现在够不着云。再练练。', 'I cannot reach the clouds yet. More training.'] },

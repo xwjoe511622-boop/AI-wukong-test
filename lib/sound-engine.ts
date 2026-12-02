@@ -216,7 +216,7 @@ const RECIPES: Record<SoundName, (v: Voice) => void> = {
     tone(v, { at: 0.7, freq: 800, type: 'sine', dur: 1.6, peak: 0.1, glideTo: 1800, send: 0.6 }) // 金光收束
     noise(v, { at: 0.5, dur: 1.6, peak: 0.05, type: 'highpass', freq: 5000, sweepTo: 11000, send: 0.5 })
   },
-  // 逆天行者：低频宇宙回响 + 深空和弦 + 反色瞬间的遥远回响
+  // 逆天行·悟空：低频宇宙回响 + 深空和弦 + 反色瞬间的遥远回响
   'realm:infinite_sage': (v) => {
     tone(v, { freq: 55, type: 'sine', dur: 3.0, peak: 0.26, glideTo: 42, send: 0.5 })
     tone(v, { at: 0.05, freq: 82, type: 'sine', dur: 2.8, peak: 0.14, detune: -8, send: 0.5 })

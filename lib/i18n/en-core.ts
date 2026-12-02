@@ -5,7 +5,7 @@ export const CORE: Record<string, string> = {
   '蟠桃': 'Peach', '悟空': 'Wukong', '首页': 'Home', '悟空世界': 'World of Wukong', '洞府': 'Den', '我的': 'Me',
   '召唤': 'Summon', '修炼': 'Train', '收款': 'Receive', '支付结算': 'Payment', '转账': 'Transfer',
   // 七阶段
-  '石灵': 'Stoneborn', '灵猴': 'Spirit Monkey', '斗战悟空': 'Warrior Wukong', '齐天大圣': 'Great Sage', '天命大圣': 'Destined Sage', '逆天行者': 'Heaven Defier',
+  '石灵': 'Stoneborn', '灵猴': 'Spirit Monkey', '斗战悟空': 'Warrior Wukong', '齐天大圣': 'Great Sage', '天命大圣': 'Destined Sage', '逆天行·悟空': 'Wukong Against Heaven',
   // 七仙境
   '灵石谷': 'Spirit Stone Valley', '花果仙山': 'Flower-Fruit Mountain', '水帘洞': 'Water Curtain Cave', '斗战神境': "Warrior's Realm", '齐天神境': "Sage's Realm", '天命神境': 'Realm of Destiny', '无极神境': 'Limitless Realm',
   '初阶仙境': 'Novice Realm', '进阶仙境': 'Adept Realm', '高阶仙境': 'Elite Realm', '战阶仙境': 'Warrior Realm', '圣阶仙境': 'Sage Realm', '天阶仙境': 'Celestial Realm', '无极仙境': 'Limitless Realm',
@@ -29,7 +29,7 @@ export const CORE: Record<string, string> = {
   '天命所归，万法归一': 'Chosen by fate, all paths become one.',
   '天命加身，万法归一，直面自身的最终答案。': 'Carrying its destiny, it faces its final answer.',
   '无极之境，超越天命，万象归一。': 'Beyond destiny, beyond limits — all things become one.',
-  '逆天行者，万象归一': 'Heaven Defier — all things become one.',
+  '逆天行·悟空，万象归一': 'Wukong Against Heaven — all things become one.',
   '无极之境，万象归一。': 'Beyond all limits, all things become one.',
   // 仙境状态
   '匹配中': 'Matching', '已召唤 · 等待匹配': 'Joined · Awaiting match', '可召唤': 'Open', '召唤已截止': 'Closed', '今日已结束 · 19:00 开放明日': 'Ended · Reopens 19:00',
@@ -63,7 +63,7 @@ export const CORE: Record<string, string> = {
   '同行奖励': 'Ally reward', '部族奖励': 'Clan reward', '购买蟠桃': 'Buy', '购买蟠桃支付': 'Peach purchase', '修炼值支付': 'Value payment', '逾期违约': 'Forfeit', '逾期补偿': 'Overdue payout', '承接人逾期': 'Successor overdue', '收到转账': 'Transfer in', '资产变动': 'Balance change',
   '最新加入': 'Newest', '最早加入': 'Oldest', '带来奖励最多': 'Top rewards',
 }
-const NAME = '(石灵|灵猴|悟空|斗战悟空|齐天大圣|天命大圣|逆天行者)'
+const NAME = '(石灵|灵猴|悟空|斗战悟空|齐天大圣|天命大圣|逆天行·悟空)'
 export const CORE_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
   // 时间
   ['明日 (\\d\\d:\\d\\d)', '$1 tomorrow'], ['([\\d.,]+) 蟠桃', '$1 Peaches'], ['([\\d.,]+) ?个蟠桃', '$1 Peaches'], ['(\\d+)天', '$1d'], ['(\\d+) 天', '$1d'],

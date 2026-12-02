@@ -40,7 +40,7 @@ export const PAGES: Record<string, string> = {
   '召唤 · 七大仙境': 'Summon · The Seven Realms', '七大仙境': 'The Seven Realms', '选择仙境 · 发起召唤 · 每日修炼': 'Pick a realm · Summon · Train daily',
   '选择仙境，发起召唤，召唤成功后进入洞府修炼。七大仙境自每日 11:00 起依次召唤。': 'Pick a realm and summon. Seven realms open in turn from 11:00 daily.',
   '未找到该仙境': 'Realm not found', '返回七大仙境': 'Back to Summon', '· 未开放': '· Locked', '未开放': 'Locked', '该阶段尚未开放召唤 · 静待天时': 'Not open yet · Stay tuned',
-  '前 30 分钟召唤截止 · 每日 19:00 可以开启新一天的召唤': "Summons close 30 min before · Next day's opens at 19:00", '· 逆天行者未开放': '· Heaven Defier coming soon',
+  '前 30 分钟召唤截止 · 每日 19:00 可以开启新一天的召唤': "Summons close 30 min before · Next day's opens at 19:00", '· 逆天行·悟空未开放': '· Wukong Against Heaven coming soon',
   '本轮已匹配 · 距本轮结束': 'Round ends in', '召唤已截止 · 距系统匹配': 'Closed · Matching in',
   // ── 仙境页 ──
   '匹配': 'Match', '传承': 'Pass On', '到期后': 'At the end', '本轮修炼值': 'Value', '修炼天数': 'Cycle', '本轮修炼加成': 'Growth', '修炼加成': 'Growth', '每日修炼消耗': 'Daily Cost', '不消耗': 'Free', '修炼范围': 'Value Range', '起点': 'Start', '上限': 'Cap', '流程': 'How it works', '召唤规则': 'Rules',
@@ -147,7 +147,7 @@ export const PAGES: Record<string, string> = {
   '我的往期召唤 ·': 'Past summons ·', '修炼周期': 'Cycle',
   '没有找到这个页面': 'Page not found', '回到首页': 'Back to Home', '斗战': 'Warrior', '齐天': 'Sage', '天命': 'Destined', '无极': 'Limitless', '修炼之境': 'Training Hall', '召唤成功后，即可开启对应悟空修炼之境。': 'Summon a Wukong to open this hall.',
 }
-const NAME = '(石灵|灵猴|悟空|斗战悟空|齐天大圣|天命大圣|逆天行者)'
+const NAME = '(石灵|灵猴|悟空|斗战悟空|齐天大圣|天命大圣|逆天行·悟空)'
 const REALM = '(灵石谷|花果仙山|水帘洞|斗战神境|齐天神境|天命神境|无极神境)'
 export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
   // 补充

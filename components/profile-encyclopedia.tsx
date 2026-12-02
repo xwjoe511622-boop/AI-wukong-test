@@ -87,6 +87,9 @@ export function ProfileEncyclopedia() {
     <EncyclopediaJourney />
     <LoreChapter id="future" number="13" title="梦工厂｜养成的悟空，去演 AI 短剧" subtitle="训练不是终点。练出来的 AI 演员，要上台。">
       <div className="relative aspect-[16/10] overflow-hidden rounded-xl"><Image src="/assets/wukong-world-daylight.png" alt="云海中的东方神话世界" fill sizes="448px" className="object-cover" /></div>
+      <h3 className="font-display text-base text-[var(--gold-100)]">第一部大戏：《逆天行·悟空》</h3>
+      <p>我们要拍一部 AI 电影——《逆天行·悟空》。从角色、场景、动作，到镜头、配乐、后期，全部由 AI 生成。经典的西游故事，将第一次以 100% AI 原生的方式登上大银幕。</p>
+      <p>电影打响悟空的名号，短剧带他走遍全球；而你在这里养成的悟空，就是梦工厂未来的演员。</p>
       <h3 className="flex items-center gap-2 font-display text-base text-[var(--gold-100)]">他去哪里演<span className="rounded border border-[var(--gold-600)]/50 px-1.5 py-0.5 text-[12px] font-normal text-[var(--gold-200)]">规划</span></h3>
       <p>梦工厂把养成的 AI 演员组织起来，拍成 AI 短剧。修炼越久的演员，戏份越重。同一场戏，不同召唤者养出的悟空，演出来不一样。</p>
       <p>作品挂着演员的名字，也记在每一位带过他的召唤者名下。</p>
