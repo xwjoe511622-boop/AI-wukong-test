@@ -10,8 +10,8 @@ import { useProduct } from './product-provider'
 import { DepositPanel } from './deposit-panel'
 import { ProfileAmount, ProfileButton } from './profile-ui'
 
-export type WalletMode = 'deposit' | 'transfer' | 'buy'
-export const WALLET_MODES: [WalletMode, string][] = [['deposit', '充值'], ['transfer', '转账'], ['buy', '购买蟠桃']]
+export type WalletMode = 'deposit' | 'transfer' | 'buy' | 'withdraw'
+export const WALLET_MODES: [WalletMode, string][] = [['deposit', '充值'], ['withdraw', '提现'], ['transfer', '转账'], ['buy', '购买蟠桃']]
 const toCents = (value: string) => /^\d+(\.\d{1,2})?$/.test(value.trim()) ? Math.round(Number(value) * 100) : NaN
 
 /**
@@ -76,11 +76,26 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
       <h2 className="font-display text-base text-[var(--gold-100)]">购买蟠桃</h2>
       {PREHEAT && <div role="group" aria-label="用哪种 USDT 购买" className="relation-filter is-validity mt-2">{([[false, 'USDT 买蟠桃'], [true, '体验 USDT 买体验蟠桃']] as const).map(([trial, label]) => <button type="button" key={label} aria-pressed={buyTrial === trial} onClick={() => { setBuyTrial(trial); setAmount('') }}>{label}</button>)}</div>}
       <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">{PREHEAT ? (buyTrial ? '用体验 USDT 购买体验蟠桃，1 体验蟠桃 = 1 体验 USDT，立即到账，只能用于召唤与修炼，不能转账。' : '用充值进来的 USDT 购买蟠桃，1 蟠桃 = 1 USDT，立即到账。买到的蟠桃可以转账。') : `用 USDT 余额购买，${PEACH_UNIT_TEXT}，立即到账。`}</p>
+      <div className="buy-balances"><div><span>{PREHEAT && buyTrial ? '可用体验 USDT' : '可用 USDT'}</span><ProfileAmount cents={payable} size="md" currency={PREHEAT && !buyTrial ? 'real_usdt' : 'usdt'} /></div><div><span>{PREHEAT ? (buyTrial ? '现有体验蟠桃' : '现有蟠桃') : '现有蟠桃'}</span><ProfileAmount cents={PREHEAT && !buyTrial ? real : peach} size="md" currency={PREHEAT && !buyTrial ? 'real' : 'peach'} /></div></div>
       <label htmlFor="wallet-amount" className="asset-label">购买数量</label>
       <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="num" /><span className="text-xs text-[var(--gold-200)]">{PREHEAT ? (buyTrial ? '体验蟠桃' : '蟠桃') : PEACH_NAME}</span><button type="button" onClick={() => setAmount((payable / 100).toFixed(2))}>全部</button></div>
       {Number.isFinite(cents) && cents > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--gold-200)]">支付 <ProfileAmount cents={cents} size="sm" currency={PREHEAT && !buyTrial ? 'real_usdt' : 'usdt'} /> → 到账 <ProfileAmount cents={cents} size="sm" currency={PREHEAT && !buyTrial ? 'real' : 'peach'} /></p>}
       {Number.isFinite(cents) && cents > payable && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PREHEAT ? (buyTrial ? '体验 USDT 不足。' : <>USDT 余额不足，<button type="button" className="underline underline-offset-2" onClick={() => pick('deposit')}>先去充值</button></>) : `${USDT_NAME} 余额不足。`}</p>}
       <div className="mt-5"><ProfileButton size="large" disabled={!ready || badAmount} onClick={() => { if (act({ type: 'buy-peach', amountCents: cents, ...(PREHEAT && buyTrial ? { source: 'trial' as const } : {}) })) setAmount('') }}>确认购买</ProfileButton></div>
+    </div>}
+    {mode === 'withdraw' && <div role="tabpanel">
+      <h2 className="font-display text-base text-[var(--gold-100)]">提现 USDT</h2>
+      {PREHEAT ? <>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">正式开启后，可以把 USDT 余额提现到你登录用的钱包地址。体验 USDT 只用于体验流程，不能提现。</p>
+        <div className="mt-5"><ProfileButton size="large" disabled>正式版开放</ProfileButton></div>
+      </> : <>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">提现到你登录用的钱包地址 <code>{shortAddress(state?.playerId)}</code>，链上到账时间以网络为准。</p>
+        <div className="buy-balances"><div><span>可提现 USDT</span><ProfileAmount cents={usdt} size="md" currency="usdt" /></div></div>
+        <label htmlFor="wallet-amount" className="asset-label">提现数量</label>
+        <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="num" /><span className="text-xs text-[var(--gold-200)]">USDT</span><button type="button" onClick={() => setAmount((usdt / 100).toFixed(2))}>全部</button></div>
+        {Number.isFinite(cents) && cents > usdt && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">USDT 余额不足。</p>}
+        <div className="mt-5"><ProfileButton size="large" disabled={!ready || !Number.isFinite(cents) || cents <= 0 || cents > usdt} onClick={() => { if (act({ type: 'withdraw', amountCents: cents })) setAmount('') }}>确认提现</ProfileButton></div>
+      </>}
     </div>}
     {mode !== 'deposit' && fresh && <p role="status" className="mt-2 text-center text-xs leading-6 text-[var(--gold-200)]">{fresh}</p>}
   </dialog>

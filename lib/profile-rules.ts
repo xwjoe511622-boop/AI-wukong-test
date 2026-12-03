@@ -1,6 +1,6 @@
 import { COMPANION_REWARD, TRIBE_REWARD } from './game-data'
 export const TRIBE_TIERS = Object.values(TRIBE_REWARD).map((tier, index) => ({
-  level: index + 1, name: ['小型部族 · 一阶', '中型部族 · 二阶', '大型部族 · 三阶'][index], short: ['一阶', '二阶', '三阶'][index], companions: tier.direct, members: tier.members, rate: tier.rate,
+  level: index + 1, name: ['一阶部族', '二阶部族', '三阶部族'][index], short: ['一', '二', '三'][index], companions: tier.direct, members: tier.members, rate: tier.rate,
 }))
 export function tribeTier(companions: number, members: number) {
   return [...TRIBE_TIERS].reverse().find(t => companions >= t.companions && members >= t.members) ?? null
@@ -24,7 +24,7 @@ export function rewardParts(profitCents: number, generation: number, level: numb
 export const generationName = (generation: number) => generation === 1 ? '一代同行者' : generation === 2 ? '二代同行者' : '部族成员'
 export const shortUid = (id: string) => `${id.slice(0, 8)}…`
 export const profileTime = (time: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(time))
-export const LEDGER_LABELS: Record<string, string> = { welcome: '新手赠送', summon: '召唤成功', adopt: '历史契约', contract: '历史契约', cycle: '修炼消耗', inherit: '传承所得', deposit: '充值', overdue_comp: '逾期补偿', summon_lock: '召唤暂扣', summon_return: '召唤退还', summon_bonus: '累计召唤奖励', companion: '同行奖励', tribe: '部族奖励', recharge: '购买蟠桃', buy_pay: '购买蟠桃支付', summon_pay: '修炼值支付', summon_forfeit: '逾期违约', transfer_out: '转账', transfer_in: '收到转账' }
+export const LEDGER_LABELS: Record<string, string> = { withdraw: '提现', welcome: '新手赠送', summon: '召唤成功', adopt: '历史契约', contract: '历史契约', cycle: '修炼消耗', inherit: '传承所得', deposit: '充值', overdue_comp: '逾期补偿', summon_lock: '召唤暂扣', summon_return: '召唤退还', summon_bonus: '累计召唤奖励', companion: '同行奖励', tribe: '部族奖励', recharge: '购买蟠桃', buy_pay: '购买蟠桃支付', summon_pay: '修炼值支付', summon_forfeit: '逾期违约', transfer_out: '转账', transfer_in: '收到转账' }
 export type ProfileSummary = {
   /** direct = 一代同行者有效人数（部族晋升看这个）；companions = 一代同行者 + 二代同行者的有效同行者 */
   inviteCode: string; direct: number; companions: number; members: number; level: number;

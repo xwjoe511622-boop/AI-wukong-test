@@ -3,7 +3,7 @@
 import { Avatar } from './avatar'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { PencilLine, Settings2, Shield } from 'lucide-react'
+import { PencilLine, Settings2 } from 'lucide-react'
 import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
@@ -22,8 +22,9 @@ export function PlayerIdentity({ playerId, settingsHref, avatar, tier, name, onR
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="max-w-full truncate font-display text-lg font-bold tracking-wide text-gold" {...(name ? { 'data-no-i18n': true } : {})}>{name || '悟空召唤者'}</h2>
+            {tier !== undefined && <TierMedal tier={tier} />}
             {onRename && <button type="button" onClick={onRename} aria-label="修改用户名" title="修改用户名" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--profile-border)] text-[var(--gold-300)]"><PencilLine className="size-3.5" aria-hidden /></button>}
-            {tier !== undefined && <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} className={`tier-badge ${tier ? `is-l${tier.level}` : 'is-none'}`}><Shield className="size-3.5 shrink-0" aria-hidden /><span>{tier ? tier.name : '未入阶'}</span></Link>}
+
             {valid !== undefined && <button type="button" onClick={() => setValidInfo(true)} aria-haspopup="dialog" className={`valid-badge ${valid ? 'is-ok' : 'is-bad'}`}>{valid ? '有效用户' : '未达标'}</button>}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--gold-200)]">
@@ -59,4 +60,25 @@ function ValidUserDialog({ onClose }: { onClose: () => void }) {
     <p className="mt-2 text-sm leading-7 text-[var(--gold-200)]">有效用户才能获得同行奖励和部族奖励；你的同行者和部族成员也要是有效用户，才会给你带来奖励。</p>
     <button autoFocus type="button" className="btn-gold mt-5 w-full text-sm" onClick={onClose}>知道了</button>
   </dialog>
+}
+
+/** 部族徽章：名字旁边一枚盾形徽章，上面只写第几阶。一阶铜、二阶银、三阶金带光，没入阶是灰的。点了去部族页 */
+const MEDAL = [
+  { from: '#5a5650', to: '#2a2724', rim: '#8a857c', text: '#b5afa4' },
+  { from: '#e6a26a', to: '#7a3f1a', rim: '#ffd2a6', text: '#fff1e2' },
+  { from: '#f4f7fb', to: '#7d8796', rim: '#ffffff', text: '#2a3038' },
+  { from: '#ffe58a', to: '#b07a12', rim: '#fff6c8', text: '#4a2e00' },
+]
+function TierMedal({ tier }: { tier: { level: number; name: string } | null }) {
+  const level = tier?.level ?? 0
+  const c = MEDAL[level]
+  const id = `medal-${level}`
+  return <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} title={tier ? tier.name : '未入阶'} className={`tier-medal is-l${level}`}>
+    <svg viewBox="0 0 40 46" width="35" height="40" aria-hidden>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c.from} /><stop offset="1" stopColor={c.to} /></linearGradient></defs>
+      <path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" fill={`url(#${id})`} stroke={c.rim} strokeWidth="2" />
+      <path d="M20 6 L33 10.5 V22 C33 30.5 27 36 20 39.5 C13 36 7 30.5 7 22 V10.5 Z" fill="none" stroke={c.rim} strokeOpacity=".45" strokeWidth="1" />
+      <text x="20" y="28.5" textAnchor="middle" fontSize={level ? 19 : 15} fontWeight="900" fill={c.text} style={{ fontFamily: 'var(--font-display), "Noto Serif CJK SC", serif' }}>{level ? ['', '一', '二', '三'][level] : '—'}</text>
+    </svg>
+  </Link>
 }

@@ -35,17 +35,16 @@ export function MyRecord() {
       <button type="button" className="profile-inline-link inline-flex items-center gap-1" onClick={() => setPoster(true)}><Share2 className="size-3.5" aria-hidden />生成战绩海报</button>
     </div>
     <div className="record-card">
-      <Link href="/house/history" className="record-half" aria-label="赚取 USDT，查看传承历史">
-        <p className="record-label">赚取 USDT<ChevronRight className="size-3.5" aria-hidden /></p>
-        <p className="record-today">今日 <UsdtValue cents={r.usdtToday} size="xs" sign={r.usdtToday > 0 ? '+' : undefined} /></p>
+      <Link href="/house/history" className="record-half" aria-label="累计赚取 USDT，查看传承历史">
+        <p className="record-label">累计赚取（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.usdtTotal} size="lg" sign={r.usdtTotal > 0 ? '+' : undefined} /></p>
-        <p className="record-foot">累计 · 召唤盈利</p>
+        <p className="record-today">今日已赚 <UsdtValue cents={r.usdtToday} size="xs" sign={r.usdtToday > 0 ? '+' : undefined} /></p>
       </Link>
-      <Link href="/me/rewards" className="record-half" aria-label="赚取蟠桃，查看奖励明细">
-        <p className="record-label">赚取蟠桃<ChevronRight className="size-3.5" aria-hidden /></p>
-        <p className="record-today">今日 <PeachValue cents={r.peachToday} size="xs" sign={r.peachToday > 0 ? '+' : undefined} /></p>
+      <Link href="/me/rewards" className="record-half" aria-label="累计赚取蟠桃，查看奖励明细">
+        <p className="record-label">累计赚取（蟠桃）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><PeachValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
-        <p className="record-foot">{r.pending > 0 ? <>部族奖励 {money(r.pending)} 待结算 · 18:00 到账</> : '累计 · 同行 + 部族奖励'}</p>
+        <p className="record-today">今日已赚 <PeachValue cents={r.peachToday} size="xs" sign={r.peachToday > 0 ? '+' : undefined} /></p>
+        {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 到账</p>}
       </Link>
     </div>
     {poster && <RecordPoster name={state.nickname || '悟空召唤者'} uid={playerId ? uidOf(playerId) : ''} avatar={state.avatar} record={r} onClose={() => setPoster(false)} />}
@@ -110,11 +109,11 @@ async function drawPoster({ name, uid, avatar, record }: { name: string; uid: st
     g.textAlign = 'center'; g.fillStyle = '#d6c29a'; g.font = `600 34px ${serif}`; g.fillText(title, x + 225, 1395)
     g.fillStyle = '#ffe39a'; g.font = `800 76px ${serif}`; g.fillText(total, x + 225, 1490)
     g.fillStyle = '#c9b48a'; g.font = `30px ${serif}`; g.fillText(unit, x + 225, 1555)
-    g.fillStyle = '#9fe0b0'; g.font = `600 32px ${serif}`; g.fillText(`今日 ${today}`, x + 225, 1620); g.textAlign = 'left'
+    g.fillStyle = '#9fe0b0'; g.font = `600 32px ${serif}`; g.fillText(`今日已赚 ${today}`, x + 225, 1620); g.textAlign = 'left'
   }
   const fmt = (v: number) => `${v > 0 ? '+' : ''}${money(v)}`
-  box(70, '赚取 USDT', fmt(record.usdtTotal), fmt(record.usdtToday), '累计 USDT')
-  box(560, '赚取蟠桃', fmt(record.peachTotal), fmt(record.peachToday), '累计蟠桃')
+  box(70, '累计赚取（USDT）', fmt(record.usdtTotal), fmt(record.usdtToday), 'USDT')
+  box(560, '累计赚取（蟠桃）', fmt(record.peachTotal), fmt(record.peachToday), '蟠桃')
   // 底部 slogan
   g.textAlign = 'center'; g.fillStyle = '#f3dca8'; g.font = `700 50px ${serif}`; g.fillText('迈向 AGI，从召唤一只悟空开始', W / 2, 1770)
   g.fillStyle = '#a8977a'; g.font = `28px ${serif}`; g.fillText(`已传承 ${record.handed} 只悟空 · AI 悟空`, W / 2, 1840)

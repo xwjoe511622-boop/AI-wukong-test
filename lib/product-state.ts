@@ -86,6 +86,7 @@ export type ProductAction =
   | { type: 'demo-reward'; generation: number; invalid?: boolean }
   | { type: 'transfer'; currency: Currency; amountCents: number; address: string }
   | { type: 'demo-receive'; currency: Currency; amountCents: number }
+  | { type: 'withdraw'; amountCents: number }
   | { type: 'buy-peach'; amountCents: number; /** 预热期：trial 表示用体验 USDT 买体验蟠桃 */ source?: 'trial' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT（uid 字段里是地址） */
   | { type: 'transfer-to'; currency: Currency; amountCents: number; uid: string }
@@ -272,7 +273,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'demo-network') {
     if (state.members.length) return { state, message: '演示部族已载入，无需重复添加。' }
     const members = sampleMembers(now)
-    return { state: { ...state, members }, message: '已载入演示部族：有效一代同行者 30 人、部族有效成员 300 人（本周期召唤过或洞府持有悟空才算有效用户），达到大型部族 · 三阶；非真实用户。' }
+    return { state: { ...state, members }, message: '已载入演示部族：有效一代同行者 30 人、部族有效成员 300 人（本周期召唤过或洞府持有悟空才算有效用户），达到三阶部族；非真实用户。' }
   }
   if (action.type === 'demo-reward') {
     // invalid: true 时挑一名本周期未达标的成员，用来演示「未达标成员不产生奖励」
@@ -415,6 +416,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const entry = result.state.entries.at(-1)!
     const next = record({ ...state, balance: result.state.balance, entries: result.state.entries }, 'summon_lock', -entry.paid, `参与${LEVEL_BY_ID[entry.stage].name}召唤：暂扣召唤蟠桃，进洞府时扣除，召唤失败全额退还。`, now)
     return { state: next, message: result.message }
+  }
+  if (action.type === 'withdraw') {
+    // 提现：正式版才开放，把 USDT 余额提到登录的钱包地址。真正打款要后端处理，这里先扣余额、记一笔「提现申请」
+    if (PREHEAT) return { state, message: '提现将在正式版开放。' }
+    if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的提现数量，最多两位小数。' }
+    if (state.usdt < action.amountCents) return { state, message: 'USDT 余额不足，无法提现。' }
+    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents }
+    next = record(next, 'withdraw', -action.amountCents, `提现 ${money(action.amountCents)} USDT 到钱包 ${shortAddress(state.playerId)}，已提交，等待链上到账。`, now, 'usdt')
+    return { state: next, message: `已提交提现 ${money(action.amountCents)} USDT。` }
   }
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
