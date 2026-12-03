@@ -69,6 +69,21 @@ export async function signLogin(address: string): Promise<WalletSession> {
     throw rejected(error) ? new WalletError('rejected', '你取消了签名，未登录。') : new WalletError('failed', '签名失败，请重试。')
   }
 }
+/** 支付授权：付款前请钱包对这笔支付签名（真实的 personal_sign，不发起链上交易、不消耗矿工费）。
+ *  弹出的是钱包自己的授权窗口，用户在钱包里输密码或用指纹确认；页面本身从不索要钱包密码。 */
+export async function signPayment(address: string, info: { amount: string; payee: string; tradeId: string }): Promise<string> {
+  const provider = getProvider()
+  if (!provider) throw new WalletError('no-wallet', '没有检测到钱包')
+  const message = ['AI WUKONG 支付授权', '', `支付金额：${info.amount} USDT`, `收款方：UID ${info.payee}`, `交易编号：${info.tradeId}`, `付款钱包：${address}`, `时间：${new Date().toISOString()}`, '', '本次签名只用于确认这笔平台内支付，不会发起链上交易，也不消耗矿工费。'].map(line => detectLang() === 'en' ? translate(line) : line).join('\n')
+  try {
+    const signature = await provider.request({ method: 'personal_sign', params: [toHex(message), address] }) as string
+    if (typeof signature !== 'string' || !/^0x[0-9a-fA-F]+$/.test(signature)) throw new WalletError('failed', '签名无效，请重试。')
+    return signature
+  } catch (error) {
+    if (error instanceof WalletError) throw error
+    throw rejected(error) ? new WalletError('rejected', '你取消了钱包签名，这笔还没有支付。') : new WalletError('failed', '钱包签名失败，请重试。')
+  }
+}
 /** 演示地址：没有钱包时用来浏览页面，不是真实钱包 */
 export function demoSession(): WalletSession {
   return { address: '0x' + randomHex(20), signedAt: Date.now(), demo: true }

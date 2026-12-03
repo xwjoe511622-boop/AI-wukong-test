@@ -1,6 +1,6 @@
 import { COMPANION_REWARD, TRIBE_REWARD } from './game-data'
 export const TRIBE_TIERS = Object.values(TRIBE_REWARD).map((tier, index) => ({
-  level: index + 1, name: `部族${['Ⅰ', 'Ⅱ', 'Ⅲ'][index]}阶`, companions: tier.direct, members: tier.members, rate: tier.rate,
+  level: index + 1, name: ['小型部族 · 一阶', '中型部族 · 二阶', '大型部族 · 三阶'][index], short: ['一阶', '二阶', '三阶'][index], companions: tier.direct, members: tier.members, rate: tier.rate,
 }))
 export function tribeTier(companions: number, members: number) {
   return [...TRIBE_TIERS].reverse().find(t => companions >= t.companions && members >= t.members) ?? null
@@ -36,6 +36,8 @@ export type RewardRecord = {
   id: string; rewardType: 'companion' | 'tribe'; relationshipGeneration: number | null;
   tribeLevel: number | null; rewardRate: number; sourceUserId: string;
   sourceProfitCents: number; amountCents: number; createdAt: string;
+  /** 部族奖励：待结算时记下的 18:00 到账时刻与级差扣减比例 */
+  settleAt?: string;
   /** 部族奖励按级差算时，线上已经发掉的比例；没有则不写 */
   lineRate?: number;
 }

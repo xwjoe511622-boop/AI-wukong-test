@@ -1,8 +1,8 @@
 /** 数据层产生的文字：阶段、仙境、首页待办、交易状态、通知、资产明细等 */
 export const CORE: Record<string, string> = {
   // 通用
-  '1蟠桃 = 1 USDT': '1 Peach = 1 USDT', '体验版': 'Trial', '正式版': 'Live', '明日': 'Tomorrow', '第一轮': 'Round 1',
-  '蟠桃': 'Peach', '悟空': 'Wukong', '首页': 'Home', '悟空世界': 'World of Wukong', '洞府': 'Den', '我的': 'Me',
+  '1蟠桃 = 1 USDT': '1 IP = 1 USDT', '体验版': 'Trial', '正式版': 'Live', '明日': 'Tomorrow', '第一轮': 'Round 1',
+  '蟠桃': 'IP', '悟空': 'Wukong', '首页': 'Home', '悟空世界': 'World of Wukong', '洞府': 'Den', '我的': 'Me',
   '召唤': 'Summon', '修炼': 'Train', '收款': 'Receive', '支付结算': 'Payment', '转账': 'Transfer',
   // 七阶段
   '石灵': 'Stoneborn', '灵猴': 'Spirit Monkey', '斗战悟空': 'Warrior Wukong', '齐天大圣': 'Great Sage', '天命大圣': 'Destined Sage', '无极大圣': 'Limitless Sage',
@@ -38,16 +38,16 @@ export const CORE: Record<string, string> = {
   '系统正在匹配…': 'Matching now…', '即将开始匹配': 'Matching starts soon', '等待匹配': 'Queued',
   '去召唤': 'Summon', '今日召唤已完成': 'Summons done for today', '今日召唤已全部截止': 'All summons closed for today', '今晚 19:00 起可召唤明日的悟空': "Tomorrow's summons open at 19:00",
   'USDT 余额不足，请先充值': 'Not enough USDT — deposit first', '去支付': 'Pay', '无待支付': 'Nothing to pay', '召唤成功后，在这里完成支付结算': 'Pay here after a match',
-  '蟠桃不足，请先购买蟠桃': 'Not enough Peaches — buy more first', '过时不能补': 'no make-ups', '去修炼': 'Train', '今日修炼已完成': 'Training done for today',
+  '蟠桃不足，请先购买蟠桃': 'Not enough IP — buy more first', '过时不能补': 'no make-ups', '去修炼': 'Train', '今日修炼已完成': 'Training done for today',
   '洞府里没有修炼中的悟空': 'No Wukong in training', '悟空进洞府后，每天在这里提醒你修炼': 'Daily reminders show here',
   '承接人已支付，核实到账后确认': 'Successor paid — confirm', '去确认': 'Confirm', '传承已匹配到承接人': 'Matched with a successor', '传承中': 'Passing on',
   '等待下一轮召唤匹配承接人': 'Finding a successor next round', '无待收款': 'Nothing to receive', '悟空传承时，在这里确认收款': 'Confirm payouts here',
   // 召唤
   '演示记录已重置，不影响真实存档。': 'Demo data reset.', '已模拟蟠桃不足，仅修改演示余额。': 'Demo balance set to zero.', '演示时钟已切换。': 'Demo clock changed.', '无效时间。': 'Invalid time.',
-  '本轮召唤已截止，可继续参与后续召唤。': 'This round is closed. You can join a later one.', '已参与本轮召唤，无需重复提交。': "You've already joined this round.", '蟠桃不足，无法参与本次召唤。': 'Not enough Peaches to summon.',
-  '已暂扣召唤蟠桃': 'summon fee is on hold', '本阶段不消耗蟠桃': 'this stage costs no Peaches', '失败全额退还。': 'fully refunded if it fails.',
+  '本轮召唤已截止，可继续参与后续召唤。': 'This round is closed. You can join a later one.', '已参与本轮召唤，无需重复提交。': "You've already joined this round.", '蟠桃不足，无法参与本次召唤。': 'Not enough IP to summon.',
+  '已暂扣召唤蟠桃': 'summon fee is on hold', '本阶段不消耗蟠桃': 'this stage costs no IP', '失败全额退还。': 'fully refunded if it fails.',
   '没有召唤中的记录，或本轮已完成召唤。': 'No active summon for this round.', '尚未召唤，不能展示结果。': 'No result yet.',
-  '本轮召唤未成功，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your Peaches were refunded — try the next one.', '本轮召唤失败，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your Peaches were refunded — try the next one.',
+  '本轮召唤未成功，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your IP were refunded — try the next one.', '本轮召唤失败，暂扣的蟠桃已全额退还，可继续参与后续召唤。': 'No match this round. Your IP were refunded — try the next one.',
   // 交易
   '承接人 · 支付方': 'Successor · Pays', '传承人 · 收款方': 'Keeper · Receives', '承接人': 'Successor', '传承人': 'Keeper',
   '交易完成': 'Done', '逾期未支付': 'Overdue', '待我支付': 'Pay now', '等待传承人确认': 'Awaiting keeper', '等待承接人支付': 'Awaiting payment', '待确认收款': 'Confirm receipt',
@@ -60,13 +60,13 @@ export const CORE: Record<string, string> = {
   // 部族与明细类型
   '第一代': 'Gen 1', '第二代': 'Gen 2', '更深层': 'Deeper', '部族成员': 'Clan members',
   '新手赠送': 'Welcome gift', '召唤成功': 'Summon matched', '历史契约': 'Legacy record', '修炼消耗': 'Training cost', '传承所得': 'Payout', '召唤暂扣': 'Summon hold', '召唤退还': 'Summon refund',
-  '同行奖励': 'Ally reward', '部族奖励': 'Clan reward', '购买蟠桃': 'Buy', '购买蟠桃支付': 'Peach purchase', '修炼值支付': 'Value payment', '逾期违约': 'Forfeit', '逾期补偿': 'Overdue payout', '承接人逾期': 'Successor overdue', '收到转账': 'Transfer in', '资产变动': 'Balance change',
+  '同行奖励': 'Ally reward', '部族奖励': 'Clan reward', '购买蟠桃': 'Buy', '购买蟠桃支付': 'IP purchase', '修炼值支付': 'Value payment', '逾期违约': 'Forfeit', '逾期补偿': 'Overdue payout', '承接人逾期': 'Successor overdue', '收到转账': 'Transfer in', '资产变动': 'Balance change',
   '最新加入': 'Newest', '最早加入': 'Oldest', '带来奖励最多': 'Top rewards',
 }
 const NAME = '(石灵|灵猴|悟空|斗战悟空|齐天大圣|天命大圣|无极大圣)'
 export const CORE_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
   // 时间
-  ['明日 (\\d\\d:\\d\\d)', '$1 tomorrow'], ['([\\d.,]+) 蟠桃', '$1 Peaches'], ['([\\d.,]+) ?个蟠桃', '$1 Peaches'], ['(\\d+)天', '$1d'], ['(\\d+) 天', '$1d'],
+  ['明日 (\\d\\d:\\d\\d)', '$1 tomorrow'], ['([\\d.,]+) 蟠桃', '$1 IP'], ['([\\d.,]+) ?个蟠桃', '$1 IP'], ['(\\d+)天', '$1d'], ['(\\d+) 天', '$1d'],
   ['部族(Ⅰ|Ⅱ|Ⅲ)阶', 'Clan Tier $1'], ['部族 (Ⅰ|Ⅱ|Ⅲ) 阶', 'Clan Tier $1'], ['(Ⅰ|Ⅱ|Ⅲ)阶部族', 'Clan Tier $1'],
   // 首页待办
   ['可召唤 · (.+)', 'Summon $1'], ['(.+?) 自动匹配', 'Matches at $1'], ['另有 (\\d+) 个仙境可召唤', '$1 more open'], ['共 (\\d+) 个在等', '$1 waiting'], ['还可召唤 (\\d+) 个', '$1 more open'], ['还可召唤 (\\d+) 个仙境', '$1 more realms open'],
@@ -74,7 +74,7 @@ export const CORE_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)]
   [`${NAME} · 待我支付`, '$1 · Pay'], ['(.+?)（共 (\\d+) 笔）', '$1 ($2 total)'], ['(.+?)（(\\d+) 笔）', '$1 ($2)'],
   ['逾期 (\\d+) 小时未支付，暂扣的蟠桃全部转给传承人', 'Pay within $1h or lose your fee'],
   ['已支付 · 等待传承人确认', 'Paid · Awaiting keeper'], ['确认到账后，(.+?)进入洞府', 'Once confirmed, $1 moves into the Den'],
-  ['(\\d+) 只悟空待修炼', '$1 Wukong to train'], ['需 (.+?) 蟠桃', '$1 Peaches'], ['(.+?) 修炼中', '$1 in training'],
+  ['(\\d+) 只悟空待修炼', '$1 Wukong to train'], ['需 (.+?) 蟠桃', '$1 IP'], ['(.+?) 修炼中', '$1 in training'],
   ['(.+?) · 确认收款', '$1 · Confirm'], ['(.+?) · 等待承接人支付', '$1 · Awaiting payment'],
   // 召唤
   ['(.+?)尚未开放，暂不可召唤。', '$1 is not open yet.'], ['已参与召唤，(.+?) 系统自动匹配；(.+?)，失败全额退还。', 'Joined. Matching at $1; $2, fully refunded if it fails.'],

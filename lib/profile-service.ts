@@ -73,7 +73,7 @@ export async function readProfileList(userId: string, section: string, filter: s
     const rewardRows = filter === 'all' || filter === 'companion' || filter === 'tribe' ? await db.select().from(rewards).where(and(eq(rewards.userId, userId), filter === 'all' ? undefined : eq(rewards.rewardType, filter))).orderBy(desc(rewards.createdAt), desc(rewards.id)).limit(offset + limit + 1) : []
     const all = [
       ...rows.map(r => ({ id: r.id, kind: r.kind, amountCents: r.amountCents, createdAt: r.createdAt.toISOString(), description: r.result ? `${LEVEL_BY_ID[r.result.stage].name} · ${r.kind === 'inherit' ? '传承完成' : r.kind === 'cycle' ? '今日修炼' : '悟空结契'}` : '初入悟空世界' })),
-      ...rewardRows.map(r => ({ id: r.id, kind: r.rewardType, amountCents: r.amountCents, createdAt: r.createdAt.toISOString(), description: r.rewardType === 'companion' ? `${generationName(r.relationshipGeneration ?? 0)}同行关系` : `${['','Ⅰ','Ⅱ','Ⅲ'][r.tribeLevel ?? 0]}阶部族 · ${r.rewardRate}%` })),
+      ...rewardRows.map(r => ({ id: r.id, kind: r.rewardType, amountCents: r.amountCents, createdAt: r.createdAt.toISOString(), description: r.rewardType === 'companion' ? `${generationName(r.relationshipGeneration ?? 0)}同行关系` : `${['', '小型部族 · 一阶', '中型部族 · 二阶', '大型部族 · 三阶'][r.tribeLevel ?? 0]} · 奖励比例 ${r.rewardRate}%` })),
     ].sort((a,b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
     result.hasMore = all.length > offset + limit
     result.records = all.slice(offset, offset + limit)

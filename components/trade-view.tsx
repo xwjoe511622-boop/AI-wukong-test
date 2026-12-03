@@ -14,10 +14,12 @@ import { SettlementFacts } from './settlement-dialog'
 import { UsdtValue } from './peach-value'
 import { PageBar, ProfileButton, ProfileButtonLink, ProfileEmpty } from './profile-ui'
 import { Countdown, TradeChip, TradeSteps } from './trade-ui'
+import { PaySign } from './pay-sign'
 
 export function TradeView({ id }: { id: string }) {
   const { state, ready, now, act, notice } = useProduct()
   const [confirming, setConfirming] = useState(false)
+  const [paying, setPaying] = useState(false)
   if (!ready || !state) return <p role="status" className="py-12 text-center text-sm text-[var(--profile-muted)]">正在读取交易…</p>
   const trade = state.trades.find(t => t.id === id)
   if (!trade) return <><PageBar title="交易详情" back="/me/trades" /><ProfileEmpty title="没有找到这笔交易">这笔交易可能已经归档。</ProfileEmpty></>
@@ -29,6 +31,11 @@ export function TradeView({ id }: { id: string }) {
 
   return <div className="flex flex-col gap-5">
     <PageBar title="交易详情" back="/me/trades" />
+    {trade.status === 'completed' && <section className="profile-surface trade-done-hero text-center" aria-label="交易完成">
+      <p className="flex items-center justify-center gap-2 font-display text-lg text-[var(--gold-100)]"><span className="trade-done-tick" aria-hidden>✓</span>{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，${money(trade.amountCents)} USDT 已转入 USDT 余额`}</p>
+      <div className="mt-4">{payer ? <Link href={`/house/room/${trade.stage}`} className="btn-gold profile-button inline-flex w-full items-center justify-center text-base">进入洞府修炼</Link> : <Link href="/house/history" className="btn-ghost-gold profile-button inline-flex w-full items-center justify-center">查看传承历史</Link>}</div>
+    </section>}
+
     <header>
       <div className="flex flex-wrap items-center gap-2"><TradeChip trade={trade} /><span className="text-[12px] text-[var(--profile-muted)]">{TRADE_ROLE_LABEL[trade.role]}</span></div>
       <h2 className="mt-2 font-display text-2xl font-bold text-[var(--gold-100)]">{tradeTitle(trade)}</h2>
@@ -61,8 +68,7 @@ export function TradeView({ id }: { id: string }) {
     {payer && trade.status === 'awaiting_payment' && <section className="profile-surface" aria-label="支付结算">
       <p className="flex items-center justify-between text-xs text-[var(--profile-muted)]"><span>{PREHEAT ? '可用体验 USDT' : '可用 USDT 余额'}</span><UsdtValue cents={state.usdt} size="sm" muted /></p>
       {short ? <><p role="alert" className="mt-3 flex items-start gap-2 text-xs leading-5 text-[#f0b49a]"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{PREHEAT ? '体验 USDT 不足，还差 ' : 'USDT 余额不足，还差 '}{money(trade.amountCents - state.usdt)}{PREHEAT ? ' 体验 USDT。' : ' USDT。请先补足 USDT 余额，再回来支付。'}</p><div className="mt-3"><ProfileButtonLink href="/me/wallet" size="large">查看我的资产</ProfileButtonLink></div></>
-        : confirming ? <div className="trade-confirm mt-3"><p className="text-xs leading-6">将从 USDT 余额向传承人 <code>{shortAddress(trade.counterparty.uid)}</code> 支付 <strong className="text-[var(--gold-100)]">{money(trade.amountCents)} USDT</strong>。支付后无法撤回，系统会通知传承人核实到账。</p><div className="mt-3 grid grid-cols-2 gap-2"><ProfileButton secondary onClick={() => setConfirming(false)}>取消</ProfileButton><ProfileButton onClick={() => { act({ type: 'trade-pay', id: trade.id }); setConfirming(false) }}>确认支付</ProfileButton></div></div>
-        : <div className="mt-3"><ProfileButton size="large" onClick={() => setConfirming(true)}>立即支付 {money(trade.amountCents)} USDT</ProfileButton></div>}
+        : <div className="mt-3"><ProfileButton size="large" onClick={() => setPaying(true)}>立即支付 {money(trade.amountCents)} USDT</ProfileButton></div>}
     </section>}
 
     {!payer && trade.status === 'awaiting_confirm' && <section className="profile-surface" aria-label="确认收款">
@@ -73,10 +79,6 @@ export function TradeView({ id }: { id: string }) {
 
     {trade.status === 'awaiting_confirm' && payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已支付，等待传承人核实到账并确认。确认后 {level.name} 自动进入洞府。</p>}
     {trade.status === 'awaiting_payment' && !payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已匹配到承接人，等待对方在支付期内完成支付结算。到账后这里会提示你确认收款。</p>}
-    {trade.status === 'completed' && <section className="profile-surface text-center">
-      <p className="text-sm text-[var(--gold-100)]">{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，${money(trade.amountCents)} USDT 已转入 USDT 余额`}</p>
-      <div className="mt-3 flex justify-center">{payer ? <Link href={`/house/room/${trade.stage}`} className="btn-gold profile-button inline-flex items-center justify-center">进入洞府修炼</Link> : <Link href="/house/history" className="btn-ghost-gold profile-button inline-flex items-center justify-center">查看传承历史</Link>}</div>
-    </section>}
     {trade.status === 'overdue' && trade.role === 'receiver' && <section className="profile-surface text-center">
       <p className="text-sm text-[#f0b49a]">承接人在 {PAYMENT_WINDOW_HOURS} 小时内未完成支付结算，这笔交易已作废</p>
       <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">对方暂扣的召唤蟠桃已转给你；这只悟空次日优先匹配新的承接人，到时会再通知你。</p>
@@ -88,6 +90,7 @@ export function TradeView({ id }: { id: string }) {
       <div className="mt-3 flex justify-center"><Link href="/world" className="btn-ghost-gold profile-button inline-flex items-center justify-center">返回召唤</Link></div>
     </section>}
 
+    {paying && <PaySign amountCents={trade.amountCents} payee={trade.counterparty.uid} payeeName={trade.counterparty.nickname} tradeId={trade.id} onPay={() => act({ type: 'trade-pay', id: trade.id })} onClose={() => setPaying(false)} />}
     <p role="status" aria-live="polite" className="min-h-4 text-center text-[12px] leading-5 text-[var(--gold-200)]">{notice}</p>
     <p className="text-center text-xs text-[var(--profile-muted)]">这笔交易有问题？<Link href="/me/support" className="ml-1 text-[var(--gold-200)] underline underline-offset-4">联系客服申诉</Link></p>
   </div>

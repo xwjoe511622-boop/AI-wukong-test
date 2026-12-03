@@ -15,7 +15,7 @@ export const TRIAL_MODE = process.env.NEXT_PUBLIC_WUKONG_TRIAL === '1'
 export const EDITION = TRIAL_MODE ? '体验版' : '正式版'
 /**
  * 预热期（= 体验版）：账户里同时有两套资产。
- * - 体验资产：体验蟠桃、体验 USDT，系统赠送，用来走召唤、修炼、支付结算和传承；有效用户与奖励也按体验资产算。不能转账。
+ * - 体验资产：体验蟠桃、体验 USDT，系统赠送，用来走召唤、修炼、支付结算和传承；奖励也按体验资产发。不能转账。
  * - 真实蟠桃：由团队转给用户，单独显示；用户之间可以互转，预热期不参与召唤和修炼。
  * - 真实 USDT：从钱包充值进来，单独显示；预热期只是放着，不参与召唤、购买和转账。
  * 购买蟠桃是用体验 USDT 买体验蟠桃。
@@ -32,8 +32,6 @@ export const TRIAL_CYCLE_DAYS = 1
 export const PREVIEW_ONLY = process.env.NEXT_PUBLIC_WUKONG_PREVIEW === '1'
 export const TRIAL_PEACH = 500
 export const TRIAL_USDT = 5000
-/** 个人账号持有不少于 50 个蟠桃才算有效用户 */
-export const VALID_USER_MIN_PEACH = 50
 /** 召唤周期时长：小时 */
 export const MATCH_WINDOW_HOURS = 1
 /** 召唤成功却逾期未支付：除了扣掉召唤蟠桃，还禁止修炼和新的召唤这么多小时 */

@@ -12,7 +12,7 @@ export const MEMBER_SORTS: [MemberSort, string][] = [['newest', '最新加入'],
 const allRewards = (state: ProductState | null | undefined): RewardRecord[] => state?.rewards ?? []
 export function useProfile() {
   const { state, ready, now } = useProduct()
-  // 门槛只统计有效用户（持有不少于 50 蟠桃）
+  // 门槛只统计有效用户（本周期召唤过或洞府持有悟空）
   const direct = state?.members.filter(m => m.generation === 1 && m.valid !== false).length ?? 0
   // 同行者 = 一代同行者 + 二代同行者
   const companions = state?.members.filter(m => m.generation <= 2 && m.valid !== false).length ?? 0

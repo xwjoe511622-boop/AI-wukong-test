@@ -176,18 +176,18 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
   assert.equal(fromInvalid.state.usdt, team.usdt)
   assert.match(fromInvalid.message, /不产生奖励/)
   assert.equal(transition(fromInvalid.state, { type: 'demo-reward', generation: 1, invalid: true }, now).state, fromInvalid.state)
-  // 自己未达标（持有 49.99 蟠桃）
-  const poor = { ...team, balance: 4_999 }
+  // 自己未达标：本周期没召唤过、洞府里也没有悟空（蟠桃再多也不算）
+  const poor = { ...team, balance: 1_000_000, contracts: [], entries: [] }
   const blocked = transition(poor, { type: 'demo-reward', generation: 1 }, now)
   assert.equal(blocked.state.rewards.length, 0)
   assert.equal(blocked.state.usdt, poor.usdt)
   assert.match(blocked.message, /无法获得/)
-  assert.equal(transition({ ...blocked.state, balance: 100_000 }, { type: 'demo-reward', generation: 1 }, now).state.rewards.length, 0)
-  // 刚好 50 蟠桃即达标
-  const ok = transition({ ...team, balance: 5_000 }, { type: 'demo-reward', generation: 1 }, now).state
-  assert.equal(ok.rewards.length, 2)
+  // 洞府里有悟空即达标：同行奖励马上到账，部族奖励等 18:00
+  const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
+  assert.equal(ok.rewards.length, 1)
+  assert.equal(ok.pendingRewards.length, 1)
   // 奖励发的是蟠桃，USDT 不动
-  assert.equal(ok.balance, 5_000 + 4_500)
+  assert.equal(ok.balance, 1_800)
   assert.equal(ok.usdt, team.usdt)
 })
 
@@ -313,4 +313,12 @@ test('旧存档里测试留下的真实蟠桃清零一次；清过之后新得�
   assert.equal(cleared.usdt, funded.usdt)
   const again = transition(cleared, { type: 'demo-receive', currency: 'real', amountCents: 500 }, now + 1).state
   assert.equal(parseProduct(JSON.stringify(again)).realPeach, 500)
+})
+
+test('预热期：体验 USDT 可以 1 比 1 买体验蟠桃，不动真实资产', () => {
+  const s = transition(initial, { type: 'buy-peach', amountCents: 2_000, source: 'trial' }, now).state
+  assert.equal(s.usdt, initial.usdt - 2_000)
+  assert.equal(s.balance, initial.balance + 2_000)
+  assert.equal(s.realUsdt ?? 0, initial.realUsdt ?? 0)
+  assert.equal(transition(initial, { type: 'buy-peach', amountCents: initial.usdt + 1, source: 'trial' }, now).state, initial)
 })

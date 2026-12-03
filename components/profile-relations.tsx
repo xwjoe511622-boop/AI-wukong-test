@@ -8,7 +8,8 @@ import { ArrowUpDown, ChevronDown, Flag, Search, Users, X } from 'lucide-react'
 import { Avatar } from './avatar'
 import { MEMBER_SORTS, useProfile, useProfileList, type MemberSort } from '@/lib/use-profile'
 import { TRIBE_TIERS, generationName } from '@/lib/profile-rules'
-import { COMPANION_REWARD, VALID_USER_MIN_PEACH, PREVIEW_ONLY } from '@/lib/game-data'
+import { COMPANION_REWARD, PREVIEW_ONLY } from '@/lib/game-data'
+import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
 import { useProduct } from './product-provider'
 import { InviterRow } from './inviter-row'
 import { ProfileAmount, ProfileButton, ProfileButtonLink, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
@@ -32,7 +33,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
     <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
     {PREVIEW_ONLY && <section aria-label="测试入口" className="rounded-xl border border-dashed border-[#7fd4c2]/50 bg-[#0d1a18]/70 p-3" data-no-i18n>
       <p className="text-[13px] font-semibold text-[#9fe6d6]">测试入口 · 仅预览页有，线上没有</p>
-      <p className="mt-1 text-[12px] leading-5 text-stone-400">载入 320 人的示例团队（一代 32、二代 88、更深层 200，正好部族Ⅲ阶），再点「模拟成员传承」看奖励怎么进来。</p>
+      <p className="mt-1 text-[12px] leading-5 text-stone-400">载入 320 人的示例团队（一代 32、二代 88、更深层 200，正好大型部族 · 三阶），再点「模拟成员传承」看奖励怎么进来。</p>
       <div className="mt-2.5 grid grid-cols-3 gap-2">
         <button type="button" disabled={all.length > 0} onClick={() => act({ type: 'demo-network' })} className="test-btn">载入示例团队</button>
         <button type="button" disabled={!all.length} onClick={() => act({ type: 'demo-reward', generation: 0 })} className="test-btn">模拟成员传承</button>
@@ -59,14 +60,14 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
         <div className="flex items-center justify-between"><h2 id="tribe-title" className="profile-heading">我的部族</h2><Flag className="size-5 text-[var(--gold-400)]" /></div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">部族总人数</span><strong className="my-1 block text-2xl tabular-nums text-[var(--gold-100)]">{all.length}<small className="ml-1 text-xs font-normal text-[var(--profile-muted)]">人</small></strong><span className="text-[12px] text-[var(--profile-muted)]">有效 {data.members} · 未达标 {all.length - data.members}</span></div>
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">当前等级</span><strong className="my-1 block font-display text-xl leading-8 text-[var(--gold-100)]">{level ? TRIBE_TIERS[level - 1].name : '初立部族'}</strong><span className="text-[12px] text-[var(--gold-200)]">部族修炼增长 {TRIBE_TIERS.find(t => t.level === level)?.rate ?? 0}%</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">当前等级</span><strong className="my-1 block font-display text-[17px] leading-8 text-[var(--gold-100)]">{level ? TRIBE_TIERS[level - 1].name : '初立部族'}</strong><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {TRIBE_TIERS.find(t => t.level === level)?.rate ?? 0}%</span></div>
         </div>
         {next ? <div className="mt-4 flex flex-col gap-3 border-t border-[var(--profile-border)] pt-3">
-          <p className="flex justify-between text-xs text-[var(--gold-200)]"><span>下一阶 · {next.name}</span><span>部族修炼增长 {next.rate}%</span></p>
+          <p className="flex justify-between text-xs text-[var(--gold-200)]"><span>下一阶 · {next.name}</span><span>奖励比例 {next.rate}%</span></p>
           <Progress label="有效一代同行者" value={data.direct} target={next.companions} />
           <Progress label="部族有效成员" value={data.members} target={next.members} />
           <p className="text-[12px] text-[var(--profile-muted)]">两个条件同时满足后自动晋升。</p>
-        </div> : <p className="mt-4 border-t border-[var(--profile-border)] pt-3 text-xs leading-6 text-[var(--gold-200)]">已达最高阶。部族奖励为部族修炼增长的 {TRIBE_TIERS[2].rate}%，按级差发蟠桃。</p>}
+        </div> : <p className="mt-4 border-t border-[var(--profile-border)] pt-3 text-xs leading-6 text-[var(--gold-200)]">已达最高阶。部族奖励比例 {TRIBE_TIERS[2].rate}%，按级差发蟠桃，每天 18:00 结算。</p>}
         <div className="mt-4 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计部族奖励</p><ProfileAmount cents={data.tribeCents} /></div><ProfileButtonLink href="/me/rewards?filter=tribe" size="small" secondary>部族奖励明细</ProfileButtonLink></div>
       </section>}
     </>}
@@ -79,10 +80,10 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
     <details className="profile-surface profile-article">
       <summary className="flex cursor-pointer list-none items-center justify-between font-display text-sm text-[var(--gold-200)]">奖励规则<ChevronDown className="size-4" aria-hidden /></summary>
       <p className="mt-3">同行奖励：一代同行者完成传承，按其修炼增长的 {COMPANION_REWARD.generation1}% 发蟠桃；二代同行者按 {COMPANION_REWARD.generation2}%。第三代起不产生同行奖励，但计入部族。</p>
-      <p>部族奖励：有效一代同行者人数与部族有效成员人数同时达标后，按部族修炼增长的 {TRIBE_TIERS.map(t => `${t.rate}%`).join('、')} 产生奖励，发蟠桃。</p>
+      <p>部族奖励：有效一代同行者人数与部族有效成员人数同时达标后，奖励比例分别为 {TRIBE_TIERS.map(t => `${t.rate}%`).join('、')}，发蟠桃，每天 18:00 统一结算到账。</p>
       <ol className="my-2 flex flex-col gap-2">{TRIBE_TIERS.map(t => <li key={t.level} className="flex items-center justify-between gap-2 text-[12px]"><span>{t.name}{level >= t.level && <span className="ml-1.5 text-[var(--gold-200)]">已达成</span>}：有效一代同行者 ≥ {t.companions} 人且部族有效成员 ≥ {t.members} 人</span><span className="shrink-0 text-[var(--gold-200)]">{t.rate}%</span></li>)}</ol>
-      <p>部族奖励按级差计算：同一条线上，你和这位成员之间如果已经有人入阶，他先拿他那一阶的比例，你只拿自己比例超出的部分。例如你是Ⅲ阶 {TRIBE_TIERS[2].rate}%，线上有一位Ⅱ阶 {TRIBE_TIERS[1].rate}%，这一单你拿 {TRIBE_TIERS[2].rate - TRIBE_TIERS[1].rate}%。线上有人与你同阶或更高时，这一单没有部族奖励。同行奖励不参与级差。</p>
-      <p>持有不少于 {VALID_USER_MIN_PEACH} 个蟠桃才算有效用户。未达标的成员完成传承不产生奖励；自己未达标时不能获得奖励。两种奖励可叠加、分别记账，计算基础为成员完成传承后实际产生的修炼增长，按 1 蟠桃 = 1 USDT 折算。</p>
+      <p>部族奖励按级差计算：同一条线上，你和这位成员之间如果已经有人入阶，他先拿他那一阶的比例，你只拿自己比例超出的部分。例如你是三阶 {TRIBE_TIERS[2].rate}%，线上有一位二阶 {TRIBE_TIERS[1].rate}%，这一单你拿 {TRIBE_TIERS[2].rate - TRIBE_TIERS[1].rate}%。线上有人与你同阶或更高时，这一单没有部族奖励。同行奖励不参与级差。</p>
+      <p>{VALID_RULE_SHORT}{VALID_RULE_CYCLE}未达标的成员完成传承不产生奖励；自己未达标时不能获得奖励。同行奖励在成员付款结算后马上到账；部族奖励每天 18:00 结算。两种奖励可叠加、分别记账，计算基础为成员完成传承后实际产生的修炼增长，按 1 蟠桃 = 1 USDT 折算。</p>
       <ProfileButtonLink href="/me/encyclopedia#rewards" size="small" secondary>查看完整规则</ProfileButtonLink>
     </details>
   </div>
@@ -120,7 +121,7 @@ function MemberDetail({ section, empty, count, now, invalid, valid }: { section:
           {!!m.rewardCents && <ProfileAmount cents={m.rewardCents} size="sm" signed />}
         </div>
         <dl className="member-facts">
-          <div><dt>账户状态</dt><dd className={m.valid === false ? 'is-bad' : 'is-ok'}>{m.valid === false ? `未达 ${VALID_USER_MIN_PEACH} 蟠桃` : '有效用户'}</dd></div>
+          <div><dt>账户状态</dt><dd className={m.valid === false ? 'is-bad' : 'is-ok'}>{m.valid === false ? '未达标' : '有效用户'}</dd></div>
           <div><dt>账户层级</dt><dd>{generationName(m.generation ?? 0)}</dd></div>
           <div><dt>账户级别</dt><dd>{TRIBE_TIERS.find(t => t.level === m.level)?.name ?? '未入阶'}</dd></div>
           <div><dt>加入时间</dt><dd className="num" data-no-i18n>{joinedDate(m.joinedAt)}</dd></div>

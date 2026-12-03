@@ -3,7 +3,7 @@
 import { isUid, shortAddress, uidOf } from '@/lib/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { PEACH_NAME, PEACH_UNIT_TEXT, PREHEAT, USDT_NAME, VALID_USER_MIN_PEACH } from '@/lib/game-data'
+import { PEACH_NAME, PEACH_UNIT_TEXT, PREHEAT, USDT_NAME } from '@/lib/game-data'
 import { CURRENCY_LABEL, REAL_TRANSFER_STEP_CENTS, type Currency } from '@/lib/product-state'
 import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
@@ -32,7 +32,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const cents = toCents(amount)
   const usdt = state?.usdt ?? 0, peach = state?.balance ?? 0, real = state?.realPeach ?? 0, realUsdt = state?.realUsdt ?? 0
   // 预热期购买蟠桃：花的是充值进来的真实 USDT，买到的是真实蟠桃
-  const payable = PREHEAT ? realUsdt : usdt
+  const [buyTrial, setBuyTrial] = useState(false)
+  const payable = PREHEAT ? (buyTrial ? usdt : realUsdt) : usdt
   const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : currency === 'real' ? real : peach
   // 真实蟠桃：只能转给自己团队里的下级，数量是 50 的倍数
   const stepped = mode === 'transfer' && (currency === 'real' || currency === 'peach')
@@ -42,7 +43,6 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const receiver = (state?.members ?? []).find(m => uidOf(m.uid) === target)
   const notDownline = stepped && isUid(target) && !receiver
   const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep
-  const belowValid = mode === 'transfer' && currency === 'peach' && Number.isFinite(cents) && peach >= VALID_USER_MIN_PEACH * 100 && peach - cents < VALID_USER_MIN_PEACH * 100
   const pick = (next: WalletMode) => { onMode(next); setConfirming(false); setAmount('') }
   function transfer() {
     if (!confirming) { setConfirming(true); return }
@@ -68,19 +68,19 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}
-      {belowValid && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转出后蟠桃将少于 {VALID_USER_MIN_PEACH} 个，你将不再是有效用户，无法获得同行与部族奖励。</p>}
       {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 <code className="break-all text-[var(--gold-100)]">UID {target}{receiver ? `（${shortAddress(receiver.uid)}）` : ''}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
       <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownline || !isUid(target)} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
     </div>}
 
     {mode === 'buy' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">购买蟠桃</h2>
-      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">{PREHEAT ? '用充值进来的 USDT 购买蟠桃，1 蟠桃 = 1 USDT，立即到账。买到的蟠桃可以转账。' : `用 USDT 余额购买，${PEACH_UNIT_TEXT}，立即到账。`}</p>
+      {PREHEAT && <div role="group" aria-label="用哪种 USDT 购买" className="relation-filter is-validity mt-2">{([[false, 'USDT 买蟠桃'], [true, '体验 USDT 买体验蟠桃']] as const).map(([trial, label]) => <button type="button" key={label} aria-pressed={buyTrial === trial} onClick={() => { setBuyTrial(trial); setAmount('') }}>{label}</button>)}</div>}
+      <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">{PREHEAT ? (buyTrial ? '用体验 USDT 购买体验蟠桃，1 体验蟠桃 = 1 体验 USDT，立即到账，只能用于召唤与修炼，不能转账。' : '用充值进来的 USDT 购买蟠桃，1 蟠桃 = 1 USDT，立即到账。买到的蟠桃可以转账。') : `用 USDT 余额购买，${PEACH_UNIT_TEXT}，立即到账。`}</p>
       <label htmlFor="wallet-amount" className="asset-label">购买数量</label>
-      <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="num" /><span className="text-xs text-[var(--gold-200)]">{PREHEAT ? '蟠桃' : PEACH_NAME}</span><button type="button" onClick={() => setAmount((payable / 100).toFixed(2))}>全部</button></div>
-      {Number.isFinite(cents) && cents > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--gold-200)]">支付 <ProfileAmount cents={cents} size="sm" currency={PREHEAT ? 'real_usdt' : 'usdt'} /> → 到账 <ProfileAmount cents={cents} size="sm" currency={PREHEAT ? 'real' : 'peach'} /></p>}
-      {Number.isFinite(cents) && cents > payable && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PREHEAT ? <>USDT 余额不足，<button type="button" className="underline underline-offset-2" onClick={() => pick('deposit')}>先去充值</button></> : `${USDT_NAME} 余额不足。`}</p>}
-      <div className="mt-5"><ProfileButton size="large" disabled={!ready || badAmount} onClick={() => { if (act({ type: 'buy-peach', amountCents: cents })) setAmount('') }}>确认购买</ProfileButton></div>
+      <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="num" /><span className="text-xs text-[var(--gold-200)]">{PREHEAT ? (buyTrial ? '体验蟠桃' : '蟠桃') : PEACH_NAME}</span><button type="button" onClick={() => setAmount((payable / 100).toFixed(2))}>全部</button></div>
+      {Number.isFinite(cents) && cents > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--gold-200)]">支付 <ProfileAmount cents={cents} size="sm" currency={PREHEAT && !buyTrial ? 'real_usdt' : 'usdt'} /> → 到账 <ProfileAmount cents={cents} size="sm" currency={PREHEAT && !buyTrial ? 'real' : 'peach'} /></p>}
+      {Number.isFinite(cents) && cents > payable && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PREHEAT ? (buyTrial ? '体验 USDT 不足。' : <>USDT 余额不足，<button type="button" className="underline underline-offset-2" onClick={() => pick('deposit')}>先去充值</button></>) : `${USDT_NAME} 余额不足。`}</p>}
+      <div className="mt-5"><ProfileButton size="large" disabled={!ready || badAmount} onClick={() => { if (act({ type: 'buy-peach', amountCents: cents, ...(PREHEAT && buyTrial ? { source: 'trial' as const } : {}) })) setAmount('') }}>确认购买</ProfileButton></div>
     </div>}
     {mode !== 'deposit' && fresh && <p role="status" className="mt-2 text-center text-xs leading-6 text-[var(--gold-200)]">{fresh}</p>}
   </dialog>

@@ -1,9 +1,10 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
-import { AI_CUSTODY_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME, VALID_USER_MIN_PEACH } from './game-data'
+import { AI_CUSTODY_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
+import { isValidUser, nextSettle } from './valid-user'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
 // 正式版与体验版各用各的存档，互不影响
@@ -58,6 +59,8 @@ export type ProductState = {
   entries: Entry[]; offset: number; demoOutcome: 'success' | 'refunded';
   contracts: ReturnType<typeof createPreview>['contracts']; history: ReturnType<typeof createPreview>['history'];
   records: AccountRecord[]; rewards: RewardRecord[]; members: DemoMember[]; demoSettlements: string[];
+  /** 部族奖励：成员传承后先记在这里，每天 18:00 统一结算到账。旧存档没有，按空算 */
+  pendingRewards?: RewardRecord[];
   /** 承接人与传承人交易：召唤成功后的支付结算（承接人）与传承时的收款（传承人） */
   trades: Trade[];
   notifications: Notice[];
@@ -83,7 +86,7 @@ export type ProductAction =
   | { type: 'demo-reward'; generation: number; invalid?: boolean }
   | { type: 'transfer'; currency: Currency; amountCents: number; address: string }
   | { type: 'demo-receive'; currency: Currency; amountCents: number }
-  | { type: 'buy-peach'; amountCents: number }
+  | { type: 'buy-peach'; amountCents: number; /** 预热期：trial 表示用体验 USDT 买体验蟠桃 */ source?: 'trial' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT（uid 字段里是地址） */
   | { type: 'transfer-to'; currency: Currency; amountCents: number; uid: string }
   /** 承接人：从 USDT 余额向传承人支付修炼值 */
@@ -116,7 +119,7 @@ function starterContracts(now: number): Contract[] {
   })
 }
 /**
- * 示例部族 320 人：一代同行者 32、二代同行者 88、更深层 200；每 16 人中 1 人持有蟠桃不足，不算有效用户（有效一代同行者 30、有效成员 300，正好部族Ⅲ阶）。
+ * 示例部族 320 人：一代同行者 32、二代同行者 88、更深层 200；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，正好部族Ⅲ阶）。
  * 加入时间错开在近 30 天内，方便看排序。二代同行者和更深层里，有的上线自己已经入阶（lineLevel），用来看级差。
  */
 function sampleMembers(now: number): DemoMember[] {
@@ -133,6 +136,19 @@ export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
 export const defaultSeed = (): ProductSeed => TRIAL_MODE ? { balance: TRIAL_PEACH * 100, usdt: TRIAL_USDT * 100 } : { balance: 0, usdt: 0 }
 export function createProduct(now: number, playerId: string, seed: ProductSeed = defaultSeed()): ProductState {
   return { version: 6, realCleared: 1, playerId, inviteCode: uidOf(playerId), balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
+}
+/** 18:00 到点：把待结算的部族奖励发到蟠桃余额，记一笔账 */
+function settleTribe(state: ProductState, now: number): ProductState {
+  const due = (state.pendingRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
+  if (!due.length) return state
+  let next: ProductState = { ...state, pendingRewards: (state.pendingRewards ?? []).filter(r => !due.includes(r)) }
+  for (const r of due) {
+    const at = Date.parse(r.settleAt ?? r.createdAt)
+    const { settleAt: _s, lineRate, ...reward } = r
+    next = { ...next, balance: next.balance + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
+    next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼增长 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（级差：本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} 蟠桃。`, at)
+  }
+  return next
 }
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
   return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency !== 'peach' ? { currency } : {}) }, ...state.records] }
@@ -256,10 +272,10 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'demo-network') {
     if (state.members.length) return { state, message: '演示部族已载入，无需重复添加。' }
     const members = sampleMembers(now)
-    return { state: { ...state, members }, message: `已载入演示部族：有效一代同行者 30 人、部族有效成员 300 人（持有不少于 ${VALID_USER_MIN_PEACH} 蟠桃才算有效用户），达到部族Ⅲ阶；非真实用户。` }
+    return { state: { ...state, members }, message: '已载入演示部族：有效一代同行者 30 人、部族有效成员 300 人（本周期召唤过或洞府持有悟空才算有效用户），达到大型部族 · 三阶；非真实用户。' }
   }
   if (action.type === 'demo-reward') {
-    // invalid: true 时挑一名持有蟠桃不足的成员，用来演示「未达标成员不产生奖励」
+    // invalid: true 时挑一名本周期未达标的成员，用来演示「未达标成员不产生奖励」
     const member = action.generation === 0
       ? state.members.find(m => m.valid !== false && !state.demoSettlements.includes(`v2-demo-inheritance-${m.uid}`))
       : state.members.find(m => m.generation === action.generation && (m.valid !== false) === !action.invalid) ?? (action.invalid ? state.members.find(m => m.valid === false) : undefined)
@@ -267,8 +283,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const eventId = `v2-demo-inheritance-${member.uid}`
     if (state.demoSettlements.includes(eventId)) return { state, message: '该成员的演示传承已结算，不会重复发奖。' }
     // 有效用户规则：来源成员未达标不产生奖励；自己未达标不能拿奖励。两种情况本次传承都不补发
-    if (member.valid === false) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: `成员 ${member.uid} 持有蟠桃不足 ${VALID_USER_MIN_PEACH} 个，不是有效用户，本次传承不产生奖励。` }
-    if (state.balance < VALID_USER_MIN_PEACH * 100) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: `你持有的蟠桃不足 ${VALID_USER_MIN_PEACH} 个，不是有效用户，本次传承的同行与部族奖励无法获得。` }
+    if (member.valid === false) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: `成员 ${member.uid} 本周期既没召唤过、洞府也没有悟空，不是有效用户，本次传承不产生奖励。` }
+    if (!isValidUser(state.entries, state.contracts, now)) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: '你本周期还没召唤过、洞府里也没有悟空，不是有效用户，本次传承的同行与部族奖励无法获得。' }
     const source: Contract = { id: eventId, stage: 'great_sage', principal: LEVEL_BY_ID.great_sage.rangeMin * 100, started: now - RULES.great_sage.days * 86400000, completed: RULES.great_sage.days, finishedAt: now }
     const { profit } = settlement(source)
     const tier = tribeTier(state.members.filter(m => m.generation === 1 && m.valid !== false).length, state.members.filter(m => m.valid !== false).length)
@@ -276,16 +292,21 @@ export function productTransition(state: ProductState, action: ProductAction, no
     // 奖励发蟠桃（预热期是体验蟠桃）：基数是成员的修炼增长（USDT），按 1 蟠桃 = 1 USDT 折算
     const parts = rewardParts(profit, member.generation, tier?.level ?? 0, member.lineLevel ?? 0)
     for (const part of parts) {
-      const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString(), ...(part.lineRate ? { lineRate: part.lineRate } : {}) }
+      const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString() }
+      if (part.type === 'tribe') {
+        // 部族奖励不马上到账：记下来，等下一个 18:00 统一结算
+        next = { ...next, pendingRewards: [{ ...reward, settleAt: new Date(nextSettle(now)).toISOString(), lineRate: part.lineRate } as RewardRecord, ...(next.pendingRewards ?? [])] }
+        continue
+      }
+      // 同行奖励：成员付款结算完成就到账
       next = { ...next, balance: next.balance + part.amountCents, rewards: [reward, ...next.rewards] }
-      const how = part.type === 'companion' ? `${member.generation === 1 ? '一代' : '二代'}同行奖励 ${part.rate}%` : `部族奖励 ${part.rate}%${part.lineRate ? `（级差：本阶 ${part.rate + part.lineRate}% − 线上已发 ${part.lineRate}%）` : ''}`
-      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${how}，发 ${money(part.amountCents)} 蟠桃，不扣成员的修炼增长。`, now)
+      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${member.generation === 1 ? '一代' : '二代'}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} 蟠桃，不扣成员的修炼增长。`, now)
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，按级差本次没有奖励（演示数据）。' }
-    return { state: next, message: '示例成员已完成传承，同行奖励与部族奖励已分别发到蟠桃余额（演示数据）。' }
+    return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }
   }
   if (action.type === 'tick') {
-    let next = state
+    let next = settleTribe(state, now)
     let message = ''
     for (const entry of state.entries) {
       // 召唤周期一开始系统自动匹配并公布结果；生命周期与支付倒计时都从这一刻起算
@@ -398,7 +419,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的购买数量，最多两位小数。' }
-    // 预热期：买的是真实蟠桃，花的是充值进来的真实 USDT。体验蟠桃不是买的——用户通过邀请码进来时就有，和这里无关
+    // 预热期也可以用体验 USDT 买体验蟠桃，1 比 1，立即到账
+    if (PREHEAT && action.source === 'trial') {
+      if (state.usdt < action.amountCents) return { state, message: '体验 USDT 不足，无法购买。' }
+      let next: ProductState = { ...state, usdt: state.usdt - action.amountCents, balance: state.balance + action.amountCents }
+      next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} 体验蟠桃，支付 ${money(action.amountCents)} 体验 USDT。`, now, 'usdt')
+      next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} 体验蟠桃。`, now)
+      return { state: next, message: `已购买 ${money(action.amountCents)} 体验蟠桃。` }
+    }
+    // 预热期默认：买的是真实蟠桃，花的是充值进来的真实 USDT
     if (PREHEAT) {
       const have = state.realUsdt ?? 0
       if (have < action.amountCents) return { state, message: 'USDT 余额不足，请先充值。' }
@@ -511,6 +540,7 @@ export function parseProduct(raw: string): ProductState {
   parsePreview(JSON.stringify({ version: 2, balance: data.balance, offset: data.offset, entries: data.entries }))
   if (!Array.isArray(data.members) || !data.members.every((m: DemoMember) => typeof m.uid === 'string' && Number.isInteger(m.generation) && m.generation > 0 && Number.isFinite(Date.parse(m.joinedAt)))) throw new Error('成员格式无效')
   if (!Array.isArray(data.rewards) || !data.rewards.every((r: RewardRecord) => typeof r.id === 'string' && ['companion', 'tribe'].includes(r.rewardType) && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isSafeInteger(r.sourceProfitCents) && Number.isFinite(r.rewardRate) && Number.isFinite(Date.parse(r.createdAt)))) throw new Error('奖励格式无效')
+  if (data.pendingRewards !== undefined && !(Array.isArray(data.pendingRewards) && data.pendingRewards.every((r: RewardRecord) => typeof r.id === 'string' && r.rewardType === 'tribe' && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isFinite(Date.parse(r.settleAt ?? r.createdAt))))) delete data.pendingRewards
   if (!Array.isArray(data.demoSettlements) || !data.demoSettlements.every((id: unknown) => typeof id === 'string')) throw new Error('结算格式无效')
   if (!Array.isArray(data.trades) || !data.trades.every(isTrade)) throw new Error('交易格式无效')
   // 旧存档里的真实蟠桃是早先测试功能留下的，不是真的：清零一次

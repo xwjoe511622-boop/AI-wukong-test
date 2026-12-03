@@ -29,7 +29,7 @@ export function monkeyLines(todos: DailyTodo[], now: number, guest: boolean): Mo
   }
   if (receive?.status === 'todo') add(2, receive, 'calm', 'receive', ['承接人把钱付了，该你点一下确认。', 'The successor has paid. Your turn to confirm.'], ['钱到了，你去看一眼，没错就确认。', 'The money is in. Check it and confirm.'], ['下一位召唤者付过账了，就等你点头。', 'The next Summoner has paid. Just waiting on your nod.'])
   if (train?.status === 'todo') {
-    if (train.warn) add(4, train, 'calm', 'train-short', ['该修炼了，可蟠桃不够。', 'Time to train, but you are out of Peaches.'], ['想练，没桃。先去弄点蟠桃。', 'Ready to train, but no Peaches. Go get some.'])
+    if (train.warn) add(4, train, 'calm', 'train-short', ['该修炼了，可蟠桃不够。', 'Time to train, but you are out of IP.'], ['想练，没桃。先去弄点蟠桃。', 'Ready to train, but no IP. Go get some.'])
     else add(4, train, 'calm', 'train', ['有悟空今天还没练。过了今天，可就补不回来了。', 'One of yours has not trained today. Miss it and it is gone.'], ['洞府里有人等你练功呢。', 'Someone in the Den is waiting to train.'], ['今天的功还没练。去按一下，俺替他谢你。', 'Today has not been trained yet. Go do it. I will thank you for him.'])
   }
   if (summon?.status === 'todo' && !summon.live) {
@@ -73,7 +73,7 @@ export const POKES: Line[] = [
   ['你今天心情不错嘛。', 'Someone is in a good mood today.'],
   ['俺数着呢，这是今天第几下了？', 'I am counting. How many is that today?'],
   ['想俺了？', 'Missed me?'],
-  ['嗯？有桃？', 'Hm? Peach?'],
+  ['嗯？有桃？', 'Hm? IP?'],
   ['嘿嘿。', 'Heh heh.'],
   ['吱。', 'Eek.'],
   ['俺刚想起一句台词，被你戳忘了。', 'I just remembered a line and you poked it right out of me.'],
@@ -119,7 +119,7 @@ const CHATTER: Chatter[] = [
   { line: ['等俺练成了，要去下一位召唤者那儿。别太想俺。', 'Once I am trained, I go to the next Summoner. Do not miss me too much.'] },
   { line: ['前头那位教过俺一招，改天使给你看。', 'My last Summoner taught me a move. I will show you sometime.'] },
   { line: ['一个人教不完俺。所以俺得多走几家。', 'One person cannot teach me everything. That is why I move on.'] },
-  { line: ['蟠桃是好东西。可惜是给俺练功用的，不是解馋的。', 'Peaches are wonderful. Shame they are for training, not snacking.'] },
+  { line: ['蟠桃是好东西。可惜是给俺练功用的，不是解馋的。', 'IP are wonderful. Shame they are for training, not snacking.'] },
   { line: ['桃味儿……谁在吃桃？', 'I smell peach... who is eating one?'] },
   { line: ['十一点开始匹配，别错过点。', 'Matching starts at eleven. Do not miss it.'] },
   { line: ['晚上七点能召唤明天的。记着。', 'From seven in the evening you can summon for tomorrow. Remember.'] },
@@ -173,9 +173,9 @@ const CHATTER: Chatter[] = [
   { line: ['俺练的每一天，以后都演得出来。', 'Every day I train will show on screen one day.'] },
   { line: ['俺的戏，是你们一起教出来的。', 'My acting comes from all of you together.'] },
   { line: ['蟠桃园在哪个方向？俺闻闻。', 'Which way is the peach garden? Let me sniff.'] },
-  { line: ['一个蟠桃，够俺练一阵子。', 'One Peach keeps me training for a while.'] },
-  { line: ['俺数过了，你的蟠桃俺一个没偷。', 'I counted. I have not stolen a single one of your Peaches.'] },
-  { line: ['蟠桃留着练功，别乱花。', 'Save your Peaches for training. Do not waste them.'] },
+  { line: ['一个蟠桃，够俺练一阵子。', 'One IP keeps me training for a while.'] },
+  { line: ['俺数过了，你的蟠桃俺一个没偷。', 'I counted. I have not stolen a single one of your IP.'] },
+  { line: ['蟠桃留着练功，别乱花。', 'Save your IP for training. Do not waste them.'] },
   { line: ['俺梦见过一棵结满桃的树。', 'I dreamed of a tree heavy with peaches.'] },
   { line: ['你去洞府看过他们了吗？', 'Have you been to the Den to see them?'] },
   { line: ['洞府里那几个，都是俺兄弟。对他们好点。', 'Those ones in the Den are my brothers. Be good to them.'] },

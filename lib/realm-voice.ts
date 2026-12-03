@@ -21,11 +21,11 @@ export const REALM_VOICE: Record<string, Voice> = {
     pay: [['是你。……付账。', 'It is you. ...Pay.'], ['付了，俺跟你走。', 'Pay. Then I go with you.']],
     owned: [['俺……在你那儿了。', 'I am... with you already.'], ['今天，练。', 'Today. Train.']],
     missed: [['……不是你。明天。', '...Not you. Tomorrow.'], ['俺还在。', 'I am still here.']],
-    short: [['桃……不够。', 'Peaches... not enough.'], ['没桃。走不了。', 'No peach. Cannot go.']],
+    short: [['桃……不够。', 'IP... not enough.'], ['没桃。走不了。', 'No peach. Cannot go.']],
     closed: [['……晚了。', '...Too late.'], ['天黑了，再来。', 'Come back after dark.']],
     lore: [
       ['……光。', '...Light.'], ['你是谁？', 'Who are you?'], ['石头，裂了。', 'The rock. It cracked.'],
-      ['俺……是什么？', 'What... am I?'], ['外头，好亮。', 'So bright out here.'], ['……饿。桃。', '...Hungry. Peach.'],
+      ['俺……是什么？', 'What... am I?'], ['外头，好亮。', 'So bright out here.'], ['……饿。桃。', '...Hungry. IP.'],
       ['教俺。', 'Teach me.'], ['俺记住你了。', 'I will remember you.'], ['石头里，很久。', 'In the rock. A long time.'],
     ],
   },
@@ -37,7 +37,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     pay: [['真是你！快把账付了，俺好跟你走！', 'It really is you! Pay up so I can come with you!'], ['付账付账！俺行李都收拾好了。', 'Pay, pay! I am all packed.']],
     owned: [['咦，俺不是在你洞府里吗？', 'Wait, am I not already in your Den?'], ['今天练了没？俺想学新的！', 'Did we train today? I want to learn something new!']],
     missed: [['这回不是你呀……明天再来嘛！', 'Not you this time... Come back tomorrow!'], ['没轮上。别走远，俺明天还在。', 'Missed it. Do not go far. I will be here tomorrow.']],
-    short: [['你的桃不够呀。去弄点来！', 'You do not have enough Peaches. Go get some!'], ['没桃俺可走不了。', 'I cannot go without Peaches.']],
+    short: [['你的桃不够呀。去弄点来！', 'You do not have enough IP. Go get some!'], ['没桃俺可走不了。', 'I cannot go without IP.']],
     closed: [['今天收啦！晚上七点再来叫俺。', 'Closed for today! Come call me at seven tonight.'], ['来晚了一步。晚上见！', 'A little late. See you tonight!']],
     lore: [
       ['那是什么？这又是什么？教俺！', 'What is that? And that? Teach me!'], ['俺会抓东西了，你看！', 'I can grab things now, look!'],
@@ -55,7 +55,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     pay: [['是你了。把账付了，俺就跟你走。', 'It is you. Pay, and I go with you.'], ['别磨蹭，付了账带俺回洞府。', 'Do not dawdle. Pay and take me to the Den.']],
     owned: [['俺不是在你洞府里吗？今天练了没？', 'Am I not in your Den already? Did we train today?'], ['别在这儿看了，回去带俺修炼。', 'Stop staring here. Go back and train me.']],
     missed: [['这回不是你。明天再来，俺还在。', 'Not you this time. Come back tomorrow. I will be here.'], ['没轮上不丢人。明天再试。', 'No shame in missing. Try again tomorrow.']],
-    short: [['桃不够，俺想跟你走也走不了。', 'Not enough Peaches. I could not go with you even if I wanted to.'], ['先把蟠桃备齐，再来叫俺。', 'Stock up on Peaches first. Then call me.']],
+    short: [['桃不够，俺想跟你走也走不了。', 'Not enough IP. I could not go with you even if I wanted to.'], ['先把蟠桃备齐，再来叫俺。', 'Stock up on IP first. Then call me.']],
     closed: [['今天收了。晚上七点再来叫俺。', 'Closed for today. Call me again at seven tonight.'], ['这一轮过了。下一轮别迟到。', 'This round is over. Do not be late for the next.']],
     lore: [
       ['俺有名字了。叫悟空。', 'I have a name now. Wukong.'], ['这根棒子，俺使得还不算顺手。再练练。', 'This staff is not quite at home in my hands yet. More practice.'],
@@ -73,7 +73,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     pay: [['是你。付账，上路。', 'It is you. Pay. We move.'], ['赢了就别拖。账付了。', 'You won. Do not stall. Pay.']],
     owned: [['俺在你洞府。今天的功呢？', 'I am in your Den. Where is today\'s training?'], ['看什么看。回去练。', 'What are you looking at. Go train.']],
     missed: [['输一回算什么。明天再战。', 'One loss is nothing. Fight again tomorrow.'], ['不是你。别泄气，再来。', 'Not you. Chin up. Again.']],
-    short: [['桃都没备够，就想带俺走？', 'Not enough Peaches and you want to take me?'], ['粮草不足，不出征。', 'No supplies, no campaign.']],
+    short: [['桃都没备够，就想带俺走？', 'Not enough IP and you want to take me?'], ['粮草不足，不出征。', 'No supplies, no campaign.']],
     closed: [['收兵了。晚上七点再战。', 'Battle is done. We fight again at seven tonight.'], ['来迟了。下一轮早点。', 'You are late. Be early next round.']],
     lore: [
       ['少废话，练。', 'Less talk. Train.'], ['这身甲，是一拳一拳打出来的。', 'I earned this armor one punch at a time.'],
@@ -91,7 +91,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     pay: [['算你有本事。付了账，本大圣随你走一趟。', 'You have some skill. Pay, and the Great Sage will walk with you.'], ['是你。别让本大圣等。', 'It is you. Do not keep the Great Sage waiting.']],
     owned: [['本大圣已在你洞府。今日的功，别落下。', 'The Great Sage is in your Den already. Do not skip today\'s training.'], ['还在这儿看？回去伺候修炼。', 'Still looking? Go tend to the training.']],
     missed: [['不是你。天宫俺都闹过，你怕什么，明天再来。', 'Not you. I stormed heaven itself. What are you afraid of? Come back tomorrow.'], ['这一回缘分没到。', 'Fate was not with you this time.']],
-    short: [['这点蟠桃，也想请动本大圣？', 'This few Peaches, to move the Great Sage?'], ['备足了桃再来。', 'Come back with enough Peaches.']],
+    short: [['这点蟠桃，也想请动本大圣？', 'This few IP, to move the Great Sage?'], ['备足了桃再来。', 'Come back with enough IP.']],
     closed: [['今日不见客了。晚上七点再来。', 'No more visitors today. Return at seven tonight.'], ['迟了。本大圣的时辰不等人。', 'Late. My hour waits for no one.']],
     lore: [
       ['天宫俺都闹过，你怕什么。', 'I stormed heaven itself. What are you afraid of?'], ['齐天大圣四个字，是俺自己挣的。', 'Great Sage, Equal of Heaven. I earned that name myself.'],
@@ -109,7 +109,7 @@ export const REALM_VOICE: Record<string, Voice> = {
     pay: [['是你。账在那儿，你知道该怎么做。', 'It is you. The payment is there. You know what to do.'], ['这一程，由你接。先把该付的付了。', 'This stretch of the road is yours. Settle what is due first.']],
     owned: [['俺已在你那里。今日的修炼，别让它空着。', 'I am already with you. Do not leave today\'s training empty.'], ['不必在这里看俺。回去，把今天过完。', 'No need to look at me here. Go back and finish the day.']],
     missed: [['这一回不是你。不必急，明日还有。', 'Not you this time. No hurry. There is tomorrow.'], ['缘分晚一天，也还是缘分。', 'A bond that comes a day late is still a bond.']],
-    short: [['蟠桃不足。备齐了，再来。', 'Not enough Peaches. Gather them, then return.'], ['凡事有个准备。先去备桃。', 'All things need preparing. See to your Peaches first.']],
+    short: [['蟠桃不足。备齐了，再来。', 'Not enough IP. Gather them, then return.'], ['凡事有个准备。先去备桃。', 'All things need preparing. See to your IP first.']],
     closed: [['今日已过。晚上七点，门会再开。', 'Today has passed. At seven tonight the gate opens again.'], ['错过一轮，不算什么。', 'Missing one round is nothing.']],
     lore: [
       ['不是俺选了这条路。是这条路一直在等俺。', 'I did not choose this road. This road was waiting for me.'], ['每一位带过俺的人，俺都记得。', 'I remember every one who has raised me.'],

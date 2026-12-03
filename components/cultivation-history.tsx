@@ -28,7 +28,6 @@ export function CultivationHistory() {
         <div><dt>今日盈利</dt><dd><UsdtValue cents={today} size="sm" sign={today > 0 ? '+' : undefined} /></dd></div>
         <div><dt>已传承</dt><dd><span className="num" data-no-i18n>{state.history.length}</span> 只</dd></div>
       </dl>
-      <p className="mt-3 text-[11.5px] leading-5 text-[var(--profile-muted)]">召唤盈利 = 修炼增长 − AI 托管费（托管过才收）。每传承一只，计入一笔。</p>
     </section>
     {state.history.length > 0 && <><div className="relation-filter" role="group" aria-label="按悟空类型筛选历史">{[{ id: 'all', name: '全部' }, ...LEVELS].map(item => <button type="button" key={item.id} onClick={() => setFilter(item.id as Stage | 'all')} aria-pressed={filter === item.id}>{item.name}</button>)}</div>
     <p className="page-intro">共 {entries.length} 条传承记录</p></>}
