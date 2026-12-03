@@ -105,7 +105,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     </section>
 
     <details className="hud-panel rounded-xl">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm text-[var(--gold-100)]">召唤规则<ChevronRight className="size-4 text-[var(--gold-400)]" aria-hidden /></summary>
+      <summary className="relative flex min-h-12 cursor-pointer list-none items-center justify-center px-10 text-sm text-[var(--gold-100)]">召唤规则<ChevronRight className="absolute right-4 size-4 text-[var(--gold-400)]" aria-hidden /></summary>
       <ul className="flex flex-col gap-2 px-4 pb-4 text-[12px] leading-5 text-[var(--gold-200)]">
         <li>每晚 19:00（北京时间）起可以召唤次日的悟空，到次日 {level.summonStopTime} 截止。截止前点「召唤」即参与，每轮每人一次；{level.summonStartTime} 系统自动匹配并公布结果，不需要再操作。没在截止前点召唤的，不参与本轮匹配。</li>
         <li>修炼值以 USDT 计，由承接人向传承人完成支付结算；蟠桃只是召唤与修炼的消耗单位，{PEACH_UNIT_TEXT}。</li>
@@ -117,7 +117,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     </details>
 
     {/* 每个仙境页面最下面：这个仙境的召唤记录 */}
-    <Link href={`/me/summons?stage=${stage}`} className="summon-records-link !mt-0"><ScrollText className="size-4" aria-hidden /><span className="flex-1">召唤记录</span><ChevronRight className="size-4" aria-hidden /></Link>
+    <Link href={`/me/summons?stage=${stage}`} className="summon-records-link relative !mt-0 justify-center"><ScrollText className="size-4" aria-hidden /><span>召唤记录</span><ChevronRight className="absolute right-4 size-4" aria-hidden /></Link>
 
     {confirmation && <SummonPreviewConfirm tomorrow={round.tomorrow} level={level} cost={cost} balance={state.balance} usdt={usdt} expired={!round.open || confirmation !== round.key} onClose={() => setConfirmation(null)} onConfirm={() => {
       const timestamp = currentTime()
