@@ -1717,13 +1717,15 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 
 /* 部族徽章（名字旁的盾形徽章） */
 .tier-medal { position: relative; display: inline-flex; flex: none; isolation: isolate; }
-.player-tier { display: inline-flex; flex: none; margin: -6px -16px -6px -4px; position: relative; z-index: 1; }
+.player-tier { display: inline-flex; flex: none; margin: -14px -18px -14px -8px; position: relative; z-index: 1; }
+/* 「我的」页头部的设置按钮收窄一点，给名字和大徽章腾位置 */
+:is(.btn-gold, .btn-ghost-gold).btn-compact.player-settings-btn { min-width: 84px; min-height: 34px; --cap: 29px; padding: 1px 24px 0; }
 .tier-medal.is-still::after { display: none; }
 .tier-medal.is-flat::before, .tier-medal.is-flat::after { display: none; }
 .tier-medal.is-flat svg { filter: none !important; }
 .tier-medal.is-still::before, .tier-medal.is-still svg { animation: none !important; }
 .tier-medal svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
-.tier-medal-num { font-family: "Times New Roman", "Liberation Serif", "Noto Serif", Georgia, serif; font-weight: 700; letter-spacing: -2px; fill: #ffe7a8; stroke: rgba(30, 14, 4, .9); stroke-width: 4px; paint-order: stroke; }
+.tier-medal-num { font-family: "Times New Roman", "Liberation Serif", "Noto Serif", Georgia, serif; font-weight: 700; letter-spacing: 0; fill: #ffe7a8; stroke: rgba(30, 14, 4, .9); stroke-width: 4px; paint-order: stroke; }
 /* 外圈光：等级越高越大越亮；三阶背后多一圈旋转金光 */
 .tier-medal::before, .tier-medal::after { content: ''; position: absolute; z-index: 0; left: 50%; top: 42%; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .tier-medal.is-l0 .tier-medal-num { fill: #e6d2b0; }

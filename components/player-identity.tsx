@@ -40,7 +40,7 @@ export function PlayerIdentity({ playerId, settingsHref, avatar, tier, name, onR
           {/* 部族徽章单独占右边一列、上下居中，不压名字和地址 */}
           {tier !== undefined && <TierMedal tier={tier} />}
         </div>
-        {settingsHref ? <Link href={settingsHref} className="btn-ghost-gold ornate-short btn-compact shrink-0" aria-label="设置">设置</Link> : <button type="button" onClick={() => setSettingsOpen(!settingsOpen)} aria-label="设置" aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'player-settings' : undefined} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[rgba(212,148,26,0.3)] text-[var(--gold-200)] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-amber-300"><Settings2 className="size-5" /></button>}
+        {settingsHref ? <Link href={settingsHref} className="btn-ghost-gold ornate-short btn-compact player-settings-btn shrink-0" aria-label="设置">设置</Link> : <button type="button" onClick={() => setSettingsOpen(!settingsOpen)} aria-label="设置" aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'player-settings' : undefined} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[rgba(212,148,26,0.3)] text-[var(--gold-200)] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-amber-300"><Settings2 className="size-5" /></button>}
       </header>
       {validInfo && <ValidUserDialog onClose={() => setValidInfo(false)} />}
       {settingsOpen && (
@@ -71,6 +71,6 @@ function ValidUserDialog({ onClose }: { onClose: () => void }) {
 /** 部族徽章（名字右边那一列），点了去部族页 */
 function TierMedal({ tier }: { tier: { level: number; name: string } | null }) {
   return <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} title={tier ? tier.name : '未入阶'} className="player-tier">
-    <TierMedalArt level={tier?.level ?? 0} size={58} />
+    <TierMedalArt level={tier?.level ?? 0} size={76} />
   </Link>
 }
