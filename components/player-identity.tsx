@@ -24,8 +24,8 @@ export function PlayerIdentity({ playerId, settingsHref, avatar, tier, name, onR
           {settingsHref ? <Link href={settingsHref} aria-label="设置头像" className="block"><Avatar src={avatar} size={56} /></Link> : <Avatar src={avatar} size={60} />}
           {valid !== undefined && <button type="button" onClick={() => setValidInfo(true)} aria-haspopup="dialog" className={`valid-badge is-on-avatar ${valid ? 'is-ok' : 'is-bad'}`}>{valid ? '有效用户' : '未达标'}</button>}
         </div>
-        <div className="flex min-w-0 flex-1 items-center gap-1">
-          <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
               <h2 className="min-w-0 truncate font-display text-lg font-bold tracking-wide text-gold" {...(name ? { 'data-no-i18n': true } : {})}>{name || '悟空召唤者'}</h2>
               {onRename && <button type="button" onClick={onRename} aria-label="修改用户名" title="修改用户名" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--profile-border)] text-[var(--gold-300)]"><PencilLine className="size-3.5" aria-hidden /></button>}

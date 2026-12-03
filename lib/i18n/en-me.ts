@@ -200,7 +200,7 @@ export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][]
   ['传承不收平台手续费。只有用过「AI 托管修炼」的悟空.+', 'There is no platform fee on pass-on. Only a Wukong that used AI auto-training pays a share of its total growth as the AI fee.'],
   ['AI 托管费（全部修炼增长的 (\\d+)%）', 'AI fee ($1% of total growth)'], ['AI 托管费（修炼加成的 (\\d+)%）', 'AI fee ($1% of growth)'], ['AI 托管费（修炼增长的 (\\d+)%）', 'AI fee ($1% of growth)'],
   ['AI 托管费按这只悟空期满的全部修炼增长算.+', 'The AI fee is based on the total growth at the end, however many days you trained yourself. It is taken at pass-on, not now. Missed days are not made up. This cannot be cancelled.'],
-  [`已达最高阶。部族奖励为部族修炼增长的 ${N}%，按级差发蟠桃。`, 'Top tier reached. You earn up to $1% of clan growth, by rank difference, in IP.'],
+  [`已达最高阶。部族奖励为部族修炼增长的 ${N}%，按级差发蟠桃。`, 'Top tier reached. You earn up to $1% of clan growth, by rank difference, in IP.'], [`已达最高阶。部族奖励比例 ${N}%，每天 18:00 结算。`, 'Top tier reached. Clan reward rate $1%, settled daily at 18:00.'], ['当前部族等级', 'Clan rank'],
   [`同行奖励：一代同行者完成传承，按其修炼增长的 ${N}% 发蟠桃；二代同行者按 ${N}%，三代同行者按 ${N}%。.+`, 'Ally rewards: when a Gen 1 Ally passes on, you earn $1% of their growth in IP; for a Gen 2 Ally, $2%; for a Gen 3 Ally, $3%. From the fourth generation down there is no Ally reward, but they count toward your Clan.'],
   ['部族奖励：有效一代同行者人数与部族有效成员人数同时达标后，按部族修炼增长的 (.+?) 产生奖励，发蟠桃。', "Clan rewards: hit both targets and earn $1 of your clan's growth, in IP."],
   ['(.+?)：有效一代同行者 ≥ (\\d+) 人且部族有效成员 ≥ (\\d+) 人', '$1: $2+ active Gen 1 Allies and $3+ active clan members'],
