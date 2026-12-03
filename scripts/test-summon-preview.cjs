@@ -19,11 +19,11 @@ check('七阶段名称、时间、范围、周期、成长比例、召唤与修�
   ['battle_wukong', '斗战悟空', '14:00', '13:30', '15:00', '15:00', 500, 1200, 8, 12, 5, 1, true],
   ['great_sage', '齐天大圣', '15:00', '14:30', '16:00', '16:00', 1200, 2500, 11, 15, 25, 3, true],
   ['destiny_sage', '天命大圣', '16:00', '15:30', '17:00', '17:00', 2500, 5500, 15, 18, 50, 5, true],
-  ['infinite_sage', '逆天行·悟空', '17:00', '16:30', '18:00', '18:00', 5500, 13000, 20, 25, 100, 10, false],
+  ['infinite_sage', '无极大圣', '17:00', '16:30', '18:00', '18:00', 5500, 13000, 20, 25, 100, 10, false],
 ]))
 check('契约功能已取消：阶段配置不再有契约消耗', () => assert.ok(LEVELS.every(l => !('contractCost' in l))))
 check('七境周期开始前30分钟停止提交，整点公布', () => { for (const level of LEVELS) { const r = roundFor(level.id, before); assert.equal(r.deadline - r.cutoff, 30 * 60000); assert.equal(roundFor(level.id, r.cutoff - 1).open, true); assert.equal(roundFor(level.id, r.cutoff).open, false) } })
-check('逆天行·悟空未开放，不能发起召唤', () => assert.equal(apply(seed, { ...join, stage: 'infinite_sage', now: roundFor('infinite_sage', before).cutoff - 1 }), seed))
+check('无极大圣未开放，不能发起召唤', () => assert.equal(apply(seed, { ...join, stage: 'infinite_sage', now: roundFor('infinite_sage', before).cutoff - 1 }), seed))
 check('停止召唤瞬间不扣费不受理', () => assert.equal(apply(seed, { ...join, now: round.cutoff }), seed))
 check('点召唤时只暂扣召唤蟠桃，修炼蟠桃不暂扣；修炼值以USDT记录不占用蟠桃', () => { assert.equal(seed.balance - joined.balance, 10); assert.equal(joined.entries[0].paid, 10); assert.equal(joined.entries[0].summonFee, 10); assert.equal(joined.entries[0].amount, LEVELS[0].cost * 100); const { lockCents } = require('../lib/summon-preview.ts'); assert.deepEqual(LEVELS.map(l => lockCents(l.id) / 100), [0.1, 0.5, 2.5, 5, 25, 50, 100]) })
 check('同境同日仅一次', () => assert.equal(apply(joined, join), joined))
