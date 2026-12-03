@@ -21,7 +21,7 @@ export async function readProfile(userId: string): Promise<ProfileSummary> {
     db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), eq(relations.generation, 1))),
     db.select({ type: rewards.rewardType, value: sum(rewards.amountCents) }).from(rewards).where(eq(rewards.userId, userId)).groupBy(rewards.rewardType),
     db.select({ value: sum(rewards.amountCents) }).from(rewards).where(and(eq(rewards.userId, userId), gte(rewards.createdAt, new Date(`${date}T00:00:00+08:00`)))),
-    db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), lte(relations.generation, 2))),
+    db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), lte(relations.generation, 3))),
   ])
   const companionCents = Number(totals.find(t => t.type === 'companion')?.value ?? 0)
   const tribeCents = Number(totals.find(t => t.type === 'tribe')?.value ?? 0)

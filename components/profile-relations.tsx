@@ -14,8 +14,8 @@ import { useProduct } from './product-provider'
 import { InviterRow } from './inviter-row'
 import { ProfileAmount, ProfileButton, ProfileButtonLink, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
 
-const GENERATIONS = [['all', '全部'], ['1', '一代'], ['2', '二代'], ['3', '更深层']] as const
-const COMPANION_GENERATIONS = [['all', '全部'], ['1', '一代'], ['2', '二代']] as const
+const GENERATIONS = [['all', '全部'], ['1', '一代'], ['2', '二代'], ['3', '三代'], ['4', '更深层']] as const
+const COMPANION_GENERATIONS = [['all', '全部'], ['1', '一代'], ['2', '二代'], ['3', '三代']] as const
 type Section = 'companions' | 'tribe'
 const DAY = 86_400_000
 
@@ -27,13 +27,13 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
   const level = data?.level ?? 0
   const next = TRIBE_TIERS.find(t => t.level > level)
   const all = state?.members ?? []
-  const count = (gen: number) => all.filter(m => gen === 3 ? m.generation >= 3 : m.generation === gen).length
+  const count = (gen: number) => all.filter(m => gen === 4 ? m.generation >= 4 : m.generation === gen).length
   const validOf = (gen: number) => all.filter(m => m.generation === gen && m.valid !== false).length
   return <div className="flex flex-col gap-5">
-    <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
+    <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）、他们再邀请的人（二代同行者）、再往下一代（三代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
     {PREVIEW_ONLY && <section aria-label="测试入口" className="rounded-xl border border-dashed border-[#7fd4c2]/50 bg-[#0d1a18]/70 p-3" data-no-i18n>
       <p className="text-[13px] font-semibold text-[#9fe6d6]">测试入口 · 仅预览页有，线上没有</p>
-      <p className="mt-1 text-[12px] leading-5 text-stone-400">载入 320 人的示例团队（一代 32、二代 88、更深层 200，正好三阶部族），再点「模拟成员传承」看奖励怎么进来。</p>
+      <p className="mt-1 text-[12px] leading-5 text-stone-400">载入 320 人的示例团队（一代 32、二代 88、三代 100、更深层 100，达到三阶部族），再点「模拟成员传承」看奖励怎么进来。</p>
       <div className="mt-2.5 grid grid-cols-3 gap-2">
         <button type="button" disabled={all.length > 0} onClick={() => act({ type: 'demo-network' })} className="test-btn">载入示例团队</button>
         <button type="button" disabled={!all.length} onClick={() => act({ type: 'demo-reward', generation: 0 })} className="test-btn">模拟成员传承</button>
@@ -43,15 +43,16 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
     <InviterRow />
     {/* 整页只有一个切换：同行者 / 部族。每个板块里是自己的数据和自己的明细，不用跳来跳去 */}
     <div role="tablist" aria-label="同行者或部族" className="relation-tabs">
-      <button type="button" role="tab" aria-selected={tab === 'companions'} onClick={() => setTab('companions')}>我的同行者<strong className="num">{count(1) + count(2)}</strong><em>人</em></button>
+      <button type="button" role="tab" aria-selected={tab === 'companions'} onClick={() => setTab('companions')}>我的同行者<strong className="num">{count(1) + count(2) + count(3)}</strong><em>人</em></button>
       <button type="button" role="tab" aria-selected={tab === 'tribe'} onClick={() => setTab('tribe')}>我的部族<strong className="num">{all.length}</strong><em>人</em></button>
     </div>
     {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => mutate()}>重试</ProfileButton></div> : !data ? <p role="status" className="text-sm">正在读取同行关系…</p> : <>
       {tab === 'companions' && <section className="profile-surface" aria-labelledby="companions-title">
         <div className="flex items-center justify-between"><h2 id="companions-title" className="profile-heading">我的同行者</h2><Users className="size-5 text-[var(--gold-400)]" /></div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(1)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] text-[var(--profile-muted)]">有效 {validOf(1)} · 未达标 {count(1) - validOf(1)}</span><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation1}%</span></div>
-          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(2)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] text-[var(--profile-muted)]">有效 {validOf(2)} · 未达标 {count(2) - validOf(2)}</span><span className="text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation2}%</span></div>
+        <div className="mt-3 grid grid-cols-3 gap-2 companion-gens">
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">一代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(1)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] leading-5 text-[var(--profile-muted)]">有效 {validOf(1)}<br />未达标 {count(1) - validOf(1)}</span><span className="mt-1 block text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation1}%</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">二代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(2)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] leading-5 text-[var(--profile-muted)]">有效 {validOf(2)}<br />未达标 {count(2) - validOf(2)}</span><span className="mt-1 block text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation2}%</span></div>
+          <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">三代同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums text-[var(--gold-100)]">{count(3)}<small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] leading-5 text-[var(--profile-muted)]">有效 {validOf(3)}<br />未达标 {count(3) - validOf(3)}</span><span className="mt-1 block text-[12px] text-[var(--gold-200)]">奖励比例 {COMPANION_REWARD.generation3}%</span></div>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计同行奖励</p><ProfileAmount cents={data.companionCents} /></div><ProfileButtonLink href="/me/rewards?filter=companion" size="small" secondary>同行奖励明细</ProfileButtonLink></div>
       </section>}
@@ -74,12 +75,12 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
 
     <section aria-labelledby="detail-title">
       <h2 id="detail-title" className="profile-heading">{tab === 'tribe' ? '部族成员' : '同行者'}明细</h2>
-      <MemberDetail key={tab} section={tab} empty={!all.length} count={count} now={now} invalid={all.filter(m => m.valid === false && (tab === 'tribe' || m.generation <= 2)).length} valid={all.filter(m => m.valid !== false && (tab === 'tribe' || m.generation <= 2)).length} />
+      <MemberDetail key={tab} section={tab} empty={!all.length} count={count} now={now} invalid={all.filter(m => m.valid === false && (tab === 'tribe' || m.generation <= 3)).length} valid={all.filter(m => m.valid !== false && (tab === 'tribe' || m.generation <= 3)).length} />
     </section>
 
     <details className="profile-surface profile-article">
       <summary className="flex cursor-pointer list-none items-center justify-between font-display text-sm text-[var(--gold-200)]">奖励规则<ChevronDown className="size-4" aria-hidden /></summary>
-      <p className="mt-3">同行奖励：一代同行者完成传承，按其修炼增长的 {COMPANION_REWARD.generation1}% 发蟠桃；二代同行者按 {COMPANION_REWARD.generation2}%。第三代起不产生同行奖励，但计入部族。</p>
+      <p className="mt-3">同行奖励：一代同行者完成传承，按其修炼增长的 {COMPANION_REWARD.generation1}% 发蟠桃；二代同行者按 {COMPANION_REWARD.generation2}%，三代同行者按 {COMPANION_REWARD.generation3}%。第四代起不产生同行奖励，但计入部族。</p>
       <p>部族奖励：有效一代同行者人数与部族有效成员人数同时达标后，奖励比例分别为 {TRIBE_TIERS.map(t => `${t.rate}%`).join('、')}，发蟠桃，每天 18:00 统一结算到账。</p>
       <ol className="my-2 flex flex-col gap-2">{TRIBE_TIERS.map(t => <li key={t.level} className="flex items-center justify-between gap-2 text-[12px]"><span>{t.name}{level >= t.level && <span className="ml-1.5 text-[var(--gold-200)]">已达成</span>}：有效一代同行者 ≥ {t.companions} 人且部族有效成员 ≥ {t.members} 人</span><span className="shrink-0 text-[var(--gold-200)]">{t.rate}%</span></li>)}</ol>
       <p>部族奖励按级差计算：同一条线上，你和这位成员之间如果已经有人入阶，他先拿他那一阶的比例，你只拿自己比例超出的部分。例如你是三阶 {TRIBE_TIERS[2].rate}%，线上有一位二阶 {TRIBE_TIERS[1].rate}%，这一单你拿 {TRIBE_TIERS[2].rate - TRIBE_TIERS[1].rate}%。线上有人与你同阶或更高时，这一单没有部族奖励。同行奖励不参与级差。</p>

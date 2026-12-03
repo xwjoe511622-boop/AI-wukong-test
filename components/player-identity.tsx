@@ -20,10 +20,12 @@ export function PlayerIdentity({ playerId, settingsHref, avatar, tier, name, onR
       <header className="flex min-h-16 items-center gap-2.5">
         {settingsHref ? <Link href={settingsHref} aria-label="设置头像" className="shrink-0"><Avatar src={avatar} size={52} /></Link> : <Avatar src={avatar} size={60} />}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h2 className="max-w-full truncate font-display text-lg font-bold tracking-wide text-gold" {...(name ? { 'data-no-i18n': true } : {})}>{name || '悟空召唤者'}</h2>
-            {tier !== undefined && <TierMedal tier={tier} />}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <div className="flex min-w-0 max-w-full items-center gap-1.5">
+            <h2 className="min-w-0 truncate font-display text-lg font-bold tracking-wide text-gold" {...(name ? { 'data-no-i18n': true } : {})}>{name || '悟空召唤者'}</h2>
             {onRename && <button type="button" onClick={onRename} aria-label="修改用户名" title="修改用户名" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--profile-border)] text-[var(--gold-300)]"><PencilLine className="size-3.5" aria-hidden /></button>}
+            {tier !== undefined && <TierMedal tier={tier} />}
+            </div>
 
             {valid !== undefined && <button type="button" onClick={() => setValidInfo(true)} aria-haspopup="dialog" className={`valid-badge ${valid ? 'is-ok' : 'is-bad'}`}>{valid ? '有效用户' : '未达标'}</button>}
           </div>
@@ -62,23 +64,16 @@ function ValidUserDialog({ onClose }: { onClose: () => void }) {
   </dialog>
 }
 
-/** 部族徽章：名字旁边一枚盾形徽章，上面只写第几阶。一阶铜、二阶银、三阶金带光，没入阶是灰的。点了去部族页 */
-const MEDAL = [
-  { from: '#5a5650', to: '#2a2724', rim: '#8a857c', text: '#b5afa4' },
-  { from: '#e6a26a', to: '#7a3f1a', rim: '#ffd2a6', text: '#fff1e2' },
-  { from: '#f4f7fb', to: '#7d8796', rim: '#ffffff', text: '#2a3038' },
-  { from: '#ffe58a', to: '#b07a12', rim: '#fff6c8', text: '#4a2e00' },
-]
+/** 部族徽章：用画面里同款的宝石框（金边、顶上菱尖、底下祥云），圆环正中写 0 / I / II / III。
+ *  等级越高越炫：未入阶灰色不发光；一阶绿光；二阶蓝光呼吸；三阶红金大光晕 + 旋转光芒 + 扫光。点了去部族页 */
+const ROMAN = ['0', 'I', 'II', 'III']
 function TierMedal({ tier }: { tier: { level: number; name: string } | null }) {
-  const level = tier?.level ?? 0
-  const c = MEDAL[level]
-  const id = `medal-${level}`
+  const level = Math.min(3, tier?.level ?? 0)
   return <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} title={tier ? tier.name : '未入阶'} className={`tier-medal is-l${level}`}>
-    <svg viewBox="0 0 40 46" width="35" height="40" aria-hidden>
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c.from} /><stop offset="1" stopColor={c.to} /></linearGradient></defs>
-      <path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" fill={`url(#${id})`} stroke={c.rim} strokeWidth="2" />
-      <path d="M20 6 L33 10.5 V22 C33 30.5 27 36 20 39.5 C13 36 7 30.5 7 22 V10.5 Z" fill="none" stroke={c.rim} strokeOpacity=".45" strokeWidth="1" />
-      <text x="20" y="28.5" textAnchor="middle" fontSize={level ? 19 : 15} fontWeight="900" fill={c.text} style={{ fontFamily: 'var(--font-display), "Noto Serif CJK SC", serif' }}>{level ? ['', '一', '二', '三'][level] : '—'}</text>
+    <svg viewBox="0 0 132 138" aria-hidden>
+      <image href={`/assets/tier/medal-${level}.png`} width="132" height="138" />
+      {/* 圆环中心在 (66, 65)；大写字母和数字高约 0.68 倍字号，基线下移半个字高就正好居中 */}
+      <text x="66" y={65 + (level === 3 ? 40 : 46) * 0.34} textAnchor="middle" fontSize={level === 3 ? 40 : 46} className="tier-medal-num" data-no-i18n>{ROMAN[level]}</text>
     </svg>
   </Link>
 }

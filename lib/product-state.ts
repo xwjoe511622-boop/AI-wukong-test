@@ -120,12 +120,12 @@ function starterContracts(now: number): Contract[] {
   })
 }
 /**
- * 示例部族 320 人：一代同行者 32、二代同行者 88、更深层 200；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，正好部族Ⅲ阶）。
+ * 示例部族 320 人：一代同行者 32、二代同行者 88、三代同行者 100、更深层 100；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，达到部族Ⅲ阶）。
  * 加入时间错开在近 30 天内，方便看排序。二代同行者和更深层里，有的上线自己已经入阶（lineLevel），用来看级差。
  */
 function sampleMembers(now: number): DemoMember[] {
   return Array.from({ length: 320 }, (_, index) => {
-    const generation = index < 32 ? 1 : index < 120 ? 2 : 3
+    const generation = index < 32 ? 1 : index < 120 ? 2 : index < 220 ? 3 : 4
     const lineLevel = generation === 1 ? 0 : index % 7 === 0 ? 2 : index % 3 === 0 ? 1 : 0
     // 成员自己的部族阶位（成员列表上的「账户级别」）
     const level = index % 23 === 0 ? 2 : index % 9 === 0 ? 1 : 0
@@ -301,7 +301,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
       }
       // 同行奖励：成员付款结算完成就到账
       next = { ...next, balance: next.balance + part.amountCents, rewards: [reward, ...next.rewards] }
-      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${member.generation === 1 ? '一代' : '二代'}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} 蟠桃，不扣成员的修炼增长。`, now)
+      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${['', '一代', '二代', '三代'][member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} 蟠桃，不扣成员的修炼增长。`, now)
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，按级差本次没有奖励（演示数据）。' }
     return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }

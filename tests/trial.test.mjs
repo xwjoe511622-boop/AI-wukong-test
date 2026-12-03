@@ -187,7 +187,7 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
   assert.equal(ok.rewards.length, 1)
   assert.equal(ok.pendingRewards.length, 1)
   // 奖励发的是蟠桃，USDT 不动
-  assert.equal(ok.balance, 1_800)
+  assert.equal(ok.balance, 2_700)
   assert.equal(ok.usdt, team.usdt)
 })
 
