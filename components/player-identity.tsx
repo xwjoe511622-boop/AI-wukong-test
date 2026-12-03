@@ -64,16 +64,17 @@ function ValidUserDialog({ onClose }: { onClose: () => void }) {
   </dialog>
 }
 
-/** 部族徽章：用画面里同款的宝石框（金边、顶上菱尖、底下祥云），圆环正中写 0 / I / II / III。
- *  等级越高越炫：未入阶灰色不发光；一阶绿光；二阶蓝光呼吸；三阶红金大光晕 + 旋转光芒 + 扫光。点了去部族页 */
+/** 部族徽章：四枚设计好的徽章框（0 铜、I 银、II 金、III 红金），圆框正中写罗马数字。
+ *  四张图对齐在同一画布上，圆框中心都在 (99, 87)；等级越高框越大越华丽，外面的光也越强。点了去部族页 */
 const ROMAN = ['0', 'I', 'II', 'III']
 function TierMedal({ tier }: { tier: { level: number; name: string } | null }) {
   const level = Math.min(3, tier?.level ?? 0)
+  const fs = level === 3 ? 40 : 44
   return <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} title={tier ? tier.name : '未入阶'} className={`tier-medal is-l${level}`}>
-    <svg viewBox="0 0 132 138" aria-hidden>
-      <image href={`/assets/tier/medal-${level}.png`} width="132" height="138" />
-      {/* 圆环中心在 (66, 65)；大写字母和数字高约 0.68 倍字号，基线下移半个字高就正好居中 */}
-      <text x="66" y={65 + (level === 3 ? 40 : 46) * 0.34} textAnchor="middle" fontSize={level === 3 ? 40 : 46} className="tier-medal-num" data-no-i18n>{ROMAN[level]}</text>
+    <svg viewBox="0 0 198 216" aria-hidden>
+      <image href={`/assets/tier/medal-${level}.png`} width="198" height="216" />
+      {/* 大写字母和数字高约 0.68 倍字号，基线下移半个字高就正好在圆心 */}
+      <text x="99" y={87 + fs * 0.34} textAnchor="middle" fontSize={fs} className="tier-medal-num" data-no-i18n>{ROMAN[level]}</text>
     </svg>
   </Link>
 }

@@ -8,6 +8,7 @@ import { rankingPeriod } from '@/lib/ranking'
 import { PREHEAT, PEACH_ICON } from '@/lib/game-data'
 import { uidOf } from '@/lib/wallet'
 import { useProduct } from './product-provider'
+import { DEFAULT_AVATAR } from './avatar'
 import { PeachValue, UsdtValue } from './peach-value'
 
 /** 我的战绩：赚取的 USDT（自己召唤的修炼盈利）和赚取的蟠桃（同行奖励 + 部族奖励），各看今日与累计 */
@@ -98,7 +99,7 @@ async function drawPoster({ name, uid, avatar, record }: { name: string; uid: st
   // 头像 + 名字 + UID
   const ay = 1220
   g.save(); g.beginPath(); g.arc(150, ay, 62, 0, Math.PI * 2); g.closePath(); g.fillStyle = '#2a1d08'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#e6b45c'; g.stroke(); g.clip()
-  if (avatar) { try { const a = await load(avatar); g.drawImage(a, 88, ay - 62, 124, 124) } catch {} } else { g.drawImage(peach, 98, ay - 52, 104, 104) }
+  try { const a = await load(avatar || DEFAULT_AVATAR); g.drawImage(a, 88, ay - 62, 124, 124) } catch {}
   g.restore()
   g.fillStyle = '#fbe3a8'; g.font = `700 54px ${serif}`; g.textBaseline = 'middle'; g.fillText(name, 240, ay - 22)
   g.fillStyle = '#c9b48a'; g.font = '32px monospace'; g.fillText(`UID ${uid}`, 240, ay + 36)
