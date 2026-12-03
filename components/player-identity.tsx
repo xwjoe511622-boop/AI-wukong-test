@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { PencilLine, Settings2 } from 'lucide-react'
 import { CopyIcon } from './copy-icon'
+import { TierMedalArt } from './tier-medal'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
 
@@ -17,24 +18,27 @@ export function PlayerIdentity({ playerId, settingsHref, avatar, tier, name, onR
 
   return (
     <div className="pt-[env(safe-area-inset-top)]">
-      <header className="flex min-h-16 items-center gap-2.5">
-        {settingsHref ? <Link href={settingsHref} aria-label="设置头像" className="shrink-0"><Avatar src={avatar} size={52} /></Link> : <Avatar src={avatar} size={60} />}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <div className="flex min-w-0 max-w-full items-center gap-1.5">
-            <h2 className="min-w-0 truncate font-display text-lg font-bold tracking-wide text-gold" {...(name ? { 'data-no-i18n': true } : {})}>{name || '悟空召唤者'}</h2>
-            {onRename && <button type="button" onClick={onRename} aria-label="修改用户名" title="修改用户名" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--profile-border)] text-[var(--gold-300)]"><PencilLine className="size-3.5" aria-hidden /></button>}
-            {tier !== undefined && <TierMedal tier={tier} />}
+      <header className="flex min-h-16 items-center gap-2">
+        {/* 头像下沿压一枚「有效用户 / 未达标」小标签，点开看规则 */}
+        <div className="relative shrink-0 pb-1.5">
+          {settingsHref ? <Link href={settingsHref} aria-label="设置头像" className="block"><Avatar src={avatar} size={56} /></Link> : <Avatar src={avatar} size={60} />}
+          {valid !== undefined && <button type="button" onClick={() => setValidInfo(true)} aria-haspopup="dialog" className={`valid-badge is-on-avatar ${valid ? 'is-ok' : 'is-bad'}`}>{valid ? '有效用户' : '未达标'}</button>}
+        </div>
+        <div className="flex min-w-0 flex-1 items-center gap-1">
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h2 className="min-w-0 truncate font-display text-lg font-bold tracking-wide text-gold" {...(name ? { 'data-no-i18n': true } : {})}>{name || '悟空召唤者'}</h2>
+              {onRename && <button type="button" onClick={onRename} aria-label="修改用户名" title="修改用户名" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--profile-border)] text-[var(--gold-300)]"><PencilLine className="size-3.5" aria-hidden /></button>}
             </div>
-
-            {valid !== undefined && <button type="button" onClick={() => setValidInfo(true)} aria-haspopup="dialog" className={`valid-badge ${valid ? 'is-ok' : 'is-bad'}`}>{valid ? '有效用户' : '未达标'}</button>}
+            <div className="mt-1 flex flex-col items-start gap-0.5 text-xs text-[var(--gold-200)]">
+              {playerId ? <>
+                <span className="inline-flex items-center gap-1"><span className="font-mono text-[var(--gold-100)]" data-no-i18n>UID {uidOf(playerId)}</span><CopyIcon value={uidOf(playerId)} label="UID" /></span>
+                <span className="inline-flex items-center gap-1"><span className="whitespace-nowrap font-mono" title={playerId} data-no-i18n>{shortAddress(playerId)}</span><CopyIcon value={playerId} label="钱包地址" /></span>
+              </> : <span>读取中</span>}
+            </div>
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--gold-200)]">
-            {playerId ? <>
-              <span className="inline-flex items-center gap-1"><span className="font-mono text-[var(--gold-100)]" data-no-i18n>UID {uidOf(playerId)}</span><CopyIcon value={uidOf(playerId)} label="UID" /></span>
-              <span className="inline-flex items-center gap-1"><span className="whitespace-nowrap font-mono" title={playerId} data-no-i18n>{shortAddress(playerId)}</span><CopyIcon value={playerId} label="钱包地址" /></span>
-            </> : <span>读取中</span>}
-          </div>
+          {/* 部族徽章单独占右边一列、上下居中，不压名字和地址 */}
+          {tier !== undefined && <TierMedal tier={tier} />}
         </div>
         {settingsHref ? <Link href={settingsHref} className="btn-ghost-gold ornate-short btn-compact shrink-0" aria-label="设置">设置</Link> : <button type="button" onClick={() => setSettingsOpen(!settingsOpen)} aria-label="设置" aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'player-settings' : undefined} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[rgba(212,148,26,0.3)] text-[var(--gold-200)] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-amber-300"><Settings2 className="size-5" /></button>}
       </header>
@@ -64,17 +68,9 @@ function ValidUserDialog({ onClose }: { onClose: () => void }) {
   </dialog>
 }
 
-/** 部族徽章：四枚设计好的徽章框（0 铜、I 银、II 金、III 红金），圆框正中写罗马数字。
- *  四张图对齐在同一画布上，圆框中心都在 (99, 87)；等级越高框越大越华丽，外面的光也越强。点了去部族页 */
-const ROMAN = ['0', 'I', 'II', 'III']
+/** 部族徽章（名字右边那一列），点了去部族页 */
 function TierMedal({ tier }: { tier: { level: number; name: string } | null }) {
-  const level = Math.min(3, tier?.level ?? 0)
-  const fs = level === 3 ? 40 : 44
-  return <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} title={tier ? tier.name : '未入阶'} className={`tier-medal is-l${level}`}>
-    <svg viewBox="0 0 198 216" aria-hidden>
-      <image href={`/assets/tier/medal-${level}.png`} width="198" height="216" />
-      {/* 大写字母和数字高约 0.68 倍字号，基线下移半个字高就正好在圆心 */}
-      <text x="99" y={87 + fs * 0.34} textAnchor="middle" fontSize={fs} className="tier-medal-num" data-no-i18n>{ROMAN[level]}</text>
-    </svg>
+  return <Link href="/me/tribe" aria-label={tier ? `部族等级：${tier.name}` : '部族等级：未入阶，去看升阶条件'} title={tier ? tier.name : '未入阶'} className="player-tier">
+    <TierMedalArt level={tier?.level ?? 0} size={58} />
   </Link>
 }
