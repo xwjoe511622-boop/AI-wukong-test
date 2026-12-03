@@ -62,7 +62,6 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${USDT_NAME}`}>
         <p className="asset-name is-usdt">{USDT_NAME}</p>
         <p className="asset-number">{state ? fmt(usdt) : '—'}</p>
-        <p className="asset-note">可用余额</p>
       </Link>
     </div>
     {!PREHEAT && buttons}
