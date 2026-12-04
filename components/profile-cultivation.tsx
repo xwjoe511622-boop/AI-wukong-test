@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronDown } from 'lucide-react'
-import { dateTime, money } from '@/lib/cultivation-preview'
+import { dateTime } from '@/lib/cultivation-preview'
 import { cultivationRecords } from '@/lib/cultivation-records'
 import { PeachValue, UsdtValue } from './peach-value'
 import { useProduct } from './product-provider'
@@ -24,7 +24,8 @@ export function ProfileCultivation() {
           <div><dt>开始修炼</dt><dd className="num" data-no-i18n>{dateTime(r.started)}</dd></div>
           <div><dt>修炼进度</dt><dd>已修炼 {r.doneDays} / {r.totalDays} 天{r.missedDays > 0 && <span className="train-card-missed">漏修 {r.missedDays} 天</span>}</dd></div>
           <div><dt>累计消耗</dt><dd>{r.free ? '本阶段不消耗' : <PeachValue cents={r.spentCents} size="sm" />}</dd></div>
-          <div><dt>修炼值</dt><dd className="inline-flex items-center gap-1.5" data-no-i18n><span className="num text-[var(--profile-muted)]">{money(r.fromCents)}</span><span aria-hidden>→</span><UsdtValue cents={r.nowCents} size="sm" /></dd></div>
+          {/* 只显示一个价格：还在手里的显示当前修炼值；已经卖出（传承完成）的显示卖出价格。不显示下一轮的价格 */}
+          {r.status === '已传承' ? <div><dt>卖出价格</dt><dd><UsdtValue cents={r.nowCents} size="sm" /></dd></div> : <div><dt>修炼值</dt><dd><UsdtValue cents={r.fromCents} size="sm" /></dd></div>}
         </dl>
         <details className="train-card-days">
           <summary><span>每日明细</span><ChevronDown className="size-4" aria-hidden /></summary>

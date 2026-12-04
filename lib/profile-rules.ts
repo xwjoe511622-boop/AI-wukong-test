@@ -20,14 +20,16 @@ export function rewardParts(profitCents: number, generation: number, level: numb
   if (rate) parts.push({ type: 'tribe', rate, amountCents: Math.floor((profitCents * rate + 50) / 100), ...(lineRate ? { lineRate } : {}) })
   return parts.filter(p => p.amountCents > 0)
 }
-/** 一代、二代、三代都是同行者；第四代起是部族成员 */
-export const COMPANION_DEPTH = 3
-export const generationName = (generation: number) => generation === 1 ? '一代同行者' : generation === 2 ? '二代同行者' : generation === 3 ? '三代同行者' : '部族成员'
+/** 同行者（一代、二代）之后是部族成员 */
+/** 同行者有几代：跟着同行奖励表走（现在两代） */
+export const COMPANION_DEPTH = Object.keys(COMPANION_REWARD).length
+export const GEN_CN = ['', '一代', '二代', '三代', '四代']
+export const generationName = (generation: number) => generation >= 1 && generation <= COMPANION_DEPTH ? `${GEN_CN[generation]}同行者` : '部族成员'
 export const shortUid = (id: string) => `${id.slice(0, 8)}…`
 export const profileTime = (time: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(time))
 export const LEDGER_LABELS: Record<string, string> = { withdraw: '提现', welcome: '新手赠送', summon: '召唤成功', adopt: '历史契约', contract: '历史契约', cycle: '修炼消耗', inherit: '传承所得', deposit: '充值', overdue_comp: '逾期补偿', summon_lock: '召唤暂扣', summon_return: '召唤退还', summon_bonus: '累计召唤奖励', companion: '同行奖励', tribe: '部族奖励', recharge: '购买蟠桃', buy_pay: '购买蟠桃支付', summon_pay: '修炼值支付', summon_forfeit: '逾期违约', transfer_out: '转账', transfer_in: '收到转账' }
 export type ProfileSummary = {
-  /** direct = 一代同行者有效人数（部族晋升看这个）；companions = 一代 + 二代 + 三代同行者里的有效人数 */
+  /** direct = 一代同行者有效人数（部族晋升看这个）；companions = 各代同行者里的有效人数 */
   inviteCode: string; direct: number; companions: number; members: number; level: number;
   /** 总人数（含未达标），只用于展示；门槛和奖励仍看上面的有效人数 */
   companionsTotal: number; membersTotal: number;

@@ -88,3 +88,17 @@ test('今日待办固定四行：召唤、支付结算、修炼、收款', () =>
   // 18:00 后今日召唤全部截止
   assert.equal(dailyTodos(initial, at('18:30'))[0].status, 'none')
 })
+test('首页召唤状态和召唤记录一致：失败写「召唤失败」；失败后又参与明日的，两条都写清楚', () => {
+  let s = { ...reserve(initial, 'stone_spirit', '09:00'), demoOutcome: 'refunded' }
+  s = transition(s, { type: 'tick' }, at('11:05')).state
+  assert.equal(s.entries[0].status, 'refunded')
+  const lost = dailyTodos(s, at('15:00'))[0]
+  assert.match(lost.title, /石灵 · 召唤失败/)
+  assert.doesNotMatch(lost.title, /等待匹配/)
+  assert.match(lost.sub, /已退还/)
+  // 晚上又参与了明日的灵猴：今天石灵失败、明日灵猴等待匹配都要看得到
+  const night = reserve(s, 'spirit_monkey', '19:30')
+  const both = dailyTodos(night, at('20:00'))[0]
+  assert.match(both.title, /石灵 召唤失败/)
+  assert.match(both.title, /明日 灵猴 等待匹配/)
+})

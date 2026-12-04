@@ -5,7 +5,7 @@ import { db } from './db'
 import { ledger, profiles, relations, rewards } from './db/schema'
 import { GameError } from './game-service'
 import { LEVEL_BY_ID } from './game-data'
-import { generationName, tribeTier, type ProfileSummary, type ProfileList } from './profile-rules'
+import { COMPANION_DEPTH, generationName, tribeTier, type ProfileSummary, type ProfileList } from './profile-rules'
 
 export async function ensureProfile(userId: string) {
   await db.insert(profiles).values({ userId, inviteCode: `WK${randomBytes(8).toString('hex').toUpperCase()}` }).onConflictDoNothing({ target: profiles.userId })
@@ -21,7 +21,7 @@ export async function readProfile(userId: string): Promise<ProfileSummary> {
     db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), eq(relations.generation, 1))),
     db.select({ type: rewards.rewardType, value: sum(rewards.amountCents) }).from(rewards).where(eq(rewards.userId, userId)).groupBy(rewards.rewardType),
     db.select({ value: sum(rewards.amountCents) }).from(rewards).where(and(eq(rewards.userId, userId), gte(rewards.createdAt, new Date(`${date}T00:00:00+08:00`)))),
-    db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), lte(relations.generation, 3))),
+    db.select({ value: count() }).from(relations).where(and(eq(relations.userId, userId), lte(relations.generation, COMPANION_DEPTH))),
   ])
   const companionCents = Number(totals.find(t => t.type === 'companion')?.value ?? 0)
   const tribeCents = Number(totals.find(t => t.type === 'tribe')?.value ?? 0)

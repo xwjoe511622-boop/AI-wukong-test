@@ -2,6 +2,7 @@ import { LEVELS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, type Stage } from './game-da
 import { beijingDate, matchAt, matchStage, roundFor, type Entry } from './summon-preview'
 import { due, endsAt, phase, RULES, dayIndex, type Contract } from './cultivation-preview'
 import { liveTradeFor, nextMatchAfter, type Trade } from './trade'
+import { RESULT_LABEL, summonRecords } from './summon-records'
 
 /** 我在某一轮里的情况 */
 export type MyRound = 'none' | 'reserved' | 'success' | 'refunded' | 'forfeited'
@@ -78,13 +79,17 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   const settled = mine.filter(e => e.status !== 'waiting')
   const bookable = rounds.filter(({ round }) => round.open && !state.entries.some(e => e.key === round.key)).sort((a, b) => a.round.cutoff - b.round.cutoff)
 
-  // 1. 召唤：截止前点一次，到点系统自动匹配
+  // 1. 召唤：截止前点一次，到点系统自动匹配。每个仙境的结果和「召唤记录」用同一份数据：失败就写召唤失败
+  const results = summonRecords({ entries: mine, trades: state.trades }, now).reverse()
+  const resultOf = (key: string) => { const r = results.find(x => x.key === key)!; return RESULT_LABEL[r.result] }
+  const settledText = settled.map(e => `${LEVEL_BY_ID[e.stage].name} ${resultOf(e.key)}`).join(' · ')
+  const lost = settled.filter(e => e.status === 'refunded')
   let summon: DailyTodo
   const stage0 = waiting.length ? matchStage(waiting[0], now) : null
-  if (stage0) summon = { kind: 'summon', label: '召唤', status: 'wait', live: true, title: stage0 === 'matching' ? `${LEVEL_BY_ID[waiting[0].stage].name} · 系统正在匹配…` : `${LEVEL_BY_ID[waiting[0].stage].name} · 即将开始匹配`, sub: stage0 === 'matching' ? '结果马上揭晓，请稍候' : '不需要操作，结果会立即通知你', until: stage0 === 'soon' ? matchAt(waiting[0]) : undefined, href: `/world?stage=${waiting[0].stage}#summon-action` }
+  if (stage0) summon = { kind: 'summon', label: '召唤', status: 'wait', live: true, title: stage0 === 'matching' ? `${LEVEL_BY_ID[waiting[0].stage].name} · 系统正在匹配…` : `${LEVEL_BY_ID[waiting[0].stage].name} · 即将开始匹配`, sub: `${settled.length ? `${settledText} · ` : ''}${stage0 === 'matching' ? '结果马上揭晓，请稍候' : '不需要操作，结果会立即通知你'}`, until: stage0 === 'soon' ? matchAt(waiting[0]) : undefined, href: `/world?stage=${waiting[0].stage}#summon-action` }
   else if (bookable.length && !mine.length) summon = { kind: 'summon', label: '召唤', status: 'todo', title: `可召唤 · ${bookable[0].level.name}`, sub: `${day(bookable[0].round.date)}${bookable[0].level.summonStartTime} 自动匹配${bookable.length > 1 ? ` · 另有 ${bookable.length - 1} 个仙境可召唤` : ''}`, until: bookable[0].round.cutoff, href: `/world?stage=${bookable[0].level.id}#summon-action`, cta: '去召唤' }
-  else if (waiting.length) summon = { kind: 'summon', label: '召唤', status: 'wait', title: `${LEVEL_BY_ID[waiting[0].stage].name} · 等待匹配`, sub: `${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].summonStartTime} 自动匹配${waiting.length > 1 ? ` · 共 ${waiting.length} 个在等` : ''}${bookable.length ? ` · 还可召唤 ${bookable.length} 个` : ''}`, until: matchAt(waiting[0]), href: `/world?stage=${waiting[0].stage}#summon-action` }
-  else if (settled.length) { const ok = settled.filter(e => e.status !== 'refunded'); summon = { kind: 'summon', label: '召唤', status: 'done', title: bookable.length ? `还可召唤 ${bookable.length} 个仙境` : '今日召唤已完成', sub: `${ok.length ? `成功 ${names(ok.map(e => e.stage))}` : ''}${ok.length && ok.length < settled.length ? ' · ' : ''}${ok.length < settled.length ? `失败 ${settled.length - ok.length} 个，蟠桃已退还` : ''}`, until: bookable[0]?.round.cutoff, href: bookable.length ? '/world' : '/me/summons' } }
+  else if (waiting.length) summon = { kind: 'summon', label: '召唤', status: 'wait', title: settled.length ? `${settledText} · ${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].name} 等待匹配` : `${LEVEL_BY_ID[waiting[0].stage].name} · 等待匹配`, sub: `${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].summonStartTime} 自动匹配${waiting.length > 1 ? ` · 共 ${waiting.length} 个在等` : ''}${lost.length ? ' · 失败的蟠桃已退还' : ''}${bookable.length ? ` · 还可召唤 ${bookable.length} 个` : ''}`, until: matchAt(waiting[0]), href: `/world?stage=${waiting[0].stage}#summon-action` }
+  else if (settled.length) summon = { kind: 'summon', label: '召唤', status: 'done', title: settled.length === 1 ? `${LEVEL_BY_ID[settled[0].stage].name} · ${resultOf(settled[0].key)}` : settledText, sub: `${bookable.length ? `还可召唤 ${bookable.length} 个仙境` : '今日召唤已完成'}${lost.length ? ' · 失败的召唤蟠桃已退还' : ''}`, until: bookable[0]?.round.cutoff, href: bookable.length ? '/world' : '/me/summons' }
   else summon = { kind: 'summon', label: '召唤', status: 'none', title: '今日召唤已全部截止', sub: '今晚 19:00 起可召唤明日的悟空', until: rounds[0]?.round.nextOpen, href: '/world' }
 
   // 2. 支付结算（我是承接人）

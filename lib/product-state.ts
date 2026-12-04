@@ -3,7 +3,7 @@ import { initialPreview, parsePreview, transition as summon, costCents, lockCent
 import { AI_CUSTODY_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
-import { rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
+import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
 import { isValidUser, nextSettle } from './valid-user'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
@@ -120,12 +120,12 @@ function starterContracts(now: number): Contract[] {
   })
 }
 /**
- * 示例部族 320 人：一代同行者 32、二代同行者 88、三代同行者 100、更深层 100；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，达到部族Ⅲ阶）。
+ * 示例部族 320 人：一代同行者 32、二代同行者 88、更深层 200；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，达到部族Ⅲ阶）。
  * 加入时间错开在近 30 天内，方便看排序。二代同行者和更深层里，有的上线自己已经入阶（lineLevel），用来看级差。
  */
 function sampleMembers(now: number): DemoMember[] {
   return Array.from({ length: 320 }, (_, index) => {
-    const generation = index < 32 ? 1 : index < 120 ? 2 : index < 220 ? 3 : 4
+    const generation = index < 32 ? 1 : index < 120 ? 2 : index < 220 ? 3 : 4 + (index % 3)
     const lineLevel = generation === 1 ? 0 : index % 7 === 0 ? 2 : index % 3 === 0 ? 1 : 0
     // 成员自己的部族阶位（成员列表上的「账户级别」）
     const level = index % 23 === 0 ? 2 : index % 9 === 0 ? 1 : 0
@@ -146,8 +146,8 @@ function settleTribe(state: ProductState, now: number): ProductState {
   for (const r of due) {
     const at = Date.parse(r.settleAt ?? r.createdAt)
     const { settleAt: _s, lineRate, ...reward } = r
-    next = { ...next, balance: next.balance + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
-    next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼增长 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（级差：本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} 蟠桃。`, at)
+    next = { ...next, usdt: next.usdt + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
+    next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（级差：本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT。`, at, 'usdt')
   }
   return next
 }
@@ -290,7 +290,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const { profit } = settlement(source)
     const tier = tribeTier(state.members.filter(m => m.generation === 1 && m.valid !== false).length, state.members.filter(m => m.valid !== false).length)
     let next = { ...state, demoSettlements: [...state.demoSettlements, eventId] }
-    // 奖励发蟠桃（预热期是体验蟠桃）：基数是成员的修炼增长（USDT），按 1 蟠桃 = 1 USDT 折算
+    // 奖励发 USDT（预热期是体验 USDT）：按成员修炼利润的比例
     const parts = rewardParts(profit, member.generation, tier?.level ?? 0, member.lineLevel ?? 0)
     for (const part of parts) {
       const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString() }
@@ -300,8 +300,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
         continue
       }
       // 同行奖励：成员付款结算完成就到账
-      next = { ...next, balance: next.balance + part.amountCents, rewards: [reward, ...next.rewards] }
-      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼增长 ${money(profit)} USDT；${['', '一代', '二代', '三代'][member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} 蟠桃，不扣成员的修炼增长。`, now)
+      next = { ...next, usdt: next.usdt + part.amountCents, rewards: [reward, ...next.rewards] }
+      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼利润 ${money(profit)} USDT；${GEN_CN[member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} USDT，不扣成员的修炼增长。`, now, 'usdt')
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，按级差本次没有奖励（演示数据）。' }
     return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }

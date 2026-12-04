@@ -40,16 +40,16 @@ export const OVERDUE_BAN_HOURS = 48
 export const SUMMON_BONUS = { thresholdUsdt: 5_000, peach: 500 } as const
 /** 传承不收平台手续费。唯一的收费是 AI 托管费（见 AI_CUSTODY_FEE_PCT） */
 export const PLATFORM_PROFIT_FEE = 0
-/** 同行奖励：三代——自己直接邀请的（一代同行者）15%，一代再邀请的（二代同行者）10%，二代再邀请的（三代同行者）5%。三代都叫同行者；第四代起是部族成员。奖励发蟠桃 */
-export const COMPANION_REWARD = { generation1: 15, generation2: 10, generation3: 5 } as const
+/** 同行奖励：两代——自己直接邀请的（一代同行者）10%，一代再邀请的（二代同行者）5%。两代都叫同行者；第三代起是部族成员。按成员修炼利润的比例发 USDT */
+export const COMPANION_REWARD = { generation1: 10, generation2: 5 } as const
 /**
- * 部族奖励：一代同行者有效人数与团队有效人数同时达标，按部族修炼增长比例发蟠桃。
+ * 部族奖励：一代同行者有效人数与团队有效人数同时达标，按部族修炼利润的比例发 USDT。
  * 级差：这条线上、自己和成员之间已经有人拿了多少比例，自己只拿超出的那部分（同阶或下面更高阶时为 0）。
  */
 export const TRIBE_REWARD = {
-  level1: { direct: 5, members: 50, rate: 10 },
-  level2: { direct: 10, members: 150, rate: 20 },
-  level3: { direct: 20, members: 300, rate: 30 },
+  level1: { direct: 5, members: 50, rate: 5 },
+  level2: { direct: 10, members: 150, rate: 10 },
+  level3: { direct: 20, members: 300, rate: 15 },
 } as const
 /** AI 托管修炼：悟空分出 AI 分身替你修完余下的天数；只要托管过，传承结算时收这只悟空全部修炼增长的 5%（不管之前自己修了几天） */
 export const AI_CUSTODY_FEE_PCT = 5
