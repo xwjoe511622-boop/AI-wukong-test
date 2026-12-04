@@ -41,14 +41,14 @@ export function HouseView() {
       </div>
       <dl className="house-card-stats">
         <div><dt>修炼中</dt><dd>{summary.byPhase.修炼中}</dd></div>
-        <div><dt>传承中</dt><dd>{summary.byPhase.传承中}</dd></div>
+        <div><dt>传承中</dt><dd>{summary.byPhase.传承中 + summary.byPhase.待缴罚款}</dd></div>
         <div className={claimable.length ? 'is-on' : ''}><dt>待确认收款</dt><dd>{claimable.length}</dd></div>
       </dl>
       {summary.total === 0 ? <div className="house-card-foot"><p className="mb-3 text-center text-[13px] leading-6 text-[var(--gold-200)]">洞府里还没有悟空。<br />召唤成功并完成支付结算后，悟空会住进来。</p><Link href="/world" className="btn-gold flex w-full items-center justify-center text-sm">召唤你的第一只悟空</Link></div>
         : dues.length > 0 ? <div className="house-card-foot is-due">
           <p className="text-[13px] text-[#f3d6a8]">今日待修炼 <strong className="num text-base text-[#ffd27a]">{dues.length}</strong> 只</p>
           {firstDue && <Link href={`/house/room/${firstDue.stage}`} className="cultivation-primary mt-3 flex w-full items-center justify-center gap-1">进修炼室亲手修炼<ChevronRight className="size-4" aria-hidden /></Link>}
-          <p className="mt-2 text-center text-[12px] leading-5 text-stone-400">每只悟空都要进它的修炼室，按住运功才算；没修炼的那天没有修炼加成。</p>
+          <p className="mt-2 text-center text-[12px] leading-5 text-stone-400">每只悟空都要进它的修炼室，按住运功才算；没修炼的那天悟空停在原进度，晚一天完成。</p>
         </div>
         : summary.byPhase.修炼中 > 0 ? <p className="house-card-foot is-ok"><Check className="size-4" aria-hidden />今日修炼已完成</p>
         : <p className="house-card-foot text-center text-[13px] text-[var(--gold-200)]">没有修炼中的悟空，待召唤。</p>}

@@ -1,4 +1,4 @@
-import { createPreview, isPreview, transition as cultivate, endsAt, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
+import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
@@ -166,7 +166,8 @@ function summonedContract(entry: Entry): Contract {
 }
 const updateTrade = (state: ProductState, id: string, patch: Partial<Trade>): ProductState => ({ ...state, trades: state.trades.map(t => t.id === id ? { ...t, ...patch } : t) })
 /** 修炼周期结束的时刻：此后等下一轮同阶段召唤匹配承接人（不管中间点了几次修炼） */
-const maturedAt = (c: Contract) => endsAt(c)
+/** 什么时候可以进入传承匹配：修炼完成；有延期的话还要等缴清罚款 */
+const maturedAt = (c: Contract, now: number) => Math.max(endsAt(c, now), c.penaltyPaidAt ?? 0)
 
 /** 传承人已确认到账：承接人交易完成，悟空进入洞府（生命周期仍从召唤成功时刻起算） */
 /** 到手的悟空修炼值累计（USDT 分）：现在洞府里的和已经传承出去的都算，每只只算一次 */
@@ -237,7 +238,9 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       next = updateTrade(next, `inherit-${c.id}`, { status: 'awaiting_confirm', paidAt: c.finishedAt })
       continue
     }
-    const at = nextMatchAfter(c.stage, maturedAt(c))
+    // 还在修炼，或修完了但延期罚款没缴：不进匹配
+    if (phase(c, now) !== '传承中') continue
+    const at = nextMatchAfter(c.stage, maturedAt(c, now))
     if (now < at) continue
     next = matchReceiver(next, c, at)
     message = `${RULES[c.stage].name}已匹配到承接人，等待对方完成支付结算。`
@@ -380,7 +383,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'demo-match') {
     const c = state.contracts.find(item => item.id === action.contractId)
-    if (!c || now < maturedAt(c) || liveTradeFor(state.trades, c.id)) return { state, message: '这只悟空当前不在等待匹配。' }
+    if (!c || phase(c, now) !== '传承中' || now < maturedAt(c, now) || liveTradeFor(state.trades, c.id)) return { state, message: '这只悟空当前不在等待匹配。' }
     return { state: matchReceiver(state, c, now), message: `仅演示：${RULES[c.stage].name}已匹配到承接人，等待对方完成支付结算。` }
   }
   if (action.type === 'read-notifications') return state.notifications.some(n => !n.read) ? { state: { ...state, notifications: state.notifications.map(n => n.read ? n : { ...n, read: true }) }, message: '' } : { state, message: '' }
@@ -526,6 +529,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (result.state === input || !target || !offer) return { state, message: result.message }
     const next = { ...state, balance: result.state.balance, contracts: result.state.contracts }
     return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · AI 托管修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时收这只悟空全部修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
+  }
+  if (operation.type === 'penalty') {
+    // 延期罚款：漏修几天、完成就晚几天，完成后延期几天罚几天的修炼蟠桃；缴清才进入传承匹配
+    const target = state.contracts.find(c => c.id === operation.id)
+    const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
+    const result = cultivate(input, operation, now)
+    if (result.state === input || !target) return { state, message: result.message }
+    const days = Math.round(operation.expected / Math.max(1, RULES[target.stage].daily))
+    const next = { ...state, balance: result.state.balance, contracts: result.state.contracts }
+    return { state: record(next, 'penalty', -operation.expected, `${RULES[target.stage].name} · 延期 ${days} 天完成修炼，缴纳延期罚款 ${money(operation.expected)} 蟠桃；缴清后进入传承匹配。`, now), message: result.message }
   }
   if (operation.type !== 'train') return { state, message: '当前操作不可用。' }
   const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }

@@ -27,7 +27,7 @@ const GameContext = createContext<GameState | null>(null)
 
 export function GameProvider({ children, initialNow }: { children: React.ReactNode; initialNow: number }) {
   const { state, ready, act, now } = useProduct()
-  const owned: OwnedMonkey[] = (state?.contracts ?? []).map(c => ({ id: c.id, stage: c.stage, status: c.completed === RULES[c.stage].days ? 'idle' : 'cultivating', contractValue: c.principal / 100, cycleProgress: c.completed, cycleTotal: RULES[c.stage].days, cycleEndsAt: endsAt(c), createdAt: c.started }))
+  const owned: OwnedMonkey[] = (state?.contracts ?? []).map(c => ({ id: c.id, stage: c.stage, status: c.completed === RULES[c.stage].days ? 'idle' : 'cultivating', contractValue: c.principal / 100, cycleProgress: c.completed, cycleTotal: RULES[c.stage].days, cycleEndsAt: endsAt(c, now), createdAt: c.started }))
   const ledger: PlayerSnapshot['ledger'] = (state?.records ?? []).filter(r => ['welcome', 'summon', 'cycle', 'inherit'].includes(r.kind)).map(r => ({ id: r.id, kind: r.kind as PlayerSnapshot['ledger'][number]['kind'], amount: r.amountCents / 100, balance: (state?.balance ?? 0) / 100, createdAt: r.createdAt, result: null }))
   const value: GameState = {
     balance: (state?.balance ?? 0) / 100, owned, ledger, playerId: state?.playerId,

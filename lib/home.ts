@@ -1,6 +1,6 @@
 import { LEVELS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, type Stage } from './game-data'
 import { beijingDate, matchAt, matchStage, roundFor, type Entry } from './summon-preview'
-import { due, endsAt, phase, RULES, dayIndex, type Contract } from './cultivation-preview'
+import { due, endsAt, penaltyCents, phase, RULES, dayIndex, type Contract } from './cultivation-preview'
 import { liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { RESULT_LABEL, summonRecords } from './summon-records'
 
@@ -48,7 +48,7 @@ export const REALM_STATUS_LABEL: Record<RealmStatus, string> = { live: '匹配�
 /**
  * 一只悟空的一生里，玩家要亲手做的事只有四种，首页固定显示这四行，顺序不变：
  * 召唤 → 支付结算 → 修炼 → 收款。
- * 召唤只点一次，到点系统自动匹配；修炼要每天自己点，没点的那天没有修炼加成，过后不能补。
+ * 召唤只点一次，到点系统自动匹配；修炼要每天自己点，没点的那天悟空停在原进度、晚一天完成；完成后按延期天数缴罚款才进入传承。
  * 每行四种状态：todo 待处理（可以现在做）、wait 等待中（等时间或等对方）、done 今日已完成、none 今日无。
  */
 export type DailyKind = 'summon' | 'pay' | 'train' | 'receive'
@@ -100,16 +100,20 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   else if (paid.length) pay = { kind: 'pay', label: '支付结算', status: 'wait', title: `已支付 · 等待传承人确认${paid.length > 1 ? `（${paid.length} 笔）` : ''}`, sub: `确认到账后，${names(paid.map(t => t.stage))}进入洞府`, href: tradeHref(paid) }
   else pay = { kind: 'pay', label: '支付结算', status: 'none', title: '无待支付', sub: '召唤成功后，在这里完成支付结算', href: '/me/trades' }
 
-  // 3. 修炼：每天自己点，没点的那天没有修炼加成，过后不能补
+  // 3. 修炼：每天自己点，没点的那天悟空停在原进度、晚一天完成；修完有延期的，先缴罚款
   const training = state.contracts.filter(c => phase(c, now) === '修炼中')
+  const fines = state.contracts.filter(c => phase(c, now) === '待缴罚款')
   const dues = training.filter(c => due(c, now) > 0)
   let train: DailyTodo
-  if (dues.length) {
+  if (fines.length) {
+    const cost = fines.reduce((sum, c) => sum + penaltyCents(c, now), 0)
+    train = { kind: 'train', label: '修炼', status: 'todo', warn: true, title: `${names(fines.map(c => c.stage))} · 待缴延期罚款`, sub: `修炼已完成，延期罚款 ${(cost / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 蟠桃，缴清后进入传承匹配`, href: `/house/room/${fines[0].stage}`, cta: '去缴纳' }
+  } else if (dues.length) {
     const cost = dues.reduce((sum, c) => sum + RULES[c.stage].daily, 0)
     const short = state.balance < Math.min(...dues.map(c => RULES[c.stage].daily))
-    // 这一次修炼的时段什么时候过去：过了就不能补
-    const until = Math.min(...dues.map(c => Math.min(endsAt(c), c.started + (dayIndex(c, now) + 1) * 86_400_000)))
-    train = { kind: 'train', label: '修炼', status: 'todo', title: `${dues.length} 只悟空待修炼`, sub: short ? '蟠桃不足，请先购买蟠桃' : `${names(dues.map(c => c.stage))} · 需 ${(cost / 100).toLocaleString('zh-CN')} 蟠桃 · 过时不能补`, until, href: dues.length === 1 ? `/house/room/${dues[0].stage}` : '/house', cta: '去修炼', warn: short }
+    // 这一次修炼的时段什么时候过去：过了就晚一天完成
+    const until = Math.min(...dues.map(c => Math.min(endsAt(c, now), c.started + (dayIndex(c, now) + 1) * 86_400_000)))
+    train = { kind: 'train', label: '修炼', status: 'todo', title: `${dues.length} 只悟空待修炼`, sub: short ? '蟠桃不足，请先购买蟠桃' : `${names(dues.map(c => c.stage))} · 需 ${(cost / 100).toLocaleString('zh-CN')} 蟠桃 · 今天不修晚一天完成`, until, href: dues.length === 1 ? `/house/room/${dues[0].stage}` : '/house', cta: '去修炼', warn: short }
   } else if (training.length) train = { kind: 'train', label: '修炼', status: 'done', title: '今日修炼已完成', sub: `${names(training.map(c => c.stage))} 修炼中`, href: '/house' }
   else train = { kind: 'train', label: '修炼', status: 'none', title: '洞府里没有修炼中的悟空', sub: '悟空进洞府后，每天在这里提醒你修炼', href: '/house' }
 
@@ -120,7 +124,7 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   let receive: DailyTodo
   if (toConfirm.length) receive = { kind: 'receive', label: '收款', status: 'todo', title: `${LEVEL_BY_ID[toConfirm[0].stage].name} · 确认收款${toConfirm.length > 1 ? `（共 ${toConfirm.length} 笔）` : ''}`, sub: '承接人已支付，核实到账后确认', amountCents: toConfirm[0].amountCents, href: tradeHref(toConfirm), cta: '去确认' }
   else if (matched.length) receive = { kind: 'receive', label: '收款', status: 'wait', title: `${LEVEL_BY_ID[matched[0].stage].name} · 等待承接人支付`, sub: '传承已匹配到承接人', until: matched[0].deadline, amountCents: matched[0].amountCents, href: tradeHref(matched) }
-  else if (unmatched.length) receive = { kind: 'receive', label: '收款', status: 'wait', title: `${names(unmatched.map(c => c.stage))} · 待召唤`, sub: '等待下一轮召唤匹配承接人', until: Math.min(...unmatched.map(c => nextMatchAfter(c.stage, Math.max(endsAt(c), now)))), href: '/me/trades' }
+  else if (unmatched.length) receive = { kind: 'receive', label: '收款', status: 'wait', title: `${names(unmatched.map(c => c.stage))} · 待召唤`, sub: '等待下一轮召唤匹配承接人', until: Math.min(...unmatched.map(c => nextMatchAfter(c.stage, Math.max(endsAt(c, now), now)))), href: '/me/trades' }
   else receive = { kind: 'receive', label: '收款', status: 'none', title: '无待收款', sub: '悟空传承时，在这里确认收款', href: '/me/trades' }
 
   return [summon, pay, train, receive]

@@ -38,7 +38,7 @@ export function RoomView({ stage }: { stage: Stage }) {
     return () => clearTimeout(id)
   }, [open, openDue, nextDue])
   const dueCount = contracts.filter(c => due(c, now) > 0).length
-  const idleText = !training.length ? '修炼完成 · 待召唤' : rule.days > 1 ? '今日尚未修炼 · 静候运功' : '尚未修炼 · 静候运功'
+  const idleText = !training.length ? (contracts.some(c => phase(c, now) === '待缴罚款') ? '修炼完成 · 待缴罚款' : '修炼完成 · 待召唤') : rule.days > 1 ? '今日尚未修炼 · 静候运功' : '尚未修炼 · 静候运功'
 
   return <div className="house-overview flex flex-col gap-4">
     <PageBar title={room.room} back="/house" />
@@ -63,11 +63,12 @@ function SlipRow({ contract: c, index, now, onOpen }: { contract: Contract; inde
   const status = phase(c, now)
   const waiting = due(c, now) > 0
   const matched = !!liveTradeFor(useProduct().state?.trades ?? [], c.id)
+  const fined = status === '待缴罚款'
   const label = status === '修炼中' ? (waiting ? '待修炼' : '已修炼 ✓') : status === '传承完成' ? '待确认收款' : status === '传承中' && !matched ? '待召唤' : status
-  return <button type="button" onClick={onOpen} className={`slip-row ${waiting ? 'is-due' : ''}`} aria-expanded={false}>
+  return <button type="button" onClick={onOpen} className={`slip-row ${waiting || fined ? 'is-due' : ''}`} aria-expanded={false}>
     <span className="slip-row-no num">{index}</span>
     <span className="min-w-0 flex-1 text-left"><span className="block truncate font-display text-[14px] font-semibold text-[var(--gold-100)]">{RULES[c.stage].name}</span><span className="block text-[12px] text-stone-400">{dateTime(c.started)} 召唤</span></span>
-    <span className="text-right"><span className="num block text-[14px] font-semibold text-[#ffd27a]" data-no-i18n>{money(liveCents(c, now))}</span><span className={`house-chip ${waiting ? 'is-due' : ''}`}>{label}</span></span>
+    <span className="text-right"><span className="num block text-[14px] font-semibold text-[#ffd27a]" data-no-i18n>{money(liveCents(c, now))}</span><span className={`house-chip ${waiting || fined ? 'is-due' : ''}`}>{label}</span></span>
     <ChevronDown className="size-4 shrink-0 text-[var(--gold-200)]" aria-hidden />
   </button>
 }

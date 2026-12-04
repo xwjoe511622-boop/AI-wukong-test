@@ -24,19 +24,26 @@ test('契约功能已取消：契约操作不可用，不扣蟠桃', () => {
   assert.equal(result.state, product)
   assert.equal(result.message, '当前操作不可用。')
 })
-test('周期结束后不能再补修炼，直接进入传承；承接人支付前不能领取', () => {
-  const late = endsAt(pending)
-  let product = { ...createProduct(now, '1234567890abcdef', { balance: 100_000, usdt: 1_000_000, starters: true }), contracts: [pending], history: [] }
-  assert.equal(phase(pending, late), '传承中')
-  assert.equal(productTransition(product, { type: 'cultivate', action: { type: 'train', ids: [pending.id], accelerate: false, expected: 50 } }, late).state, product)
-  assert.equal(productTransition(product, { type: 'cultivate', action: { type: 'claim', id: pending.id } }, late).state, product)
-  // 等下一轮同阶段召唤匹配到承接人，承接人支付后变为传承完成（待确认收款）；一天没修炼，按原修炼值支付
-  const paidAt = nextMatchAfter('wukong', late) + COUNTERPARTY_DELAY_MS
-  product = productTransition(product, { type: 'tick' }, paidAt - 1).state
-  assert.equal(phase(product.contracts[0], paidAt - 1), '传承中')
+test('漏修：悟空停在原进度、不进传承；修满后延期几天罚几天的修炼蟠桃，缴清才匹配，收益不扣', () => {
+  // 第 0–2 天没修，第 3–7 天修满 5 天：晚 3 天完成，罚 3 天的修炼蟠桃（每天 0.5）
+  const late = { ...pending, completed: 5, trainedDays: [3, 4, 5, 6, 7] }
+  const end = endsAt(late, now)
+  assert.equal(end, pending.started + 8 * DAY)
+  assert.equal(phase(pending, now + 20 * DAY), '修炼中')
+  let product = { ...createProduct(now, '1234567890abcdef', { balance: 100_000, usdt: 1_000_000, starters: true }), contracts: [late], history: [] }
+  assert.equal(phase(late, end), '待缴罚款')
+  assert.equal(productTransition(product, { type: 'cultivate', action: { type: 'claim', id: late.id } }, end).state, product)
+  product = productTransition(product, { type: 'tick' }, nextMatchAfter('wukong', end)).state
+  assert.equal(product.trades.some(t => t.contractId === late.id), false)
+  const before = product.balance
+  product = productTransition(product, { type: 'cultivate', action: { type: 'penalty', id: late.id, expected: 150 } }, end + 1000).state
+  assert.equal(product.balance, before - 150)
+  assert.equal(phase(product.contracts[0], end + 1000), '传承中')
+  const paidAt = nextMatchAfter('wukong', end + 1000) + COUNTERPARTY_DELAY_MS
   product = productTransition(product, { type: 'tick' }, paidAt).state
   assert.equal(phase(product.contracts[0], paidAt), '传承完成')
-  assert.equal(product.trades.find(t => t.contractId === pending.id).amountCents, pending.principal)
+  // 收益不扣：按修满 5 天的增长支付
+  assert.equal(product.trades.find(t => t.contractId === late.id).amountCents, pending.principal + profitAfter(pending, 5))
 })
 test('批量报价只算现在能修炼的悟空，无额外费', () => {
   const second = { ...pending, id: 'trained', completed: 1, trainedDays: [1] }
@@ -47,15 +54,16 @@ test('批量报价只算现在能修炼的悟空，无额外费', () => {
 })
 test('修炼台的展示：点过的天才发光、才涨修炼值，漏掉的天如实记下', () => {
   const { progress, journal, liveValue, RULES } = require('../lib/cultivation-preview.ts')
-  const total = RULES.wukong.cycleDays
-  const c = { id: 'manual', stage: 'wukong', principal: 20000, started: now, completed: 0, trainedDays: [] }
+    const c = { id: 'manual', stage: 'wukong', principal: 20000, started: now, completed: 0, trainedDays: [] }
   const span = RULES.wukong.days * DAY
   assert.equal(progress(c, now).day, 1)
-  assert.equal(progress(c, now + span).done, true)
+  // 一天没点：没修满就一直在修炼中，进度停在原地
+  assert.equal(progress(c, now + span).done, false)
+  assert.equal(progress(c, now + span).day, 1)
   assert.equal(journal(c, now).length, 1)
   assert.equal(journal(c, now)[0].text, '等待修炼')
-  assert.equal(journal(c, now + span).length, total)
-  assert.ok(journal(c, now + span).every(n => n.missed))
+  assert.equal(journal(c, now + span).length, RULES.wukong.days + 1)
+  assert.equal(journal(c, now + span).filter(n => n.text === '未修炼 · 延期一天').length, RULES.wukong.days)
   // 一天没点：修炼值不涨
   assert.equal(liveValue(c, now + span), 200)
   // 只点了第一天：涨 1/5 的修炼加成，当天内逐渐累积
@@ -104,9 +112,10 @@ test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动�
   const c = { id: 'gs', stage: 'great_sage', principal: 120000, started: now - DAY * 3.5, completed: 2, trainedDays: [0, 2] }
   const state = { version: 2, balance: 100000, contracts: [c], history: [] }
   const q = custodyQuote(c, now)
-  assert.deepEqual(q.slots, Array.from({ length: days - 3 }, (_, i) => i + 3))
-  assert.equal(q.cost, (days - 3) * daily)
-  assert.equal(q.growth, profitAfter(c, 2 + days - 3))
+  // 修满还差 days - 2 天：从今天起连续替你修满，不会再延期
+  assert.deepEqual(q.slots, Array.from({ length: days - 2 }, (_, i) => i + 3))
+  assert.equal(q.cost, (days - 2) * daily)
+  assert.equal(q.growth, profitAfter(c, days))
   assert.equal(q.fee, Math.round(q.growth * 5 / 100))
   // 报价不对、蟠桃不够：不动
   assert.equal(transition(state, { type: 'custody', id: c.id, expected: q.cost + 1 }, now).state, state)
@@ -114,7 +123,10 @@ test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动�
   const next = transition(state, { type: 'custody', id: c.id, expected: q.cost }, now).state
   const k = next.contracts[0]
   assert.equal(next.balance, state.balance - q.cost)
-  assert.equal(k.completed, days - 1)                 // 漏掉的那天不补
+  assert.equal(k.completed, days)                     // 漏修不扣收益：修满规定天数
+  // 之前漏的那一天让完成晚一天：完成后要缴一天的延期罚款
+  assert.equal(endsAt(k, now), c.started + (days + 1) * DAY)
+  assert.equal(phase(k, endsAt(k, now)), '待缴罚款')
   assert.deepEqual(k.custodyDays, q.slots)
   assert.ok(isPreview(next))
   // 托管后今天和以后都不用再点；不能重复托管
@@ -124,10 +136,10 @@ test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动�
   assert.equal(transition(next, { type: 'custody', id: c.id, expected: 0 }, now).state, next)
   // 修炼值照常一天天涨：还没到的天不提前算
   assert.ok(liveCents(k, now + DAY) < liveCents(k, now + DAY * 3))
-  assert.equal(liveCents(k, endsAt(k)), k.principal + profitAfter(k, days - 1))
+  assert.equal(liveCents(k, endsAt(k, now)), k.principal + profitAfter(k, days))
   // 结算：没有平台手续费，托管费按全部增长；和托管时的报价一分不差
   const s = settlement(k)
-  assert.equal(s.profit, profitAfter(k, days - 1))
+  assert.equal(s.profit, profitAfter(k, days))
   assert.equal(s.fee, 0)
   assert.equal(s.custodyFee, Math.round(s.profit * 5 / 100))
   assert.equal(s.custodyFee, q.fee)
@@ -135,12 +147,14 @@ test('AI 托管修炼：余下天数的蟠桃一次扣完，之后每天自动�
   // 没托管的悟空没有托管费
   assert.equal(settlement({ ...c, completed: days, trainedDays: undefined }).custodyFee, 0)
 })
-test('AI 托管修炼：今天已修炼时只托管明天起的天数；最后一天已修或周期结束后没有可托管的', { skip: !multiDay }, () => {
+test('AI 托管修炼：今天已修炼时只托管明天起的天数；已经修满的没有可托管的', { skip: !multiDay }, () => {
   const days = RULES.great_sage.days
   const c = { id: 'gs2', stage: 'great_sage', principal: 120000, started: now - DAY * 0.5, completed: 1, trainedDays: [0] }
   assert.deepEqual(custodySlots(c, now), Array.from({ length: days - 1 }, (_, i) => i + 1))
-  assert.deepEqual(custodySlots({ ...c, started: now - DAY * (days - 0.5), completed: 1, trainedDays: [days - 1] }, now), [])
-  assert.deepEqual(custodySlots(c, endsAt(c)), [])
+  // 漏了很多天、今天修了 1 天：还差 days - 1 天，从明天起托管
+  assert.deepEqual(custodySlots({ ...c, started: now - DAY * (days - 0.5), completed: 1, trainedDays: [days - 1] }, now), Array.from({ length: days - 1 }, (_, i) => days + i))
+  const full = { ...c, completed: days, trainedDays: Array.from({ length: days }, (_, i) => i) }
+  assert.deepEqual(custodySlots(full, now), [])
 })
 test('只修炼一天的悟空没有 AI 托管', () => {
   const stone = { id: 'st', stage: 'stone_spirit', principal: 10000, started: now - DAY * 0.2, completed: 0 }

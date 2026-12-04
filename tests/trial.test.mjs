@@ -13,6 +13,8 @@ const { uidOf } = require('../lib/wallet.ts')
 const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter } = require('../lib/trade.ts')
 // 承接人完成支付结算后，传承人（模拟）确认到账，悟空入舍
 const payAndEnter = (s, at) => transition(transition(s, { type: 'trade-pay', id: s.trades.find(t => t.role === 'payer' && t.status === 'awaiting_payment').id }, at).state, { type: 'tick' }, at + COUNTERPARTY_DELAY_MS).state
+// 进洞府后当天修炼一次（体验版整个周期一次修炼）：修满才会进入传承
+const trainOnce = (s, id, at) => transition(s, { type: 'cultivate', action: { type: 'train', ids: [id], accelerate: false, expected: RULES[s.contracts.find(c => c.id === id).stage].daily } }, at).state
 const now = Date.parse('2026-09-19T10:00:00+08:00')
 const initial = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef')
 const other = '0x' + 'ab'.repeat(20)
@@ -41,8 +43,9 @@ test('体验版没有秒级加速：召唤按钟点匹配，修炼后要等满�
   s = payAndEnter(s, pub)
   const c = s.contracts[0]
   assert.equal(s.offset, 0)
+  s = trainOnce(s, c.id, pub + COUNTERPARTY_DELAY_MS + 1000)
   // 原周期 1 天结束后，等下一轮同阶段召唤匹配到承接人
-  const matchTime = nextMatchAfter('stone_spirit', pub + DAY)
+  const matchTime = nextMatchAfter('stone_spirit', c.started + DAY)
   const almost = transition(s, { type: 'tick' }, matchTime - 1).state
   assert.equal(almost.trades.filter(t => t.role === 'receiver').length, 0)
   const done = transition(s, { type: 'tick' }, matchTime + COUNTERPARTY_DELAY_MS).state
@@ -198,7 +201,8 @@ test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给�
   s = transition(s, { type: 'tick' }, pub + 15_000).state
   s = payAndEnter(s, pub)
   const c = s.contracts.find(item => item.id.startsWith('summon-'))
-  const matched = nextMatchAfter('wukong', pub + DAY)
+  s = trainOnce(s, c.id, pub + COUNTERPARTY_DELAY_MS + 1000)
+  const matched = nextMatchAfter('wukong', c.started + DAY)
   s = transition(s, { type: 'tick' }, matched + 1000).state
   const first = s.trades.find(t => t.contractId === c.id)
   assert.equal(first.status, 'awaiting_payment')

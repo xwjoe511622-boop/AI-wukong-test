@@ -1,5 +1,5 @@
 import { LEVEL_BY_ID } from './game-data'
-import { DAY, RULES, dayIndex, endsAt, liveCents, phase, profitAfter, progress, shownDays, trainedDays, type Contract, type HistoryEntry } from './cultivation-preview'
+import { DAY, RULES, dayIndex, delaySlots, endsAt, liveCents, phase, profitAfter, shownDays, trainedDays, type Contract, type HistoryEntry } from './cultivation-preview'
 import type { ProductState } from './product-state'
 
 /**
@@ -15,7 +15,7 @@ export type CultivationRecord = {
   name: string
   started: number
   /** 待召唤：修炼完成，还没有匹配到承接人；传承中：已匹配，等对方支付 */
-  status: '修炼中' | '待召唤' | '传承中' | '待确认收款' | '已传承'
+  status: '修炼中' | '待缴罚款' | '待召唤' | '传承中' | '待确认收款' | '已传承'
   /** 今天还没修炼（只对修炼中的有意义） */
   due: boolean
   doneDays: number
@@ -33,23 +33,25 @@ export type CultivationRecord = {
 
 function one(c: Contract | HistoryEntry, now: number, passed: boolean, matched = false): CultivationRecord {
   const rule = RULES[c.stage], level = LEVEL_BY_ID[c.stage], factor = rule.dayFactor
-  const over = passed || now >= endsAt(c)
+  const end = endsAt(c, now)
+  const over = passed || now >= end
   const trained = new Set(trainedDays(c))
   const current = over ? -1 : dayIndex(c, now)
-  // 按正式周期的「天」来列：体验版一次修炼管好几天，摊到每一天上
-  const shown = over ? rule.cycleDays : progress(c, now).day
+  // 按召唤后的修炼时段一天天列（体验版一次修炼管好几天，摊到每一天上）；漏修的那天标出来，完成就晚一天
+  const slots = over ? Math.round((end - c.started) / DAY) : current + 1
+  const shown = Math.round(slots * factor)
   const perDay = Math.round(rule.daily / factor)
   const days = Array.from({ length: shown }, (_, i): CultivationDay => {
-    const slot = Math.min(rule.days - 1, Math.floor(i / factor))
+    const slot = Math.floor(i / factor)
     const ok = trained.has(slot)
     return { day: i + 1, date: c.started + slot * DAY, state: ok ? 'trained' : slot === current ? 'waiting' : 'missed', cents: ok ? perDay : 0 }
   })
   const p = phase(c, now)
   return {
     id: c.id, stage: c.stage, realm: level.realm, name: level.name, started: c.started,
-    status: passed ? '已传承' : p === '修炼中' ? '修炼中' : p === '传承完成' ? '待确认收款' : matched ? '传承中' : '待召唤',
+    status: passed ? '已传承' : p === '修炼中' ? '修炼中' : p === '待缴罚款' ? '待缴罚款' : p === '传承完成' ? '待确认收款' : matched ? '传承中' : '待召唤',
     due: !over && !trained.has(current),
-    doneDays: shownDays(c.stage, c.completed), totalDays: rule.cycleDays, missedDays: days.filter(d => d.state === 'missed').length,
+    doneDays: shownDays(c.stage, c.completed), totalDays: rule.cycleDays, missedDays: passed ? 0 : delaySlots(c, now),
     spentCents: c.completed * rule.daily, free: rule.daily === 0,
     fromCents: c.principal, nowCents: over ? c.principal + profitAfter(c, c.completed) : liveCents(c, now),
     days,
@@ -59,7 +61,7 @@ function one(c: Contract | HistoryEntry, now: number, passed: boolean, matched =
 
 export function cultivationRecords(state: Pick<ProductState, 'contracts' | 'history'> & Partial<Pick<ProductState, 'trades'>> | null | undefined, now: number): CultivationRecord[] {
   if (!state) return []
-  const rank = { 修炼中: 0, 待召唤: 1, 传承中: 1, 待确认收款: 1, 已传承: 2 }
+  const rank = { 待缴罚款: 0, 修炼中: 0, 待召唤: 1, 传承中: 1, 待确认收款: 1, 已传承: 2 }
   return [...state.contracts.map(c => one(c, now, false, !!(state.trades ?? []).find(t => t.contractId === c.id && t.status !== 'overdue'))), ...state.history.map(c => one(c, now, true))]
     .sort((a, b) => rank[a.status] - rank[b.status] || Number(b.due) - Number(a.due) || b.started - a.started)
 }

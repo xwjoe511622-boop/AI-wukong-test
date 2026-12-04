@@ -2,6 +2,7 @@
 const N = '([\\d.,]+)'
 const T = '(\\d\\d:\\d\\d)'
 export const PAGES: Record<string, string> = {
+  '按住不放，运功完成才算；今天不修就晚一天完成。': 'Hold until it completes. Skip today and it finishes a day later.', '待缴罚款': 'Late fee due', '待缴延期罚款': 'Late fee due', '去缴纳罚款': 'Pay late fee', '去缴纳': 'Pay', '延期罚款': 'Late fee', '未修炼 · 延期一天': 'Not trained · one day later', '漏修不扣收益，只是晚完成。缴清罚款后，这只悟空进入下一轮传承匹配。': 'Missing a day costs no earnings; it just finishes later. Once the fee is paid, this Wukong enters the next pass-on match.', '漏修不扣收益，只是晚一天完成；修炼完成后延期几天就缴几天的修炼蟠桃作为罚款，缴清后才进入传承。': 'Missing a day costs no earnings, it just finishes a day later. When training is done, pay one day of training IP per day of delay; then it can be passed on.', '每只悟空都要进它的修炼室，按住运功才算；没修炼的那天悟空停在原进度，晚一天完成。': 'Each Wukong trains in its own room; hold to train. Skip a day and it waits where it is, finishing a day later.', '罚款已缴清，这只悟空进入传承匹配。': 'Late fee paid. This Wukong now enters pass-on matching.', '这只悟空现在不需要缴罚款。': 'No late fee is due for this Wukong.', '罚款金额已变化，请重新确认': 'The fee changed — please confirm again', '体验蟠桃不足，暂时缴不了。': 'Not enough trial IP to pay yet.', '召唤盈利（USDT）': 'Summon profit (USDT)', '团队奖励（USDT）': 'Team rewards (USDT)', '卖出价格': 'Sold for', '召唤盈利': 'Summon profit', '团队奖励': 'Team rewards', '对应本次修炼利润': 'Profit on this pass-on',
   // ── 通用 ──
   '关闭': 'Close', '取消': 'Cancel', '返回': 'Back', '查看': 'View', '全部': 'All', '知道了': 'Got it', '明细': 'Details', '进入': 'Enter', '处理中…': 'Working…', '正在读取…': 'Loading…', '运功中…': 'Channeling…',
   '天': 'd', '秒': 's', '只': '', '每日': 'Daily', '余额': 'Balance', '上一页': 'Prev', '下一页': 'Next', '记录分页': 'Pages',
@@ -150,6 +151,7 @@ export const PAGES: Record<string, string> = {
 const NAME = '(石灵|灵猴|悟空|斗战悟空|齐天大圣|天命大圣|无极大圣)'
 const REALM = '(灵石谷|花果仙山|水帘洞|斗战神境|齐天神境|天命神境|无极神境)'
 export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  [`修炼已完成 · 延期 (\\d+) 天`, 'Training done · $1 days late'], [`修炼已完成 · 共修炼 (\\d+) 天 · 延期 (\\d+) 天`, 'Training done · $1 days · $2 days late'], [`修炼已完成 · 共修炼 (\\d+) 天`, 'Training done · $1 days'], [`已延期 (\\d+) 天 · `, '$1 days late · '], [`延期罚款（(\\d+) 天的修炼蟠桃）`, 'Late fee ($1 days of training IP)'], [`缴纳罚款 ${N} 蟠桃`, 'Pay late fee · $1 IP'], [`延期 (\\d+) 天`, '$1 days late'], [`修炼完成 (\\d+)只 · 待缴延期罚款`, '$1 done · late fee due'], [`(.+?) · 待缴延期罚款`, '$1 · late fee due'], [`修炼已完成，延期罚款 ${N} 蟠桃，缴清后进入传承匹配`, 'Training done. Pay the $1 IP late fee to enter matching'], [`延期 (\\d+) 天完成，缴清 ${N} 蟠桃罚款后进入匹配`, 'Finished $1 days late; pay $2 IP to enter matching'], [`(.+?) · 今天不修晚一天完成`, '$1 · skip today and it finishes a day later'], [`(.+?) 召唤失败`, '$1 summon failed'], [`(.+?) 召唤成功`, '$1 summoned'], [`明日 (.+?) 等待匹配`, 'Tomorrow: $1 awaiting match'], [`(.+?) · 召唤失败`, '$1 · Summon failed'], [`(.+?) · 召唤成功`, '$1 · Summoned'],
   // 补充
   ['([一二三四五六七八九十]+月[一二三四五六七八九十]+)日 · (周.)', '$1 · $2'],
   [`${NAME}：还没有，去召唤`, '$1: empty, summon one'], [`${NAME}：未开放`, '$1: locked'], [`${NAME}：(\\d+) 只(，(\\d+) 只今日待修炼)?，进入修炼室`, '$1: $2 here, enter hall'],
@@ -176,7 +178,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['请在 (\\d+) 小时内完成支付结算', 'Pay within $1h'], ['修炼值 · (.+)', 'Value · $1'], ['超过 (\\d+) 小时未支付判定逾期违约，暂扣的(召唤)?蟠桃全部转给传承人(、不予退还)?。', 'Miss the $1h window and your held IP go to the keeper.'],
   ['传承人确认到账后，(.+?)进入洞府。', 'Once the keeper confirms, $1 moves into the Den.'], ['(.+?)现世 · 已进入洞府', '$1 · In the Den'],
   ['已修炼 (\\d+) / (\\d+) 天 · 每天进修炼室点一次', 'Trained $1/$2d · Train once a day'],
-  ['已修炼 (\\d+) / (\\d+) 天', 'Trained $1 / $2 days'], ['漏修 (\\d+) 天', 'Missed $1'], ['第 (\\d+) 天', 'Day $1'],
+  ['已修炼 (\\d+) / (\\d+) 天', 'Trained $1 / $2 days'], ['第 (\\d+) 天', 'Day $1'],
   ['召唤成功后 (\\d+) 小时内未完成修炼值的支付结算，判定逾期违约：.+', 'Payment was not made within $1h. Your held IP went to the keeper. You can still join later rounds.'],
   [`(明日 )?${T} 系统自动匹配，不需要再操作`, 'Auto-match at $2. Nothing more to do.'],
   [`修炼增长 · ${N} × ${N}%（每天都修炼）`, 'Growth · $1 × $2% (trained daily)'], [`手续费 · 修炼增长的 ${N}%`, 'Fee · $1% of growth'],
