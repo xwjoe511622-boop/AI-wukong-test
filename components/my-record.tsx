@@ -6,7 +6,6 @@ import { ChevronRight, Download, Share2, X } from 'lucide-react'
 import { netProfit, money } from '@/lib/cultivation-preview'
 import { rankingPeriod } from '@/lib/ranking'
 import { PREHEAT, PEACH_ICON } from '@/lib/game-data'
-import { uidOf } from '@/lib/wallet'
 import { useProduct } from './product-provider'
 import { DEFAULT_AVATAR } from './avatar'
 import { UsdtValue } from './peach-value'
@@ -26,7 +25,7 @@ export function useRecord() {
 }
 
 export function MyRecord() {
-  const { state, playerId } = useProductWithPlayer()
+  const { state } = useProduct()
   const r = useRecord()
   const [poster, setPoster] = useState(false)
   if (!state) return null
@@ -48,25 +47,20 @@ export function MyRecord() {
         {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 到账</p>}
       </Link>
     </div>
-    {poster && <RecordPoster name={state.nickname || '悟空召唤者'} uid={playerId ? uidOf(playerId) : ''} avatar={state.avatar} record={r} onClose={() => setPoster(false)} />}
+    {poster && <RecordPoster name={state.nickname || '悟空召唤者'} avatar={state.avatar} record={r} onClose={() => setPoster(false)} />}
   </section>
 }
 
-function useProductWithPlayer() {
-  const { state } = useProduct()
-  return { state, playerId: state?.playerId }
-}
-
 /** 战绩海报：在画布上画一张竖版图，长按保存或点下载 */
-function RecordPoster({ name, uid, avatar, record, onClose }: { name: string; uid: string; avatar?: string; record: ReturnType<typeof useRecord>; onClose: () => void }) {
+function RecordPoster({ name, avatar, record, onClose }: { name: string; avatar?: string; record: ReturnType<typeof useRecord>; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [url, setUrl] = useState('')
   useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
   useEffect(() => {
     let alive = true
-    drawPoster({ name, uid, avatar, record }).then(u => { if (alive) setUrl(u) }).catch(() => {})
+    drawPoster({ name, avatar, record }).then(u => { if (alive) setUrl(u) }).catch(() => {})
     return () => { alive = false }
-  }, [name, uid, avatar, record])
+  }, [name, avatar, record])
   return <dialog ref={ref} aria-label="战绩海报" onCancel={onClose} className="cultivation-dialog record-poster-dialog">
     <button type="button" onClick={onClose} aria-label="关闭" className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     <h2 className="font-display text-base text-[var(--gold-100)]">战绩海报</h2>
@@ -78,7 +72,7 @@ function RecordPoster({ name, uid, avatar, record, onClose }: { name: string; ui
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => resolve(img); img.onerror = reject; img.src = src })
 
-async function drawPoster({ name, uid, avatar, record }: { name: string; uid: string; avatar?: string; record: ReturnType<typeof useRecord> }) {
+async function drawPoster({ name, avatar, record }: { name: string; avatar?: string; record: ReturnType<typeof useRecord> }) {
   const W = 1080, H = 1920
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d')!
@@ -96,13 +90,12 @@ async function drawPoster({ name, uid, avatar, record }: { name: string; uid: st
   // Logo
   const lw = 620, lh = logo.height * lw / logo.width
   g.drawImage(logo, (W - lw) / 2, 70, lw, lh)
-  // 头像 + 名字 + UID
+  // 头像 + 名字（海报上不放 UID）
   const ay = 1220
   g.save(); g.beginPath(); g.arc(150, ay, 62, 0, Math.PI * 2); g.closePath(); g.fillStyle = '#2a1d08'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#e6b45c'; g.stroke(); g.clip()
   try { const a = await load(avatar || DEFAULT_AVATAR); g.drawImage(a, 88, ay - 62, 124, 124) } catch {}
   g.restore()
-  g.fillStyle = '#fbe3a8'; g.font = `700 54px ${serif}`; g.textBaseline = 'middle'; g.fillText(name, 240, ay - 22)
-  g.fillStyle = '#c9b48a'; g.font = '32px monospace'; g.fillText(`UID ${uid}`, 240, ay + 36)
+  g.fillStyle = '#fbe3a8'; g.font = `700 54px ${serif}`; g.textBaseline = 'middle'; g.fillText(name, 240, ay)
   if (PREHEAT) { g.fillStyle = 'rgba(95,200,180,.18)'; roundRect(g, W - 230, ay - 30, 160, 60, 30); g.fill(); g.fillStyle = '#8fe3d2'; g.font = `600 30px ${serif}`; g.textAlign = 'center'; g.fillText('体验战绩', W - 150, ay); g.textAlign = 'left' }
   // 两块战绩
   const box = (x: number, title: string, total: string, today: string, unit: string) => {
