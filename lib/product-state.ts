@@ -148,12 +148,11 @@ function settleTribe(state: ProductState, now: number): ProductState {
     const { settleAt: _s, lineRate, ...reward } = r
     next = { ...next, usdt: next.usdt + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
     next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（级差：本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT。`, at, 'usdt')
-    next = chargeGas(next, r.amountCents, '部族奖励', at).state
   }
   return next
 }
 /**
- * 收 Gas 费：利润的 5%，先扣蟠桃；蟠桃不够的部分从 USDT 扣（这时 USDT 里已经有这次到账的钱）。
+ * 收 Gas 费（平台对召唤收取的费用）：这只悟空传承利润的 5%，先扣蟠桃；蟠桃不够的部分从 USDT 扣（这时 USDT 里已经有这次到账的钱）。
  * 两部分各记一条资产明细。返回实际扣了多少。
  */
 function chargeGas(state: ProductState, profitCents: number, label: string, at: number): { state: ProductState; peach: number; usdt: number } {
@@ -321,7 +320,6 @@ export function productTransition(state: ProductState, action: ProductAction, no
       // 同行奖励：成员付款结算完成就到账
       next = { ...next, usdt: next.usdt + part.amountCents, rewards: [reward, ...next.rewards] }
       next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼利润 ${money(profit)} USDT；${GEN_CN[member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} USDT，不扣成员的修炼增长。`, now, 'usdt')
-      next = chargeGas(next, part.amountCents, `${GEN_CN[member.generation]}同行奖励`, now).state
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，按级差本次没有奖励（演示数据）。' }
     return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }

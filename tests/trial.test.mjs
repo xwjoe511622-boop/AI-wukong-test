@@ -190,9 +190,9 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
   const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
   assert.equal(ok.rewards.length, 1)
   assert.equal(ok.pendingRewards.length, 1)
-  // 奖励发的是 USDT（一代 10%）；Gas 费 5% 本该扣蟠桃，蟠桃是 0，就从这笔奖励的 USDT 里扣
+  // 奖励发的是 USDT（一代 10%），不收 Gas 费
   assert.equal(ok.balance, 0)
-  assert.equal(ok.usdt, team.usdt + 1_800 - 90)
+  assert.equal(ok.usdt, team.usdt + 1_800)
 })
 
 test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给我，悟空次日优先匹配', () => {
