@@ -1665,7 +1665,7 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 
 /* 传承历史顶部：个人召唤盈利汇总 */
 .profit-summary { padding: 16px; border-radius: 16px; border: 1px solid #ffcf5c55; background: radial-gradient(100% 120% at 100% 0%, #5a431844, transparent 60%), linear-gradient(150deg, #221b10, #111010); }
-.profit-summary-facts { margin-top: 12px; padding-top: 12px; border-top: 1px solid #c59b5233; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+.profit-summary-facts { margin-top: 12px; padding-top: 12px; border-top: 1px solid #c59b5233; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 10px; font-size: 12px; }
 .profit-summary-facts > div { display: flex; flex-direction: column; gap: 3px; }
 .profit-summary-facts dt { color: var(--profile-muted); }
 .profit-summary-facts dd { color: var(--gold-100); }
