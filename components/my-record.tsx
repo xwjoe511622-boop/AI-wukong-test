@@ -11,7 +11,7 @@ import { useProduct } from './product-provider'
 import { DEFAULT_AVATAR } from './avatar'
 import { UsdtValue } from './peach-value'
 
-/** 我的战绩：召唤盈利（自己召唤的修炼盈利）和团队奖励（同行奖励 + 部族奖励），都是 USDT，各看今日与累计 */
+/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和部族总奖励（同行奖励 + 部族奖励），都是 USDT，各看今日与累计 */
 export function useRecord() {
   const { state, now } = useProduct()
   const todayStart = rankingPeriod(now, false).from
@@ -36,13 +36,13 @@ export function MyRecord() {
       <button type="button" className="profile-inline-link inline-flex items-center gap-1" onClick={() => setPoster(true)}><Share2 className="size-3.5" aria-hidden />生成战绩海报</button>
     </div>
     <div className="record-card">
-      <Link href="/house/history" className="record-half" aria-label="召唤盈利，查看传承历史">
-        <p className="record-label">召唤盈利（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
+      <Link href="/house/history" className="record-half" aria-label="召唤总盈利，查看传承历史">
+        <p className="record-label">召唤总盈利（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.usdtTotal} size="lg" sign={r.usdtTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">今日已赚 <UsdtValue cents={r.usdtToday} size="xs" sign={r.usdtToday > 0 ? '+' : undefined} /></p>
       </Link>
-      <Link href="/me/rewards" className="record-half" aria-label="团队奖励，查看奖励明细">
-        <p className="record-label">团队奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
+      <Link href="/me/rewards" className="record-half" aria-label="部族总奖励，查看奖励明细">
+        <p className="record-label">部族总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">今日已赚 <UsdtValue cents={r.peachToday} size="xs" sign={r.peachToday > 0 ? '+' : undefined} /></p>
         {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 到账</p>}
@@ -113,8 +113,8 @@ async function drawPoster({ name, uid, avatar, record }: { name: string; uid: st
     g.fillStyle = '#9fe0b0'; g.font = `600 32px ${serif}`; g.fillText(`今日已赚 ${today}`, x + 225, 1620); g.textAlign = 'left'
   }
   const fmt = (v: number) => `${v > 0 ? '+' : ''}${money(v)}`
-  box(70, '召唤盈利', fmt(record.usdtTotal), fmt(record.usdtToday), 'USDT')
-  box(560, '团队奖励', fmt(record.peachTotal), fmt(record.peachToday), 'USDT')
+  box(70, '召唤总盈利', fmt(record.usdtTotal), fmt(record.usdtToday), 'USDT')
+  box(560, '部族总奖励', fmt(record.peachTotal), fmt(record.peachToday), 'USDT')
   // 底部 slogan
   g.textAlign = 'center'; g.fillStyle = '#f3dca8'; g.font = `700 50px ${serif}`; g.fillText('迈向 AGI，从召唤一只悟空开始', W / 2, 1770)
   g.fillStyle = '#a8977a'; g.font = `28px ${serif}`; g.fillText(`已传承 ${record.handed} 只悟空 · AI 悟空`, W / 2, 1840)
