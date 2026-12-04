@@ -1,4 +1,4 @@
-import { LEVELS, AI_CUSTODY_FEE_PCT, type Stage } from './game-data'
+import { LEVELS, AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, type Stage } from './game-data'
 
 export const DAY = 86_400_000
 export const RULES = Object.fromEntries(LEVELS.map(level => [level.id, {
@@ -17,7 +17,7 @@ export const ROOMS = Object.fromEntries(LEVELS.map(level => [level.id, { room: `
 /* completed = 实际点过修炼的次数；trainedDays = 点过的是第几个修炼时段（从召唤那刻起每 24 小时一个，从 0 起）。
    漏修不扣收益：悟空停在原来的进度，修满规定的天数才算完成，所以漏几天就晚几天完成；
    完成后按延期的天数缴罚款（每延期一天罚一天的修炼蟠桃），缴清才进入传承匹配。penaltyPaidAt = 缴清罚款的时刻。 */
-export type Contract = { id: string; stage: Stage; principal: number; started: number; completed: number; trainedDays?: number[]; /** 悟空问的话，召唤者回了哪个字：键是第几天（从 0 起），0 = 第一个字，1 = 第二个字 */ answers?: Record<string, 0 | 1>; /** AI 托管修炼：AI 分身替我修的是哪几天（从 0 起，都已算进 trainedDays 和 completed）；没托管过则没有 */ custodyDays?: number[]; contractedAt?: number; trainingCompletedAt?: number; /** 缴清延期罚款的时刻和金额（蟠桃分） */ penaltyPaidAt?: number; penaltyCents?: number; finishedAt?: number }
+export type Contract = { id: string; stage: Stage; principal: number; started: number; completed: number; trainedDays?: number[]; /** 悟空问的话，召唤者回了哪个字：键是第几天（从 0 起），0 = 第一个字，1 = 第二个字 */ answers?: Record<string, 0 | 1>; /** AI 托管修炼：AI 分身替我修的是哪几天（从 0 起，都已算进 trainedDays 和 completed）；没托管过则没有 */ custodyDays?: number[]; contractedAt?: number; trainingCompletedAt?: number; /** 缴清延期罚款的时刻和金额（蟠桃分） */ penaltyPaidAt?: number; penaltyCents?: number; /** 确认收款时实际扣的 Gas 费：蟠桃部分和蟠桃不够时从 USDT 扣的部分（分） */ gasPaid?: { peach: number; usdt: number }; finishedAt?: number }
 export type HistoryEntry = Contract & { claimedAt: number }
 export type PreviewState = { version: 2; balance: number; contracts: Contract[]; history: HistoryEntry[] }
 export type Phase = '修炼中' | '待完成修炼' | '修炼圆满' | '等待传承' | '待缴罚款' | '传承中' | '传承完成'
@@ -166,7 +166,9 @@ export function settlement(c: Contract) {
   // 传承不收平台手续费。只有交给 AI 托管过的悟空收 AI 托管费：全部修炼增长的 5%
   const fee = 0
   const custodyFee = inCustody(c) ? Math.round(profit * AI_CUSTODY_FEE_PCT / 100) : 0
-  return { profit, fee, custodyFee, received: c.principal + profit - fee - custodyFee }
+  // Gas 费：修炼利润的 5%，扣蟠桃（蟠桃不够从到账的 USDT 扣，确认收款时才定）
+  const gas = Math.round(profit * GAS_FEE_PCT / 100)
+  return { profit, fee, custodyFee, gas, received: c.principal + profit - fee - custodyFee }
 }
 export function quote(contracts: Contract[], now: number, accelerate: boolean) {
   const items = contracts.filter(c => !c.finishedAt).map(c => {

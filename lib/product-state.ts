@@ -1,6 +1,6 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
-import { AI_CUSTODY_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
+import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -148,8 +148,24 @@ function settleTribe(state: ProductState, now: number): ProductState {
     const { settleAt: _s, lineRate, ...reward } = r
     next = { ...next, usdt: next.usdt + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
     next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（级差：本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT。`, at, 'usdt')
+    next = chargeGas(next, r.amountCents, '部族奖励', at).state
   }
   return next
+}
+/**
+ * 收 Gas 费：利润的 5%，先扣蟠桃；蟠桃不够的部分从 USDT 扣（这时 USDT 里已经有这次到账的钱）。
+ * 两部分各记一条资产明细。返回实际扣了多少。
+ */
+function chargeGas(state: ProductState, profitCents: number, label: string, at: number): { state: ProductState; peach: number; usdt: number } {
+  const gas = Math.round(profitCents * GAS_FEE_PCT / 100)
+  if (gas <= 0) return { state, peach: 0, usdt: 0 }
+  const peach = Math.min(state.balance, gas)
+  const usdt = Math.min(state.usdt, gas - peach)
+  let next: ProductState = { ...state, balance: state.balance - peach, usdt: state.usdt - usdt }
+  const base = `${label} · Gas 费：利润 ${money(profitCents)} USDT 的 ${GAS_FEE_PCT}%，共 ${money(gas)}`
+  if (peach > 0) next = record(next, 'gas', -peach, `${base}，扣 ${money(peach)} 蟠桃${usdt ? '（蟠桃不足，其余从 USDT 扣）' : ''}。`, at)
+  if (usdt > 0) next = record(next, 'gas', -usdt, `${base}，蟠桃不足的 ${money(usdt)} 从 USDT 扣。`, at, 'usdt')
+  return { state: next, peach, usdt }
 }
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
   return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency !== 'peach' ? { currency } : {}) }, ...state.records] }
@@ -305,6 +321,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
       // 同行奖励：成员付款结算完成就到账
       next = { ...next, usdt: next.usdt + part.amountCents, rewards: [reward, ...next.rewards] }
       next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼利润 ${money(profit)} USDT；${GEN_CN[member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} USDT，不扣成员的修炼增长。`, now, 'usdt')
+      next = chargeGas(next, part.amountCents, `${GEN_CN[member.generation]}同行奖励`, now).state
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，按级差本次没有奖励（演示数据）。' }
     return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }
@@ -362,6 +379,10 @@ export function productTransition(state: ProductState, action: ProductAction, no
     next = updateTrade(next, trade.id, { status: 'completed', confirmedAt: now })
     next = notify(next, `settled-${trade.id}`, `${RULES[contract.stage].name} · 传承所得已到账`, `${money(amounts.received)} USDT 已转入你的 USDT 余额。`, now, '/me/wallet')
     next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，${amounts.custodyFee ? `AI 托管费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
+    // Gas 费：修炼利润的 5%，先扣蟠桃，不够的从刚到账的 USDT 扣；扣了多少记在这只悟空的传承记录上
+    const gas = chargeGas(next, amounts.profit, `${RULES[contract.stage].name}传承`, now)
+    next = gas.state
+    if (gas.peach || gas.usdt) next = { ...next, history: next.history.map(h => h.id === contract.id ? { ...h, gasPaid: { peach: gas.peach, usdt: gas.usdt } } : h) }
     return { state: next, message: `已确认收款，传承所得 ${money(amounts.received)} USDT 已转入 USDT 余额，本次传承已归档。` }
   }
   if (action.type === 'demo-counterparty') {
@@ -528,7 +549,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     if (result.state === input || !target || !offer) return { state, message: result.message }
     const next = { ...state, balance: result.state.balance, contracts: result.state.contracts }
-    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · AI 托管修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时收这只悟空全部修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
+    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · 分身修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时收这只悟空全部修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
   }
   if (operation.type === 'penalty') {
     // 延期罚款：漏修几天、完成就晚几天，完成后延期几天罚几天的修炼蟠桃；缴清才进入传承匹配

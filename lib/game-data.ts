@@ -53,6 +53,8 @@ export const TRIBE_REWARD = {
 } as const
 /** AI 托管修炼：悟空分出 AI 分身替你修完余下的天数；只要托管过，传承结算时收这只悟空全部修炼增长的 5%（不管之前自己修了几天） */
 export const AI_CUSTODY_FEE_PCT = 5
+/** Gas 费：赚到利润就收利润的 5%（召唤修炼的利润、同行奖励、部族奖励都收），扣蟠桃（1 蟠桃 = 1 USDT）；蟠桃不够的部分从这次到账的 USDT 里扣 */
+export const GAS_FEE_PCT = 5
 /** 支付期：召唤成功后 1 小时内完成支付结算；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
 export const PAYMENT_WINDOW_HOURS = 1
 

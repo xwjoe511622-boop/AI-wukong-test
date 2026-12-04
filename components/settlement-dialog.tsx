@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { RULES, contractDay, settlement, type Contract } from '@/lib/cultivation-preview'
-import { UsdtValue } from './peach-value'
-import { AI_CUSTODY_FEE_PCT } from '@/lib/game-data'
+import { PeachValue, UsdtValue } from './peach-value'
+import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT } from '@/lib/game-data'
 
 export function SettlementFacts({ contract }: { contract: Contract }) {
   const amounts = settlement(contract)
@@ -12,6 +12,8 @@ export function SettlementFacts({ contract }: { contract: Contract }) {
     <div><dt>修炼值</dt><dd><UsdtValue cents={contract.principal} size="sm" muted /></dd></div>
     <div><dt>修炼增长（+{RULES[contract.stage].gain}%）</dt><dd><UsdtValue cents={amounts.profit} size="sm" sign="+" /></dd></div>
     {amounts.custodyFee > 0 && <div><dt>AI 托管费（修炼增长的 {AI_CUSTODY_FEE_PCT}%）</dt><dd><UsdtValue cents={amounts.custodyFee} size="sm" sign="-" /></dd></div>}
+    {/* Gas 费：利润的 5%，扣蟠桃；确认收款后显示实际扣了多少（蟠桃不够的部分从 USDT 扣） */}
+    {amounts.gas > 0 && <div><dt>Gas 费（利润的 {GAS_FEE_PCT}%，扣蟠桃）</dt><dd className="flex flex-col items-end gap-0.5">{contract.gasPaid ? <>{contract.gasPaid.peach > 0 && <PeachValue cents={contract.gasPaid.peach} size="sm" sign="-" />}{contract.gasPaid.usdt > 0 && <span className="inline-flex items-center gap-1 text-[11px] text-stone-400">蟠桃不足，从 USDT 扣 <UsdtValue cents={contract.gasPaid.usdt} size="xs" sign="-" /></span>}</> : <PeachValue cents={amounts.gas} size="sm" sign="-" />}</dd></div>}
     <div><dt className="!text-[#ffe08a]">本次召唤盈利</dt><dd><UsdtValue cents={amounts.profit - amounts.custodyFee} size="sm" sign="+" /></dd></div>
     <div className="border-t border-amber-200/15 pt-3"><dt className="!text-amber-100">本次传承所得</dt><dd><UsdtValue cents={amounts.received} size="lg" /></dd></div>
   </dl>

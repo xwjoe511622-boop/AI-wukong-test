@@ -82,7 +82,8 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进洞府后点一次修
   s = transition(s, { type: 'cultivate', action: { type: 'claim', id: c.id } }, end).state
   assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500) // 传承不收平台手续费
   // 累计召唤奖励：到手的悟空修炼值累计满 5,000 USDT（这只 5,500），额外送 500 蟠桃，只送一次，弹窗看过就不再弹
-  assert.equal(s.balance, rich.balance - 30_000 + 50_000)
+  // Gas 费：利润 1,375 USDT 的 5% = 68.75，蟠桃够，扣蟠桃
+  assert.equal(s.balance, rich.balance - 30_000 + 50_000 - 6_875)
   assert.equal(s.summonBonus.cents, 50_000)
   assert.equal(s.summonBonus.pending, true)
   assert.equal(s.records.filter(r => r.kind === 'summon_bonus').length, 1)
@@ -189,9 +190,9 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
   const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
   assert.equal(ok.rewards.length, 1)
   assert.equal(ok.pendingRewards.length, 1)
-  // 奖励发的是 USDT（一代 10%），蟠桃不动
+  // 奖励发的是 USDT（一代 10%）；Gas 费 5% 本该扣蟠桃，蟠桃是 0，就从这笔奖励的 USDT 里扣
   assert.equal(ok.balance, 0)
-  assert.equal(ok.usdt, team.usdt + 1_800)
+  assert.equal(ok.usdt, team.usdt + 1_800 - 90)
 })
 
 test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给我，悟空次日优先匹配', () => {
