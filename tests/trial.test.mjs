@@ -106,13 +106,21 @@ test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召�
   assert.equal(s.balance, rich.balance - 10_000)
   assert.equal(s.usdt, 100_000)
   assert.deepEqual(parseProduct(JSON.stringify(parseProduct(JSON.stringify(s)))), parseProduct(JSON.stringify(s)))
-  // 账户限制：从逾期那一刻起 48 小时内不能修炼、不能发起新的召唤；到点自动解除
+  // 第一次逾期：只警告，不封禁
   const overdueAt = pub + PAYMENT_WINDOW_MS
+  assert.equal(s.overdueCount, 1)
+  assert.equal(s.bannedUntil, undefined)
+  assert.match(s.records[0].description, /第 1 次逾期，给予警告/)
+  // 第二次逾期：从逾期那一刻起封禁账号 48 小时，不能修炼、不能发起新的召唤；到点自动解除
+  s = { ...s, overdueCount: 1, trades: [{ ...s.trades[0], id: 't2', status: 'awaiting_payment', deadline: overdueAt }], entries: s.entries.map(e => ({ ...e, status: 'matched' })) }
+  s = transition(s, { type: 'tick' }, overdueAt).state
+  assert.equal(s.overdueCount, 2)
   assert.equal(s.bannedUntil, overdueAt + 48 * 3_600_000)
+  assert.match(s.records[0].description, /第 2 次逾期，封禁账号 48 小时/)
   const held = { ...s, usdt: rich.usdt, contracts: [{ id: 'old', stage: 'stone_spirit', principal: 10_000, started: overdueAt - 1000, completed: 0 }] }
   const train = st => transition(st, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(st.contracts, overdueAt + 60_000, false).total } }, overdueAt + 60_000)
   assert.equal(train(held).state, held)
-  assert.match(train(held).message, /账户限制中/)
+  assert.match(train(held).message, /账户封禁中/)
   const again = transition(held, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: overdueAt + 60_000 } }, overdueAt + 60_000)
   assert.equal(again.state, held)
   assert.match(again.message, /不能发起新的召唤/)

@@ -36,8 +36,10 @@ export type ProductState = {
   nickname?: string;
   /** 盈利排行榜：全站数据，由后端给；没有就是还没出榜 */
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
-  /** 账户限制：召唤成功却逾期未支付，到这个时刻之前不能修炼、不能发起新的召唤 */
+  /** 账户封禁：第二次起逾期未支付，到这个时刻之前不能修炼、不能发起新的召唤 */
   bannedUntil?: number;
+  /** 累计逾期未支付的次数：第一次只警告，第二次起每次封禁账号 48 小时 */
+  overdueCount?: number;
   /** 累计召唤奖励：到手的悟空修炼值累计（USDT 分） */
   summonedCents?: number;
   /** 累计召唤奖励已发的时刻；pending 表示弹窗还没给用户看过 */
@@ -264,10 +266,13 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
     if (trade.role === 'payer' && trade.status === 'awaiting_payment' && now >= trade.deadline) {
       next = updateTrade(next, trade.id, { status: 'overdue', overdueAt: trade.deadline })
       next = { ...next, entries: next.entries.map(e => e.key === trade.entryKey ? { ...e, status: 'forfeited' as const } : e) }
-      // 账户限制：从逾期那一刻起 48 小时内不能修炼、不能发起新的召唤（多次逾期取最晚的）
-      next = { ...next, bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + OVERDUE_BAN_HOURS * 3_600_000) }
-      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_WINDOW_HOURS} 小时内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人；${OVERDUE_BAN_HOURS} 小时内不能修炼、不能发起新的召唤。`, trade.deadline)
-      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未支付`, `已判定违约，暂扣的召唤蟠桃全部转给传承人；${OVERDUE_BAN_HOURS} 小时内不能修炼、不能发起新的召唤。`, trade.deadline, tradeLink(trade.id))
+      // 第一次逾期只警告；第二次起，每次从逾期那一刻起封禁账号 48 小时（不能修炼、不能发起新的召唤，多次取最晚的）
+      const count = (next.overdueCount ?? 0) + 1
+      const ban = count >= 2
+      next = { ...next, overdueCount: count, ...(ban ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + OVERDUE_BAN_HOURS * 3_600_000) } : {}) }
+      const after = ban ? `这是第 ${count} 次逾期，封禁账号 ${OVERDUE_BAN_HOURS} 小时：期间不能修炼、不能发起新的召唤。` : `这是第 1 次逾期，给予警告；再次逾期将封禁账号 ${OVERDUE_BAN_HOURS} 小时。`
+      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_WINDOW_HOURS} 小时内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline)
+      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未支付`, `已判定违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline, tradeLink(trade.id))
       message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
       next = payeeConfirms(next, trade, (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS)
@@ -431,7 +436,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
-    if (isBanned(state, now)) return { state, message: `账户限制中：召唤成功后逾期未支付，${dateTime(state.bannedUntil!)} 前不能发起新的召唤。` }
+    if (isBanned(state, now)) return { state, message: `账户封禁中：多次逾期未支付，${dateTime(state.bannedUntil!)} 前不能发起新的召唤。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }
@@ -539,7 +544,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
   }
   // 账户限制期内不能修炼，也不能新开 AI 托管；已经托管的悟空照常自动修炼（蟠桃早已付过）
-  if ((operation.type === 'train' || operation.type === 'custody') && isBanned(state, now)) return { state, message: `账户限制中：召唤成功后逾期未支付，${dateTime(state.bannedUntil!)} 前不能修炼。` }
+  if ((operation.type === 'train' || operation.type === 'custody') && isBanned(state, now)) return { state, message: `账户封禁中：多次逾期未支付，${dateTime(state.bannedUntil!)} 前不能修炼。` }
   if (operation.type === 'custody') {
     const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
     const target = state.contracts.find(c => c.id === operation.id)
@@ -589,6 +594,7 @@ export function parseProduct(raw: string): ProductState {
   if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
   if (data.bannedUntil !== undefined && !Number.isFinite(data.bannedUntil)) delete data.bannedUntil
+  if (data.overdueCount !== undefined && !(Number.isSafeInteger(data.overdueCount) && data.overdueCount >= 0)) delete data.overdueCount
   if (data.summonedCents !== undefined && !(Number.isSafeInteger(data.summonedCents) && data.summonedCents >= 0)) delete data.summonedCents
   if (data.summonBonus !== undefined && !(data.summonBonus && Number.isFinite(data.summonBonus.at) && Number.isSafeInteger(data.summonBonus.cents))) delete data.summonBonus
   if (data.nickname !== undefined && !(typeof data.nickname === 'string' && [...data.nickname].length >= NICKNAME_MIN && [...data.nickname].length <= NICKNAME_MAX)) delete data.nickname

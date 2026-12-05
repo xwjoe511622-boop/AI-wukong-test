@@ -10,14 +10,14 @@ import { useProduct } from './product-provider'
 
 /** 剩余时间：按总小时数显示（可能超过 24 小时） */
 const left = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); const two = (n: number) => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}` }
-/** 账户限制提示：召唤成功却逾期未支付，48 小时内不能修炼、不能发起新的召唤。不在限制期就什么都不显示 */
+/** 账户封禁提示：第二次起逾期未支付，封禁 48 小时，期间不能修炼、不能发起新的召唤。不在封禁期就什么都不显示 */
 export function BanNotice({ className = '' }: { className?: string }) {
   const { state, now } = useProduct()
   if (!isBanned(state, now)) return null
   const until = state!.bannedUntil!
   return <div role="alert" className={`ban-notice ${className}`}>
     <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
-    <div className="min-w-0"><p className="font-semibold">账户限制中 · 禁止修炼 {OVERDUE_BAN_HOURS} 小时</p><p className="mt-1">召唤成功后逾期未支付。限制期内不能修炼，也不能发起新的召唤。</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span>（还剩 <span className="num" data-no-i18n>{left(until - now)}</span>）</p></div>
+    <div className="min-w-0"><p className="font-semibold">账户封禁中 · {OVERDUE_BAN_HOURS} 小时</p><p className="mt-1">{`召唤成功后第 ${state!.overdueCount ?? 2} 次逾期未支付。封禁期内不能修炼，也不能发起新的召唤。`}</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span>（还剩 <span className="num" data-no-i18n>{left(until - now)}</span>）</p></div>
   </div>
 }
 

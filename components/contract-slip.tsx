@@ -103,7 +103,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
     </section>
 
     <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-      {status === '修炼中' && banned && canTrain && <p role="alert" className="rounded-lg border border-[#d9534a99] bg-[#3a14124d] px-3 py-2.5 text-center text-xs leading-5 text-[#f6b3ac]">账户限制中，暂时不能修炼。解除时间 <span className="num" data-no-i18n>{dateTime(product.state!.bannedUntil!)}</span></p>}
+      {status === '修炼中' && banned && canTrain && <p role="alert" className="rounded-lg border border-[#d9534a99] bg-[#3a14124d] px-3 py-2.5 text-center text-xs leading-5 text-[#f6b3ac]">账户封禁中，暂时不能修炼。解除时间 <span className="num" data-no-i18n>{dateTime(product.state!.bannedUntil!)}</span></p>}
       {status === '修炼中' && !(banned && canTrain) && (canTrain ? <>
         <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
         <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? (PREHEAT ? '体验蟠桃不足，这次修炼不了。' : <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></>) : rule.days > 1 ? '按住不放，运功完成才算；今天不修就晚一天完成。' : '按住不放，运功完成才算；今天不修就晚一天完成。'}</p>

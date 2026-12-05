@@ -34,7 +34,7 @@ export const TRIAL_PEACH = 500
 export const TRIAL_USDT = 5000
 /** 召唤周期时长：小时 */
 export const MATCH_WINDOW_HOURS = 1
-/** 召唤成功却逾期未支付：除了扣掉召唤蟠桃，还禁止修炼和新的召唤这么多小时 */
+/** 召唤成功却逾期未支付：召唤蟠桃不退；第一次只警告，第二次起每次封禁账号这么多小时（不能修炼、不能召唤） */
 export const OVERDUE_BAN_HOURS = 48
 /** 累计召唤奖励：召唤到手的悟空修炼值累计达到这么多 USDT，额外送这么多蟠桃（只送一次） */
 export const SUMMON_BONUS = { thresholdUsdt: 5_000, peach: 500 } as const
