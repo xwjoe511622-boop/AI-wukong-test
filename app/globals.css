@@ -1020,6 +1020,8 @@ button.relation-stat[aria-pressed=true] { border-color: #ffcf5c; background: #ff
 .asset-main + .asset-main { border-left: 1px solid #e3c07a40; }
 .asset-name { display: flex; align-items: center; gap: 6px; height: 26px; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: .1em; color: #f3c969; }
 .asset-name img { width: 26px; height: 26px; filter: drop-shadow(0 2px 6px #ff783c80); }
+.asset-name-en { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; letter-spacing: .04em; }
+.asset-name-en small { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .85; }
 .asset-name.is-usdt { font-family: 'Cinzel', 'Noto Serif SC', serif; font-size: 15px; }
 .asset-number { margin-top: 8px; font-family: 'Cinzel', 'Noto Serif SC', serif; font-size: clamp(22px, 6.6vw, 28px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; color: #fff1cf; text-shadow: 0 0 18px #ffcf5c40, 0 2px 0 #0008 !important; }
 .asset-note { margin-top: 5px; font-size: 12px; color: #a59c8c; }

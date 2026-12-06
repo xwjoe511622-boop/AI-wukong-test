@@ -13,6 +13,14 @@ import { PEACH_ICON, PEACH_NAME, PREHEAT, REAL_PEACH_ICON, USDT_NAME } from '@/l
  */
 const USDT_ICON: string | null = '/assets/usdt.svg'
 import { useProduct } from './product-provider'
+import { useLang } from './lang-provider'
+
+/** 蟠桃的名字：英文界面写成「IP」并在括号里给出全称 Immortal Peach */
+function PeachLabel({ name }: { name: string }) {
+  const { lang } = useLang()
+  if (lang !== 'en') return <>{name}</>
+  return <span data-no-i18n className="asset-name-en">{name.startsWith('体验') ? 'Trial IP' : 'IP'}<small>(Immortal Peach)</small></span>
+}
 import { WALLET_MODES, WalletDialog, type WalletMode } from './wallet-dialog'
 
 const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -41,7 +49,7 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
     {PREHEAT && <>
       <div className="asset-cols">
         <Link href="/me/wallet?mode=transfer" className="asset-main" aria-label="我的资产：蟠桃">
-          <p className="asset-name"><Image src={REAL_PEACH_ICON} alt="" width={26} height={26} />蟠桃</p>
+          <p className="asset-name"><Image src={REAL_PEACH_ICON} alt="" width={26} height={26} /><PeachLabel name="蟠桃" /></p>
           <p className="asset-number">{state ? fmt(real) : '—'}</p>
           <p className="asset-note is-on">可转账</p>
         </Link>
@@ -56,7 +64,7 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
     </>}
     <div className={`asset-cols ${PREHEAT ? 'is-trial' : ''}`}>
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${PEACH_NAME}`}>
-        <p className="asset-name"><Image src={PEACH_ICON} alt="" width={26} height={26} />{PEACH_NAME}</p>
+        <p className="asset-name"><Image src={PEACH_ICON} alt="" width={26} height={26} /><PeachLabel name={PEACH_NAME} /></p>
         <p className="asset-number">{state ? fmt(balance) : '—'}</p>
       </Link>
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${USDT_NAME}`}>
