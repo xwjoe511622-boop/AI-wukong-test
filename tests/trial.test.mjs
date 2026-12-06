@@ -82,8 +82,8 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进洞府后点一次修
   s = transition(s, { type: 'cultivate', action: { type: 'claim', id: c.id } }, end).state
   assert.equal(s.usdt, rich.usdt - 550_000 + 550_000 + 137_500) // 传承不收平台手续费
   // 累计召唤奖励：到手的悟空修炼值累计满 5,000 USDT（这只 5,500），额外送 500 蟠桃，只送一次，弹窗看过就不再弹
-  // Gas 费：利润 1,375 USDT 的 5% = 68.75，蟠桃够，扣蟠桃
-  assert.equal(s.balance, rich.balance - 30_000 + 50_000 - 6_875)
+  // Gas 费：利润 1,375 USDT 的 2% = 27.50，蟠桃够，扣蟠桃
+  assert.equal(s.balance, rich.balance - 30_000 + 50_000 - 2_750)
   assert.equal(s.summonBonus.cents, 50_000)
   assert.equal(s.summonBonus.pending, true)
   assert.equal(s.records.filter(r => r.kind === 'summon_bonus').length, 1)
