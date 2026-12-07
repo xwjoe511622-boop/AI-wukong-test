@@ -1271,6 +1271,7 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 /* 专属充值地址 */
 .deposit-address { display: flex; flex-direction: column; align-items: center; margin-top: 12px; padding: 16px 14px 14px; border-radius: 14px; border: 1px solid #b0904b66; background: linear-gradient(180deg, #2a1f0d99, #120d0699); text-align: center; }
 .deposit-address img, .deposit-qr-empty { display: block; width: 150px; height: 150px; border-radius: 10px; border: 3px solid #d9b25e; background: #f6e7c1; }
+.deposit-qr-empty { border: 2px dashed rgba(217,178,94,.45); background: rgba(246,231,193,.04); }
 .deposit-address-text { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 1.5; color: #ffe9c2; }
 .deposit-address-text > span { max-width: 260px; }
 .deposit-warn { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #e0874a88; background: #3a160b99; color: #ffc49a; font-size: 12px; line-height: 1.6; }

@@ -19,7 +19,8 @@ type Pending = { id: string; cents: number; blocks: number }
  */
 export function DepositPanel() {
   const { state, act } = useProduct()
-  const address = depositAddressFor(state?.playerId ?? '')
+  // 托管接口接入前不显示地址和二维码（先空着）
+  const address = CUSTODY_LIVE ? depositAddressFor(state?.playerId ?? '') : ''
   const [qr, setQr] = useState('')
   const [amount, setAmount] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
@@ -56,8 +57,9 @@ export function DepositPanel() {
     <div className="deposit-address">
       {qr ? <img src={qr} alt="专属充值地址二维码" width={150} height={150} /> : <span className="deposit-qr-empty" aria-hidden />}
       <p className="mt-3 text-[12px] text-[var(--profile-muted)]">专属充值地址 · {DEPOSIT_CHAIN.short}（{DEPOSIT_CHAIN.standard}）</p>
-      <p className="deposit-address-text"><span className="select-all break-all font-mono" data-no-i18n>{address || '—'}</span>{address && <CopyIcon value={address} label="充值地址" />}</p>
-      {!CUSTODY_LIVE && <p className="mt-1 text-[11px] text-[var(--profile-muted)]">演示地址，正式版接入托管接口后生成真实地址，现在请勿转账。</p>}
+      {address
+        ? <p className="deposit-address-text"><span className="select-all break-all font-mono" data-no-i18n>{address}</span><CopyIcon value={address} label="充值地址" /></p>
+        : <p className="mt-2 text-[13px] text-[var(--profile-muted)]">暂未开放</p>}
     </div>
 
     <div role="note" className="deposit-warn"><AlertTriangle className="size-4 shrink-0" aria-hidden /><p><strong>只支持 BSC（BEP-20）网络的 USDT。</strong>用其他网络（如 TRC-20、ERC-20）或转入其他币种，资产将无法找回。</p></div>
