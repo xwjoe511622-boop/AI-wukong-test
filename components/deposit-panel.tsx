@@ -5,7 +5,6 @@ import QRCode from 'qrcode'
 import { AlertTriangle, Check, Loader2 } from 'lucide-react'
 import { CUSTODY_LIVE, DEPOSIT_CHAIN, DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, depositAddressFor } from '@/lib/deposit'
 import { money } from '@/lib/cultivation-preview'
-import { PREHEAT } from '@/lib/game-data'
 import { useProduct } from './product-provider'
 import { CopyIcon } from './copy-icon'
 import { ProfileButton } from './profile-ui'
@@ -58,7 +57,7 @@ export function DepositPanel() {
       {qr ? <img src={qr} alt="专属充值地址二维码" width={150} height={150} /> : <span className="deposit-qr-empty" aria-hidden />}
       <p className="mt-3 text-[12px] text-[var(--profile-muted)]">专属充值地址 · {DEPOSIT_CHAIN.short}（{DEPOSIT_CHAIN.standard}）</p>
       <p className="deposit-address-text"><span className="select-all break-all font-mono" data-no-i18n>{address || '—'}</span>{address && <CopyIcon value={address} label="充值地址" />}</p>
-      {!CUSTODY_LIVE && <p className="mt-1 text-[11px] text-[var(--profile-muted)]">体验版演示地址，请勿真的转账。</p>}
+      {!CUSTODY_LIVE && <p className="mt-1 text-[11px] text-[var(--profile-muted)]">演示地址，正式版接入托管接口后生成真实地址，现在请勿转账。</p>}
     </div>
 
     <div role="note" className="deposit-warn"><AlertTriangle className="size-4 shrink-0" aria-hidden /><p><strong>只支持 BSC（BEP-20）网络的 USDT。</strong>用其他网络（如 TRC-20、ERC-20）或转入其他币种，资产将无法找回。</p></div>
@@ -66,7 +65,7 @@ export function DepositPanel() {
     <ul className="deposit-rules">
       <li><span>最低充值</span><strong>{money(DEPOSIT_MIN_CENTS)} USDT</strong><em>低于此数不入账</em></li>
       <li><span>到账时间</span><strong>{DEPOSIT_CONFIRMATIONS} 个区块确认</strong><em>约 1 分钟，自动入账</em></li>
-      {PREHEAT && <li><span>到账资产</span><strong>USDT</strong><em>真实 USDT，和体验 USDT 分开显示</em></li>}
+      <li><span>充值币种</span><strong>USDT</strong><em>只接收真实 USDT</em></li>
     </ul>
 
     {!CUSTODY_LIVE && <div className="deposit-demo">
