@@ -1,6 +1,15 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '左右滑动换样式，召唤到更高境界解锁更多海报。': 'Swipe to switch styles. Summon higher realms to unlock more posters.',
+  '保存海报': 'Save poster',
+  '准备中…': 'Preparing…',
+  '也可以长按海报图片保存。': 'You can also long-press the poster to save it.',
+  '海报样式': 'Poster styles',
+  '上一款': 'Previous',
+  '下一款': 'Next',
+  '海报生成中…': 'Generating poster…',
+  '如果没有开始下载（部分钱包内置浏览器不支持），请长按上方海报保存，或直接截屏。': 'If nothing downloads (some wallet browsers don\'t support it), long-press the poster above to save it, or take a screenshot.',
   '支付密码': 'Payment PIN',
   '状态': 'Status',
   '已设置': 'Set',
@@ -249,6 +258,7 @@ export const ME: Record<string, string> = {
   '交易完成': 'Trade complete',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['召唤过「(.+?)」后解锁这款海报。', 'Summon a $1 to unlock this poster.'],
   ['这是你的专属充值地址，和你的账户绑定。复制地址后，从任何钱包或交易所把 USDT 转进来即可，不需要在这里授权钱包。', 'This is your personal deposit address, tied to your account. Copy it and send USDT from any wallet or exchange — no wallet approval needed here.'],
   ['专属充值地址 · BSC（BEP-20）', 'Personal deposit address · BSC (BEP-20)'],
   [`${N} 个区块确认`, '$1 block confirmations'],

@@ -1,13 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Download, Share2, X } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronRight, Share2 } from 'lucide-react'
 import { netProfit, money } from '@/lib/cultivation-preview'
 import { rankingPeriod } from '@/lib/ranking'
-import { PREHEAT, PEACH_ICON } from '@/lib/game-data'
+import { PREHEAT } from '@/lib/game-data'
 import { useProduct } from './product-provider'
-import { DEFAULT_AVATAR } from './avatar'
+import { RecordPoster } from './record-poster'
 import { UsdtValue } from './peach-value'
 
 /** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和部族总奖励（同行奖励 + 部族奖励），都是 USDT，各看今日与累计 */
@@ -47,73 +47,6 @@ export function MyRecord() {
         {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 到账</p>}
       </Link>
     </div>
-    {poster && <RecordPoster name={state.nickname || '悟空召唤者'} avatar={state.avatar} record={r} onClose={() => setPoster(false)} />}
+    {poster && <RecordPoster name={state.nickname || '悟空召唤者'} avatar={state.avatar} record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}
   </section>
-}
-
-/** 战绩海报：在画布上画一张竖版图，长按保存或点下载 */
-function RecordPoster({ name, avatar, record, onClose }: { name: string; avatar?: string; record: ReturnType<typeof useRecord>; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const [url, setUrl] = useState('')
-  useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
-  useEffect(() => {
-    let alive = true
-    drawPoster({ name, avatar, record }).then(u => { if (alive) setUrl(u) }).catch(() => {})
-    return () => { alive = false }
-  }, [name, avatar, record])
-  return <dialog ref={ref} aria-label="战绩海报" onCancel={onClose} className="cultivation-dialog record-poster-dialog">
-    <button type="button" onClick={onClose} aria-label="关闭" className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
-    <h2 className="font-display text-base text-[var(--gold-100)]">战绩海报</h2>
-    <p className="mt-1 text-[12px] text-[var(--profile-muted)]">长按图片保存，或点下面的按钮下载。</p>
-    <div className="mt-3 overflow-hidden rounded-xl border border-[var(--profile-border)]">{url ? <img src={url} alt="我的 AI 悟空战绩海报" className="block w-full" /> : <p role="status" className="py-24 text-center text-xs text-[var(--profile-muted)]">正在生成…</p>}</div>
-    {url && <a href={url} download="AI悟空-我的战绩.png" className="btn-gold mt-4 flex w-full items-center justify-center gap-1.5 text-sm"><Download className="size-4" aria-hidden />下载海报</a>}
-  </dialog>
-}
-
-const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => resolve(img); img.onerror = reject; img.src = src })
-
-async function drawPoster({ name, avatar, record }: { name: string; avatar?: string; record: ReturnType<typeof useRecord> }) {
-  const W = 1080, H = 1920
-  const c = document.createElement('canvas'); c.width = W; c.height = H
-  const g = c.getContext('2d')!
-  const serif = '"Noto Serif SC", "Noto Serif CJK SC", "Songti SC", serif'
-  const [bg, hero, logo, peach] = await Promise.all([load('/assets/wukong-world-daylight.png'), load('/assets/characters/great_sage.png'), load('/assets/ai-wukong-logo.png'), load(PEACH_ICON)])
-  // 背景：仙境图铺满，压暗
-  const s = Math.max(W / bg.width, H / bg.height)
-  g.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s)
-  const grad = g.createLinearGradient(0, 0, 0, H)
-  grad.addColorStop(0, 'rgba(10,7,3,.55)'); grad.addColorStop(.45, 'rgba(10,7,3,.35)'); grad.addColorStop(.7, 'rgba(10,7,3,.85)'); grad.addColorStop(1, 'rgba(8,5,2,.97)')
-  g.fillStyle = grad; g.fillRect(0, 0, W, H)
-  // 大圣立绘
-  const hh = 980, hw = hero.width * hh / hero.height
-  g.save(); g.shadowColor = 'rgba(255,200,100,.7)'; g.shadowBlur = 60; g.drawImage(hero, (W - hw) / 2, 330, hw, hh); g.restore()
-  // Logo
-  const lw = 620, lh = logo.height * lw / logo.width
-  g.drawImage(logo, (W - lw) / 2, 70, lw, lh)
-  // 头像 + 名字（海报上不放 UID）
-  const ay = 1220
-  g.save(); g.beginPath(); g.arc(150, ay, 62, 0, Math.PI * 2); g.closePath(); g.fillStyle = '#2a1d08'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#e6b45c'; g.stroke(); g.clip()
-  try { const a = await load(avatar || DEFAULT_AVATAR); g.drawImage(a, 88, ay - 62, 124, 124) } catch {}
-  g.restore()
-  g.fillStyle = '#fbe3a8'; g.font = `700 54px ${serif}`; g.textBaseline = 'middle'; g.fillText(name, 240, ay)
-  if (PREHEAT) { g.fillStyle = 'rgba(95,200,180,.18)'; roundRect(g, W - 230, ay - 30, 160, 60, 30); g.fill(); g.fillStyle = '#8fe3d2'; g.font = `600 30px ${serif}`; g.textAlign = 'center'; g.fillText('体验战绩', W - 150, ay); g.textAlign = 'left' }
-  // 两块战绩
-  const box = (x: number, title: string, total: string, today: string, unit: string) => {
-    g.fillStyle = 'rgba(30,21,9,.86)'; roundRect(g, x, 1340, 450, 330, 28); g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(230,180,92,.75)'; g.stroke()
-    g.textAlign = 'center'; g.fillStyle = '#d6c29a'; g.font = `600 34px ${serif}`; g.fillText(title, x + 225, 1395)
-    g.fillStyle = '#ffe39a'; g.font = `800 76px ${serif}`; g.fillText(total, x + 225, 1490)
-    g.fillStyle = '#c9b48a'; g.font = `30px ${serif}`; g.fillText(unit, x + 225, 1555)
-    g.fillStyle = '#9fe0b0'; g.font = `600 32px ${serif}`; g.fillText(`今日已赚 ${today}`, x + 225, 1620); g.textAlign = 'left'
-  }
-  const fmt = (v: number) => `${v > 0 ? '+' : ''}${money(v)}`
-  box(70, '召唤总盈利', fmt(record.usdtTotal), fmt(record.usdtToday), 'USDT')
-  box(560, '部族总奖励', fmt(record.peachTotal), fmt(record.peachToday), 'USDT')
-  // 底部 slogan
-  g.textAlign = 'center'; g.fillStyle = '#f3dca8'; g.font = `700 50px ${serif}`; g.fillText('迈向 AGI，从召唤一只悟空开始', W / 2, 1770)
-  g.fillStyle = '#a8977a'; g.font = `28px ${serif}`; g.fillText(`已传承 ${record.handed} 只悟空 · AI 悟空`, W / 2, 1840)
-  return c.toDataURL('image/png')
-}
-
-function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath()
 }
