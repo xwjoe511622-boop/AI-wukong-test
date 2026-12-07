@@ -13,7 +13,7 @@ export const LORE: Record<string, string> = {
   // ── 神话梦工厂（新版叙事）──
   '神话梦工厂': 'Myth Studio', '为什么是现在': 'Why Now', 'AI 演员': 'AI Actors', '梦工厂': 'The Studio', '每个神话角色都是一个 AI 演员。你养他，他出演。': 'Every legend is an AI actor. You raise it. It performs.',
   '他不再是一个被讲述的角色，而是一个会自己往下演的演员。': 'No longer a character being told — an actor who carries on by himself.',
-  '四百年来，悟空被写进书里、搬上戏台、拍成电影。每一次，他的故事都早已写完，我们只能看。': 'For four hundred years Wukong has lived in books, on stage and on screen. Every time, his story was already written. We could only watch.',
+  '五百年来，悟空被写进书里、搬上戏台、拍成电影。每一次，他的故事都早已写完，我们只能看。': 'For five hundred years Wukong has lived in books, on stage and on screen. Every time, his story was already written. We could only watch.',
   '这一次不一样。': 'This time is different.',
   '过去，一个角色只能活在作品里：书合上，戏散场，他就停在那儿。': 'A character used to live only inside a work. Close the book, end the show, and he stops.',
   'AI 改变了一件事：角色第一次可以离开作品，独立存在。他有自己的样子、脾气和记忆，演完这一部，还在。': 'AI changes one thing: a character can now exist outside the work. He has his own look, temper and memory — and he is still there when the show ends.',
@@ -70,9 +70,9 @@ export const LORE: Record<string, string> = {
   '悟空是第一个被唤醒的神话智能体。之后是更多的东方神话角色，以及一个向所有创作者开放的神话智能体世界。': 'Wukong is the first legend to wake as an agent. More Eastern legends follow — and a world of mythic agents open to every creator.',
   // 目录与开篇
   '为什么是悟空': 'Why Wukong', 'AI 智能体': 'AI Agents', '七重境界': 'Seven Realms', '周期': 'Cycle', '奖励机制': 'Rewards', '路线图': 'Roadmap',
-  '齐天大圣，觉醒于东方神话之境': 'The Great Sage, awakening in a world of Eastern legend', '东方神话 · 数字新生': 'Eastern Legend · Reborn Digital', '四百年后，': 'Four hundred years on,', '悟空第一次活了过来。': 'Wukong comes alive.', '开始了解 AI WUKONG': 'Discover AI WUKONG', '天书章节': 'Chapters',
-  '四百年后，悟空第一次活了过来': 'Four hundred years on, Wukong comes alive', '从「被讲述」，到「被延续」。': 'From a story told to a story continued.',
-  '四百多年前，一只石猴从东方的神话里跳了出来。此后它被写进小说、搬上戏台、画成动画、拍成电影、做成游戏，成为全世界认知度最高的东方神话形象之一。': 'Over four hundred years ago, a stone monkey leapt out of Eastern legend. Since then it has lived in novels, on stage, in animation, film and games — one of the best-known mythic figures in the world.',
+  '齐天大圣，觉醒于东方神话之境': 'The Great Sage, awakening in a world of Eastern legend', '东方神话 · 数字新生': 'Eastern Legend · Reborn Digital', '五百年后，': 'Five hundred years on,', '悟空第一次活了过来。': 'Wukong comes alive.', '开始了解 AI WUKONG': 'Discover AI WUKONG', '天书章节': 'Chapters',
+  '五百年后，悟空第一次活了过来': 'Five hundred years on, Wukong comes alive', '从「被讲述」，到「被延续」。': 'From a story told to a story continued.',
+  '五百多年前，一只石猴从东方的神话里跳了出来。此后它被写进小说、搬上戏台、画成动画、拍成电影、做成游戏，成为全世界认知度最高的东方神话形象之一。': 'Over five hundred years ago, a stone monkey leapt out of Eastern legend. Since then it has lived in novels, on stage, in animation, film and games — one of the best-known mythic figures in the world.',
   '但在所有这些故事里，我们都只是观众。悟空的一生早已写完，我们只能看。': 'But in every one of those stories, we only watched. His life was already written.', 'AI WUKONG 想做的，是让悟空的故事第一次由参与的人共同写下去。': 'AI WUKONG lets the people who take part write what happens next — for the first time.',
   '过去，一个神话角色只能以三种方式存在：文字、图像、影像。它们都是「完成品」。AI 带来了第四种：': 'Until now a legend could exist in three forms: text, image, film. All finished works. AI brings a fourth: ', '数字生命': 'digital life',
   '。它有诞生的时刻，有成长的阶段，有需要被照看的每一天，也有交给下一个人的那一刻。': '. It has a moment of birth, stages of growth, days when it needs you, and a moment when it passes to someone new.',

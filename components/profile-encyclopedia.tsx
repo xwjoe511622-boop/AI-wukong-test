@@ -41,13 +41,13 @@ export function ProfileEncyclopedia() {
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(5,5,6,.1),rgba(5,5,6,.22)_22%,rgba(5,5,6,.78)_46%,rgba(5,5,6,.94)_66%,#050506_100%)]" />
       <div className="flex flex-col items-start gap-2"><BrandLogo className="w-44" /><p className="text-[12px] tracking-wide text-[var(--gold-200)]">AI 短剧梦工厂</p></div>
       <h1 id="encyclopedia-title" className="mt-3 font-display text-4xl font-bold tracking-widest text-[var(--gold-200)] [text-shadow:0_2px_6px_rgba(0,0,0,.9),0_0_22px_rgba(0,0,0,.7)]">悟空百科</h1>
-      <p className="mt-5 font-display text-xl font-bold leading-9 text-[var(--gold-100)]">四百年后，<br /><span className="text-[var(--gold-300)]">悟空第一次活了过来。</span></p>
+      <p className="mt-5 font-display text-xl font-bold leading-9 text-[var(--gold-100)]">五百年后，<br /><span className="text-[var(--gold-300)]">悟空第一次活了过来。</span></p>
       <p className="mt-3 text-xs leading-6 text-stone-300">每一只悟空都是一个 AI 演员。你养他，他出演。</p>
       <a href="#begin" className="btn-gold mt-6 inline-flex w-full items-center justify-center text-xs">开始了解 AI WUKONG</a>
     </section>
     <nav aria-label="天书章节" className="read-panel mb-2 mt-6 flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">{chapters.map(([id,label],i) => <a key={id} href={`#${id}`} className="flex min-h-9 items-center gap-1.5 text-xs text-[var(--gold-200)]"><span className="font-latin text-[12px] text-[var(--gold-400)]">{String(i+1).padStart(2,'0')}</span>{label}</a>)}</nav>
-    <LoreChapter id="begin" number="01" title="四百年后，悟空第一次活了过来" subtitle="他不再是一个被讲述的角色，而是一个会自己往下演的演员。">
-      <p>四百年来，悟空被写进书里、搬上戏台、拍成电影。每一次，他的故事都早已写完，我们只能看。</p>
+    <LoreChapter id="begin" number="01" title="五百年后，悟空第一次活了过来" subtitle="他不再是一个被讲述的角色，而是一个会自己往下演的演员。">
+      <p>五百年来，悟空被写进书里、搬上戏台、拍成电影。每一次，他的故事都早已写完，我们只能看。</p>
       <p className="font-display text-base leading-8 text-[var(--gold-100)]">这一次不一样。</p>
       <h3 className="font-display text-base text-[var(--gold-100)]">为什么是现在</h3>
       <p>过去，一个角色只能活在作品里：书合上，戏散场，他就停在那儿。</p>

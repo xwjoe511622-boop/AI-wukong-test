@@ -201,7 +201,7 @@ export const ME: Record<string, string> = {
   '联系客服': 'Contact Support', '遇到问题请准备好问题描述、发生时间和页面截图，并附上你的钱包地址，方便客服核实。请勿向任何人透露你的账户信息、私钥或助记词，也不要私下向个人转账。': 'Have a description, the time, a screenshot and your wallet address ready. Never share your private key or seed phrase, and never pay anyone privately.',
   '复制我的 UID': 'Copy my address',
   // 关于
-  '四百年后，悟空第一次活了过来。': 'Four hundred years on, Wukong comes alive.', '每一只悟空，都是一个 AI 智能体：会成长，有记忆，能做事。通过召唤、修炼与传承，由参与的人共同把神话写下去。': 'Every Wukong is an AI agent: it grows, remembers and acts. Summon, train and pass it on — the legend is written by everyone who joins.',
+  '五百年后，悟空第一次活了过来。': 'Five hundred years on, Wukong comes alive.', '每一只悟空，都是一个 AI 智能体：会成长，有记忆，能做事。通过召唤、修炼与传承，由参与的人共同把神话写下去。': 'Every Wukong is an AI agent: it grows, remembers and acts. Summon, train and pass it on — the legend is written by everyone who joins.',
   '东方神话 · AI 智能体世界': 'Eastern Legend · A World of AI Agents', '探索悟空百科': 'Explore the Guide',
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
   '我的战绩': 'My record',
