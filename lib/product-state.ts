@@ -1,6 +1,7 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
+import { DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -88,7 +89,7 @@ export type ProductAction =
   | { type: 'demo-reward'; generation: number; invalid?: boolean }
   | { type: 'transfer'; currency: Currency; amountCents: number; address: string }
   | { type: 'demo-receive'; currency: Currency; amountCents: number }
-  | { type: 'withdraw'; amountCents: number }
+  | { type: 'withdraw'; amountCents: number; to: string }
   | { type: 'buy-peach'; amountCents: number; /** 预热期：trial 表示用体验 USDT 买体验蟠桃 */ source?: 'trial' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT（uid 字段里是地址） */
   | { type: 'transfer-to'; currency: Currency; amountCents: number; uid: string }
@@ -445,12 +446,14 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: next, message: result.message }
   }
   if (action.type === 'withdraw') {
-    // 提现：正式版才开放，把 USDT 余额提到登录的钱包地址。真正打款要后端处理，这里先扣余额、记一笔「提现申请」
+    // 提现：正式版才开放。填 BSC 收款地址、输支付密码（界面上校验）后提交，由托管钱包转出。真正打款要后端处理，这里先扣余额、记一笔「提现申请」
     if (PREHEAT) return { state, message: '提现将在正式版开放。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的提现数量，最多两位小数。' }
-    if (state.usdt < action.amountCents) return { state, message: 'USDT 余额不足，无法提现。' }
-    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents }
-    next = record(next, 'withdraw', -action.amountCents, `提现 ${money(action.amountCents)} USDT 到钱包 ${shortAddress(state.playerId)}，已提交，等待链上到账。`, now, 'usdt')
+    if (action.amountCents < WITHDRAW_MIN_CENTS) return { state, message: `最低提现 ${money(WITHDRAW_MIN_CENTS)} USDT。` }
+    if (!isBscAddress(action.to ?? '')) return { state, message: '请填写正确的 BSC 收款地址（0x 开头的 42 位地址）。' }
+    if (state.usdt < action.amountCents + WITHDRAW_FEE_CENTS) return { state, message: 'USDT 余额不足，无法提现。' }
+    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents - WITHDRAW_FEE_CENTS }
+    next = record(next, 'withdraw', -action.amountCents, `提现 ${money(action.amountCents)} USDT 到 BSC 地址 ${shortAddress(action.to)}，已提交，等待链上到账。`, now, 'usdt')
     return { state: next, message: `已提交提现 ${money(action.amountCents)} USDT。` }
   }
   if (action.type === 'buy-peach') {
@@ -481,13 +484,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'deposit') {
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
+    // 低于最低充值金额的不入账
+    if (action.amountCents < DEPOSIT_MIN_CENTS) return { state, message: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，不入账。` }
     // 同一笔链上转账只入账一次
     if (state.records.some(r => r.id === `deposit-${action.txHash}`)) return { state, message: '' }
     // 预热期充值进来的是真实 USDT，和体验 USDT 分开记
     const key = PREHEAT ? 'realUsdt' as const : 'usdt' as const
     const have = state[key] ?? 0
     if (have + action.amountCents > 1e12) return { state, message: '超出余额上限。' }
-    const item: AccountRecord = { id: `deposit-${action.txHash}`, kind: 'deposit', amountCents: action.amountCents, description: `从钱包 ${shortAddress(state.playerId)} 充值 ${money(action.amountCents)} USDT（BSC）。`, createdAt: new Date(now).toISOString(), currency: PREHEAT ? 'real_usdt' : 'usdt' }
+    const item: AccountRecord = { id: `deposit-${action.txHash}`, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），已入账。`, createdAt: new Date(now).toISOString(), currency: PREHEAT ? 'real_usdt' : 'usdt' }
     return { state: { ...state, [key]: have + action.amountCents, records: [item, ...state.records] }, message: `充值到账 ${money(action.amountCents)} USDT。` }
   }
   if (action.type === 'transfer-to') {

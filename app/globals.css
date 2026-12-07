@@ -1268,6 +1268,35 @@ html[lang=en] .home-label { letter-spacing: .06em; text-transform: uppercase; }
 html[lang=en] .house-badge-name { font-size: 10px; letter-spacing: 0; }
 html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
 /* ═══ 充值 ═══ */
+/* 专属充值地址 */
+.deposit-address { display: flex; flex-direction: column; align-items: center; margin-top: 12px; padding: 16px 14px 14px; border-radius: 14px; border: 1px solid #b0904b66; background: linear-gradient(180deg, #2a1f0d99, #120d0699); text-align: center; }
+.deposit-address img, .deposit-qr-empty { display: block; width: 150px; height: 150px; border-radius: 10px; border: 3px solid #d9b25e; background: #f6e7c1; }
+.deposit-address-text { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 1.5; color: #ffe9c2; }
+.deposit-address-text > span { max-width: 260px; }
+.deposit-warn { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #e0874a88; background: #3a160b99; color: #ffc49a; font-size: 12px; line-height: 1.6; }
+.deposit-warn strong { color: #ffd9b0; }
+.deposit-rules { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.deposit-rules li { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; font-size: 12px; color: #a59b88; }
+.deposit-rules li strong { text-align: right; color: #ffe9c2; font-weight: 600; }
+.deposit-rules li em { grid-column: 2; text-align: right; font-style: normal; font-size: 11px; color: #8f8778; }
+.deposit-demo { margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px dashed #b0904b66; }
+.deposit-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.deposit-list li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #00000040; font-size: 13px; color: #ffe9c2; }
+.deposit-list li em { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-style: normal; font-size: 12px; color: #9fd8a8; }
+.deposit-list li em.is-pending { color: #ffcf5c; }
+.deposit-list li small { font-size: 11px; color: #8f8778; }
+.deposit-list li.is-empty { justify-content: center; color: #8f8778; font-size: 12px; }
+
+/* 6 位支付密码 */
+.pin-input { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 320px; margin: 0 auto; }
+.pin-input input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; z-index: 1; }
+.pin-input span { position: relative; aspect-ratio: 1 / 1.1; border-radius: 10px; border: 1px solid #b0904b88; background: #0b0804; }
+.pin-input span[data-filled]::after { content: ''; position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 999px; background: #f3c969; box-shadow: 0 0 8px #f3c96988; }
+.pin-input span[data-now] { border-color: #ffcf5c; box-shadow: 0 0 0 2px #ffcf5c33; }
+.pin-input:not(:focus-within) span[data-now] { border-color: #b0904b88; box-shadow: none; }
+.pin-input.is-error span { border-color: #e0874a; animation: pin-shake .3s; }
+.pin-input.is-disabled { opacity: .6; }
+@keyframes pin-shake { 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
 .deposit-wallet { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid #b0904b55; background: linear-gradient(180deg, #2a1f0d99, #120d0699); }
 .deposit-wallet-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; border: 1px solid #c59b5299; color: #f3c969; background: #00000066; }
 .deposit-refresh { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid #c59b5266; color: #f3c969; }

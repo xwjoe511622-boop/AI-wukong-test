@@ -69,6 +69,20 @@ export async function signLogin(address: string): Promise<WalletSession> {
     throw rejected(error) ? new WalletError('rejected', '你取消了签名，未登录。') : new WalletError('failed', '签名失败，请重试。')
   }
 }
+/** 忘记支付密码：请钱包签一条「重设支付密码」的消息，证明是这个地址的本人（真实的 personal_sign，不发起交易、不消耗矿工费） */
+export async function signPinReset(address: string): Promise<string> {
+  const provider = getProvider()
+  if (!provider) throw new WalletError('no-wallet', '没有检测到钱包')
+  const message = ['AI WUKONG 重设支付密码', '', `钱包地址：${address}`, `时间：${new Date().toISOString()}`, '', '签名只用于确认是本人在重设支付密码，不会发起链上交易，也不消耗矿工费。'].map(line => detectLang() === 'en' ? translate(line) : line).join('\n')
+  try {
+    const signature = await provider.request({ method: 'personal_sign', params: [toHex(message), address] }) as string
+    if (typeof signature !== 'string' || !/^0x[0-9a-fA-F]+$/.test(signature)) throw new WalletError('failed', '签名无效，请重试。')
+    return signature
+  } catch (error) {
+    if (error instanceof WalletError) throw error
+    throw rejected(error) ? new WalletError('rejected', '你取消了签名，支付密码没有重设。') : new WalletError('failed', '签名失败，请重试。')
+  }
+}
 /** 支付授权：付款前请钱包对这笔支付签名（真实的 personal_sign，不发起链上交易、不消耗矿工费）。
  *  弹出的是钱包自己的授权窗口，用户在钱包里输密码或用指纹确认；页面本身从不索要钱包密码。 */
 export async function signPayment(address: string, info: { amount: string; payee: string; tradeId: string }): Promise<string> {

@@ -8,6 +8,8 @@ import { CURRENCY_LABEL, REAL_TRANSFER_STEP_CENTS, type Currency } from '@/lib/p
 import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
 import { DepositPanel } from './deposit-panel'
+import { PinConfirm } from './pay-pin'
+import { isBscAddress, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS } from '@/lib/deposit'
 import { ProfileAmount, ProfileButton } from './profile-ui'
 
 export type WalletMode = 'deposit' | 'transfer' | 'buy' | 'withdraw'
@@ -26,6 +28,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const [amount, setAmount] = useState('')
   const [uid, setUid] = useState('')
   const [confirming, setConfirming] = useState(false)
+  const [to, setTo] = useState('')
+  const [pinFor, setPinFor] = useState<'withdraw' | null>(null)
   // 只显示这次打开弹框之后产生的提示，不把上一次操作的旧提示带进来
   const opened = useRef(notice)
   const fresh = notice && notice !== opened.current ? notice : ''
@@ -86,15 +90,28 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
     {mode === 'withdraw' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">提现 USDT</h2>
       {PREHEAT ? <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">正式开启后，可以把 USDT 余额提现到你登录用的钱包地址。体验 USDT 只用于体验流程，不能提现。</p>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">正式开启后，可以把 USDT 余额提现到任意 BSC（BEP-20）地址，提交时输入 6 位支付密码确认。体验 USDT 只用于体验流程，不能提现。</p>
         <div className="mt-5"><ProfileButton size="large" disabled>正式版开放</ProfileButton></div>
       </> : <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">提现到你登录用的钱包地址 <code>{shortAddress(state?.playerId)}</code>，链上到账时间以网络为准。</p>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">由托管钱包转到你填写的 BSC 地址，提交时输入支付密码确认，链上到账时间以网络为准。</p>
         <div className="buy-balances"><div><span>可提现 USDT</span><ProfileAmount cents={usdt} size="md" currency="usdt" /></div></div>
+        <label htmlFor="withdraw-to" className="asset-label">收款地址（BSC · BEP-20）</label>
+        <div className="asset-field"><input id="withdraw-to" value={to} onChange={e => setTo(e.target.value.trim())} placeholder="0x 开头的 42 位地址" autoComplete="off" spellCheck={false} className="font-mono text-xs" data-no-i18n /><button type="button" onClick={() => setTo(state?.playerId ?? '')}>我的钱包</button></div>
+        {to && !isBscAddress(to) && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">地址格式不对：应为 0x 开头的 42 位 BSC 地址。</p>}
+        <p className="mt-2 text-[12px] leading-5 text-[#f0c27a]">只支持 BSC（BEP-20）网络。请确认收款方支持 BSC 网络的 USDT，地址填错资产无法找回。</p>
         <label htmlFor="wallet-amount" className="asset-label">提现数量</label>
-        <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" className="num" /><span className="text-xs text-[var(--gold-200)]">USDT</span><button type="button" onClick={() => setAmount((usdt / 100).toFixed(2))}>全部</button></div>
+        <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder={`最低 ${money(WITHDRAW_MIN_CENTS)}`} className="num" /><span className="text-xs text-[var(--gold-200)]">USDT</span><button type="button" onClick={() => setAmount((usdt / 100).toFixed(2))}>全部</button></div>
         {Number.isFinite(cents) && cents > usdt && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">USDT 余额不足。</p>}
-        <div className="mt-5"><ProfileButton size="large" disabled={!ready || !Number.isFinite(cents) || cents <= 0 || cents > usdt} onClick={() => { if (act({ type: 'withdraw', amountCents: cents })) setAmount('') }}>确认提现</ProfileButton></div>
+        {Number.isFinite(cents) && cents > 0 && cents < WITHDRAW_MIN_CENTS && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">最低提现 {money(WITHDRAW_MIN_CENTS)} USDT。</p>}
+        <p className="mt-2 text-[12px] text-[var(--profile-muted)]">手续费：{WITHDRAW_FEE_CENTS ? `${money(WITHDRAW_FEE_CENTS)} USDT` : '暂不收取'}</p>
+        <div className="mt-5"><ProfileButton size="large" disabled={!ready || !isBscAddress(to) || !Number.isFinite(cents) || cents < WITHDRAW_MIN_CENTS || cents > usdt} onClick={() => setPinFor('withdraw')}>确认提现</ProfileButton></div>
+        {pinFor === 'withdraw' && <PinConfirm player={state?.playerId ?? ''} title="确认提现" busyText="提交中…" onClose={() => setPinFor(null)} onConfirm={() => { setPinFor(null); if (act({ type: 'withdraw', amountCents: cents, to })) { setAmount(''); setTo('') } }}>
+          <dl className="pay-sign-facts">
+            <div><dt>提现数量</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(cents)} <small>USDT</small></dd></div>
+            <div><dt>收款地址</dt><dd className="break-all font-mono text-[12px]" data-no-i18n>{to}</dd></div>
+            <div><dt>网络</dt><dd>BSC（BEP-20）</dd></div>
+          </dl>
+        </PinConfirm>}
       </>}
     </div>}
     {mode !== 'deposit' && fresh && <p role="status" className="mt-2 text-center text-xs leading-6 text-[var(--gold-200)]">{fresh}</p>}
