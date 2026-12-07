@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Download, Lock, X } from 'lucide-react'
 import { money } from '@/lib/cultivation-preview'
 import { LEVELS, PREHEAT, PEACH_ICON } from '@/lib/game-data'
-import { DEFAULT_AVATAR } from './avatar'
 
 type Level = (typeof LEVELS)[number]
 export type PosterRecord = { usdtTotal: number; usdtToday: number; peachTotal: number; peachToday: number; handed: number }
@@ -14,7 +13,7 @@ export type PosterRecord = { usdtTotal: number; usdtToday: number; peachTotal: n
  * 召唤过哪个境界，就解锁哪个境界的样式；没召唤过的只显示锁。第一重境界默认解锁。
  * 默认打开已解锁里最高的那一张，左右滑动或点缩略图切换。
  */
-export function RecordPoster({ name, avatar, record, reached, onClose }: { name: string; avatar?: string; record: PosterRecord; reached: string[]; onClose: () => void }) {
+export function RecordPoster({ record, reached, onClose }: { record: PosterRecord; reached: string[]; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const styles = useMemo(() => LEVELS.filter(l => l.isOpen), [])
   const unlocked = useMemo(() => styles.map((l, i) => i === 0 || reached.includes(l.id)), [styles, reached])
@@ -30,9 +29,9 @@ export function RecordPoster({ name, avatar, record, reached, onClose }: { name:
   useEffect(() => {
     if (urls[level.id]) return
     let alive = true
-    drawPoster({ name, avatar, record, level }).then(blob => { if (alive) setUrls(u => ({ ...u, [level.id]: URL.createObjectURL(blob) })) }).catch(() => {})
+    drawPoster({ record, level }).then(blob => { if (alive) setUrls(u => ({ ...u, [level.id]: URL.createObjectURL(blob) })) }).catch(() => {})
     return () => { alive = false }
-  }, [level, name, avatar, record, urls])
+  }, [level, record, urls])
   useEffect(() => () => { Object.values(urls).forEach(u => URL.revokeObjectURL(u)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (step: number) => {
@@ -93,7 +92,7 @@ const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) =>
 
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})` }
 
-async function drawPoster({ name, avatar, record, level }: { name: string; avatar?: string; record: PosterRecord; level: Level }): Promise<Blob> {
+async function drawPoster({ record, level }: { record: PosterRecord; level: Level }): Promise<Blob> {
   const W = 1080, H = 1920
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d')!
@@ -116,22 +115,12 @@ async function drawPoster({ name, avatar, record, level }: { name: string; avata
   // Logo
   const lw = 620, lh = logo.height * lw / logo.width
   g.drawImage(logo, (W - lw) / 2, 70, lw, lh)
-  // 境界名牌
-  g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillStyle = 'rgba(15,10,4,.72)'; roundRect(g, W / 2 - 230, 1095, 460, 84, 42); g.fill(); g.lineWidth = 3; g.strokeStyle = rgba(accent, .9); g.stroke()
-  g.fillStyle = '#fbe3a8'; g.font = `700 44px ${serif}`; g.fillText(`${level.realm} · ${level.name}`, W / 2, 1138)
-  g.textAlign = 'left'
-  // 头像 + 名字（海报上不放 UID）
-  const ay = 1250
-  g.save(); g.beginPath(); g.arc(150, ay, 56, 0, Math.PI * 2); g.closePath(); g.fillStyle = '#2a1d08'; g.fill(); g.lineWidth = 5; g.strokeStyle = accent; g.stroke(); g.clip()
-  try { const a = await load(avatar || DEFAULT_AVATAR); g.drawImage(a, 94, ay - 56, 112, 112) } catch {}
-  g.restore()
-  g.fillStyle = '#fbe3a8'; g.font = `700 50px ${serif}`; g.fillText(name, 230, ay)
-  if (PREHEAT) { g.fillStyle = 'rgba(95,200,180,.18)'; roundRect(g, W - 230, ay - 30, 160, 60, 30); g.fill(); g.fillStyle = '#8fe3d2'; g.font = `600 30px ${serif}`; g.textAlign = 'center'; g.fillText('体验战绩', W - 150, ay); g.textAlign = 'left' }
+  // 海报上不写名字、境界名；体验版只标「体验战绩」
+  if (PREHEAT) { g.textBaseline = 'middle'; g.fillStyle = 'rgba(95,200,180,.18)'; roundRect(g, W / 2 - 90, 1240, 180, 60, 30); g.fill(); g.fillStyle = '#8fe3d2'; g.font = `600 30px ${serif}`; g.textAlign = 'center'; g.fillText('体验战绩', W / 2, 1270); g.textAlign = 'left' }
   // 两块战绩
   const box = (x: number, title: string, total: string, today: string) => {
     g.fillStyle = 'rgba(30,21,9,.86)'; roundRect(g, x, 1345, 450, 330, 28); g.fill(); g.lineWidth = 3; g.strokeStyle = rgba(accent, .8); g.stroke()
-    g.textAlign = 'center'; g.fillStyle = '#d6c29a'; g.font = `600 34px ${serif}`; g.fillText(title, x + 225, 1400)
+    g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#d6c29a'; g.font = `600 34px ${serif}`; g.fillText(title, x + 225, 1400)
     g.fillStyle = '#ffe39a'; g.font = `800 76px ${serif}`; g.fillText(total, x + 225, 1495)
     g.fillStyle = '#c9b48a'; g.font = `30px ${serif}`; g.fillText('USDT', x + 225, 1560)
     g.fillStyle = '#9fe0b0'; g.font = `600 32px ${serif}`; g.fillText(`今日已赚 ${today}`, x + 225, 1625); g.textAlign = 'left'

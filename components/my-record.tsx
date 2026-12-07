@@ -47,6 +47,6 @@ export function MyRecord() {
         {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 到账</p>}
       </Link>
     </div>
-    {poster && <RecordPoster name={state.nickname || '悟空召唤者'} avatar={state.avatar} record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}
+    {poster && <RecordPoster record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}
   </section>
 }
