@@ -1,6 +1,8 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '隐藏密码': 'Hide',
+  '显示密码': 'Show',
   '暂未开放': 'Not open yet',
   '左右滑动换样式，召唤到更高境界解锁更多海报。': 'Swipe to switch styles. Summon higher realms to unlock more posters.',
   '保存海报': 'Save poster',
