@@ -27,7 +27,7 @@ export const GEN_CN = ['', '一代', '二代', '三代', '四代']
 export const generationName = (generation: number) => generation >= 1 && generation <= COMPANION_DEPTH ? `${GEN_CN[generation]}同行者` : '部族成员'
 export const shortUid = (id: string) => `${id.slice(0, 8)}…`
 export const profileTime = (time: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(time))
-export const LEDGER_LABELS: Record<string, string> = { withdraw: '提现', welcome: '新手赠送', summon: '召唤成功', adopt: '历史契约', contract: '历史契约', cycle: '修炼消耗', inherit: '传承所得', deposit: '充值', overdue_comp: '逾期补偿', penalty: '延期罚款', gas: 'Gas 费', summon_lock: '召唤暂扣', summon_return: '召唤退还', summon_bonus: '累计召唤奖励', companion: '同行奖励', tribe: '部族奖励', recharge: '购买蟠桃', buy_pay: '购买蟠桃支付', summon_pay: '修炼值支付', summon_forfeit: '逾期违约', transfer_out: '转账', transfer_in: '收到转账' }
+export const LEDGER_LABELS: Record<string, string> = { withdraw: '提现', withdraw_refund: '提现退回', welcome: '新手赠送', summon: '召唤成功', adopt: '历史契约', contract: '历史契约', cycle: '修炼消耗', inherit: '传承所得', deposit: '充值', overdue_comp: '逾期补偿', penalty: '延期罚款', gas: 'Gas 费', summon_lock: '召唤暂扣', summon_return: '召唤退还', summon_bonus: '累计召唤奖励', companion: '同行奖励', tribe: '部族奖励', recharge: '购买蟠桃', buy_pay: '购买蟠桃支付', summon_pay: '修炼值支付', summon_forfeit: '逾期违约', transfer_out: '转账', transfer_in: '收到转账' }
 export type ProfileSummary = {
   /** direct = 一代同行者有效人数（部族晋升看这个）；companions = 各代同行者里的有效人数 */
   inviteCode: string; direct: number; companions: number; members: number; level: number;
@@ -46,5 +46,12 @@ export type RewardRecord = {
 }
 export type MemberRecord = { uid: string; /** 成员自己起的用户名；没有则显示默认名 */ nickname?: string; joinedAt: string; days: number; valid?: boolean; generation?: number; /** 这条线上、我和这位成员之间最高的部族阶位（级差用）；没有则按 0 */ lineLevel?: number; /** 成员自己的部族阶位（账户级别）；没有则未入阶 */ level?: number; /** 成员自己设置的头像；没有则显示默认图标 */ avatar?: string; /** 这位成员累计为我带来的奖励（分） */ rewardCents?: number }
 /** currency 缺省为蟠桃；usdt 记录显示为 USDT */
-export type AccountRecord = { id: string; kind: string; amountCents: number; createdAt: string; description: string; currency?: 'peach' | 'usdt' | 'real' | 'real_usdt' }
+/** 充值/提现的链上状态：confirming 确认中 · credited 已到账 · rejected 未入账 · processing 处理中 · sent 已转出 · done 已到账 · failed 失败（已退回） */
+export type AssetStatus = 'confirming' | 'credited' | 'rejected' | 'processing' | 'sent' | 'done' | 'failed'
+/** 充值/提现状态的文字和颜色档 */
+export const ASSET_STATUS: Record<AssetStatus, { label: string; tone: 'wait' | 'ok' | 'bad' }> = {
+  confirming: { label: '确认中', tone: 'wait' }, credited: { label: '已到账', tone: 'ok' }, rejected: { label: '未入账', tone: 'bad' },
+  processing: { label: '处理中', tone: 'wait' }, sent: { label: '已转出', tone: 'wait' }, done: { label: '已到账', tone: 'ok' }, failed: { label: '失败 · 已退回', tone: 'bad' },
+}
+export type AccountRecord = { id: string; kind: string; amountCents: number; createdAt: string; description: string; currency?: 'peach' | 'usdt' | 'real' | 'real_usdt'; status?: AssetStatus; txHash?: string; to?: string; confirmations?: number; reason?: string }
 export type ProfileList = { rewards: RewardRecord[]; members: MemberRecord[]; records: AccountRecord[]; hasMore: boolean }

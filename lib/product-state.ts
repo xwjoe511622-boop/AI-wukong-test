@@ -1,7 +1,7 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
-import { DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
+import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
@@ -29,7 +29,8 @@ export const AVATAR_MAX_CHARS = 200_000
 export const isAvatar = (value: unknown): value is string => typeof value === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(value) && value.length <= AVATAR_MAX_CHARS
 export const isWalletAddress = (value: string) => /^0x[0-9a-fA-F]{40}$/.test(value)
 /** 站内通知：召唤结果、待支付结算、入舍、匹配到承接人、待确认收款、到账、违约 */
-export type Notice = { id: string; title: string; body: string; at: number; href: string; read?: boolean }
+/** kind: asset 表示充值/提现的资产通知，通知页里单独一个分类 */
+export type Notice = { id: string; title: string; body: string; at: number; href: string; read?: boolean; kind?: 'asset' }
 export type ProductState = {
   /** inviteCode：7 位 UID，既是用户编号也是邀请码 */
   version: 6; playerId: string; inviteCode: string; inviter?: string;
@@ -100,6 +101,10 @@ export type ProductAction =
   /** 仅演示：让对方立即完成操作（支付结算 / 确认到账），或让传承中的悟空立即匹配到承接人 */
   /** 充值到账：txHash 为链上交易哈希，演示模式以 demo- 开头 */
   | { type: 'deposit'; amountCents: number; txHash: string }
+  /** 托管钱包：链上检测到一笔转入专属地址的 USDT，还在等区块确认（confirmations 为当前确认数） */
+  | { type: 'deposit-seen'; amountCents: number; txHash: string; confirmations: number }
+  /** 托管钱包：提现的处理进度。sent 已转出（带交易哈希）· done 链上到账 · failed 失败（退回余额） */
+  | { type: 'withdraw-update'; id: string; status: 'sent' | 'done' | 'failed'; txHash?: string; reason?: string }
   | { type: 'demo-counterparty'; id: string }
   /** 演示：我是传承人，承接人逾期未支付 */
   | { type: 'demo-counterparty-overdue'; id: string }
@@ -169,13 +174,15 @@ function chargeGas(state: ProductState, profitCents: number, label: string, at: 
   if (usdt > 0) next = record(next, 'gas', -usdt, `${base}，蟠桃不足的 ${money(usdt)} 从 USDT 扣。`, at, 'usdt')
   return { state: next, peach, usdt }
 }
+/** 资产通知点了去「我的资产」 */
+const ASSET_HREF = '/me/wallet'
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
   return { ...state, records: [{ id: `${now}-${state.records.length}-${kind}`, kind, amountCents, description, createdAt: new Date(now).toISOString(), ...(currency !== 'peach' ? { currency } : {}) }, ...state.records] }
 }
 /** 加一条站内通知；同一件事只通知一次，最多保留 60 条 */
-function notify(state: ProductState, id: string, title: string, body: string, at: number, href: string): ProductState {
+function notify(state: ProductState, id: string, title: string, body: string, at: number, href: string, kind?: Notice['kind']): ProductState {
   if (state.notifications.some(n => n.id === id)) return state
-  return { ...state, notifications: [{ id, title, body, at, href }, ...state.notifications].slice(0, 60) }
+  return { ...state, notifications: [{ id, title, body, at, href, ...(kind ? { kind } : {}) }, ...state.notifications].slice(0, 60) }
 }
 const tradeLink = (id: string) => `/me/trades/${encodeURIComponent(id)}`
 function summonedContract(entry: Entry): Contract {
@@ -452,9 +459,31 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (action.amountCents < WITHDRAW_MIN_CENTS) return { state, message: `最低提现 ${money(WITHDRAW_MIN_CENTS)} USDT。` }
     if (!isBscAddress(action.to ?? '')) return { state, message: '请填写正确的 BSC 收款地址（0x 开头的 42 位地址）。' }
     if (state.usdt < action.amountCents + WITHDRAW_FEE_CENTS) return { state, message: 'USDT 余额不足，无法提现。' }
-    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents - WITHDRAW_FEE_CENTS }
-    next = record(next, 'withdraw', -action.amountCents, `提现 ${money(action.amountCents)} USDT 到 BSC 地址 ${shortAddress(action.to)}，已提交，等待链上到账。`, now, 'usdt')
+    const id = `withdraw-${now}-${state.records.length}`
+    const item: AccountRecord = { id, kind: 'withdraw', amountCents: -action.amountCents, description: `提现 ${money(action.amountCents)} USDT 到 BSC 地址 ${shortAddress(action.to)}，已提交，等待链上到账。`, createdAt: new Date(now).toISOString(), currency: 'usdt', status: 'processing', to: action.to }
+    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents - WITHDRAW_FEE_CENTS, records: [item, ...state.records] }
+    next = notify(next, `${id}-processing`, '提现申请已提交', `${money(action.amountCents)} USDT 提现到 ${shortAddress(action.to)}，正在处理，转出后会再通知你。`, now, ASSET_HREF, 'asset')
     return { state: next, message: `已提交提现 ${money(action.amountCents)} USDT。` }
+  }
+  if (action.type === 'withdraw-update') {
+    const item = state.records.find(r => r.id === action.id && r.kind === 'withdraw')
+    if (!item || item.status === 'done' || item.status === 'failed' || item.status === action.status) return { state, message: '' }
+    const cents = -item.amountCents
+    const replace = (patch: Partial<AccountRecord>) => state.records.map(r => r.id === item.id ? { ...r, ...patch } : r)
+    if (action.status === 'sent') {
+      const next = notify({ ...state, records: replace({ status: 'sent', txHash: action.txHash }) }, `${item.id}-sent`, '提现已转出', `${money(cents)} USDT 已从托管钱包转出${action.txHash ? `，交易哈希 ${shortAddress(action.txHash)}` : ''}，等待链上确认。`, now, ASSET_HREF, 'asset')
+      return { state: next, message: '' }
+    }
+    if (action.status === 'done') {
+      const next = notify({ ...state, records: replace({ status: 'done', txHash: action.txHash ?? item.txHash }) }, `${item.id}-done`, '提现已到账', `${money(cents)} USDT 已到账 ${item.to ? shortAddress(item.to) : '你的收款地址'}。`, now, ASSET_HREF, 'asset')
+      return { state: next, message: '' }
+    }
+    // 失败：本金和手续费退回 USDT 余额
+    const reason = action.reason?.trim() || '链上处理失败'
+    let next: ProductState = { ...state, usdt: state.usdt + cents + WITHDRAW_FEE_CENTS, records: replace({ status: 'failed', reason }) }
+    next = record(next, 'withdraw_refund', cents + WITHDRAW_FEE_CENTS, `提现失败退回 ${money(cents + WITHDRAW_FEE_CENTS)} USDT：${reason}。`, now, 'usdt')
+    next = notify(next, `${item.id}-failed`, '提现失败，已退回', `${money(cents)} USDT 提现未成功（${reason}），已全额退回你的 USDT 余额。`, now, ASSET_HREF, 'asset')
+    return { state: next, message: '' }
   }
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
@@ -482,18 +511,34 @@ export function productTransition(state: ProductState, action: ProductAction, no
     next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} ${PEACH_NAME}，已显示在「我的资产」。`, now)
     return { state: next, message: `已购买 ${money(action.amountCents)} ${PEACH_NAME}。` }
   }
-  if (action.type === 'deposit') {
-    if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    // 低于最低充值金额的不入账
-    if (action.amountCents < DEPOSIT_MIN_CENTS) return { state, message: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，不入账。` }
+  if (action.type === 'deposit-seen' || action.type === 'deposit') {
+    if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0 || !action.txHash) return { state, message: '请输入有效的数量，最多两位小数。' }
+    const id = `deposit-${action.txHash}`
+    const existing = state.records.find(r => r.id === id)
     // 同一笔链上转账只入账一次
-    if (state.records.some(r => r.id === `deposit-${action.txHash}`)) return { state, message: '' }
+    if (existing && existing.status !== 'confirming') return { state, message: '' }
+    const at = new Date(now).toISOString()
+    // 低于最低充值金额的不入账，但要告诉用户，免得以为钱丢了
+    if (action.amountCents < DEPOSIT_MIN_CENTS) {
+      const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，未入账。`, createdAt: at, currency: PREHEAT ? 'real_usdt' : 'usdt', status: 'rejected', txHash: action.txHash, reason: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT` }
+      const next = notify({ ...state, records: [item, ...state.records.filter(r => r.id !== id)] }, `${id}-rejected`, '充值未入账', `收到 ${money(action.amountCents)} USDT，低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，未入账。如需处理请联系客服。`, now, ASSET_HREF, 'asset')
+      return { state: next, message: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，不入账。` }
+    }
+    if (action.type === 'deposit-seen') {
+      const confirmations = Math.max(0, Math.min(DEPOSIT_CONFIRMATIONS - 1, Math.floor(action.confirmations) || 0))
+      if (existing) return { state: { ...state, records: state.records.map(r => r.id === id ? { ...r, confirmations: Math.max(r.confirmations ?? 0, confirmations) } : r) }, message: '' }
+      const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），区块确认中。`, createdAt: at, currency: PREHEAT ? 'real_usdt' : 'usdt', status: 'confirming', txHash: action.txHash, confirmations }
+      const next = notify({ ...state, records: [item, ...state.records] }, `${id}-seen`, '检测到一笔充值', `${money(action.amountCents)} USDT 正在区块确认（需 ${DEPOSIT_CONFIRMATIONS} 个确认，约 1 分钟），确认后自动入账。`, now, ASSET_HREF, 'asset')
+      return { state: next, message: '' }
+    }
     // 预热期充值进来的是真实 USDT，和体验 USDT 分开记
     const key = PREHEAT ? 'realUsdt' as const : 'usdt' as const
     const have = state[key] ?? 0
     if (have + action.amountCents > 1e12) return { state, message: '超出余额上限。' }
-    const item: AccountRecord = { id: `deposit-${action.txHash}`, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），已入账。`, createdAt: new Date(now).toISOString(), currency: PREHEAT ? 'real_usdt' : 'usdt' }
-    return { state: { ...state, [key]: have + action.amountCents, records: [item, ...state.records] }, message: `充值到账 ${money(action.amountCents)} USDT。` }
+    const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），已入账。`, createdAt: existing?.createdAt ?? at, currency: PREHEAT ? 'real_usdt' : 'usdt', status: 'credited', txHash: action.txHash, confirmations: DEPOSIT_CONFIRMATIONS }
+    let next: ProductState = { ...state, [key]: have + action.amountCents, records: [item, ...state.records.filter(r => r.id !== id)] }
+    next = notify(next, `${id}-credited`, '充值成功', `${money(action.amountCents)} USDT 已到账，可在「我的资产」查看。`, now, ASSET_HREF, 'asset')
+    return { state: next, message: `充值到账 ${money(action.amountCents)} USDT。` }
   }
   if (action.type === 'transfer-to') {
     const label = CURRENCY_LABEL[action.currency]

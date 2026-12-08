@@ -93,7 +93,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
         <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">正式开启后，可以把 USDT 余额提现到任意 BSC（BEP-20）地址，提交时输入 6 位支付密码确认。体验 USDT 只用于体验流程，不能提现。</p>
         <div className="mt-5"><ProfileButton size="large" disabled>正式版开放</ProfileButton></div>
       </> : <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">由托管钱包转到你填写的 BSC 地址，提交时输入支付密码确认，链上到账时间以网络为准。</p>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">由托管钱包转到你填写的 BSC 地址，提交时输入支付密码确认。转出和到账都会通知你，链上到账时间以网络为准。</p>
         <div className="buy-balances"><div><span>可提现 USDT</span><ProfileAmount cents={usdt} size="md" currency="usdt" /></div></div>
         <label htmlFor="withdraw-to" className="asset-label">收款地址（BSC · BEP-20）</label>
         <div className="asset-field"><input id="withdraw-to" value={to} onChange={e => setTo(e.target.value.trim())} placeholder="0x 开头的 42 位地址" autoComplete="off" spellCheck={false} className="font-mono text-xs" data-no-i18n /><button type="button" onClick={() => setTo(state?.playerId ?? '')}>我的钱包</button></div>

@@ -2,6 +2,7 @@
 
 import { LEDGER_LABELS, profileTime } from '@/lib/profile-rules'
 import { AssetCard } from './asset-card'
+import { AssetStatusChip, AssetStatusNote } from './asset-status'
 import { useProduct } from './product-provider'
 import { ProfileAmount, ProfileButtonLink, ProfileEmpty, ProfilePageHeader } from './profile-ui'
 import { WALLET_MODES, type WalletMode } from './wallet-dialog'
@@ -12,13 +13,13 @@ import { WALLET_MODES, type WalletMode } from './wallet-dialog'
  */
 export function ProfileWallet({ initialMode }: { initialMode?: string }) {
   const { state } = useProduct()
-  const records = (state?.records ?? []).filter(r => r.amountCents !== 0 && ['deposit', 'withdraw', 'recharge', 'buy_pay', 'transfer_out', 'transfer_in'].includes(r.kind)).slice(0, 10)
+  const records = (state?.records ?? []).filter(r => r.amountCents !== 0 && ['deposit', 'withdraw', 'withdraw_refund', 'recharge', 'buy_pay', 'transfer_out', 'transfer_in'].includes(r.kind)).slice(0, 10)
   return <div className="flex flex-col gap-4">
     <ProfilePageHeader title="我的资产" />
     <AssetCard actions openMode={WALLET_MODES.some(([id]) => id === initialMode) ? initialMode as WalletMode : undefined} />
 
     <section aria-labelledby="asset-records"><h2 id="asset-records" className="profile-heading mb-3">最近记录</h2>
-      {records.length ? <ul className="profile-list flex flex-col">{records.map(r => <li key={r.id} className="border-b border-[var(--profile-border)] py-3.5"><div className="flex items-center justify-between gap-2"><h3 className="text-sm text-[var(--gold-100)]">{LEDGER_LABELS[r.kind] ?? '资产变动'}</h3><ProfileAmount cents={r.amountCents} signed size="md" currency={r.currency} /></div><p className="mt-1 text-[12px] text-[var(--profile-muted)]">{r.kind === 'transfer_out' ? `${r.description.replace(/：.*$/, '')} · ` : ''}{profileTime(r.createdAt)}</p></li>)}</ul>
+      {records.length ? <ul className="profile-list flex flex-col">{records.map(r => <li key={r.id} className="border-b border-[var(--profile-border)] py-3.5"><div className="flex items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-sm text-[var(--gold-100)]">{LEDGER_LABELS[r.kind] ?? '资产变动'}<AssetStatusChip record={r} /></h3><ProfileAmount cents={r.amountCents} signed={r.status !== 'confirming' && r.status !== 'rejected'} size="md" currency={r.currency} /></div><p className="mt-1 text-[12px] text-[var(--profile-muted)]">{r.kind === 'transfer_out' ? `${r.description.replace(/：.*$/, '')} · ` : ''}{profileTime(r.createdAt)}</p><AssetStatusNote record={r} /></li>)}</ul>
         : <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>}
     </section>
     <ProfileButtonLink href="/me/ledger" size="large" secondary>全部资产明细</ProfileButtonLink>

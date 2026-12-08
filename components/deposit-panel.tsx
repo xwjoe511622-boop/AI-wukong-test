@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { AlertTriangle, Check } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
+import { AssetStatusChip } from './asset-status'
 import { CUSTODY_LIVE, DEPOSIT_CHAIN, DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, depositAddressFor } from '@/lib/deposit'
 import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
@@ -43,11 +44,12 @@ export function DepositPanel() {
       <li><span>最低充值</span><strong>{money(DEPOSIT_MIN_CENTS)} USDT</strong><em>低于此数不入账</em></li>
       <li><span>到账时间</span><strong>{DEPOSIT_CONFIRMATIONS} 个区块确认</strong><em>约 1 分钟，自动入账</em></li>
       <li><span>充值币种</span><strong>USDT</strong><em>只接收真实 USDT</em></li>
+      <li><span>到账提醒</span><strong>站内通知</strong><em>检测到转账、到账都会提醒你</em></li>
     </ul>
 
     <h3 className="mt-5 text-sm text-[var(--gold-100)]">最近充值</h3>
     <ul className="deposit-list">
-      {deposits.map(r => <li key={r.id}><span className="num" data-no-i18n>{money(r.amountCents)} USDT</span><em><Check className="size-3.5" aria-hidden />已到账</em><small className="num" data-no-i18n>{new Date(r.createdAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></li>)}
+      {deposits.map(r => <li key={r.id}><span className="num" data-no-i18n>{money(r.amountCents)} USDT</span><AssetStatusChip record={r.status ? r : { ...r, status: 'credited' }} /><small className="num" data-no-i18n>{new Date(r.createdAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></li>)}
       {!deposits.length && <li className="is-empty">还没有充值记录</li>}
     </ul>
   </div>

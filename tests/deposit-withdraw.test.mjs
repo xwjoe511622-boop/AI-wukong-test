@@ -29,3 +29,45 @@ test('提现：要 BSC 地址、最低 10 USDT、余额够；资产明细记收�
   assert.equal(next.records[0].kind, 'withdraw')
   assert.match(next.records[0].description, /BSC 地址 0x1212/)
 })
+
+test('充值提示：检测到 → 确认中进度 → 到账，各发一条资产通知；低于最低不入账也通知', () => {
+  const s = createProduct(now, me)
+  let next = transition(s, { type: 'deposit-seen', amountCents: 10_000, txHash: 'c', confirmations: 3 }, now).state
+  assert.equal(next.usdt, s.usdt)
+  assert.equal(next.records[0].status, 'confirming')
+  assert.equal(next.notifications[0].title, '检测到一笔充值')
+  assert.equal(next.notifications[0].kind, 'asset')
+  next = transition(next, { type: 'deposit-seen', amountCents: 10_000, txHash: 'c', confirmations: 9 }, now).state
+  assert.equal(next.records[0].confirmations, 9)
+  assert.equal(next.notifications.length, 1)
+  next = transition(next, { type: 'deposit', amountCents: 10_000, txHash: 'c' }, now + 60_000).state
+  assert.equal(next.usdt, s.usdt + 10_000)
+  assert.equal(next.records.filter(r => r.id === 'deposit-c').length, 1)
+  assert.equal(next.records[0].status, 'credited')
+  assert.equal(next.notifications[0].title, '充值成功')
+  const small = transition(s, { type: 'deposit', amountCents: 500, txHash: 'd' }, now).state
+  assert.equal(small.usdt, s.usdt)
+  assert.equal(small.records[0].status, 'rejected')
+  assert.equal(small.notifications[0].title, '充值未入账')
+})
+
+test('提现提示：已提交 → 已转出 → 已到账；失败全额退回', () => {
+  const s = { ...createProduct(now, me), usdt: 50_000 }
+  const hash = '0x' + 'ab'.repeat(32)
+  let next = transition(s, { type: 'withdraw', amountCents: 2_000, to }, now).state
+  const id = next.records[0].id
+  assert.equal(next.records[0].status, 'processing')
+  assert.equal(next.notifications[0].title, '提现申请已提交')
+  next = transition(next, { type: 'withdraw-update', id, status: 'sent', txHash: hash }, now).state
+  assert.equal(next.records[0].txHash, hash)
+  assert.equal(next.notifications[0].title, '提现已转出')
+  next = transition(next, { type: 'withdraw-update', id, status: 'done' }, now).state
+  assert.equal(next.records[0].status, 'done')
+  assert.equal(next.notifications[0].title, '提现已到账')
+  assert.equal(transition(next, { type: 'withdraw-update', id, status: 'failed' }, now).state, next)
+  const sub = transition(s, { type: 'withdraw', amountCents: 2_000, to }, now).state
+  const failed = transition(sub, { type: 'withdraw-update', id: sub.records[0].id, status: 'failed', reason: '收款地址异常' }, now).state
+  assert.equal(failed.usdt, 50_000)
+  assert.equal(failed.notifications[0].title, '提现失败，已退回')
+  assert.equal(failed.records.find(r => r.id === sub.records[0].id).status, 'failed')
+})

@@ -1791,3 +1791,15 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .poster-thumb.is-on { border-color: var(--accent, #e6b45c); box-shadow: 0 0 10px var(--accent, #e6b45c); }
 .poster-thumb.is-locked > img { filter: grayscale(1) brightness(.35); }
 .poster-thumb-lock { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); color: #d6c29a; }
+
+/* 充值/提现状态 */
+.asset-status { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11px; line-height: 18px; font-family: inherit; white-space: nowrap; }
+.asset-status.is-wait { color: #f3c969; background: rgba(243,201,105,.12); border: 1px solid rgba(243,201,105,.35); }
+.asset-status.is-ok { color: #8fe3b0; background: rgba(143,227,176,.1); border: 1px solid rgba(143,227,176,.35); }
+.asset-status.is-bad { color: #f0a07a; background: rgba(240,160,122,.1); border: 1px solid rgba(240,160,122,.35); }
+.asset-tx { display: inline-flex; align-items: center; gap: 3px; color: var(--gold-300, #e6b45c); text-decoration: underline; text-underline-offset: 2px; }
+/* 通知分类 */
+.notice-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 12px; border: 1px solid var(--profile-border); background: rgba(10,7,3,.5); }
+.notice-tabs button { position: relative; padding: 8px 4px; border-radius: 9px; font-size: 13px; color: var(--profile-muted); }
+.notice-tabs button[aria-selected="true"] { color: #1a1206; background: linear-gradient(180deg, #f6d98a, #d9a94a); font-weight: 700; }
+.notice-dot { position: absolute; top: 6px; right: 10px; width: 7px; height: 7px; border-radius: 999px; background: #ff6b4a; box-shadow: 0 0 6px #ff6b4a; }

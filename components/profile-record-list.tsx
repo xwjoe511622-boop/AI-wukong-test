@@ -1,4 +1,5 @@
 'use client'
+import { AssetStatusChip, AssetStatusNote } from './asset-status'
 import { useState } from 'react'
 import { ArrowLeftRight, ArrowUpRight, Award, ChevronDown, Coins, Flame, Lock, ScrollText, ShoppingBag, Sparkles, Undo2, Users, type LucideIcon } from 'lucide-react'
 import { PeachText } from './peach-value'
@@ -31,7 +32,7 @@ export function ProfileRecordList({ title, kind }: { title: string; kind: string
     </div>}
     {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => mutate()}>重试</ProfileButton></div> : !data ? <p role="status" className="text-sm">正在读取记录…</p> : !data.records.length ? <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty> : <ul className="ornate-list">{data.records.map(r => { const Icon = LEDGER_ICONS[r.kind] ?? Coins; return <li key={r.id} className="ornate-row">
       <span className={`ornate-node ${r.amountCents > 0 ? 'is-in' : ''}`} aria-hidden><Icon className="size-4" /></span>
-      <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><h2 className="font-display text-sm text-[var(--gold-100)]">{LEDGER_LABELS[r.kind] ?? '资产变动'}</h2><ProfileAmount cents={r.amountCents} signed size="sm" currency={r.currency} /></div><p className="mt-1.5 text-[13px] leading-5 text-[var(--profile-muted)]"><PeachText real={r.currency === 'real'}>{r.description}</PeachText></p><time dateTime={r.createdAt} className="mt-1.5 block text-[12px] text-[var(--profile-muted)]/80">{profileTime(r.createdAt)}</time></div>
+      <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><h2 className="flex items-center gap-2 font-display text-sm text-[var(--gold-100)]">{LEDGER_LABELS[r.kind] ?? '资产变动'}<AssetStatusChip record={r} /></h2><ProfileAmount cents={r.amountCents} signed={r.status !== 'confirming' && r.status !== 'rejected'} size="sm" currency={r.currency} /></div><p className="mt-1.5 text-[13px] leading-5 text-[var(--profile-muted)]"><PeachText real={r.currency === 'real'}>{r.description}</PeachText></p><time dateTime={r.createdAt} className="mt-1.5 block text-[12px] text-[var(--profile-muted)]/80">{profileTime(r.createdAt)}</time><AssetStatusNote record={r} /></div>
     </li> })}</ul>}
     <ProfilePager page={page} hasMore={data?.hasMore ?? false} onPage={setPage} />
   </div>
