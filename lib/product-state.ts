@@ -12,6 +12,8 @@ import { isValidUser, nextSettle } from './valid-user'
 export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v10' : 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
 export const REAL_TRANSFER_STEP_CENTS = 5_000
+/** 购买蟠桃：数量必须是 10 的倍数 */
+export const BUY_PEACH_STEP_CENTS = 1_000
 /** 用户名的长度（按字数算） */
 export const NICKNAME_MIN = 2, NICKNAME_MAX = 12
 export type DemoMember = MemberRecord & { generation: number }
@@ -488,6 +490,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的购买数量，最多两位小数。' }
+    if (action.amountCents % BUY_PEACH_STEP_CENTS !== 0) return { state, message: `购买数量必须是 ${BUY_PEACH_STEP_CENTS / 100} 的倍数。` }
     // 预热期也可以用体验 USDT 买体验蟠桃，1 比 1，立即到账
     if (PREHEAT && action.source === 'trial') {
       if (state.usdt < action.amountCents) return { state, message: '体验 USDT 不足，无法购买。' }

@@ -71,3 +71,11 @@ test('提现提示：已提交 → 已转出 → 已到账；失败全额退回'
   assert.equal(failed.notifications[0].title, '提现失败，已退回')
   assert.equal(failed.records.find(r => r.id === sub.records[0].id).status, 'failed')
 })
+
+test('购买蟠桃：数量必须是 10 的倍数', () => {
+  const s = { ...createProduct(now, me), usdt: 50_000 }
+  assert.equal(transition(s, { type: 'buy-peach', amountCents: 1_500 }, now).state, s)
+  assert.match(transition(s, { type: 'buy-peach', amountCents: 1_050 }, now).message, /10 的倍数/)
+  const ok = transition(s, { type: 'buy-peach', amountCents: 2_000 }, now).state
+  assert.equal(ok.usdt, 48_000)
+})

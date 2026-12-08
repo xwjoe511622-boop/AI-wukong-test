@@ -1,6 +1,10 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '10 的倍数': 'Multiple of 10',
+  '快捷数量': 'Quick amounts',
+  '购买数量必须是 10 的倍数，如 10、50、100。': 'The amount must be a multiple of 10, e.g. 10, 50, 100.',
+  '购买数量必须是 10 的倍数。': 'The amount must be a multiple of 10.',
   '到账提醒': 'Alerts',
   '站内通知': 'In-app notice',
   '检测到转账、到账都会提醒你': 'You\'re notified when a transfer is detected and when it arrives',
