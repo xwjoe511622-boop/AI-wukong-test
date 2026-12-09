@@ -54,7 +54,7 @@ export function NitianCard() {
         <dl className="nitian-facts">
           <div><dt>召唤条件</dt><dd>？？？</dd></div>
           <div><dt>修炼周期</dt><dd>？？？</dd></div>
-          <div><dt>产出</dt><dd>？？？</dd></div>
+          <div><dt>修炼加成</dt><dd>？？？</dd></div>
         </dl>
         <p className="nitian-state"><span className="nitian-pulse" aria-hidden />封印中 · 尚未现世</p>
         <button type="button" disabled className="nitian-locked"><Lock className="size-4" aria-hidden />天机不可泄露</button>
