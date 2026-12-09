@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { Lock, Volume2, VolumeX } from 'lucide-react'
 
 /**
- * 逆天行 · 悟空：七重之外的隐藏境界。现在只露面、不开放召唤。
+ * 逆天行 · 悟空：三界之外的隐藏境界。现在只露面、不开放召唤。
  * 召唤页：一张通栏大卡（黑色剪影 + 发光的眼睛 + 逆向飘起的火星 + 偶尔一闪的真身），信息全是 ？？？。
  * 点大卡：全屏演出（黑屏 → 睁眼 → 即梦视频 + 轰鸣 → 「逆天行 · 悟空 / 三界之外 · 时机未至」），点一下可跳过。
  */
@@ -44,7 +44,7 @@ export function NitianCard() {
     <article aria-label={`${NITIAN.name} · ${NITIAN.realm} · 封印中`} className="nitian-card">
       <button type="button" className="nitian-stage" onClick={reveal.open} aria-label="窥探天机：播放逆天行 · 悟空的现世演出（有声音）">
         <NitianArt />
-        <span className="nitian-badge">七重之外 · ∞</span>
+        <span className="nitian-badge">三界之外 · ∞</span>
         <span className="nitian-hint">轻触 · 窥探天机</span>
       </button>
       <div className="nitian-hud">
@@ -70,7 +70,7 @@ export function NitianLore() {
   return <div className="nitian-lore">
     <button type="button" className="nitian-lore-art" onClick={reveal.open} aria-label="窥探天机：播放逆天行 · 悟空的现世演出（有声音）"><NitianArt compact /></button>
     <div className="min-w-0">
-      <p className="text-[11px] tracking-[0.3em] text-[#ff7a5c]">七重之外</p>
+      <p className="text-[11px] tracking-[0.3em] text-[#ff7a5c]">三界之外</p>
       <p className="mt-1 font-display text-lg text-[#ffd9a0]"><Glitch text={NITIAN.name} /></p>
       <p className="mt-1 text-[12px] text-[#c9a27a]">境界：{NITIAN.realm} · {NITIAN.quote}</p>
       <p className="nitian-redacted mt-3">
