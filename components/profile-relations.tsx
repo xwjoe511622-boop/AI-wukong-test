@@ -85,7 +85,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
       <p className="mt-3">同行奖励：一代同行者完成传承，按其修炼利润的 {RATES[0]}% 发 USDT；二代同行者按 {RATES[1]}%。第三代起不产生同行奖励，但计入部族。</p>
       <p>部族奖励：有效一代同行者人数与部族有效成员人数同时达标后，奖励比例分别为 {TRIBE_TIERS.map(t => `${t.rate}%`).join('、')}，按成员修炼利润发 USDT，每天 18:00 统一结算到账。</p>
       <ol className="my-2 flex flex-col gap-2">{TRIBE_TIERS.map(t => <li key={t.level} className="flex items-center justify-between gap-2 text-[12px]"><TierMedalArt level={t.level} size={34} still flat className="-my-1" /><span className="flex-1">{t.name}{level >= t.level && <span className="ml-1.5 text-[var(--gold-200)]">已达成</span>}：有效一代同行者 ≥ {t.companions} 人且部族有效成员 ≥ {t.members} 人</span><span className="shrink-0 text-[var(--gold-200)]">{t.rate}%</span></li>)}</ol>
-      <p>部族奖励按级差计算：同一条线上，你和这位成员之间如果已经有人入阶，他先拿他那一阶的比例，你只拿自己比例超出的部分。例如你是三阶 {TRIBE_TIERS[2].rate}%，线上有一位二阶 {TRIBE_TIERS[1].rate}%，这一单你拿 {TRIBE_TIERS[2].rate - TRIBE_TIERS[1].rate}%。线上有人与你同阶或更高时，这一单没有部族奖励。同行奖励不参与级差。</p>
+      <p>部族奖励怎么算：同一条线上，你和这位成员之间如果已经有人入阶，他先拿他那一阶的比例，你只拿自己比例超出的部分。例如你是三阶 {TRIBE_TIERS[2].rate}%，线上有一位二阶 {TRIBE_TIERS[1].rate}%，这一单你拿 {TRIBE_TIERS[2].rate - TRIBE_TIERS[1].rate}%。线上有人与你同阶或更高时，这一单没有部族奖励。同行奖励不受影响。</p>
       <p>{VALID_RULE_SHORT}{VALID_RULE_CYCLE}未达标的成员完成传承不产生奖励；自己未达标时不能获得奖励。同行奖励在成员付款结算后马上到账；部族奖励每天 18:00 结算。两种奖励可叠加、分别记账，计算基础为成员完成传承后实际产生的修炼利润，发 USDT。</p>
       <ProfileButtonLink href="/me/encyclopedia#rewards" size="small" secondary>查看完整规则</ProfileButtonLink>
     </details>
