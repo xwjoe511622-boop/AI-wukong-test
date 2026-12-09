@@ -27,7 +27,8 @@ export function NitianArt({ compact = false }: { compact?: boolean }) {
     <div className="nitian-figure">
       <img src={NITIAN.cut} alt="" className="nitian-silhouette" />
       <img src={NITIAN.cut} alt="" className="nitian-flash" />
-      <span className="nitian-eye is-l" /><span className="nitian-eye is-r" />
+      {/* 光晕单独一层在下面，两只眼珠画在最上面，谁也盖不到谁，颜色亮度完全一致 */}
+      <span className="nitian-eyes"><span className="nitian-eye-glow" /><span className="nitian-eye-pair"><i className="is-l" /><i className="is-r" /></span></span>
     </div>
     {!compact && <div className="nitian-embers">{EMBERS.map((e, i) => <span key={i} style={{ left: `${e.left}%`, width: e.size, height: e.size, animationDelay: `${e.delay}s`, animationDuration: `${e.dur}s` }} />)}</div>}
   </div>

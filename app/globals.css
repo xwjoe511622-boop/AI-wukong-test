@@ -1828,9 +1828,14 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 @keyframes nitian-breath { 50% { filter: brightness(.14) saturate(0) contrast(1.4) drop-shadow(0 0 2px rgba(255,210,120,1)) drop-shadow(0 0 22px rgba(255,50,0,1)); } }
 .nitian-flash { opacity: 0; animation: nitian-flash 7s steps(1) infinite; }
 @keyframes nitian-flash { 0%, 86%, 100% { opacity: 0; transform: none; } 87% { opacity: .9; transform: translateX(4px); filter: hue-rotate(-20deg) saturate(1.6); } 88% { opacity: 0; } 89% { opacity: .75; transform: translateX(-3px); } 90.5% { opacity: 0; } }
-.nitian-eye { position: absolute; width: 3.2%; aspect-ratio: 1.6; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 4px 2px #ffd25a, 0 0 12px 5px #ff7a1a, 0 0 28px 10px rgba(255,40,0,.85); transform: translate(-50%, -50%); animation: nitian-eye 3.2s ease-in-out infinite; }
-.nitian-eye.is-l { left: 50.3%; top: 10%; } .nitian-eye.is-r { left: 54%; top: 10.3%; }
-@keyframes nitian-eye { 0%, 100% { opacity: .85; } 50% { opacity: 1; box-shadow: 0 0 6px 3px #ffe08a, 0 0 18px 8px #ff8a1a, 0 0 44px 16px rgba(255,40,0,.95); } 93% { opacity: 1; } 94% { opacity: .1; } 95% { opacity: 1; } }
+.nitian-eyes { position: absolute; left: 52.15%; top: 10.2%; width: 10%; aspect-ratio: 3 / 1; transform: translate(-50%, -50%); animation: nitian-eyes 3.2s ease-in-out infinite; }
+.nitian-eye-glow { position: absolute; inset: -150% -70%; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(255,150,40,.8) 0%, rgba(255,60,0,.5) 30%, rgba(180,0,0,.18) 55%, transparent 72%); filter: blur(3px); animation: nitian-eye-glow 3.2s ease-in-out infinite; }
+.nitian-eye-pair { position: absolute; inset: 0; filter: drop-shadow(0 0 1.5px #ffe08a) drop-shadow(0 0 4px rgba(255,120,20,.9)); }
+.nitian-eye-pair i { position: absolute; top: 50%; width: 40%; height: 70%; background: radial-gradient(ellipse at 55% 55%, #fffbe0 0%, #ffe066 30%, #ffa020 62%, #e02a00 100%); clip-path: polygon(0% 28%, 38% 4%, 78% 10%, 100% 52%, 72% 92%, 26% 96%); }
+.nitian-eye-pair i.is-l { left: 2%; transform: translateY(-50%) rotate(14deg); }
+.nitian-eye-pair i.is-r { right: 2%; transform: translateY(-50%) scaleX(-1) rotate(14deg); }
+@keyframes nitian-eyes { 0%, 100% { opacity: .9; } 50% { opacity: 1; } 92.5% { transform: translate(-50%, -50%); } 93.5% { transform: translate(-50%, -50%) scaleY(.12); } 94.5% { transform: translate(-50%, -50%); } }
+@keyframes nitian-eye-glow { 50% { opacity: .7; transform: scale(1.15); } }
 .nitian-embers { position: absolute; inset: 0; pointer-events: none; }
 .nitian-embers span { position: absolute; bottom: -10px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 6px 2px rgba(255,90,20,.9); opacity: 0; animation: nitian-ember linear infinite; }
 @keyframes nitian-ember { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 70% { opacity: .8; } 100% { transform: translate(18px, -420px); opacity: 0; } }
@@ -1878,4 +1883,4 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .poster-thumb.is-sealed { border-color: rgba(255,70,30,.45); background: #0b0202; }
 .poster-thumb.is-sealed > img { object-fit: contain; top: 6px; height: 72%; filter: brightness(0) drop-shadow(0 0 4px rgba(255,40,0,.9)); }
 .poster-thumb.is-sealed > span { color: #ff8a5c; }
-@media (prefers-reduced-motion: reduce) { .nitian-card, .nitian-figure, .nitian-silhouette, .nitian-flash, .nitian-eye, .nitian-embers span, .nitian-glitch::before, .nitian-glitch::after, .nitian-reveal.is-play { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .nitian-card, .nitian-figure, .nitian-silhouette, .nitian-flash, .nitian-eyes, .nitian-eye-glow, .nitian-embers span, .nitian-glitch::before, .nitian-glitch::after, .nitian-reveal.is-play { animation: none !important; } }
