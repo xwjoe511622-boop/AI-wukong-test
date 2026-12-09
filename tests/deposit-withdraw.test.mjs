@@ -79,3 +79,13 @@ test('购买蟠桃：数量必须是 10 的倍数', () => {
   const ok = transition(s, { type: 'buy-peach', amountCents: 2_000 }, now).state
   assert.equal(ok.usdt, 48_000)
 })
+
+test('旧通知和记录里的「预约」读出来时换掉', () => {
+  const { parseProduct, dropReserve } = require('../lib/product-state.ts')
+  const s = createProduct(now, me)
+  const old = { ...s, notifications: [{ id: 'x', title: '石灵 · 本轮召唤未成功', body: '暂扣的蟠桃已全额退还，可继续预约后续召唤。', at: now, href: '/' }], records: [{ id: 'r', kind: 'reserve', amountCents: -100, createdAt: new Date(now).toISOString(), description: '石灵预约召唤：暂扣召唤蟠桃与修炼蟠桃。' }, ...s.records] }
+  const parsed = parseProduct(JSON.stringify(old))
+  assert.equal(parsed.notifications[0].body, '暂扣的蟠桃已全额退还，可继续参与后续召唤。')
+  assert.doesNotMatch(parsed.records[0].description, /预约/)
+  assert.equal(dropReserve('召唤成功，预约时暂扣的 1 蟠桃'), '召唤成功，召唤时暂扣的 1 蟠桃')
+})

@@ -627,6 +627,18 @@ export function productTransition(state: ProductState, action: ProductAction, no
   const description = `${[...new Set(selected.map(c => RULES[c.stage].name))].join('、')} · ${estimate.items.length}只，今日修炼，消耗 ${money(estimate.total)} 蟠桃。`
   return { state: record(next, 'cycle', next.balance - state.balance, description, now), message: result.message }
 }
+/** 把旧文案里的「预约」换成现在的说法 */
+export function dropReserve(text: string) {
+  if (!text.includes('预约')) return text
+  return text
+    .replace(/可继续预约后续召唤/g, '可继续参与后续召唤')
+    .replace(/预约时暂扣/g, '召唤时暂扣')
+    .replace(/没有预约本轮召唤/g, '没有参与本轮召唤')
+    .replace(/暂不能预约召唤/g, '暂不能召唤')
+    .replace(/预约召唤/g, '召唤')
+    .replace(/预约成功/g, '召唤已提交')
+    .replace(/预约/g, '参与')
+}
 export function parseProduct(raw: string): ProductState {
   const data = JSON.parse(raw)
   // v5 存档没有交易记录：补上空列表后继续使用，原有悟空与余额保留
@@ -655,5 +667,8 @@ export function parseProduct(raw: string): ProductState {
   if (data.inviterAddress !== undefined && !(typeof data.inviterAddress === 'string' && isAddress(data.inviterAddress))) delete data.inviterAddress
   // 旧存档没有站内通知
   if (!Array.isArray(data.notifications) || !data.notifications.every((n: Notice) => n && typeof n.id === 'string' && typeof n.title === 'string' && typeof n.body === 'string' && Number.isFinite(n.at) && typeof n.href === 'string')) data.notifications = []
+  // 旧版本存下的通知和记录里还有「预约」字样（现在召唤一步到位，不再预约），读出来时一并换掉
+  for (const n of data.notifications as Notice[]) { n.title = dropReserve(n.title); n.body = dropReserve(n.body) }
+  for (const r of data.records as AccountRecord[]) r.description = dropReserve(r.description)
   return data
 }
