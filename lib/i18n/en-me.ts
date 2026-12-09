@@ -1,6 +1,26 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '逆天行 · 悟空': 'Nitian · Wukong',
+  '三界之外': 'Beyond the Three Realms',
+  '跳出三界外，不在五行中': 'Beyond the Three Realms, outside the Five Elements',
+  '七重之外 · ∞': 'Beyond the Seven · ∞',
+  '轻触 · 窥探天机': 'Tap · glimpse the secret',
+  '召唤条件': 'Summon requirement',
+  '修炼周期': 'Cycle',
+  '产出': 'Yield',
+  '封印中 · 尚未现世': 'Sealed · not yet revealed',
+  '天机不可泄露': 'A secret of heaven',
+  '天机不可泄露。': 'A secret of heaven.',
+  '七重之外': 'Beyond the Seven',
+  '—— 此条记载已被天庭封存': '— This record has been sealed by Heaven',
+  '三界之外 · 时机未至': 'Beyond the Three Realms · not yet time',
+  '点击跳过': 'Tap to skip',
+  '打开声音': 'Sound on',
+  '关闭声音': 'Sound off',
+  '境界：三界之外': 'Realm: Beyond the Three Realms',
+  '？？？（封印中）': '??? (sealed)',
+  '窥探天机：播放逆天行 · 悟空的现世演出（有声音）': 'Glimpse: play the Nitian · Wukong reveal (with sound)',
   '10 的倍数': 'Multiple of 10',
   '快捷数量': 'Quick amounts',
   '购买数量必须是 10 的倍数，如 10、50、100。': 'The amount must be a multiple of 10, e.g. 10, 50, 100.',
@@ -290,6 +310,7 @@ export const ME: Record<string, string> = {
   '交易完成': 'Trade complete',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['境界：三界之外 · 跳出三界外，不在五行中', 'Realm: Beyond the Three Realms · outside the Five Elements'],
   [`(.+?) USDT 正在区块确认（需 (\\d+) 个确认，约 1 分钟），确认后自动入账。`, '$1 USDT is being confirmed ($2 confirmations, about 1 minute) and will be credited automatically.'],
   [`(.+?) USDT 已到账，可在「我的资产」查看。`, '$1 USDT has arrived. See it under My Assets.'],
   [`收到 (.+?) USDT，低于最低充值 (.+?) USDT，未入账。如需处理请联系客服。`, 'Received $1 USDT, below the $2 USDT minimum, so it was not credited. Contact support if you need help.'],

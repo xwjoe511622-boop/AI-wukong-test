@@ -7,6 +7,7 @@ import { LEVELS, starText } from '@/lib/game-data'
 import { roundFor, rangeText, durationParts } from '@/lib/summon-preview'
 import { useSummonPreview } from './summon-preview-provider'
 import { REALM_STATUS_LABEL, realmStatus } from '@/lib/home'
+import { NitianCard } from './nitian'
 
 export function RealmList() {
   const { now, ready, state } = useSummonPreview()
@@ -47,5 +48,5 @@ export function RealmList() {
         </div>}
       </div>
     </article></li>
-  })}</ul>
+  })}<NitianCard /></ul>
 }

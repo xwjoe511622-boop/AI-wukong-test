@@ -1810,3 +1810,72 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .buy-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .buy-quick button { padding: 7px 0; border-radius: 9px; border: 1px solid var(--profile-border); background: rgba(246,231,193,.04); color: var(--gold-200, #f0d9a0); font-size: 13px; }
 .buy-quick button[aria-pressed="true"] { border-color: #e6b45c; background: rgba(230,180,92,.18); color: #ffe39a; }
+
+/* ───────── 逆天行 · 悟空（七重之外） ───────── */
+.nitian-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(255,70,30,.45); background: radial-gradient(120% 70% at 50% 18%, #2a0604 0%, #0b0202 55%, #000 100%); box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 0 32px rgba(200,20,0,.35), inset 0 0 60px rgba(120,0,0,.45); animation: nitian-border 3.2s ease-in-out infinite; }
+@keyframes nitian-border { 50% { box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 0 52px rgba(255,40,0,.55), inset 0 0 80px rgba(160,0,0,.55); border-color: rgba(255,120,60,.7); } }
+.nitian-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+.nitian-stage { position: relative; display: block; width: 100%; height: 420px; overflow: hidden; cursor: pointer; }
+.nitian-stage::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(90% 75% at 50% 35%, transparent 45%, rgba(0,0,0,.85) 100%), linear-gradient(transparent 70%, #050101 100%); }
+.nitian-art { position: absolute; inset: 0; }
+.nitian-figure { position: absolute; left: 50%; top: 4px; width: 96%; aspect-ratio: 3 / 4; transform: translateX(-50%); animation: nitian-float 6s ease-in-out infinite; }
+@keyframes nitian-float { 50% { transform: translateX(-50%) translateY(-6px) scale(1.01); } }
+.nitian-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.nitian-figure::before { content: ''; position: absolute; left: 50%; top: 30%; width: 78%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,120,50,.6) 0%, rgba(210,30,0,.38) 30%, rgba(110,0,0,.14) 55%, transparent 72%); filter: blur(10px); animation: nitian-aura 3.2s ease-in-out infinite; }
+.nitian-figure::after { content: ''; position: absolute; left: 50%; top: 13%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid rgba(255,170,80,.55); box-shadow: 0 0 18px rgba(255,90,20,.8), inset 0 0 18px rgba(255,90,20,.6); animation: nitian-aura 3.2s ease-in-out infinite; }
+@keyframes nitian-aura { 50% { opacity: .65; transform: translate(-50%, -50%) scale(1.04); } }
+.nitian-silhouette { filter: brightness(.1) saturate(0) contrast(1.4) drop-shadow(0 0 1.5px rgba(255,170,90,.95)) drop-shadow(0 0 10px rgba(255,40,0,.9)); animation: nitian-breath 3.2s ease-in-out infinite; }
+@keyframes nitian-breath { 50% { filter: brightness(.14) saturate(0) contrast(1.4) drop-shadow(0 0 2px rgba(255,210,120,1)) drop-shadow(0 0 22px rgba(255,50,0,1)); } }
+.nitian-flash { opacity: 0; animation: nitian-flash 7s steps(1) infinite; }
+@keyframes nitian-flash { 0%, 86%, 100% { opacity: 0; transform: none; } 87% { opacity: .9; transform: translateX(4px); filter: hue-rotate(-20deg) saturate(1.6); } 88% { opacity: 0; } 89% { opacity: .75; transform: translateX(-3px); } 90.5% { opacity: 0; } }
+.nitian-eye { position: absolute; width: 3.2%; aspect-ratio: 1.6; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 4px 2px #ffd25a, 0 0 12px 5px #ff7a1a, 0 0 28px 10px rgba(255,40,0,.85); transform: translate(-50%, -50%); animation: nitian-eye 3.2s ease-in-out infinite; }
+.nitian-eye.is-l { left: 50.3%; top: 10%; } .nitian-eye.is-r { left: 54%; top: 10.3%; }
+@keyframes nitian-eye { 0%, 100% { opacity: .85; } 50% { opacity: 1; box-shadow: 0 0 6px 3px #ffe08a, 0 0 18px 8px #ff8a1a, 0 0 44px 16px rgba(255,40,0,.95); } 93% { opacity: 1; } 94% { opacity: .1; } 95% { opacity: 1; } }
+.nitian-embers { position: absolute; inset: 0; pointer-events: none; }
+.nitian-embers span { position: absolute; bottom: -10px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 6px 2px rgba(255,90,20,.9); opacity: 0; animation: nitian-ember linear infinite; }
+@keyframes nitian-ember { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 70% { opacity: .8; } 100% { transform: translate(18px, -420px); opacity: 0; } }
+.nitian-art.is-compact .nitian-figure { top: 0; width: 100%; animation: none; }
+.nitian-badge { position: absolute; left: 12px; top: 12px; z-index: 3; padding: 3px 10px; border-radius: 999px; font-size: 11px; letter-spacing: .25em; color: #ffcf9a; background: rgba(40,0,0,.65); border: 1px solid rgba(255,90,50,.55); }
+.nitian-hint { position: absolute; left: 50%; bottom: 14px; z-index: 3; transform: translateX(-50%); padding: 4px 14px; border-radius: 999px; font-size: 12px; letter-spacing: .2em; color: #ffd9a0; background: rgba(0,0,0,.55); border: 1px solid rgba(255,120,60,.45); animation: nitian-hint 2.4s ease-in-out infinite; white-space: nowrap; }
+@keyframes nitian-hint { 50% { opacity: .55; } }
+.nitian-hud { position: relative; z-index: 3; padding: 4px 18px 18px; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.6) 30%); margin-top: -6px; }
+.nitian-title { font-family: var(--font-display, serif); font-size: 30px; font-weight: 800; letter-spacing: .12em; color: #ffe2a8; text-shadow: 0 0 12px rgba(255,90,20,.85), 0 0 30px rgba(255,20,0,.6); }
+.nitian-realm { margin-top: 4px; font-size: 14px; letter-spacing: .2em; color: #ffb48a; }
+.nitian-quote { margin-top: 2px; font-family: var(--font-display, serif); font-size: 13px; letter-spacing: .3em; color: #b98f6c; }
+.nitian-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+.nitian-facts > div { padding: 8px 4px; border-radius: 10px; background: rgba(40,4,2,.7); border: 1px solid rgba(255,80,40,.3); }
+.nitian-facts dt { font-size: 11px; color: #a3806a; } .nitian-facts dd { margin-top: 2px; font-size: 18px; font-weight: 800; color: #ff8a5c; letter-spacing: .1em; text-shadow: 0 0 10px rgba(255,40,0,.7); }
+.nitian-state { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 12px; letter-spacing: .25em; color: #ff9b74; }
+.nitian-pulse { width: 8px; height: 8px; border-radius: 50%; background: #ff3b1a; box-shadow: 0 0 10px #ff3b1a; animation: nitian-hint 1.2s ease-in-out infinite; }
+.nitian-locked { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px; font-size: 14px; letter-spacing: .3em; color: #8d6e5e; background: rgba(20,4,2,.85); border: 1px dashed rgba(255,80,40,.35); cursor: not-allowed; }
+/* 故障字 */
+.nitian-glitch { position: relative; display: inline-block; }
+.nitian-glitch::before, .nitian-glitch::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.nitian-glitch::before { color: #ff2a2a; animation: nitian-glitch-a 5s steps(1) infinite; }
+.nitian-glitch::after { color: #ffd84a; animation: nitian-glitch-b 5s steps(1) infinite; }
+@keyframes nitian-glitch-a { 0%, 90%, 100% { opacity: 0; } 91% { opacity: .85; transform: translate(-3px, 1px); clip-path: inset(10% 0 55% 0); } 93% { opacity: .85; transform: translate(2px, -1px); clip-path: inset(60% 0 8% 0); } 95% { opacity: 0; } }
+@keyframes nitian-glitch-b { 0%, 91%, 100% { opacity: 0; } 92% { opacity: .8; transform: translate(3px, 0); clip-path: inset(40% 0 30% 0); } 94% { opacity: .8; transform: translate(-2px, 1px); clip-path: inset(5% 0 70% 0); } 96% { opacity: 0; } }
+/* 全屏演出 */
+.nitian-reveal { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.nitian-reveal.is-play, .nitian-reveal.is-end { opacity: 1; pointer-events: auto; }
+.nitian-reveal.is-play { animation: nitian-shake .5s 2.95s ease-out; }
+@keyframes nitian-shake { 10%, 50%, 90% { transform: translate(-4px, 2px); } 30%, 70% { transform: translate(4px, -2px); } }
+.nitian-video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.nitian-reveal.is-end .nitian-video { opacity: .25; filter: blur(2px) saturate(1.4); transition: opacity .6s, filter .6s; }
+.nitian-endcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
+.nitian-end-title { font-family: var(--font-display, serif); font-size: 40px; font-weight: 900; letter-spacing: .14em; color: #ffe6b0; text-shadow: 0 0 16px rgba(255,90,20,.95), 0 0 50px rgba(255,20,0,.8); animation: nitian-slam .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes nitian-slam { from { transform: scale(2.4); opacity: 0; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
+.nitian-end-sub { font-size: 15px; letter-spacing: .5em; color: #ffb48a; animation: nitian-fadeup .8s .4s both; }
+@keyframes nitian-fadeup { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.nitian-mute { position: absolute; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: #ffd9a0; background: rgba(0,0,0,.55); border: 1px solid rgba(255,120,60,.5); }
+.nitian-skip { position: absolute; left: 50%; bottom: calc(32px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 12px; letter-spacing: .3em; color: rgba(255,220,180,.6); }
+/* 百科彩蛋 */
+.nitian-lore { display: flex; gap: 14px; align-items: stretch; margin-top: 8px; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,70,30,.4); background: radial-gradient(120% 120% at 0% 0%, #2a0604, #090101 70%); box-shadow: 0 0 24px rgba(200,20,0,.25); }
+.nitian-lore-art { position: relative; flex: 0 0 96px; height: 128px; overflow: hidden; border-radius: 10px; background: #000; }
+.nitian-redacted { font-size: 13px; line-height: 2; color: #c9a27a; }
+.nitian-redacted span { color: #000; background: #000; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,60,30,.15); letter-spacing: -1px; user-select: none; }
+/* 海报：永远锁着的第八格 */
+.poster-thumb.is-sealed { border-color: rgba(255,70,30,.45); background: #0b0202; }
+.poster-thumb.is-sealed > img { object-fit: contain; top: 6px; height: 72%; filter: brightness(0) drop-shadow(0 0 4px rgba(255,40,0,.9)); }
+.poster-thumb.is-sealed > span { color: #ff8a5c; }
+@media (prefers-reduced-motion: reduce) { .nitian-card, .nitian-figure, .nitian-silhouette, .nitian-flash, .nitian-eye, .nitian-embers span, .nitian-glitch::before, .nitian-glitch::after, .nitian-reveal.is-play { animation: none !important; } }

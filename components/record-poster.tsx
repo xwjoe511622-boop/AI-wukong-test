@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Download, Lock, X } from 'lucide-react'
 import { money } from '@/lib/cultivation-preview'
 import { LEVELS, PREHEAT, PEACH_ICON } from '@/lib/game-data'
+import { NITIAN } from './nitian'
 
 type Level = (typeof LEVELS)[number]
 export type PosterRecord = { usdtTotal: number; usdtToday: number; peachTotal: number; peachToday: number; handed: number }
@@ -81,6 +82,9 @@ export function RecordPoster({ record, reached, onClose }: { record: PosterRecor
         {!unlocked[i] && <Lock className="poster-thumb-lock size-4" aria-hidden />}
         <span>{l.name}</span>
       </button>)}
+      <button type="button" role="option" aria-selected={false} aria-label="？？？（封印中）" className="poster-thumb is-locked is-sealed" onClick={() => setTip('天机不可泄露。')}>
+        <img src={NITIAN.cut} alt="" aria-hidden /><Lock className="poster-thumb-lock size-4" aria-hidden /><span>？？？</span>
+      </button>
     </div>
     {tip && <p role="status" className="mt-2 text-[12px] leading-5 text-[#f0c27a]">{tip}</p>}
     <button type="button" disabled={!url || saving} onClick={save} className="btn-gold mt-3 flex w-full items-center justify-center gap-1.5 text-sm"><Download className="size-4" aria-hidden />{saving ? '准备中…' : '保存海报'}</button>
