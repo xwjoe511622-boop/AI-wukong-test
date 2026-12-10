@@ -1,6 +1,8 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '账户等级': 'Rank',
+  '部族人数': 'Clan size',
   '逆天行 · 悟空': 'Nitian · Wukong',
   '三界之外': 'Beyond the Three Realms',
   '跳出三界外，不在五行中': 'Beyond the Three Realms, outside the Five Elements',

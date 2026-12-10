@@ -44,7 +44,7 @@ export type RewardRecord = {
   /** 部族奖励按级差算时，线上已经发掉的比例；没有则不写 */
   lineRate?: number;
 }
-export type MemberRecord = { uid: string; /** 成员自己起的用户名；没有则显示默认名 */ nickname?: string; joinedAt: string; days: number; valid?: boolean; generation?: number; /** 这条线上、我和这位成员之间最高的部族阶位（级差用）；没有则按 0 */ lineLevel?: number; /** 成员自己的部族阶位（账户级别）；没有则未入阶 */ level?: number; /** 成员自己设置的头像；没有则显示默认图标 */ avatar?: string; /** 这位成员累计为我带来的奖励（分） */ rewardCents?: number }
+export type MemberRecord = { uid: string; /** 成员自己起的用户名；没有则显示默认名 */ nickname?: string; joinedAt: string; days: number; valid?: boolean; generation?: number; /** 这条线上、我和这位成员之间最高的部族阶位（级差用）；没有则按 0 */ lineLevel?: number; /** 成员自己的部族阶位（账户级别）；没有则未入阶 */ level?: number; /** 成员自己设置的头像；没有则显示默认图标 */ avatar?: string; /** 这位成员累计为我带来的奖励（分） */ rewardCents?: number; /** 这位成员自己部族里的人数（他下面所有层级的成员） */ tribeSize?: number }
 /** currency 缺省为蟠桃；usdt 记录显示为 USDT */
 /** 充值/提现的链上状态：confirming 确认中 · credited 已到账 · rejected 未入账 · processing 处理中 · sent 已转出 · done 已到账 · failed 失败（已退回） */
 export type AssetStatus = 'confirming' | 'credited' | 'rejected' | 'processing' | 'sent' | 'done' | 'failed'
