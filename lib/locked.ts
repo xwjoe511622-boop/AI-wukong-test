@@ -1,6 +1,6 @@
 import { LEVEL_BY_ID } from './game-data'
 import type { ProductState } from './product-state'
-import { matchAt, type Entry } from './summon-preview'
+import { matchAt, type Entry, resultAt, CAST_WINDOW_MINUTES } from './summon-preview'
 
 /** 一笔暂扣中的蟠桃：点召唤时暂扣召唤蟠桃，召唤失败退还，悟空进洞府时扣除 */
 export type LockedItem = { key: string; entry: Entry; name: string; realm: string; cents: number; summonCents: number; trainCents: number; phase: 'reserved' | 'paying' | 'confirming'; status: string; next: string; until?: number; href: string }
@@ -12,7 +12,7 @@ export function lockedItems(state: ProductState | null | undefined): LockedItem[
     const level = LEVEL_BY_ID[entry.stage]
     const summonCents = entry.summonFee ?? Math.round(level.summonCost * 100)
     const base = { key: entry.key, entry, name: level.name, realm: level.realm, cents: entry.paid, summonCents: Math.min(summonCents, entry.paid), trainCents: Math.max(0, entry.paid - summonCents) }
-    if (entry.status === 'waiting') items.push({ ...base, phase: 'reserved', status: '已参与召唤 · 等待匹配', next: '召唤失败全额退还；召唤成功并完成支付结算、悟空进洞府时扣除。', until: matchAt(entry), href: `/world?stage=${entry.stage}` })
+    if (entry.status === 'waiting') items.push({ ...base, phase: 'reserved', status: entry.summonedAt ? '已召唤 · 等待结果' : '已参与召唤 · 待立即召唤', next: entry.summonedAt ? '召唤失败全额退还；召唤成功并完成支付结算、悟空进洞府时扣除。' : `${level.summonStartTime} 开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」，未召唤将罚没；召唤失败全额退还。`, until: entry.summonedAt ? resultAt(entry) : matchAt(entry), href: `/world?stage=${entry.stage}` })
     else if (entry.status === 'success') {
       const trade = state.trades.find(t => t.entryKey === entry.key && (t.status === 'awaiting_payment' || t.status === 'awaiting_confirm'))
       if (!trade) continue

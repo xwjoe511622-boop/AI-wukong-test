@@ -21,7 +21,9 @@ export function monkeyLines(todos: DailyTodo[], now: number, guest: boolean): Mo
   const out: (MonkeySay & { rank: number })[] = []
   const add = (rank: number, todo: DailyTodo, mood: MonkeyMood, id: string, ...lines: Line[]) => out.push({ rank, id, lines, href: todo.href, mood })
   const { summon, pay, train, receive } = by
-  if (summon?.live) add(0, summon, 'rush', 'live', ['别走，马上出结果。', 'Stay here. The result is coming.'], ['正匹配着呢，盯紧了。', 'Matching right now. Eyes on it.'], ['就这一下了。别眨眼。', 'This is the moment. Do not blink.'])
+  // 开启后 5 分钟内要点「立即召唤」：催着去点；点过了才是等结果
+  if (summon?.live && summon.cta === '立即召唤') add(0, summon, 'rush', 'cast', ['召唤开了！快去点「立即召唤」。', 'Summoning is open! Tap "Summon now".'], ['就 5 分钟，晚了蟠桃要罚没。', 'Five minutes only, or the IP is forfeited.'], ['快，法阵已经亮了。', 'Hurry, the circle is lit.'])
+  else if (summon?.live) add(0, summon, 'rush', 'live', ['别走，马上出结果。', 'Stay here. The result is coming.'], ['正给你找传承人呢，盯紧了。', 'Finding your passer-on. Eyes on it.'], ['就这一下了。别眨眼。', 'This is the moment. Do not blink.'])
   if (pay?.status === 'todo') {
     if (pay.warn) add(1, pay, 'rush', 'pay-short', ['该付账了，可你的钱不够。', 'Payment is due, and you are short.'], ['账要付，钱不够。先想想办法。', 'The bill is due and you are short. Sort it out.'])
     else if (soon(pay, now)) add(1, pay, 'rush', 'pay-rush', ['再不付，就来不及了。快去！', 'Pay now or it will be too late. Go!'], ['快到点了！付账去！', 'Almost out of time! Go pay!'], ['别磨蹭了，那只悟空要等不及了。', 'Stop dawdling. That Wukong cannot wait much longer.'])

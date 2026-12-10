@@ -26,7 +26,7 @@ test('召唤记录：一次召唤一行，结果和召唤蟠桃的去向都说�
   // 最近参与的排在最前
   assert.deepEqual(rows.map(r => r.name), ['齐天大圣', '斗战悟空', '悟空', '灵猴', '石灵'])
   const by = Object.fromEntries(rows.map(r => [r.name, r]))
-  assert.deepEqual([by.石灵.result, by.石灵.fate, by.石灵.timeLabel, by.石灵.pending], ['waiting', '暂扣中', '匹配时间', false])
+  assert.deepEqual([by.石灵.result, by.石灵.fate, by.石灵.timeLabel, by.石灵.pending], ['waiting', '暂扣中', '开启时间', false])
   assert.equal(by.石灵.time, at + 3600e3)
   assert.deepEqual([by.灵猴.result, by.灵猴.fate, RESULT_LABEL[by.灵猴.result]], ['missed', '已返还', '召唤失败'])
   assert.equal(by.灵猴.time, at + 3700e3)
@@ -34,8 +34,14 @@ test('召唤记录：一次召唤一行，结果和召唤蟠桃的去向都说�
   assert.deepEqual([by.悟空.result, by.悟空.pending, by.悟空.fate, RESULT_LABEL[by.悟空.result]], ['success', true, '暂扣中', '召唤成功'])
   assert.deepEqual([by.斗战悟空.result, by.斗战悟空.pending, by.斗战悟空.fate], ['success', false, '召唤已用'])
   assert.deepEqual([by.齐天大圣.result, by.齐天大圣.pending, by.齐天大圣.fate], ['overdue', false, '逾期扣除'])
-  // 到了匹配时间还没出结果：仍然算等待匹配，不单独列「匹配中」
-  assert.equal(summonRecords(state, at + 3600e3 + 1).find(r => r.name === '石灵').result, 'waiting')
+  // 开启后还没点「立即召唤」：仍是等待，但标「待处理」；点了之后时间换成公布结果的时刻
+  const open = summonRecords(state, at + 3600e3 + 1).find(r => r.name === '石灵')
+  assert.deepEqual([open.result, open.pending], ['waiting', true])
+  const cast = summonRecords({ ...state, entries: [entry('stone_spirit', 'waiting', { enteredAt: at + 1, summonedAt: at + 3600e3 + 30e3 })] }, at + 3600e3 + 60e3)[0]
+  assert.deepEqual([cast.pending, cast.timeLabel, cast.time], [false, '结果时间', at + 3600e3 + 300e3])
+  // 5 分钟内没点：未召唤 · 已罚没
+  const missed = summonRecords({ entries: [entry('stone_spirit', 'missed', { settledAt: at + 3900e3 })], trades: [] }, at + 4000e3)[0]
+  assert.deepEqual([missed.result, missed.fate, RESULT_LABEL[missed.result]], ['absent', '已罚没', '未召唤 · 已罚没'])
   // 已打款、等传承人确认：用户自己没事可做了，不再标待处理
   const paid = summonRecords({ entries: state.entries, trades: [{ ...state.trades[0], status: 'awaiting_confirm' }, state.trades[1]] }, at + 10).find(r => r.name === '悟空')
   assert.deepEqual([paid.result, paid.pending], ['success', false])

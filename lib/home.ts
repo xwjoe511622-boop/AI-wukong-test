@@ -1,11 +1,11 @@
 import { LEVELS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, type Stage } from './game-data'
-import { beijingDate, matchAt, matchStage, roundFor, type Entry } from './summon-preview'
+import { beijingDate, castEnd, matchAt, matchStage, roundFor, CAST_WINDOW_MINUTES, type Entry } from './summon-preview'
 import { due, endsAt, penaltyCents, phase, RULES, dayIndex, type Contract } from './cultivation-preview'
 import { liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { RESULT_LABEL, summonRecords } from './summon-records'
 
 /** 我在某一轮里的情况 */
-export type MyRound = 'none' | 'reserved' | 'success' | 'refunded' | 'forfeited'
+export type MyRound = 'none' | 'reserved' | 'success' | 'refunded' | 'forfeited' | 'missed'
 const mine = (entries: Entry[], key: string): MyRound => {
   const entry = entries.find(e => e.key === key)
   return !entry ? 'none' : entry.status === 'waiting' ? 'reserved' : entry.status
@@ -86,9 +86,9 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   const lost = settled.filter(e => e.status === 'refunded')
   let summon: DailyTodo
   const stage0 = waiting.length ? matchStage(waiting[0], now) : null
-  if (stage0) summon = { kind: 'summon', label: '召唤', status: 'wait', live: true, title: stage0 === 'matching' ? `${LEVEL_BY_ID[waiting[0].stage].name} · 系统正在匹配…` : `${LEVEL_BY_ID[waiting[0].stage].name} · 即将开始匹配`, sub: `${settled.length ? `${settledText} · ` : ''}${stage0 === 'matching' ? '结果马上揭晓，请稍候' : '不需要操作，结果会立即通知你'}`, until: stage0 === 'soon' ? matchAt(waiting[0]) : undefined, href: `/world?stage=${waiting[0].stage}#summon-action` }
-  else if (bookable.length && !mine.length) summon = { kind: 'summon', label: '召唤', status: 'todo', title: `可召唤 · ${bookable[0].level.name}`, sub: `${day(bookable[0].round.date)}${bookable[0].level.summonStartTime} 自动匹配${bookable.length > 1 ? ` · 另有 ${bookable.length - 1} 个仙境可召唤` : ''}`, until: bookable[0].round.cutoff, href: `/world?stage=${bookable[0].level.id}#summon-action`, cta: '去召唤' }
-  else if (waiting.length) summon = { kind: 'summon', label: '召唤', status: 'wait', title: settled.length ? `${settledText} · ${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].name} 等待匹配` : `${LEVEL_BY_ID[waiting[0].stage].name} · 等待匹配`, sub: `${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].summonStartTime} 自动匹配${waiting.length > 1 ? ` · 共 ${waiting.length} 个在等` : ''}${lost.length ? ' · 失败的蟠桃已退还' : ''}${bookable.length ? ` · 还可召唤 ${bookable.length} 个` : ''}`, until: matchAt(waiting[0]), href: `/world?stage=${waiting[0].stage}#summon-action` }
+  if (stage0) summon = { kind: 'summon', label: '召唤', status: stage0 === 'cast' ? 'todo' : 'wait', live: true, title: stage0 === 'cast' ? `${LEVEL_BY_ID[waiting[0].stage].name} · 召唤已开启` : stage0 === 'matching' ? `${LEVEL_BY_ID[waiting[0].stage].name} · 正在寻找传承人` : `${LEVEL_BY_ID[waiting[0].stage].name} · 即将开启`, sub: `${settled.length ? `${settledText} · ` : ''}${stage0 === 'cast' ? `${CAST_WINDOW_MINUTES} 分钟内点「立即召唤」，未召唤将罚没召唤蟠桃` : stage0 === 'matching' ? '已召唤，结果公布后会通知你' : `开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」`}`, until: stage0 === 'soon' ? matchAt(waiting[0]) : castEnd(waiting[0]), cta: stage0 === 'cast' ? '立即召唤' : undefined, href: `/world?stage=${waiting[0].stage}#summon-action` }
+  else if (bookable.length && !mine.length) summon = { kind: 'summon', label: '召唤', status: 'todo', title: `可召唤 · ${bookable[0].level.name}`, sub: `${day(bookable[0].round.date)}${bookable[0].level.summonStartTime} 开启${bookable.length > 1 ? ` · 另有 ${bookable.length - 1} 个仙境可召唤` : ''}`, until: bookable[0].round.cutoff, href: `/world?stage=${bookable[0].level.id}#summon-action`, cta: '去召唤' }
+  else if (waiting.length) summon = { kind: 'summon', label: '召唤', status: 'wait', title: settled.length ? `${settledText} · ${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].name} 等待匹配` : `${LEVEL_BY_ID[waiting[0].stage].name} · 等待匹配`, sub: `${day(waiting[0].date)}${LEVEL_BY_ID[waiting[0].stage].summonStartTime} 开启${waiting.length > 1 ? ` · 共 ${waiting.length} 个在等` : ''}${lost.length ? ' · 失败的蟠桃已退还' : ''}${bookable.length ? ` · 还可召唤 ${bookable.length} 个` : ''}`, until: matchAt(waiting[0]), href: `/world?stage=${waiting[0].stage}#summon-action` }
   else if (settled.length) summon = { kind: 'summon', label: '召唤', status: 'done', title: settled.length === 1 ? `${LEVEL_BY_ID[settled[0].stage].name} · ${resultOf(settled[0].key)}` : settledText, sub: `${bookable.length ? `还可召唤 ${bookable.length} 个仙境` : '今日召唤已完成'}${lost.length ? ' · 失败的召唤蟠桃已退还' : ''}`, until: bookable[0]?.round.cutoff, href: bookable.length ? '/world' : '/me/summons' }
   else summon = { kind: 'summon', label: '召唤', status: 'none', title: '今日召唤已全部截止', sub: '今晚 19:00 起可召唤明日的悟空', until: rounds[0]?.round.nextOpen, href: '/world' }
 

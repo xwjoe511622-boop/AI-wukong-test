@@ -1,5 +1,5 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
-import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, type PreviewAction, type Entry } from './summon-preview'
+import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, castEnd, CAST_WINDOW_MINUTES, REMIND_BEFORE_MINUTES, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
@@ -191,7 +191,7 @@ function notify(state: ProductState, id: string, title: string, body: string, at
 const tradeLink = (id: string) => `/me/trades/${encodeURIComponent(id)}`
 function summonedContract(entry: Entry): Contract {
   // 进洞府时还没修炼过：之后每天自己点修炼，点了才扣当天的蟠桃、才有当天的修炼加成
-  return { id: `summon-${entry.key}`, stage: entry.stage, principal: entry.amount ?? costCents(entry.stage), started: matchAt(entry), completed: 0, trainedDays: [] }
+  return { id: `summon-${entry.key}`, stage: entry.stage, principal: entry.amount ?? costCents(entry.stage), started: resultAt(entry), completed: 0, trainedDays: [] }
 }
 const updateTrade = (state: ProductState, id: string, patch: Partial<Trade>): ProductState => ({ ...state, trades: state.trades.map(t => t.id === id ? { ...t, ...patch } : t) })
 /** 修炼周期结束的时刻：此后等下一轮同阶段召唤匹配承接人（不管中间点了几次修炼） */
@@ -345,11 +345,27 @@ export function productTransition(state: ProductState, action: ProductAction, no
     let next = settleTribe(state, now)
     let message = ''
     for (const entry of state.entries) {
-      // 召唤周期一开始系统自动匹配并公布结果；生命周期与支付倒计时都从这一刻起算
-      const published = matchAt(entry)
-      // 匹配要等后端算完才揭晓（现在是模拟的时长）；揭晓前一直是「正在匹配」
-      if (entry.status !== 'waiting' || now < resultAt(entry)) continue
+      if (entry.status !== 'waiting') continue
       const level = LEVEL_BY_ID[entry.stage]
+      const open = matchAt(entry)
+      // 开启前 10 分钟、1 分钟各提醒一次；开启那一刻再提醒「5 分钟内立即召唤」。过了时间就不再补发
+      if (!entry.summonedAt && now < castEnd(entry)) {
+        for (const m of REMIND_BEFORE_MINUTES) if (now >= open - m * 60_000 && now < open) next = notify(next, `remind${m}-${entry.key}`, `${level.name}召唤 ${m} 分钟后开启`, `${level.summonStartTime} 开启后，请在 ${CAST_WINDOW_MINUTES} 分钟内点「立即召唤」，未召唤将罚没暂扣的召唤蟠桃。`, open - m * 60_000, `/world?stage=${entry.stage}#summon-action`)
+        if (now >= open) next = notify(next, `open-${entry.key}`, `${level.name}召唤已开启`, `请在 ${CAST_WINDOW_MINUTES} 分钟内点「立即召唤」，未召唤将罚没暂扣的召唤蟠桃。`, open, `/world?stage=${entry.stage}#summon-action`)
+      }
+      // 5 分钟到统一揭晓；揭晓前一直是「待立即召唤 / 正在匹配」
+      if (now < resultAt(entry)) continue
+      // 开启后 5 分钟内没点「立即召唤」：不参与匹配，召唤蟠桃罚没（点召唤时已暂扣，不再退还）
+      if (!entry.summonedAt) {
+        const at = castEnd(entry)
+        next = { ...next, entries: next.entries.map(e => e.key === entry.key ? { ...e, status: 'missed' as const, settledAt: at } : e) }
+        next = record(next, 'summon_missed', 0, `${level.name}开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「立即召唤」，本轮未参与匹配，暂扣的 ${money(entry.paid)} 召唤蟠桃已罚没。`, at)
+        next = notify(next, `missed-${entry.key}`, `${level.name} · 未在 ${CAST_WINDOW_MINUTES} 分钟内召唤`, entry.paid ? `本轮未参与匹配，暂扣的 ${money(entry.paid)} 召唤蟠桃已罚没。` : '本轮未参与匹配。', at, `/world?stage=${entry.stage}`)
+        message = `${level.name}未在 ${CAST_WINDOW_MINUTES} 分钟内召唤，本轮未参与匹配。`
+        continue
+      }
+      // 结果在 5 分钟到时公布；支付倒计时从这一刻起算
+      const published = resultAt(entry)
       const result = summon({ ...initialPreview(), balance: next.balance, entries: next.entries }, { type: 'settle', key: entry.key, result: next.demoOutcome, now: published })
       const settled = result.state.entries.find(e => e.key === entry.key)!
       next = { ...next, balance: result.state.balance, entries: result.state.entries }
@@ -371,7 +387,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: advanced.state, message: advanced.message || message }
   }
   // 召唤改为一步：截止前点一次，到点系统自动匹配，不需要再点
-  if (action.type === 'summon-cast') return { state, message: '到点后系统会自动匹配，不需要再点召唤。' }
+  // 开启后 5 分钟内点「立即召唤」：参与本轮匹配，5 分钟到统一公布结果（不分先后）
+  if (action.type === 'summon-cast') {
+    const entry = state.entries.find(e => e.key === action.key)
+    if (!entry || entry.status !== 'waiting') return { state, message: '没有待召唤的场次。' }
+    if (entry.summonedAt) return { state, message: '已召唤，等待结果公布。' }
+    if (now < matchAt(entry)) return { state, message: `${LEVEL_BY_ID[entry.stage].summonStartTime} 开启后才能立即召唤。` }
+    if (now >= castEnd(entry)) return { state, message: `已超过 ${CAST_WINDOW_MINUTES} 分钟，本轮无法召唤。` }
+    return { state: { ...state, entries: state.entries.map(e => e.key === entry.key ? { ...e, summonedAt: now } : e) }, message: '已召唤，正在为你寻找传承人。' }
+  }
   if (action.type === 'trade-pay') {
     const trade = state.trades.find(t => t.id === action.id)
     if (!trade || trade.role !== 'payer' || trade.status !== 'awaiting_payment') return { state, message: '这笔交易当前无需支付结算。' }
@@ -453,7 +477,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }
     const entry = result.state.entries.at(-1)!
-    const next = record({ ...state, balance: result.state.balance, entries: result.state.entries }, 'summon_lock', -entry.paid, `参与${LEVEL_BY_ID[entry.stage].name}召唤：暂扣召唤蟠桃，进洞府时扣除，召唤失败全额退还。`, now)
+    const next = record({ ...state, balance: result.state.balance, entries: result.state.entries }, 'summon_lock', -entry.paid, `参与${LEVEL_BY_ID[entry.stage].name}召唤：暂扣召唤蟠桃。开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」，未召唤罚没；召唤失败全额退还，进洞府时扣除。`, now)
     return { state: next, message: result.message }
   }
   if (action.type === 'withdraw') {

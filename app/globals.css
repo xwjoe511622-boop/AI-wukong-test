@@ -1891,3 +1891,47 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .poster-thumb.is-sealed > img { object-fit: contain; top: 6px; height: 72%; filter: brightness(0) drop-shadow(0 0 4px rgba(255,40,0,.9)); }
 .poster-thumb.is-sealed > span { color: #ff8a5c; }
 @media (prefers-reduced-motion: reduce) { .nitian-card, .nitian-figure, .nitian-silhouette, .nitian-flash, .nitian-eyes, .nitian-eye-glow, .nitian-embers span, .nitian-glitch::before, .nitian-glitch::after, .nitian-reveal.is-play { animation: none !important; } }
+
+/* ───────── 开启后 5 分钟：立即召唤法阵 ───────── */
+.summon-ritual { position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden; margin: 0 -16px; padding: 18px 20px 20px; text-align: center; background: radial-gradient(70% 55% at 50% 42%, rgba(255,190,80,.16), transparent 70%), linear-gradient(180deg, rgba(10,7,3,.2), rgba(10,7,3,.85)); border-block: 1px solid rgba(230,180,92,.35); }
+.ritual-kicker { font-size: 12px; letter-spacing: .25em; color: var(--gold-200); }
+.ritual-title { margin-top: 4px; font-family: var(--font-display, serif); font-size: 26px; font-weight: 800; letter-spacing: .12em; color: #ffe6a8; text-shadow: 0 0 14px rgba(255,190,80,.7); }
+.summon-ritual.is-matching .ritual-title { color: #9ff0c4; text-shadow: 0 0 14px rgba(110,230,160,.6); }
+.ritual-circle { position: relative; width: min(74vw, 280px); aspect-ratio: 1; margin: 10px 0 14px; }
+.ritual-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ritual-ring { transform-origin: 100px 100px; fill: none; stroke: rgba(230,180,92,.75); stroke-width: 1.2; }
+.ritual-ring text { fill: rgba(255,214,140,.85); stroke: none; font-size: 9px; text-anchor: middle; font-family: var(--font-display, serif); }
+.ritual-ring.is-outer { animation: ritual-spin 40s linear infinite; }
+.ritual-ring.is-mid { stroke: rgba(255,200,100,.65); animation: ritual-spin 26s linear infinite reverse; }
+.ritual-ring.is-inner { stroke: rgba(255,220,140,.8); animation: ritual-spin 14s linear infinite; }
+.summon-ritual.is-matching .ritual-ring { stroke: rgba(255,214,120,1); stroke-width: 1.8; filter: drop-shadow(0 0 4px rgba(255,190,80,.9)); }
+.summon-ritual.is-matching .ritual-ring.is-outer { animation-duration: 9s; }
+.summon-ritual.is-matching .ritual-ring.is-mid { animation-duration: 6s; }
+.summon-ritual.is-matching .ritual-ring.is-inner { animation-duration: 3s; }
+@keyframes ritual-spin { to { transform: rotate(360deg); } }
+.ritual-circle::before { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(circle, rgba(255,200,100,.35), transparent 70%); animation: ritual-pulse 2.4s ease-in-out infinite; }
+@keyframes ritual-pulse { 50% { transform: scale(1.12); opacity: .6; } }
+.ritual-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ritual-time { font-family: var(--font-latin, serif); font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: #fff1c8; text-shadow: 0 0 16px rgba(255,190,80,.9); }
+.ritual-time.is-urgent { color: #ffb08a; text-shadow: 0 0 16px rgba(255,90,40,.9); animation: ritual-tick 1s steps(1) infinite; }
+@keyframes ritual-tick { 50% { opacity: .55; } }
+.ritual-time-label { margin-top: 6px; font-size: 12px; letter-spacing: .2em; color: var(--gold-200); }
+.ritual-cta { width: min(78vw, 300px); min-height: 54px; font-size: 19px; letter-spacing: .3em; animation: ritual-cta 1.6s ease-in-out infinite; }
+@keyframes ritual-cta { 50% { box-shadow: 0 0 0 6px rgba(255,200,90,.18), 0 0 28px rgba(255,190,80,.7); transform: scale(1.02); } }
+.ritual-warn { margin-top: 10px; font-size: 12px; line-height: 1.6; color: #ff9b84; }
+.ritual-seeking { font-size: 16px; color: #ffe6a8; letter-spacing: .1em; }
+.ritual-note { margin-top: 6px; font-size: 12px; color: var(--gold-200); }
+.ritual-held { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--gold-200); }
+.summon-ritual.is-burst::after { content: ''; position: absolute; left: 50%; top: 45%; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(255,240,200,.95), rgba(255,190,80,.5) 40%, transparent 70%); animation: ritual-burst 1.1s ease-out forwards; pointer-events: none; }
+@keyframes ritual-burst { to { width: 900px; height: 900px; opacity: 0; } }
+.summon-ritual.is-urgent { border-color: rgba(255,110,70,.5); }
+/* 召唤确认框里的规则 */
+.cast-rule { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(242,133,124,.45); background: rgba(242,133,124,.08); font-size: 13px; line-height: 1.6; color: #f6c0b0; }
+.cast-rule strong { color: #ff9b84; }
+.cast-rule-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--gold-100); cursor: pointer; }
+.cast-rule-check input { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; accent-color: #e6b45c; }
+.match-banner.is-cast { border-color: rgba(255,200,90,.9); box-shadow: 0 6px 22px rgba(255,170,60,.35); }
+.summon-missed { border-color: rgba(242,133,124,.45) !important; }
+.summon-row.is-absent { border-left-color: #d9534a; }
+.summon-row.is-absent .summon-row-result { color: #f2857c; }
+@media (prefers-reduced-motion: reduce) { .ritual-ring, .ritual-circle::before, .ritual-cta, .ritual-time.is-urgent { animation: none !important; } }

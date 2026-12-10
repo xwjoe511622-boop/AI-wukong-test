@@ -24,7 +24,7 @@ export function useProfile() {
 /** 成员可按代数（1 / 2 … 表示第几代；deep 表示同行者之后更深的层级）；同行者板块只含同行者那几代和是否有效用户分类查询 */
 export function useProfileList(section: string, filter = 'all', page = 0, validity: 'all' | 'valid' | 'invalid' = 'all', keyword = '', sort: MemberSort = 'newest') {
   const { state, ready } = useProduct()
-  const kinds: Record<string, string[]> = { lock: ['summon_lock'], return: ['summon_return'], contracts: ['contract'], cultivation: ['cycle'], inherit: ['inherit'], inheritance: ['inherit'], summon: ['summon_lock', 'summon', 'summon_return'], companion: ['companion'], tribe: ['tribe'], recharge: ['recharge', 'buy_pay'], pay: ['summon_pay', 'summon_forfeit'], transfer: ['transfer_out', 'transfer_in'] }
+  const kinds: Record<string, string[]> = { lock: ['summon_lock'], return: ['summon_return'], contracts: ['contract'], cultivation: ['cycle'], inherit: ['inherit'], inheritance: ['inherit'], summon: ['summon_lock', 'summon', 'summon_return'], companion: ['companion'], tribe: ['tribe'], recharge: ['recharge', 'buy_pay'], pay: ['summon_pay', 'summon_forfeit', 'summon_missed'], transfer: ['transfer_out', 'transfer_in'] }
   // 金额为 0 的流水只是状态说明（已由通知承担），不进资产明细
   const records = section === 'records' ? (state?.records ?? []).filter(r => r.amountCents !== 0).filter(r => filter === 'real' ? r.currency === 'real' || r.currency === 'real_usdt' : r.currency !== 'real' && r.currency !== 'real_usdt').filter(r => filter === 'all' || filter === 'real' || (kinds[filter] ?? [filter]).includes(r.kind)) : []
   const rewards = section === 'rewards' ? allRewards(state).filter(r => filter === 'all' || r.rewardType === filter).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) : []

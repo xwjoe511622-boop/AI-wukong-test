@@ -12,7 +12,7 @@ const GAS = GAS_FEE_PCT
 
 export const FAQ: FaqGroup[] = [
   { id: 'summon', title: ['召唤', 'Summoning'], items: [
-    { q: ['怎么参与召唤？', 'How do I summon?'], a: [`点底部「召唤」，进入想去的仙境，在截止前点「召唤」并确认。之后不需要再操作，到点系统自动匹配。`, `Tap Summon at the bottom, enter a realm, then tap Summon and confirm before the cutoff. After that there is nothing more to do: the system matches automatically on the hour.`] },
+    { q: ['怎么参与召唤？', 'How do I summon?'], a: [`点底部「召唤」，进入想去的仙境，在截止前点「召唤」并确认报名。召唤开启后，须在 5 分钟内点「立即召唤」才参与匹配（不分先后），5 分钟到统一公布结果；未召唤的不参与匹配，暂扣的召唤蟠桃罚没。`, `Tap Summon at the bottom, enter a realm, then tap Summon and confirm before the cutoff to sign up. When summoning opens, tap "Summon now" within 5 minutes to join the match (order does not matter); results come out when the 5 minutes end. If you do not tap in time you are not matched and the held summon IP is forfeited.`] },
     { q: ['几点匹配？什么时候截止？', 'When is matching, and when is the cutoff?'], a: [`七个仙境每天北京时间 11:00 到 17:00 依次匹配，每个仙境一个整点。匹配前 ${CUT} 分钟截止召唤。每天 19:00 开放第二天的召唤。`, `The seven realms match one after another from 11:00 to 17:00 Beijing time, one realm per hour. Summoning closes ${CUT} minutes before each match. Tomorrow's rounds open at 19:00.`] },
     { q: ['一天能召唤几次？', 'How many times can I summon per day?'], a: ['每个仙境每天一轮，一轮只能参与一次。七个仙境可以分别参与。', 'Each realm has one round a day, and you can join a round once. You can join each of the seven realms separately.'] },
     { q: ['没匹配上，蟠桃会退吗？', 'If I am not matched, do I get my IP back?'], a: ['会。召唤时暂扣的召唤蟠桃，没匹配上就全额退回，在「召唤记录」里会标「已返还」。', 'Yes. The IP held when you summon are returned in full if there is no match. The summon record will say Returned.'] },

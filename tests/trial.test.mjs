@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
 const { LEVELS, TRIAL_MODE } = require('../lib/game-data.ts')
 const { RULES, DAY, quote } = require('../lib/cultivation-preview.ts')
-const { roundFor, matchAt } = require('../lib/summon-preview.ts')
+const { roundFor, matchAt, resultAt } = require('../lib/summon-preview.ts')
 const { createProduct, productTransition: transition, parseProduct, walletAddress } = require('../lib/product-state.ts')
 const { uidOf } = require('../lib/wallet.ts')
 const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter } = require('../lib/trade.ts')
@@ -33,11 +33,12 @@ test('体验版：赠送 500 蟠桃和 5000 USDT、七阶段全部开放、时�
 })
 test('体验版没有秒级加速：召唤按钟点匹配，修炼后要等满真实的 1 天才能传承', () => {
   const round = roundFor('stone_spirit', now)
-  const pub = matchAt({ key: round.key, deadline: round.deadline })
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
   let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now } }, now).state
   assert.equal(s.offset, 0)
   assert.equal(transition(s, { type: 'tick' }, pub - 1).state.entries[0].status, 'waiting')
-  s = transition(s, { type: 'tick' }, pub + 15_000).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
   // 打款期与正式版相同：1 小时
   assert.equal(s.trades[0].deadline - pub, PAYMENT_WINDOW_MS)
   s = payAndEnter(s, pub)
@@ -60,12 +61,13 @@ test('赠送的 5000 体验 USDT 不够召唤第七阶段，第六阶段可以',
 })
 test('体验版：第七阶段召唤暂扣 100 蟠桃；进洞府后点一次修炼扣满整个周期的 200，一天后传承返 USDT', () => {
   const round = roundFor('infinite_sage', now)
-  const pub = matchAt({ key: round.key, deadline: round.deadline })
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
   let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
   // 点召唤时只暂扣召唤蟠桃 100
   assert.equal(s.balance, rich.balance - 10_000)
   assert.equal(s.usdt, rich.usdt)
-  s = transition(s, { type: 'tick' }, pub + 15_000).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
   assert.equal(s.usdt, rich.usdt)
   s = payAndEnter(s, pub)
   assert.equal(s.usdt, rich.usdt - 550_000)
@@ -94,10 +96,11 @@ test('体验版：第七阶段召唤暂扣 100 蟠桃；进洞府后点一次修
 })
 test('USDT 余额不足以结算，1 小时后判定逾期违约，暂扣的召唤蟠桃全部转给传承人', () => {
   const round = roundFor('infinite_sage', now)
-  const pub = matchAt({ key: round.key, deadline: round.deadline })
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
   let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'infinite_sage', now } }, now).state
   s = transition(s, { type: 'transfer', currency: 'usdt', amountCents: 900_000, address: other }, now).state
-  s = transition(s, { type: 'tick' }, pub + 15_000).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
   assert.equal(transition(s, { type: 'trade-pay', id: s.trades[0].id }, pub).state, s)
   s = transition(s, { type: 'tick' }, pub + PAYMENT_WINDOW_MS).state
   assert.equal(s.entries[0].status, 'forfeited')
@@ -205,9 +208,10 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
 
 test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给我，悟空次日优先匹配', () => {
   const round = roundFor('wukong', now)
-  const pub = matchAt({ key: round.key, deadline: round.deadline })
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
   let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'wukong', now } }, now).state
-  s = transition(s, { type: 'tick' }, pub + 15_000).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
   s = payAndEnter(s, pub)
   const c = s.contracts.find(item => item.id.startsWith('summon-'))
   s = trainOnce(s, c.id, pub + COUNTERPARTY_DELAY_MS + 1000)
@@ -283,9 +287,10 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
 test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气，不动蟠桃和 USDT', () => {
   const { speech, temper, prior } = require('../lib/wukong-voice.ts')
   const round = roundFor('wukong', now)
-  const pub = matchAt({ key: round.key, deadline: round.deadline })
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
   let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'wukong', now } }, now).state
-  s = transition(s, { type: 'tick' }, pub + 15_000).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
   s = payAndEnter(s, pub)
   let c = s.contracts.find(item => item.id.startsWith('summon-'))
   // 还没修炼：不说话，也回不了

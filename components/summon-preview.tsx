@@ -7,12 +7,15 @@ import type { RealmState } from '@/lib/realm-voice'
 import Link from 'next/link'
 import { ChevronRight, ScrollText } from 'lucide-react'
 import { LEVEL_BY_ID, PEACH_UNIT_TEXT, PAYMENT_WINDOW_HOURS, OVERDUE_BAN_HOURS, isFreeStage, type Stage } from '@/lib/game-data'
-import { roundFor, durationText, peachText, peachWhole, rangePosition, costCents, matchAt, lockCents as lockOf, matchStage, ROUND_LABEL } from '@/lib/summon-preview'
+import { roundFor, durationText, peachText, peachWhole, rangePosition, costCents, matchAt, lockCents as lockOf, matchStage, ROUND_LABEL, CAST_WINDOW_MINUTES } from '@/lib/summon-preview'
+import { SummonRitual } from './summon-ritual'
+
+/** '11:00' + 5 → '11:05' */
+const plusMinutes = (hhmm: string, add: number) => { const [h, m] = hhmm.split(':').map(Number); const t = h * 60 + m + add; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 import { useSummonPreview } from './summon-preview-provider'
 import { SummonPreviewConfirm, SummonReserved } from './summon-preview-confirm'
 import { BanNotice } from './account-notices'
 import { SummonPreviewEntry } from './summon-preview-entry'
-import { MATCH_STEPS, matchStep } from './summon-matching'
 import { PeachIcon } from './peach'
 import { PeachValue } from './peach-value'
 import { PageBar } from './profile-ui'
@@ -46,7 +49,6 @@ export function SummonPreview({ stage }: { stage: Stage }) {
   // 整点前 10 秒倒数、整点起匹配中：召唤按钮变成金光流动的「匹配中」
   const matching = entry ? matchStage(entry, now) : null
   const secondsLeft = entry ? Math.max(0, Math.ceil((matchAt(entry) - now) / 1000)) : 0
-  const step = entry ? matchStep(now - matchAt(entry)) : 0
   // 倒数每秒一声，最后 3 秒更响；揭晓的一刻震动一下
   useEffect(() => { if (matching === 'soon' && secondsLeft > 0) play(secondsLeft <= 3 ? 'nav' : 'tap') }, [matching, secondsLeft, play])
   const wasMatching = useRef(false)
@@ -61,7 +63,8 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     : entry?.status === 'success' ? 'owned' : entry?.status === 'refunded' ? 'missed' : !round.open ? 'closed' : !free && state.balance < lockCents ? 'short' : 'idle'
   const steps = [
     ['召唤', `${level.summonStopTime} 前`],
-    ['匹配', level.summonStartTime],
+    ['立即召唤', `${level.summonStartTime} 起 ${CAST_WINDOW_MINUTES} 分钟`],
+    ['公布结果', plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)],
     ['支付结算', `${PAYMENT_WINDOW_HOURS} 小时内`],
     ['修炼', `${level.cycleDays} 天`],
     ['传承', '到期后'],
@@ -72,6 +75,9 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     <PageBar title={level.realm} back="/world" />
 
     <div className="stage-hero -mx-4 -mt-4"><RealmCardHero key={stage} level={level} state={realmState} /></div>
+
+    {/* 开启后的 5 分钟：上半屏是法阵，「立即召唤」→ 正在寻找传承人 */}
+    {ready && entry && (matching === 'cast' || matching === 'matching') && <SummonRitual entry={entry} level={level} phase={matching} now={now} onCast={() => { play('nav'); product.act({ type: 'summon-cast', key: entry.key }) }} />}
 
     {/* 本轮已出结果：成功待支付 / 已入舍 / 失败 */}
     {ready && settled && <div id="summon-action" className="scroll-mt-20"><SummonPreviewEntry entry={entry} /></div>}
@@ -95,7 +101,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     </section>
 
     {/* 操作区：紧跟在算账卡下面，不固定在屏幕底部，不挡导航栏 */}
-    {!settled && <ActionBar />}
+    {!settled && matching !== 'cast' && matching !== 'matching' && <ActionBar />}
     {/* 匹配期间整页四周一圈金光在收紧放松 */}
     {matching && <div className="match-vignette" aria-hidden />}
 
@@ -107,7 +113,8 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     <details className="hud-panel rounded-xl">
       <summary className="relative flex min-h-12 cursor-pointer list-none items-center justify-center px-10 text-sm text-[var(--gold-100)]">召唤规则<ChevronRight className="absolute right-4 size-4 text-[var(--gold-400)]" aria-hidden /></summary>
       <ul className="flex flex-col gap-2 px-4 pb-4 text-[12px] leading-5 text-[var(--gold-200)]">
-        <li>每晚 19:00（北京时间）起可以召唤次日的悟空，到次日 {level.summonStopTime} 截止。截止前点「召唤」即参与，每轮每人一次；{level.summonStartTime} 系统自动匹配并公布结果，不需要再操作。没在截止前点召唤的，不参与本轮匹配。</li>
+        <li>每晚 19:00（北京时间）起可以召唤次日的悟空，到次日 {level.summonStopTime} 截止。截止前点「召唤」报名，每轮每人一次；没报名的不参与本轮。</li>
+        <li className="text-[#ffd27a]">{level.summonStartTime} 召唤开启：报名的人须在 {CAST_WINDOW_MINUTES} 分钟内（{level.summonStartTime}–{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)}）点「立即召唤」才参与匹配，什么时候点都一样、不分先后；{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)} 统一公布结果。{CAST_WINDOW_MINUTES} 分钟内未召唤的不参与匹配，暂扣的召唤蟠桃罚没。</li>
         <li>修炼值以 USDT 计，由承接人向传承人完成支付结算；蟠桃只是召唤与修炼的消耗单位，{PEACH_UNIT_TEXT}。</li>
         <li>{free ? '本阶段不需要消耗蟠桃：召唤与修炼均不扣费。' : `蟠桃消耗：召唤 ${peachWhole(level.summonCost)}，点召唤时暂扣，召唤失败全额退还，悟空进洞府时正式扣除；修炼每日 ${peachWhole(level.perCycleCost)}，每天点修炼时扣当天的。`}</li>
         <li>召唤成功后，承接人须在 {PAYMENT_WINDOW_HOURS} 小时内向系统匹配的传承人完成支付结算（从 USDT 余额扣除）；传承人确认到账后，悟空进入洞府。超过 {PAYMENT_WINDOW_HOURS} 小时未支付判定逾期违约，暂扣的召唤蟠桃全部转给传承人、不予退还；第一次逾期给予警告，第二次起每次逾期封禁账号 {OVERDUE_BAN_HOURS} 小时（期间不能修炼、不能召唤）。</li>
@@ -135,8 +142,8 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     let label: string, until: number | null, button: React.ReactNode
     if (!level.isOpen) { label = '本阶段尚未开放'; until = null; button = <button type="button" className="btn-gold stage-cta" disabled>未开放</button> }
     else if (product.guest && round.open) { label = '距召唤截止'; until = round.cutoff; button = <button type="button" className="btn-gold stage-cta" onClick={() => { play('nav'); wallet.connect() }}>召唤</button> }
-    else if (entry && matching) { label = matching === 'soon' ? '即将开始匹配' : '系统正在匹配'; until = null; button = <button type="button" className={`btn-gold stage-cta match-cta is-step-${matching === 'soon' ? 0 : step + 1}`} aria-disabled="true" tabIndex={-1}><span className="match-sweep" aria-hidden /><span className="relative">{matching === 'soon' ? '即将匹配' : '匹配中'}</span></button> }
-    else if (entry) { label = round.tomorrow ? '已参与明日召唤 · 距系统匹配' : '已参与召唤 · 距系统匹配'; until = matchAt(entry); button = <button type="button" className="btn-gold stage-cta" disabled>等待匹配</button> }
+    else if (entry && matching === 'soon') { label = '召唤即将开启'; until = null; button = <button type="button" className="btn-gold stage-cta match-cta is-step-0" aria-disabled="true" tabIndex={-1}><span className="match-sweep" aria-hidden /><span className="relative">即将开启</span></button> }
+    else if (entry) { label = round.tomorrow ? '已参与明日召唤 · 距召唤开启' : '已参与召唤 · 距召唤开启'; until = matchAt(entry); button = <button type="button" className="btn-gold stage-cta" disabled>等待开启</button> }
     else if (round.open) { label = round.tomorrow ? '明日这一轮 · 距召唤截止' : '距召唤截止'; until = round.cutoff; button = <button type="button" className="btn-gold stage-cta" disabled={!ready || shortPeach || shortUsdt} onClick={() => { play('nav'); setConfirmation(round.key); setError('') }}>召唤</button> }
     else if (round.ended) { label = '今日已结束 · 距开放明日召唤'; until = round.nextOpen; button = <button type="button" className="btn-gold stage-cta" disabled>已结束</button> }
     else { label = round.matching ? '本轮已匹配 · 未参与' : '本轮召唤已截止 · 未参与'; until = round.matching ? round.windowEnd : round.deadline; button = <button type="button" className="btn-gold stage-cta" disabled>已截止</button> }
@@ -145,18 +152,16 @@ export function SummonPreview({ stage }: { stage: Stage }) {
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1"><p className={`truncate text-[12px] ${matching ? 'text-[#ffd27a]' : 'text-[var(--gold-200)]/80'}`}>{label}</p>
           {matching === 'soon' ? <p key={secondsLeft} className={`match-count ${secondsLeft <= 3 ? 'is-final' : ''}`}>{secondsLeft}<small>秒</small></p>
-            : matching ? <p key={step} className="match-step">{MATCH_STEPS[step]}<span className="match-dots" aria-hidden><i /><i /><i /></span></p>
             : <p className="mt-0.5 font-latin text-xl font-bold leading-none tabular-nums text-[var(--gold-100)]">{ready && until !== null ? durationText(Math.max(0, until - now)) : '--:--:--'}</p>}
         </div>
         {button}
       </div>
-      {matching === 'matching' && <ol className="match-track" aria-hidden>{MATCH_STEPS.map((_, i) => <li key={i} className={i <= step ? 'is-on' : ''} />)}</ol>}
       <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12px] ${!product.guest && canReserve && (shortPeach || shortUsdt) ? 'text-[#f0a58a]' : 'text-[var(--gold-200)]/85'}`}>
-        {product.guest ? <>连接钱包后即可召唤<button type="button" onClick={wallet.connect} className="underline underline-offset-2">连接钱包</button></> : matching ? (matching === 'soon' ? '不需要操作，结果会立即揭晓' : '请留在此页，结果马上揭晓') : error ? error : product.notice && !entry ? product.notice
-          : entry ? null
+        {product.guest ? <>连接钱包后即可召唤<button type="button" onClick={wallet.connect} className="underline underline-offset-2">连接钱包</button></> : matching === 'soon' ? `开启后请在 ${CAST_WINDOW_MINUTES} 分钟内点「立即召唤」` : error ? error : product.notice && !entry ? product.notice
+          : entry ? <span className="text-[#ffd27a]">{level.summonStartTime} 开启后 {CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」，未召唤将罚没召唤蟠桃</span>
           : canReserve && shortPeach ? <>{PREHEAT ? '体验蟠桃不足：召唤需暂扣 ' : '蟠桃不足：召唤需暂扣 '}{peachText(lockCents)}，余额 {peachText(state.balance)}<PeachIcon size={11} />{!PREHEAT && <Link href="/me/wallet?mode=buy" className="underline underline-offset-2">购买蟠桃</Link>}</>
           : canReserve && shortUsdt ? <>{PREHEAT ? '体验 USDT 不足：本轮修炼值 ' : 'USDT 不足：本轮修炼值 '}{peachText(cost)}，余额 {peachText(usdt)}{!PREHEAT && <Link href="/me/wallet?mode=deposit" className="underline underline-offset-2">去充值</Link>}</>
-          : canReserve ? `${round.tomorrow ? '明日 ' : ''}${level.summonStartTime} 自动匹配`
+          : canReserve ? `${round.tomorrow ? '明日 ' : ''}${level.summonStartTime} 开启 · 开启后 ${CAST_WINDOW_MINUTES} 分钟内立即召唤`
           : '可继续参与其他仙境的召唤'}
       </p>
       {entry && entry.paid > 0 && <Link href="/me/locked" className="stage-locked">已暂扣<PeachValue cents={entry.paid} size="md" /><em>明细<ChevronRight className="size-3.5" aria-hidden /></em></Link>}

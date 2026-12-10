@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, cycleText } from '@/lib/game-data'
-import { durationText, ROUND_LABEL, matchAt, resultAt, type Entry } from '@/lib/summon-preview'
+import { durationText, ROUND_LABEL, matchAt, resultAt, CAST_WINDOW_MINUTES, type Entry } from '@/lib/summon-preview'
 import { DAY, dateTime } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
 import { PeachValue, UsdtValue } from './peach-value'
@@ -39,12 +39,13 @@ export function SummonPreviewEntry({ entry, compact = false }: { entry: Entry; c
     <p className="mt-2 text-[12px] leading-5 text-[var(--gold-200)]/80">修炼周期结束后进入传承，等下一轮同阶段召唤匹配承接人；承接人完成支付结算、你确认到账后完成传承所得。没修炼的那天没有修炼加成。</p>
   </section>
   if (entry.status === 'forfeited') return <section aria-label="逾期违约" className="hud-panel rounded-xl p-4 text-center"><h2 className="font-display text-xl text-[var(--gold-100)]">召唤成功 · 逾期未支付</h2><div className="mt-4"><PeachValue cents={entry.paid} size="lg" sign="-" /></div><p className="mt-2 text-xs leading-6 text-[var(--gold-200)]">召唤成功后 {PAYMENT_WINDOW_HOURS} 小时内未完成修炼值的支付结算，判定逾期违约：暂扣的召唤蟠桃已全部转给传承人，不予退还。可继续参与后续召唤。</p><Link href={tradeHref} className="btn-ghost-gold mt-4 inline-flex w-full items-center justify-center text-sm">查看交易</Link></section>
+  if (entry.status === 'missed') return <section aria-label="未在 5 分钟内召唤" className="hud-panel summon-missed rounded-xl p-4 text-center"><p className="text-[12px] text-[var(--gold-200)]">{ROUND_LABEL} · {level.realm}</p><h2 className="mt-2 font-display text-xl text-[#f2857c]">未在 {CAST_WINDOW_MINUTES} 分钟内召唤</h2><p className="mt-2 text-sm text-[var(--gold-100)]">本轮未参与匹配</p>{entry.paid > 0 && <><div className="mt-4"><PeachValue cents={entry.paid} size="lg" sign="-" /></div><p className="mt-2 text-xs text-[#f2a58a]">暂扣的召唤蟠桃已罚没</p></>}<p className="mt-3 text-[12px] leading-5 text-[var(--gold-200)]/80">下次召唤开启后，记得在 {CAST_WINDOW_MINUTES} 分钟内点「立即召唤」。</p></section>
   if (entry.status === 'refunded') return <section aria-label="本轮召唤失败" className="hud-panel rounded-xl p-4 text-center"><h2 className="font-display text-xl text-[var(--gold-100)]">本轮召唤失败</h2><div className="mt-4"><PeachValue cents={entry.paid} size="lg" /></div><p className="mt-2 text-xs text-[var(--gold-200)]">本次召唤使用的蟠桃已全额退还，可继续参与后续召唤</p><Link href="/world" className="btn-ghost-gold mt-4 inline-flex w-full items-center justify-center text-sm">返回召唤</Link></section>
   return <section aria-label="已参与召唤" className="hud-panel rounded-xl p-4 text-center">
-    <p className="text-[12px] text-[var(--gold-200)]">{level.realm} · {ROUND_LABEL}</p><h2 className="mt-2 font-display text-xl text-gold">已参与召唤，等待匹配</h2>
-    <p className="mt-3 text-xs text-[var(--gold-200)]">{level.summonStartTime} 系统自动匹配，不需要再操作</p>
-    <p className="mt-3 text-[12px] text-[var(--gold-200)]">距系统匹配</p><p className="mt-1 font-latin text-3xl tabular-nums text-[var(--gold-100)]">{durationText(Math.max(0, matchAt(entry) - now))}</p>
+    <p className="text-[12px] text-[var(--gold-200)]">{level.realm} · {ROUND_LABEL}</p><h2 className="mt-2 font-display text-xl text-gold">{entry.summonedAt ? '已召唤，等待结果' : '已参与召唤，等待开启'}</h2>
+    <p className="mt-3 text-xs text-[var(--gold-200)]">{entry.summonedAt ? '结果公布后会通知你' : `${level.summonStartTime} 开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」`}</p>
+    <p className="mt-3 text-[12px] text-[var(--gold-200)]">{entry.summonedAt ? '距结果公布' : '距召唤开启'}</p><p className="mt-1 font-latin text-3xl tabular-nums text-[var(--gold-100)]">{durationText(Math.max(0, (entry.summonedAt ? resultAt(entry) : matchAt(entry)) - now))}</p>
     <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--gold-200)]">已暂扣召唤蟠桃 <PeachValue cents={entry.paid} size="sm" /></p>
-    <p className="mt-2 text-[12px] leading-5 text-[var(--gold-200)]/80">召唤成功扣除召唤蟠桃并进入支付结算；失败全额退还。</p>
+    <p className="mt-2 text-[12px] leading-5 text-[var(--gold-200)]/80">开启后 {CAST_WINDOW_MINUTES} 分钟内未召唤，召唤蟠桃罚没；召唤成功扣除召唤蟠桃并进入支付结算；失败全额退还。</p>
   </section>
 }
