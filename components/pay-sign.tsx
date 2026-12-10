@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { money } from '@/lib/cultivation-preview'
-import { uidOf } from '@/lib/wallet'
+import { shortAddress } from '@/lib/wallet'
+import { CopyIcon } from './copy-icon'
 import { UserName } from './user-name'
 import { PinConfirmBody } from './pay-pin'
 import { useProduct } from './product-provider'
@@ -33,7 +34,7 @@ export function PaySign({ amountCents, payee, payeeName, tradeId, onPay, onClose
       <PinConfirmBody player={state?.playerId ?? ''} title="确认支付" onConfirm={() => { onPay(); setPhase('paid') }} onCancel={onClose} busyText="支付中…">
         <dl className="pay-sign-facts">
           <div><dt>支付金额</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(amountCents)} <small>USDT</small></dd></div>
-          <div><dt>收款方</dt><dd><UserName address={payee} nickname={payeeName} /> <span className="font-mono text-[12px] text-[var(--profile-muted)]" data-no-i18n>UID {uidOf(payee)}</span></dd></div>
+          <div><dt>收款方</dt><dd className="flex flex-col items-end gap-0.5"><UserName address={payee} nickname={payeeName} /><span className="flex items-center gap-1"><span className="font-mono text-[12px] text-[var(--profile-muted)]" title={payee} data-no-i18n>{shortAddress(payee)}</span><CopyIcon value={payee} label="收款地址" /></span></dd></div>
           <div><dt>扣款方式</dt><dd>从你的 USDT 余额扣除，平台内结算</dd></div>
         </dl>
       </PinConfirmBody>
