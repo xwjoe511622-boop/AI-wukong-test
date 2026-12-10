@@ -481,6 +481,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
+    if (isBanned(state, now) && (state.overdueCount ?? 0) >= 3) return { state, message: '召唤功能已暂停，请联系客服。' }
     if (isBanned(state, now)) return { state, message: `召唤已暂停：违约未打款，${dateTime(state.bannedUntil!)} 前不能召唤。完成一次打款即可立即解除。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })

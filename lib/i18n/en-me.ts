@@ -1,6 +1,7 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '召唤功能已暂停，请联系客服。': 'Summoning is suspended. Please contact support.',
   '召唤功能已暂停': 'Summoning suspended',
   '有疑问？': 'Questions?',
   '悟空分身修炼中 · 每日自动运功，直到修满': 'Wukong Double training · trains automatically every day until done',
