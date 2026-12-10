@@ -1617,11 +1617,18 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .ledger-filter button[aria-pressed=true] { border-color: #ffcf5c; background: linear-gradient(180deg, #5a4318, #2e220d); color: #ffe9c2; box-shadow: 0 0 10px #ffcf5c33; }
 
 /* 成员卡：UID、地址缩写，下面四项信息两列排 */
-.member-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--profile-border); background: linear-gradient(135deg, rgba(22,21,19,.9), rgba(14,15,17,.9)); }
-.member-facts { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--profile-border); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-.member-facts > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.member-card { padding: 12px 14px 10px; border-radius: 12px; border: 1px solid var(--profile-border); background: linear-gradient(135deg, rgba(22,21,19,.9), rgba(14,15,17,.9)); }
+.member-card.is-bad { border-color: rgba(242,133,124,.35); background: linear-gradient(135deg, rgba(34,18,16,.9), rgba(16,13,13,.9)); }
+.member-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.member-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display, serif); font-size: 16px; color: var(--gold-100); }
+.member-name .user-name.is-default { color: var(--profile-muted); }
+.member-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+.member-ids { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 4px; font-size: 12px; color: var(--profile-muted); }
+.member-facts { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--profile-border); display: grid; grid-template-columns: 1.15fr 1fr .8fr; }
+.member-facts > div { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 3px; padding: 0 4px; text-align: center; }
+.member-facts > div + div { border-left: 1px solid var(--profile-border); }
 .member-facts dt { font-size: 11px; color: var(--profile-muted); }
-.member-facts dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--gold-100); }
+.member-facts dd { display: flex; max-width: 100%; min-width: 0; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; font-size: 13px; color: var(--gold-100); }
 
 /* 账户限制提示 */
 .ban-notice { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid #d9534a99; background: #3a14124d; font-size: 12px; line-height: 1.6; color: #f6b3ac; }
@@ -1721,7 +1728,7 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .test-btn:disabled { opacity: .35; }
 .member-facts dd.is-ok { color: #6fdc98; }
 .member-facts dd.is-bad { color: #f2857c; }
-.member-chip { flex-shrink: 0; border-radius: 4px; padding: 1px 6px; font-size: 11px; line-height: 16px; border: 1px solid; }
+.member-chip { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; border-radius: 999px; padding: 2px 9px; font-size: 11px; line-height: 16px; border: 1px solid; }
 .member-chip.is-ok { color: #6fdc98; border-color: #6fdc9866; background: #6fdc981a; }
 .member-chip.is-bad { color: #f2857c; border-color: #f2857c66; background: #f2857c1a; }
 

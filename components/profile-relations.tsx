@@ -1,5 +1,6 @@
 'use client'
 
+import { UserName } from './user-name'
 import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { useState } from 'react'
@@ -115,21 +116,20 @@ function MemberDetail({ section, empty, count, now, invalid, valid }: { section:
     {!members.data ? <p role="status" className="text-xs">正在读取成员…</p>
       : empty ? <ProfileEmpty title="同行之路，从一份邀请开始">目前还没有{name}。<div className="mt-3"><ProfileButtonLink href="/me" size="small">邀请同行者</ProfileButtonLink></div></ProfileEmpty>
       : !members.data.members.length ? <ProfileEmpty title={`没有符合条件的${name}`}>{keyword ? '检查一下名字、UID 或地址，或换一个分类。' : '换一个分类看看。'}</ProfileEmpty>
-      : <ul className="flex flex-col gap-2.5">{members.data.members.map(m => <li key={`${m.uid}-${m.joinedAt}`} className="member-card">
-        {/* 只放：UID、地址缩写、账户状态、账户等级、账户层级、部族人数 */}
-        <div className="flex items-center gap-3">
-          <span className="avatar-ring"><Avatar src={m.avatar} size={40} /></span>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5"><span className="font-mono text-[15px] text-[var(--gold-100)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></p>
-            <p className="mt-0.5 flex items-center gap-1.5"><span className="font-mono text-[12px] text-[var(--profile-muted)]" data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></p>
-          </div>
-          {!!m.rewardCents && <ProfileAmount cents={m.rewardCents} size="sm" signed />}
+      : <ul className="flex flex-col gap-2.5">{members.data.members.map(m => <li key={`${m.uid}-${m.joinedAt}`} className={`member-card ${m.valid === false ? 'is-bad' : ''}`}>
+        {/* 第一行名字 + 状态；第二行 UID、地址缩写；下面三格：账户等级、账户层级、部族人数 */}
+        <div className="member-head">
+          <span className="member-name"><UserName address={m.uid} nickname={m.nickname} /></span>
+          <span className={`member-chip ${m.valid === false ? 'is-bad' : 'is-ok'}`}><span className="member-dot" aria-hidden />{m.valid === false ? '未达标' : '有效用户'}</span>
         </div>
+        <p className="member-ids">
+          <span className="flex items-center gap-1"><span className="font-mono text-[var(--gold-200)]" data-no-i18n>UID {uidOf(m.uid)}</span><CopyIcon value={uidOf(m.uid)} label="UID" /></span>
+          <span className="flex items-center gap-1"><span className="font-mono" data-no-i18n>{shortAddress(m.uid)}</span><CopyIcon value={m.uid} label="钱包地址" /></span>
+        </p>
         <dl className="member-facts">
-          <div><dt>账户状态</dt><dd className={m.valid === false ? 'is-bad' : 'is-ok'}>{m.valid === false ? '未达标' : '有效用户'}</dd></div>
-          <div><dt>账户等级</dt><dd className="flex items-center gap-1"><TierMedalArt level={m.level ?? 0} size={26} still flat className="-my-1" />{TRIBE_TIERS.find(t => t.level === m.level)?.name ?? '未入阶'}</dd></div>
-          <div><dt>账户层级</dt><dd>{generationName(m.generation ?? 0)}</dd></div>
-          <div><dt>部族人数</dt><dd className="num" data-no-i18n>{(m.tribeSize ?? 0).toLocaleString('en-US')}<span className="ml-0.5 text-[12px] text-[var(--profile-muted)]">人</span></dd></div>
+          <div><dt>账户等级</dt><dd><TierMedalArt level={m.level ?? 0} size={22} still flat className="-my-1 shrink-0" /><span className="truncate">{TRIBE_TIERS.find(t => t.level === m.level)?.name ?? '未入阶'}</span></dd></div>
+          <div><dt>账户层级</dt><dd><span className="truncate">{generationName(m.generation ?? 0)}</span></dd></div>
+          <div><dt>部族人数</dt><dd><span className="num" data-no-i18n>{(m.tribeSize ?? 0).toLocaleString('en-US')}</span><span className="text-[11px] text-[var(--profile-muted)]">人</span></dd></div>
         </dl>
       </li>)}</ul>}
     <div className="mt-3"><ProfilePager page={page} hasMore={members.data?.hasMore ?? false} onPage={setPage} /></div>
