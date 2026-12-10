@@ -32,7 +32,7 @@ export function InheritComplete({ result, onClose }: { result: InheritResult | n
             <Row label="修炼增长">
               <PeachAmount value={result.profit} size="sm" sign="+" />
             </Row>
-            <Row label={`AI 托管费（托管过才收，修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}>
+            <Row label={`AI Agent 服务费（启用过才收，修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}>
               <PeachAmount value={result.fee} size="sm" sign="-" />
             </Row>
           </dl>

@@ -1935,3 +1935,17 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .summon-row.is-absent { border-left-color: #d9534a; }
 .summon-row.is-absent .summon-row-result { color: #f2857c; }
 @media (prefers-reduced-motion: reduce) { .ritual-ring, .ritual-circle::before, .ritual-cta, .ritual-time.is-urgent { animation: none !important; } }
+/* AI Agent 说明卡 */
+.agent-help { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; border: 1px solid rgba(230,180,92,.45); color: var(--gold-200); background: rgba(246,231,193,.04); }
+.agent-intro { text-align: center; background: radial-gradient(120% 60% at 50% 0%, rgba(110,180,255,.16), transparent 60%), var(--cultivation-dialog-bg, #14100a); }
+.agent-intro-mark { display: grid; place-items: center; width: 60px; height: 60px; margin: 4px auto 0; border-radius: 50%; color: #bfe3ff; border: 1px solid rgba(140,200,255,.55); background: radial-gradient(circle, rgba(120,190,255,.25), rgba(20,30,50,.6)); box-shadow: 0 0 24px rgba(110,180,255,.45), inset 0 0 14px rgba(140,200,255,.35); animation: agent-pulse 2.6s ease-in-out infinite; }
+@keyframes agent-pulse { 50% { box-shadow: 0 0 34px rgba(110,180,255,.7), inset 0 0 18px rgba(140,200,255,.5); } }
+.agent-intro-kicker { margin-top: 10px; font-size: 11px; letter-spacing: .5em; color: #9fd0ff; }
+.agent-intro-title { margin-top: 2px; font-family: var(--font-display, serif); font-size: 24px; font-weight: 800; letter-spacing: .2em; color: #ffe6a8; }
+.agent-intro-lead { margin-top: 8px; font-size: 13px; line-height: 1.8; color: var(--gold-100); }
+.agent-intro-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; text-align: left; }
+.agent-intro-list li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(140,200,255,.25); background: rgba(20,30,50,.35); color: #9fd0ff; }
+.agent-intro-list strong { display: block; font-size: 13px; color: #ffe6a8; }
+.agent-intro-list span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.6; color: var(--gold-200); }
+.agent-intro-foot { margin-top: 12px; font-size: 11px; line-height: 1.6; color: var(--profile-muted, #a8977a); }
+@media (prefers-reduced-motion: reduce) { .agent-intro-mark { animation: none; } }

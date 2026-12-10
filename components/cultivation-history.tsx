@@ -26,7 +26,7 @@ export function CultivationHistory() {
   const today = state.history.filter(c => c.claimedAt >= todayStart).reduce((sum, c) => sum + netProfit(c), 0)
   return <div className="house-overview space-y-5">
     <PageBar title="传承历史" back="/house" />
-    {/* 个人召唤盈利：自己召唤的悟空修炼完传承出去，实际到手的修炼盈利（扣掉 AI 托管费） */}
+    {/* 个人召唤盈利：自己召唤的悟空修炼完传承出去，实际到手的修炼盈利（扣掉 AI Agent 服务费） */}
     <section className="profit-summary" aria-label="我的召唤盈利">
       <p className="text-[12px] text-[var(--gold-200)]">累计召唤盈利</p>
       <p className="mt-1"><UsdtValue cents={total} size="xl" sign={total > 0 ? '+' : undefined} /></p>

@@ -426,7 +426,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     let next: ProductState = { ...state, usdt: state.usdt + amounts.received, contracts: result.state.contracts, history: result.state.history }
     next = updateTrade(next, trade.id, { status: 'completed', confirmedAt: now })
     next = notify(next, `settled-${trade.id}`, `${RULES[contract.stage].name} · 传承所得已到账`, `${money(amounts.received)} USDT 已转入你的 USDT 余额。`, now, '/me/wallet')
-    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，${amounts.custodyFee ? `AI 托管费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
+    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，${amounts.custodyFee ? `AI Agent 服务费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入 USDT 余额。`, now, 'usdt')
     // Gas 费：修炼利润的 5%，先扣蟠桃，不够的从刚到账的 USDT 扣；扣了多少记在这只悟空的传承记录上
     const gas = chargeGas(next, amounts.profit, `${RULES[contract.stage].name}传承`, now)
     next = gas.state
@@ -644,7 +644,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     if (result.state === input || !target || !offer) return { state, message: result.message }
     const next = { ...state, balance: result.state.balance, contracts: result.state.contracts }
-    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · 分身修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时收这只悟空全部修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI 托管费。`, now), message: result.message }
+    return { state: record(next, 'cycle', next.balance - state.balance, `${RULES[target.stage].name} · AI Agent 修炼：余下 ${shownDays(target.stage, offer.days)} 天一次修完，消耗 ${money(offer.cost)} 蟠桃。传承结算时收这只悟空全部修炼增长的 ${AI_CUSTODY_FEE_PCT}% 作为 AI Agent 服务费。`, now), message: result.message }
   }
   if (operation.type === 'penalty') {
     // 延期罚款：漏修几天、完成就晚几天，完成后延期几天罚几天的修炼蟠桃；缴清才进入传承匹配

@@ -24,7 +24,7 @@ export function rankingPeriod(now: number, weekly = !TRIAL_MODE) {
   const weekday = (Math.floor((now + BEIJING) / DAY) + 3) % 7
   return { from: dayStart - weekday * DAY, to: dayStart + (7 - weekday) * DAY }
 }
-/** 我这一期的盈利：这段时间里完成传承的悟空实际到手的修炼盈利之和（扣掉 AI 托管费） */
+/** 我这一期的盈利：这段时间里完成传承的悟空实际到手的修炼盈利之和（扣掉 AI Agent 服务费） */
 export function myProfit(state: Pick<ProductState, 'history'> | null | undefined, from: number, to: number) {
   return (state?.history ?? []).filter(h => h.claimedAt >= from && h.claimedAt < to).reduce((sum, h) => sum + netProfit(h), 0)
 }

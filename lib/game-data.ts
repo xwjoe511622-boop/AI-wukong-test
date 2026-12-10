@@ -44,7 +44,7 @@ export const OVERDUE_BAN_HOURS = 48
 export const banHoursFor = (count: number) => count >= 3 ? 72 : count === 2 ? 48 : 0
 /** 累计召唤奖励：召唤到手的悟空修炼值累计达到这么多 USDT，额外送这么多蟠桃（只送一次） */
 export const SUMMON_BONUS = { thresholdUsdt: 5_000, peach: 500 } as const
-/** 传承的收费：用过分身修炼的收 AI 托管费（AI_CUSTODY_FEE_PCT）；有利润的收 Gas 费（GAS_FEE_PCT，平台对召唤收取） */
+/** 传承的收费：用过分身修炼的收 AI Agent 服务费（AI_CUSTODY_FEE_PCT）；有利润的收 Gas 费（GAS_FEE_PCT，平台对召唤收取） */
 export const PLATFORM_PROFIT_FEE = 0
 /** 同行奖励：两代——自己直接邀请的（一代同行者）10%，一代再邀请的（二代同行者）5%。两代都叫同行者；第三代起是部族成员。按成员修炼利润的比例发 USDT */
 export const COMPANION_REWARD = { generation1: 10, generation2: 5 } as const

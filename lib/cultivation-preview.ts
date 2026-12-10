@@ -151,19 +151,19 @@ export function custodySlots(c: Contract, now: number) {
 }
 /**
  * AI 托管修炼的报价：余下几天、一次要扣多少蟠桃（分）、托管后期满的全部修炼增长（USDT 分）、
- * 以及传承结算时要收的 AI 托管费（USDT 分）——全部修炼增长的 5%，不管之前自己修了几天。和最后的结算是同一个算法。
+ * 以及传承结算时要收的 AI Agent 服务费（USDT 分）——全部修炼增长的 5%，不管之前自己修了几天。和最后的结算是同一个算法。
  */
 export function custodyQuote(c: Contract, now: number) {
   const slots = custodySlots(c, now)
   const growth = profitAfter(c, c.completed + slots.length)
   return { slots, days: slots.length, cost: slots.length * RULES[c.stage].daily, growth, fee: Math.round(growth * AI_CUSTODY_FEE_PCT / 100) }
 }
-/** 这只悟空实际赚到的修炼盈利（USDT 分）：修炼增长减去 AI 托管费（没托管就是修炼增长） */
+/** 这只悟空实际赚到的修炼盈利（USDT 分）：修炼增长减去 AI Agent 服务费（没托管就是修炼增长） */
 export const netProfit = (c: Contract) => { const s = settlement(c); return s.profit - s.custodyFee }
 export function settlement(c: Contract) {
   // 修炼增长只算点过修炼的次数：一次没点就按原修炼值传承
   const profit = profitAfter(c, c.completed)
-  // 传承不收平台手续费。只有交给 AI 托管过的悟空收 AI 托管费：全部修炼增长的 5%
+  // 传承不收平台手续费。只有交给 AI 托管过的悟空收 AI Agent 服务费：全部修炼增长的 5%
   const fee = 0
   const custodyFee = inCustody(c) ? Math.round(profit * AI_CUSTODY_FEE_PCT / 100) : 0
   // Gas 费：修炼利润的 5%，扣蟠桃（蟠桃不够从到账的 USDT 扣，确认收款时才定）
@@ -254,11 +254,11 @@ export function transition(state: PreviewState, action: Action, now: number): { 
   if (action.type === 'custody') {
     // AI 托管修炼：余下天数的蟠桃现在一次扣完，这些天记为已修炼（到了那天自动算加成）；托管费等传承结算时再收
     const q = custodyQuote(c, now)
-    if (!q.days) return { state, message: RULES[c.stage].days <= 1 ? '这只悟空只修炼一天，不需要托管。' : inCustody(c) ? '这只悟空已经交给 AI 托管。' : '没有可以托管的天数：修炼周期已结束，或余下的天数都已修炼。' }
+    if (!q.days) return { state, message: RULES[c.stage].days <= 1 ? '这只悟空只修炼一天，不需要 AI Agent。' : inCustody(c) ? '这只悟空已经由 AI Agent 修炼。' : '没有可以交给 AI Agent 的天数：修炼周期已结束，或余下的天数都已修炼。' }
     if (q.cost !== action.expected) return { state, message: '修炼状态已变化，请重新确认费用' }
     if (state.balance < q.cost) return { state, message: '蟠桃不足' }
     const completed = c.completed + q.days
-    return { state: { ...state, balance: state.balance - q.cost, contracts: state.contracts.map(item => item.id === c.id ? { ...item, completed, trainedDays: [...trainedDays(c), ...q.slots], custodyDays: q.slots, trainingCompletedAt: completed === RULES[c.stage].days ? now : item.trainingCompletedAt } : item) }, message: `已交给 AI 托管：余下 ${shownDays(c.stage, q.days)} 天自动修炼` }
+    return { state: { ...state, balance: state.balance - q.cost, contracts: state.contracts.map(item => item.id === c.id ? { ...item, completed, trainedDays: [...trainedDays(c), ...q.slots], custodyDays: q.slots, trainingCompletedAt: completed === RULES[c.stage].days ? now : item.trainingCompletedAt } : item) }, message: `AI Agent 已启动：余下 ${shownDays(c.stage, q.days)} 天自动修炼` }
   }
   if (action.type === 'penalty') {
     // 缴延期罚款：延期几天罚几天的修炼蟠桃，缴清后这只悟空进入传承匹配
