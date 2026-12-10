@@ -34,8 +34,14 @@ export const TRIAL_PEACH = 500
 export const TRIAL_USDT = 5000
 /** 召唤周期时长：小时 */
 export const MATCH_WINDOW_HOURS = 1
-/** 召唤成功却逾期未支付：召唤蟠桃不退；第一次只警告，第二次起每次封禁账号这么多小时（不能修炼、不能召唤） */
+/** 旧常量：第 2 次违约停止召唤的小时数（新的处罚梯度见 banHoursFor） */
 export const OVERDUE_BAN_HOURS = 48
+/**
+ * 违约（召唤成功后逾期未打款）处罚：每次都把召唤蟠桃转给对方作为违约补偿；
+ * 第 1 次只罚蟠桃；第 2 次停止召唤 48 小时；第 3 次及以后每次停止召唤 72 小时。
+ * 只停召唤，修炼、收款、打款照常。完成一次打款立即解除停用、违约次数清零；停用期满自动恢复召唤，但次数不清零。
+ */
+export const banHoursFor = (count: number) => count >= 3 ? 72 : count === 2 ? 48 : 0
 /** 累计召唤奖励：召唤到手的悟空修炼值累计达到这么多 USDT，额外送这么多蟠桃（只送一次） */
 export const SUMMON_BONUS = { thresholdUsdt: 5_000, peach: 500 } as const
 /** 传承的收费：用过分身修炼的收 AI 托管费（AI_CUSTODY_FEE_PCT）；有利润的收 Gas 费（GAS_FEE_PCT，平台对召唤收取） */

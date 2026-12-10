@@ -1,6 +1,13 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '召唤履约与违约处罚': 'Payment duty and penalties',
+  '蟠桃用途': 'What IP is for',
+  '召唤已恢复': 'Summoning restored',
+  '违约次数已清零': 'Missed-payment count reset',
+  '你完成了一次打款履约，召唤停用已解除，违约次数清零。': 'You completed a payment. Summoning is back and your missed-payment count is reset.',
+  '你完成了一次打款履约，此前的违约次数已清零。': 'You completed a payment. Your missed-payment count is reset.',
+  '各项蟠桃使用及结算，按照平台公布的规则执行。': 'All IP use and settlement follow the published platform rules.',
   '立即召唤': 'Summon now',
   '召唤已开启': 'Summoning is open',
   '已召唤': 'Summoned',
@@ -341,6 +348,13 @@ export const ME: Record<string, string> = {
   '交易完成': 'Trade complete',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['召唤已暂停 · (\\d+) 小时', 'Summoning paused · $1 h'],
+  ['第 (\\d+) 次违约未打款，期间不能召唤.+', 'Missed payment #$1. You cannot summon for now; training, receiving and paying still work. Complete one payment to lift the pause and reset the count.'],
+  ['(.+?) · 逾期未打款', '$1 · payment missed'],
+  ['已判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。(.*)', 'Counted as a missed payment; the held summon IP goes to the other side as compensation. $1'],
+  ['这是第 1 次违约。再次违约将停止召唤 48 小时，第 3 次起每次 72 小时。', 'This is your 1st missed payment. A 2nd pauses summoning for 48 h; from the 3rd, 72 h each.'],
+  ['这是第 (\\d+) 次违约，停止召唤 (\\d+) 小时（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。', 'Missed payment #$1: summoning paused for $2 h (training, receiving and paying still work). Complete one payment to lift it and reset the count.'],
+  ['召唤已暂停：违约未打款，(.+?) 前不能召唤。完成一次打款即可立即解除。', 'Summoning paused for a missed payment until $1. Complete one payment to lift it.'],
   ['请在 (\\d+) 分钟内完成支付结算', 'Pay within $1 min'],
   ['(\\d\\d:\\d\\d) 前', 'by $1'],
   ['超过 (\\d+) 分钟未支付判定逾期违约，暂扣的蟠桃全部转给传承人。', 'Not paid within $1 min counts as overdue; the held IP goes to the passer-on.'],

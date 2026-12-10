@@ -20,7 +20,7 @@ export const FAQ: FaqGroup[] = [
   ] },
   { id: 'pay', title: ['支付', 'Payment'], items: [
     { q: ['召唤成功后要做什么？', 'What do I do after I am matched?'], a: [`在 ${PAYMENT_MINUTES} 分钟内（本轮召唤周期结束前）完成支付结算：把本轮修炼值（USDT）付给传承人。入口在首页待办、通知和「我的 → 进行中的交易」。`, `Settle within ${PAYMENT_MINUTES} minutes (before the round ends): pay this round's value in USDT to the keeper. You will find it in the home to-dos, in notifications, and under Me → Open trades.`] },
-    { q: ['逾期没付会怎样？', 'What if I miss the payment window?'], a: ['这次召唤作废，暂扣的召唤蟠桃不退，会转给传承人。记录里显示「召唤成功 · 逾期未支付」。第一次逾期给予警告；第二次起，每次逾期封禁账号 48 小时，期间不能修炼、不能召唤。', 'The summon is cancelled and the held IP are not returned: they go to the keeper. The record shows Matched · Payment overdue. The first time is a warning; from the second time on, each missed payment bans the account for 48 hours (no training, no summons).'] },
+    { q: ['逾期没付会怎样？', 'What if I miss the payment window?'], a: ['这次召唤作废，暂扣的召唤蟠桃不退，会转给传承人。记录里显示「召唤成功 · 逾期未支付」。第 2 次违约停止召唤 48 小时，第 3 次及以后每次停止召唤 72 小时；只停召唤，修炼、收款、打款不受影响。停用期间完成一次打款，立即解除并清零违约次数。', 'The summon is cancelled and the held IP are not returned: they go to the keeper. The record shows Matched · Payment overdue. A 2nd miss pauses summoning for 48 hours; the 3rd and later pause it for 72 hours each. Only summoning stops: training, receiving and paying still work. Completing one payment lifts the pause and resets the count.'] },
     { q: ['我付了，对方一直不确认收款怎么办？', 'I paid, but the keeper has not confirmed. What now?'], a: ['保留交易页面截图和支付时间，在本页「提交问题」里反馈。交易记录以平台系统为准。', 'Keep a screenshot of the trade page and the time you paid, then use Submit a question on this page. Platform records are final.'] },
   ] },
   { id: 'train', title: ['修炼', 'Training'], items: [

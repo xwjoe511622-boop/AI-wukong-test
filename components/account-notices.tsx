@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { Ban } from 'lucide-react'
-import { OVERDUE_BAN_HOURS, PREHEAT } from '@/lib/game-data'
+import { banHoursFor, PREHEAT } from '@/lib/game-data'
 import { dateTime } from '@/lib/cultivation-preview'
 import { isBanned } from '@/lib/product-state'
 import { PeachValue } from './peach-value'
@@ -10,14 +10,15 @@ import { useProduct } from './product-provider'
 
 /** 剩余时间：按总小时数显示（可能超过 24 小时） */
 const left = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); const two = (n: number) => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}` }
-/** 账户封禁提示：第二次起逾期未支付，封禁 48 小时，期间不能修炼、不能发起新的召唤。不在封禁期就什么都不显示 */
+/** 召唤停用提示：第 2 次违约停 48 小时、第 3 次起停 72 小时；只停召唤，修炼、收款、打款照常。完成一次打款立即解除。不在停用期就什么都不显示 */
 export function BanNotice({ className = '' }: { className?: string }) {
   const { state, now } = useProduct()
   if (!isBanned(state, now)) return null
   const until = state!.bannedUntil!
+  const count = state!.overdueCount ?? 2
   return <div role="alert" className={`ban-notice ${className}`}>
     <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
-    <div className="min-w-0"><p className="font-semibold">账户封禁中 · {OVERDUE_BAN_HOURS} 小时</p><p className="mt-1">{`召唤成功后第 ${state!.overdueCount ?? 2} 次逾期未支付。封禁期内不能修炼，也不能发起新的召唤。`}</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span>（还剩 <span className="num" data-no-i18n>{left(until - now)}</span>）</p></div>
+    <div className="min-w-0"><p className="font-semibold">召唤已暂停 · {banHoursFor(count)} 小时</p><p className="mt-1">{`第 ${count} 次违约未打款，期间不能召唤；修炼、收款、打款不受影响。完成一次打款即可立即解除，违约次数清零。`}</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p></div>
   </div>
 }
 

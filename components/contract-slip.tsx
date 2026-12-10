@@ -13,7 +13,6 @@ import { AI_CUSTODY_FEE_PCT, cycleText } from '@/lib/game-data'
 import { durationText } from '@/lib/summon-preview'
 import { liveTradeFor, nextMatchAfter } from '@/lib/trade'
 import { useProduct } from './product-provider'
-import { isBanned } from '@/lib/product-state'
 import { useSound } from '@/lib/sound'
 import { HoldButton } from './hold-button'
 import { keeperCount, speech } from '@/lib/wukong-voice'
@@ -33,7 +32,6 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
   const { now, act, state } = useCultivationPreview()
   const product = useProduct()
   const trades = product.state?.trades ?? []
-  const banned = isBanned(product.state, now)
   const trade = liveTradeFor(trades, c.id)
   // 上一位承接人逾期未支付：召唤蟠桃已转给我，次日优先匹配
   const missed = trades.some(t => t.contractId === c.id && t.status === 'overdue')
@@ -103,13 +101,12 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
     </section>
 
     <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-      {status === '修炼中' && banned && canTrain && <p role="alert" className="rounded-lg border border-[#d9534a99] bg-[#3a14124d] px-3 py-2.5 text-center text-xs leading-5 text-[#f6b3ac]">账户封禁中，暂时不能修炼。解除时间 <span className="num" data-no-i18n>{dateTime(product.state!.bannedUntil!)}</span></p>}
-      {status === '修炼中' && !(banned && canTrain) && (canTrain ? <>
+      {status === '修炼中' && (canTrain ? <>
         <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
         <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? (PREHEAT ? '体验蟠桃不足，这次修炼不了。' : <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></>) : rule.days > 1 ? '按住不放，运功完成才算；今天不修就晚一天完成。' : '按住不放，运功完成才算；今天不修就晚一天完成。'}</p>
       </> : <p className="rounded-lg border border-[var(--gold-600)]/30 bg-black/30 py-2.5 text-center text-xs text-[var(--gold-100)]"><span className="inline-flex flex-wrap items-center justify-center gap-1">{rule.days > 1 ? '今日已修炼' : '已修炼'} ✓{rule.daily > 0 && <> · 本次消耗 <PeachValue cents={rule.daily} size="sm" /></>}</span>{rule.days > 1 && run > 1 ? ` · 已连续修炼 ${shownDays(c.stage, run)} 天` : ''}{custody ? '' : rule.days > 1 && current < rule.days - 1 ? ' · 明天记得再来' : ''}</p>)}
       {status === '修炼中' && custody && <p className="slip-custody-on"><Bot className="size-4 shrink-0" aria-hidden /><span>分身修炼中 · 余下的天数由悟空分身自动修炼，不用每天再来</span></p>}
-      {status === '修炼中' && !banned && offer.days > 0 && (asking ? <div role="alert" className="trade-confirm text-xs leading-6">
+      {status === '修炼中' && offer.days > 0 && (asking ? <div role="alert" className="trade-confirm text-xs leading-6">
         <p className="font-display text-sm text-[var(--gold-100)]">分身修炼</p>
         <dl className="cultivation-facts mt-2">
           <div><dt>分身修炼天数</dt><dd>余下 {shownDays(c.stage, offer.days)} 天</dd></div>

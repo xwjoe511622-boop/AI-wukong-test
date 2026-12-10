@@ -1,6 +1,6 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, castEnd, CAST_WINDOW_MINUTES, REMIND_BEFORE_MINUTES, type PreviewAction, type Entry } from './summon-preview'
-import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
+import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
@@ -40,9 +40,9 @@ export type ProductState = {
   nickname?: string;
   /** 盈利排行榜：全站数据，由后端给；没有就是还没出榜 */
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
-  /** 账户封禁：第二次起逾期未支付，到这个时刻之前不能修炼、不能发起新的召唤 */
+  /** 召唤停用：第 2 次违约起，到这个时刻之前不能召唤（修炼、收款、打款照常）；完成一次打款立即解除 */
   bannedUntil?: number;
-  /** 累计逾期未支付的次数：第一次只警告，第二次起每次封禁账号 48 小时 */
+  /** 累计违约（逾期未打款）次数：第 2 次停召唤 48 小时，第 3 次起 72 小时；完成一次打款清零 */
   overdueCount?: number;
   /** 累计召唤奖励：到手的悟空修炼值累计（USDT 分） */
   summonedCents?: number;
@@ -278,13 +278,15 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
     if (trade.role === 'payer' && trade.status === 'awaiting_payment' && now >= trade.deadline) {
       next = updateTrade(next, trade.id, { status: 'overdue', overdueAt: trade.deadline })
       next = { ...next, entries: next.entries.map(e => e.key === trade.entryKey ? { ...e, status: 'forfeited' as const } : e) }
-      // 第一次逾期只警告；第二次起，每次从逾期那一刻起封禁账号 48 小时（不能修炼、不能发起新的召唤，多次取最晚的）
+      // 每次违约召唤蟠桃都转给对方；第 2 次起停止召唤（48 / 72 小时，多次取最晚的）。只停召唤，修炼、收款、打款照常
       const count = (next.overdueCount ?? 0) + 1
-      const ban = count >= 2
-      next = { ...next, overdueCount: count, ...(ban ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + OVERDUE_BAN_HOURS * 3_600_000) } : {}) }
-      const after = ban ? `这是第 ${count} 次逾期，封禁账号 ${OVERDUE_BAN_HOURS} 小时：期间不能修炼、不能发起新的召唤。` : `这是第 1 次逾期，给予警告；再次逾期将封禁账号 ${OVERDUE_BAN_HOURS} 小时。`
-      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_MINUTES} 分钟内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline)
-      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未支付`, `已判定违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline, tradeLink(trade.id))
+      const hours = banHoursFor(count)
+      next = { ...next, overdueCount: count, ...(hours ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + hours * 3_600_000) } : {}) }
+      const after = hours
+        ? `这是第 ${count} 次违约，停止召唤 ${hours} 小时（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。`
+        : `这是第 1 次违约。再次违约将停止召唤 48 小时，第 3 次起每次 72 小时。`
+      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后未在 ${LEVEL_BY_ID[trade.stage].paymentDeadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline)
+      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未打款`, `已判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline, tradeLink(trade.id))
       message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
       next = payeeConfirms(next, trade, (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS)
@@ -402,6 +404,12 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (now >= trade.deadline) return { state, message: '已超过支付期限。' }
     if (state.usdt < trade.amountCents) return { state, message: 'USDT 余额不足，无法完成支付结算。请先补足 USDT。' }
     let next = payerPays({ ...state, usdt: state.usdt - trade.amountCents }, trade, now)
+    // 完成一次打款履约：立即解除召唤停用，违约次数清零
+    if (state.overdueCount || isBanned(state, now)) {
+      const wasBanned = isBanned(state, now)
+      next = { ...next, overdueCount: 0, bannedUntil: undefined }
+      next = notify(next, `cleared-${trade.id}`, wasBanned ? '召唤已恢复' : '违约次数已清零', wasBanned ? '你完成了一次打款履约，召唤停用已解除，违约次数清零。' : '你完成了一次打款履约，此前的违约次数已清零。', now, `/world?stage=${trade.stage}`)
+    }
     next = record(next, 'summon_pay', -trade.amountCents, `${LEVEL_BY_ID[trade.stage].name}召唤：向传承人 ${shortAddress(trade.counterparty.uid)} 支付修炼值 ${money(trade.amountCents)} USDT，等待传承人确认到账。`, now, 'usdt')
     return { state: next, message: `已支付 ${money(trade.amountCents)} USDT，等待传承人确认到账。` }
   }
@@ -472,7 +480,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
-    if (isBanned(state, now)) return { state, message: `账户封禁中：多次逾期未支付，${dateTime(state.bannedUntil!)} 前不能发起新的召唤。` }
+    if (isBanned(state, now)) return { state, message: `召唤已暂停：违约未打款，${dateTime(state.bannedUntil!)} 前不能召唤。完成一次打款即可立即解除。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }
@@ -622,8 +630,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
   }
-  // 账户限制期内不能修炼，也不能新开 AI 托管；已经托管的悟空照常自动修炼（蟠桃早已付过）
-  if ((operation.type === 'train' || operation.type === 'custody') && isBanned(state, now)) return { state, message: `账户封禁中：多次逾期未支付，${dateTime(state.bannedUntil!)} 前不能修炼。` }
+  // 违约只停召唤：修炼、AI 托管照常
   if (operation.type === 'custody') {
     const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
     const target = state.contracts.find(c => c.id === operation.id)
