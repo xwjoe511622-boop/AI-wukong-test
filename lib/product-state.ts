@@ -284,7 +284,7 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       const hours = banHoursFor(count)
       next = { ...next, overdueCount: count, ...(hours ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + hours * 3_600_000) } : {}) }
       const after = hours
-        ? `这是第 ${count} 次违约，召唤暂停至 ${dateTime(next.bannedUntil!)}（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。`
+        ? `这是第 ${count} 次违约，暂停召唤 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。有疑问请联系客服。`
         : `这是第 1 次违约。再次违约将暂停召唤。`
       next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后未在 ${LEVEL_BY_ID[trade.stage].paymentDeadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline)
       next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未打款`, `已判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline, tradeLink(trade.id))

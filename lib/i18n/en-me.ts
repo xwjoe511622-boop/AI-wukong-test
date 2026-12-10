@@ -1,6 +1,7 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '有疑问？': 'Questions?',
   '悟空分身修炼中 · 每日自动运功，直到修满': 'Wukong Double training · trains automatically every day until done',
   '你的专属 AI Agent · 替你修完余下的天数': 'Your own AI Agent · finishes the remaining days for you',
   '派出悟空分身': 'Send out the Wukong Double',
@@ -382,12 +383,12 @@ export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][]
   ['填对方的钱包地址，蟠桃数量须为 (\\d+) 的倍数。体验蟠桃和体验 USDT 不能转账。', "Enter the recipient's wallet address. IP goes in multiples of $1. Trial IP and trial USDT cannot be transferred."],
   ['转给 (0x\\S+)：(.+)', 'Sent to $1: $2'],
   ['已向 (0x\\S+) 转出 (.+)', 'Sent $2 to $1'],
-  ['召唤已暂停', 'Summoning paused'],
+  ['召唤已暂停 · (\\d+) 小时', 'Summoning paused · $1 h'],
   ['第 (\\d+) 次违约未打款，期间不能召唤.+', 'Missed payment #$1. You cannot summon for now; training, receiving and paying still work. Complete one payment to lift the pause and reset the count.'],
   ['(.+?) · 逾期未打款', '$1 · payment missed'],
   ['已判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。(.*)', 'Counted as a missed payment; the held summon IP goes to the other side as compensation. $1'],
   ['这是第 1 次违约。再次违约将暂停召唤。', 'This is your 1st missed payment. Another one pauses summoning.'],
-  ['这是第 (\\d+) 次违约，召唤暂停至 (.+?)（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。', 'Missed payment #$1: summoning paused until $2 (training, receiving and paying still work). Complete one payment to lift it and reset the count.'],
+  ['这是第 (\\d+) 次违约，暂停召唤 (\\d+) 小时，至 (.+?)（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。有疑问请联系客服。', 'Missed payment #$1: summoning paused for $2 h, until $3 (training, receiving and paying still work). Complete one payment to lift it and reset the count. Contact support with any questions.'],
   ['召唤已暂停：违约未打款，(.+?) 前不能召唤。完成一次打款即可立即解除。', 'Summoning paused for a missed payment until $1. Complete one payment to lift it.'],
   ['请在 (\\d+) 分钟内完成支付结算', 'Pay within $1 min'],
   ['(\\d\\d:\\d\\d) 前', 'by $1'],
