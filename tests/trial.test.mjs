@@ -269,12 +269,13 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   const outside = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to }, now + 1)
   assert.equal(outside.state, s)
   assert.match(outside.message, /暂时不能接收蟠桃/)
-  // 只能是 50 的倍数
-  for (const amountCents of [3_000, 5_050, 7_500, 100]) {
+  // 只能是 10 的倍数
+  for (const amountCents of [1_500, 5_050, 750, 100]) {
     const r = transition(s, { type: 'transfer-to', currency: 'real', amountCents, to: down }, now + 1)
     assert.equal(r.state, s)
-    assert.match(r.message, /50 的倍数/)
+    assert.match(r.message, /10 的倍数/)
   }
+  assert.equal(transition(s, { type: 'transfer-to', currency: 'real', amountCents: 1_000, to: down }, now + 1).state.realPeach, s.realPeach - 1_000)
   // 转给下级（不限第几代）50 个
   s = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to: down }, now + 1).state
   assert.equal(s.realPeach, 7_000)

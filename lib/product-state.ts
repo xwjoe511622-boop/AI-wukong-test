@@ -11,7 +11,7 @@ import { isValidUser, nextSettle } from './valid-user'
 // 正式版与体验版各用各的存档，互不影响
 export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v10' : 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
-export const REAL_TRANSFER_STEP_CENTS = 5_000
+export const REAL_TRANSFER_STEP_CENTS = 1_000
 /** 购买蟠桃：数量必须是 10 的倍数 */
 export const BUY_PEACH_STEP_CENTS = 1_000
 /** 用户名的长度（按字数算） */
@@ -591,7 +591,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const same = (a?: string) => !!a && a.toLowerCase() === address.toLowerCase()
     if (same(state.playerId) || same(walletAddress(state.playerId))) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    // 蟠桃：只能在自己的团队里转，上级、下级都可以；数量必须是 50 的倍数（正式版由后端校验整条上下级关系）
+    // 蟠桃：只能在自己的团队里转，上级、下级都可以；数量必须是 10 的倍数（正式版由后端校验整条上下级关系）
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
       const upline = same(state.inviterAddress) || (!!state.inviter && uidOf(address) === state.inviter)

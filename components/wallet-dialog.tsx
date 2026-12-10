@@ -40,7 +40,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const [buyTrial, setBuyTrial] = useState(false)
   const payable = PREHEAT ? (buyTrial ? usdt : realUsdt) : usdt
   const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : currency === 'real' ? real : peach
-  // 真实蟠桃：只能转给团队里的上级或下级，数量是 50 的倍数
+  // 真实蟠桃：只能转给团队里的上级或下级，数量是 10 的倍数
   // 购买蟠桃：数量是 10 的倍数
   const stepped = mode === 'buy' || (mode === 'transfer' && (currency === 'real' || currency === 'peach'))
   const step = mode === 'buy' ? BUY_PEACH_STEP_CENTS : REAL_TRANSFER_STEP_CENTS

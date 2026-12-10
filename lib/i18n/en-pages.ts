@@ -121,7 +121,7 @@ export const PAGES: Record<string, string> = {
   // ── 资产 ──
   '充值': 'Deposit', '我的资产': 'My Assets', '操作': 'Actions', '充值 USDT': 'Deposit USDT',
   '只能转给自己团队里的下级成员，数量须为': 'IP can only be sent to members below you in your own team, in multiples of', '的倍数。体验蟠桃和体验 USDT 不能转账。': '. Trial IP and Trial USDT cannot be transferred.', '下级成员的钱包地址': "Downline member's address", '这个地址不在你的团队里。只能转给自己团队里的下级成员。': 'This address is not in your team. You can only send to members below you.', '只能转给自己团队里的下级成员。': 'You can only send to members below you in your own team.', '转账数量必须是': 'Amount must be a multiple of', '的倍数。': '.', '的倍数': 'multiples', '最多': 'Max',
-  '转账数量必须是 50 的倍数。': 'Amount must be a multiple of 50.', '50 的倍数': 'Multiples of 50',
+  '转账数量必须是 10 的倍数。': 'Amount must be a multiple of 10.',
   '转哪种资产': 'Asset', '转账资产': 'Asset', '对方钱包地址': 'Recipient address', '0x 开头的钱包地址': '0x… wallet address', '转账数量': 'Amount', '请核对：向': 'Sending to', '转出': ':', '（北京时间）系统自动匹配': ' (UTC+8) auto-match', '。转出后无法撤回。': '. This cannot be undone.',
   '确认无误，转出': 'Send', '返回修改': 'Edit', '购买数量': 'Amount', '→ 到账': '→ You get', '确认购买': 'Buy', '最近记录': 'Recent', '暂无记录': 'No activity', '充值、转账和购买蟠桃的记录会显示在这里。': 'Deposits, transfers and purchases show up here.',
   '承接人逾期未支付 · 次日优先匹配': 'Successor overdue · Priority tomorrow', '对方暂扣的召唤蟠桃已转给你；这只悟空次日优先匹配新的承接人，到时会再通知你。': "Their summon fee is yours. Your Wukong gets priority matching tomorrow — we'll notify you.", '查看资产明细': 'View Activity',
