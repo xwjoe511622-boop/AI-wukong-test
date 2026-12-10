@@ -1,4 +1,4 @@
-import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, COMPANION_REWARD, TRIAL_MODE, TRIBE_REWARD, PAYMENT_WINDOW_HOURS, PREHEAT, RESERVATION_CUTOFF_MINUTES } from './game-data'
+import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, COMPANION_REWARD, TRIAL_MODE, TRIBE_REWARD, PAYMENT_MINUTES, PREHEAT, RESERVATION_CUTOFF_MINUTES } from './game-data'
 
 /**
  * 常见疑问：按「用户会在哪儿卡住」分组，一问一答，两三句说清楚。都是 [中文, 英文]。
@@ -7,7 +7,7 @@ import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, COMPANION_REWARD, TRIAL_MODE, TRIBE_RE
  */
 type Pair = [string, string]
 export type FaqGroup = { id: string; title: Pair; items: { q: Pair; a: Pair }[] }
-const H = PAYMENT_WINDOW_HOURS, CUT = RESERVATION_CUTOFF_MINUTES, G1 = COMPANION_REWARD.generation1, G2 = COMPANION_REWARD.generation2, T = Object.values(TRIBE_REWARD), CUSTODY = AI_CUSTODY_FEE_PCT
+const CUT = RESERVATION_CUTOFF_MINUTES, G1 = COMPANION_REWARD.generation1, G2 = COMPANION_REWARD.generation2, T = Object.values(TRIBE_REWARD), CUSTODY = AI_CUSTODY_FEE_PCT
 const GAS = GAS_FEE_PCT
 
 export const FAQ: FaqGroup[] = [
@@ -19,7 +19,7 @@ export const FAQ: FaqGroup[] = [
     { q: ['为什么召唤按钮是灰的？', 'Why is the Summon button greyed out?'], a: ['常见原因：这一轮已经截止或已经参与过；蟠桃不够暂扣；USDT 不够支付本轮修炼值。按钮上方会写明是哪一种。', 'Usually one of: the round is closed or you already joined; not enough IP to hold; not enough USDT for this round. The line above the button says which.'] },
   ] },
   { id: 'pay', title: ['支付', 'Payment'], items: [
-    { q: ['召唤成功后要做什么？', 'What do I do after I am matched?'], a: [`在 ${H} 小时内完成支付结算：把本轮修炼值（USDT）付给传承人。入口在首页待办、通知和「我的 → 进行中的交易」。`, `Settle within ${H} hour${H > 1 ? 's' : ''}: pay this round's value in USDT to the keeper. You will find it in the home to-dos, in notifications, and under Me → Open trades.`] },
+    { q: ['召唤成功后要做什么？', 'What do I do after I am matched?'], a: [`在 ${PAYMENT_MINUTES} 分钟内（本轮召唤周期结束前）完成支付结算：把本轮修炼值（USDT）付给传承人。入口在首页待办、通知和「我的 → 进行中的交易」。`, `Settle within ${PAYMENT_MINUTES} minutes (before the round ends): pay this round's value in USDT to the keeper. You will find it in the home to-dos, in notifications, and under Me → Open trades.`] },
     { q: ['逾期没付会怎样？', 'What if I miss the payment window?'], a: ['这次召唤作废，暂扣的召唤蟠桃不退，会转给传承人。记录里显示「召唤成功 · 逾期未支付」。第一次逾期给予警告；第二次起，每次逾期封禁账号 48 小时，期间不能修炼、不能召唤。', 'The summon is cancelled and the held IP are not returned: they go to the keeper. The record shows Matched · Payment overdue. The first time is a warning; from the second time on, each missed payment bans the account for 48 hours (no training, no summons).'] },
     { q: ['我付了，对方一直不确认收款怎么办？', 'I paid, but the keeper has not confirmed. What now?'], a: ['保留交易页面截图和支付时间，在本页「提交问题」里反馈。交易记录以平台系统为准。', 'Keep a screenshot of the trade page and the time you paid, then use Submit a question on this page. Platform records are final.'] },
   ] },

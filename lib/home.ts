@@ -1,4 +1,4 @@
-import { LEVELS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, type Stage } from './game-data'
+import { LEVELS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, type Stage } from './game-data'
 import { beijingDate, castEnd, matchAt, matchStage, roundFor, CAST_WINDOW_MINUTES, type Entry } from './summon-preview'
 import { due, endsAt, penaltyCents, phase, RULES, dayIndex, type Contract } from './cultivation-preview'
 import { liveTradeFor, nextMatchAfter, type Trade } from './trade'
@@ -96,7 +96,7 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   const toPay = state.trades.filter(t => t.role === 'payer' && t.status === 'awaiting_payment').sort((a, b) => a.deadline - b.deadline)
   const paid = state.trades.filter(t => t.role === 'payer' && t.status === 'awaiting_confirm')
   let pay: DailyTodo
-  if (toPay.length) { const short = state.usdt < toPay[0].amountCents; pay = { kind: 'pay', label: '支付结算', status: 'todo', title: `${LEVEL_BY_ID[toPay[0].stage].name} · 待我支付${toPay.length > 1 ? `（共 ${toPay.length} 笔）` : ''}`, sub: short ? 'USDT 余额不足，请先充值' : `逾期 ${PAYMENT_WINDOW_HOURS} 小时未支付，暂扣的蟠桃全部转给传承人`, until: toPay[0].deadline, amountCents: toPay[0].amountCents, href: tradeHref(toPay), cta: '去支付', warn: short } }
+  if (toPay.length) { const short = state.usdt < toPay[0].amountCents; pay = { kind: 'pay', label: '支付结算', status: 'todo', title: `${LEVEL_BY_ID[toPay[0].stage].name} · 待我支付${toPay.length > 1 ? `（共 ${toPay.length} 笔）` : ''}`, sub: short ? 'USDT 余额不足，请先充值' : `逾期 ${PAYMENT_MINUTES} 分钟未支付，暂扣的蟠桃全部转给传承人`, until: toPay[0].deadline, amountCents: toPay[0].amountCents, href: tradeHref(toPay), cta: '去支付', warn: short } }
   else if (paid.length) pay = { kind: 'pay', label: '支付结算', status: 'wait', title: `已支付 · 等待传承人确认${paid.length > 1 ? `（${paid.length} 笔）` : ''}`, sub: `确认到账后，${names(paid.map(t => t.stage))}进入洞府`, href: tradeHref(paid) }
   else pay = { kind: 'pay', label: '支付结算', status: 'none', title: '无待支付', sub: '召唤成功后，在这里完成支付结算', href: '/me/trades' }
 

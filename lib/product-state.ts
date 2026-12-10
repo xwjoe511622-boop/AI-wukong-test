@@ -1,8 +1,8 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, castEnd, CAST_WINDOW_MINUTES, REMIND_BEFORE_MINUTES, type PreviewAction, type Entry } from './summon-preview'
-import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
+import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, OVERDUE_BAN_HOURS, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
-import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
+import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
 import { isValidUser, nextSettle } from './valid-user'
@@ -245,7 +245,7 @@ function matchReceiver(state: ProductState, c: Contract, at: number): ProductSta
   // 承接人逾期后重新匹配的那一笔，用新的编号
   const again = state.trades.filter(t => t.contractId === c.id).length
   const id = again ? `inherit-${c.id}-r${again}` : `inherit-${c.id}`
-  const trade: Trade = { id, role: 'receiver', stage: c.stage, amountCents: settlement(c).received, matchedAt: at, deadline: at + PAYMENT_WINDOW_MS, counterparty: demoCounterparty(id), status: 'awaiting_payment', contractId: c.id }
+  const trade: Trade = { id, role: 'receiver', stage: c.stage, amountCents: settlement(c).received, matchedAt: at, deadline: at + PAY_AFTER_RESULT_MS, counterparty: demoCounterparty(id), status: 'awaiting_payment', contractId: c.id }
   return notify({ ...state, trades: [...state.trades, trade] }, `matched-${id}`, again ? `${RULES[c.stage].name} · 已优先匹配到新的承接人` : `${RULES[c.stage].name} · 传承已匹配到承接人`, '等待对方完成支付结算，到账后会再通知你确认收款。', at, tradeLink(id))
 }
 /** 推进所有交易：匹配传承中的悟空、承接人逾期、模拟对方操作 */
@@ -283,7 +283,7 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       const ban = count >= 2
       next = { ...next, overdueCount: count, ...(ban ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + OVERDUE_BAN_HOURS * 3_600_000) } : {}) }
       const after = ban ? `这是第 ${count} 次逾期，封禁账号 ${OVERDUE_BAN_HOURS} 小时：期间不能修炼、不能发起新的召唤。` : `这是第 1 次逾期，给予警告；再次逾期将封禁账号 ${OVERDUE_BAN_HOURS} 小时。`
-      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_WINDOW_HOURS} 小时内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline)
+      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后 ${PAYMENT_MINUTES} 分钟内未完成修炼值 ${money(trade.amountCents)} USDT 的支付结算，判定逾期违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline)
       next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未支付`, `已判定违约，暂扣的召唤蟠桃全部转给传承人。${after}`, trade.deadline, tradeLink(trade.id))
       message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
@@ -374,10 +374,10 @@ export function productTransition(state: ProductState, action: ProductAction, no
         // 召唤成功即进入承接人与传承人交易：承接人须在支付期内向系统匹配的传承人完成支付结算，传承人确认到账后悟空进入洞府
         const contract = summonedContract(entry)
         const id = `pay-${entry.key}`
-        if (!next.trades.some(t => t.id === id)) next = { ...next, trades: [...next.trades, { id, role: 'payer', stage: entry.stage, amountCents: contract.principal, matchedAt: published, deadline: published + PAYMENT_WINDOW_MS, counterparty: demoCounterparty(id), status: 'awaiting_payment', entryKey: entry.key }] }
-        next = record(next, 'summon', 0, `${level.name}召唤成功，${entry.paid ? `暂扣的 ${money(entry.paid)} 召唤蟠桃将在进洞府时正式扣除` : '本阶段不消耗蟠桃'}；请在 ${PAYMENT_WINDOW_HOURS} 小时内完成修炼值 ${money(contract.principal)} USDT 的支付结算。`, published)
-        next = notify(next, `won-${id}`, `${level.name}召唤成功`, `请在 ${PAYMENT_WINDOW_HOURS} 小时内完成 ${money(contract.principal)} USDT 的支付结算，逾期暂扣的蟠桃全部转给传承人。`, published, tradeLink(id))
-        message = `${level.name}召唤成功！请在 ${PAYMENT_WINDOW_HOURS} 小时内完成支付结算。`
+        if (!next.trades.some(t => t.id === id)) next = { ...next, trades: [...next.trades, { id, role: 'payer', stage: entry.stage, amountCents: contract.principal, matchedAt: published, deadline: published + PAY_AFTER_RESULT_MS, counterparty: demoCounterparty(id), status: 'awaiting_payment', entryKey: entry.key }] }
+        next = record(next, 'summon', 0, `${level.name}召唤成功，${entry.paid ? `暂扣的 ${money(entry.paid)} 召唤蟠桃将在进洞府时正式扣除` : '本阶段不消耗蟠桃'}；请在 ${PAYMENT_MINUTES} 分钟内完成修炼值 ${money(contract.principal)} USDT 的支付结算。`, published)
+        next = notify(next, `won-${id}`, `${level.name}召唤成功`, `请在 ${PAYMENT_MINUTES} 分钟内完成 ${money(contract.principal)} USDT 的支付结算，逾期暂扣的蟠桃全部转给传承人。`, published, tradeLink(id))
+        message = `${level.name}召唤成功！请在 ${PAYMENT_MINUTES} 分钟内完成支付结算。`
       } else {
         next = record(next, 'summon_return', entry.paid, '召唤失败，暂扣的召唤蟠桃全额退还，可继续参与后续召唤。', published)
         next = notify(next, `lost-${entry.key}`, `${level.name} · 本轮召唤失败`, '暂扣的蟠桃已全额退还，可继续参与后续召唤。', published, `/world?stage=${entry.stage}`)

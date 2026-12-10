@@ -6,7 +6,7 @@ import { shortAddress, uidOf } from '@/lib/wallet'
 import Link from 'next/link'
 import { useState } from 'react'
 import { AlertTriangle, ShieldCheck } from 'lucide-react'
-import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS } from '@/lib/game-data'
+import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES } from '@/lib/game-data'
 import { dateTime, money } from '@/lib/cultivation-preview'
 import { TRADE_ROLE_LABEL, tradeTitle } from '@/lib/trade'
 import { useProduct } from './product-provider'
@@ -46,7 +46,7 @@ export function TradeView({ id }: { id: string }) {
       <p className="text-xs text-[var(--profile-muted)]">{payer ? '应支付修炼值' : '本次传承应收'}</p>
       <UsdtValue cents={trade.amountCents} size="xl" className="mt-2" />
       {trade.status === 'awaiting_payment' && <p className="mt-3 text-xs text-[var(--profile-muted)]">{payer ? '支付剩余时间' : '承接人支付剩余时间'}　<Countdown ms={left} /></p>}
-      {payer && trade.status === 'awaiting_payment' && <p className="mt-2 text-[12px] leading-5 text-[#f0b49a]">超过 {PAYMENT_WINDOW_HOURS} 小时未支付判定逾期违约，暂扣的召唤蟠桃全部转给传承人、不予退还。</p>}
+      {payer && trade.status === 'awaiting_payment' && <p className="mt-2 text-[12px] leading-5 text-[#f0b49a]">超过 {PAYMENT_MINUTES} 分钟未支付判定逾期违约，暂扣的召唤蟠桃全部转给传承人、不予退还。</p>}
     </section>
 
     <section className="profile-surface"><h2 className="profile-heading mb-3">交易进度</h2><TradeSteps trade={trade} /></section>
@@ -80,12 +80,12 @@ export function TradeView({ id }: { id: string }) {
     {trade.status === 'awaiting_confirm' && payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已支付，等待传承人核实到账并确认。确认后 {level.name} 自动进入洞府。</p>}
     {trade.status === 'awaiting_payment' && !payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已匹配到承接人，等待对方在支付期内完成支付结算。到账后这里会提示你确认收款。</p>}
     {trade.status === 'overdue' && trade.role === 'receiver' && <section className="profile-surface text-center">
-      <p className="text-sm text-[#f0b49a]">承接人在 {PAYMENT_WINDOW_HOURS} 小时内未完成支付结算，这笔交易已作废</p>
+      <p className="text-sm text-[#f0b49a]">承接人在 {PAYMENT_MINUTES} 分钟内未完成支付结算，这笔交易已作废</p>
       <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">对方暂扣的召唤蟠桃已转给你；这只悟空次日优先匹配新的承接人，到时会再通知你。</p>
       <div className="mt-3 flex justify-center"><Link href="/me/ledger" className="btn-ghost-gold profile-button inline-flex items-center justify-center">查看资产明细</Link></div>
     </section>}
     {trade.status === 'overdue' && trade.role === 'payer' && <section className="profile-surface text-center">
-      <p className="text-sm text-[#f0b49a]">召唤成功后 {PAYMENT_WINDOW_HOURS} 小时内未完成支付结算，判定逾期违约</p>
+      <p className="text-sm text-[#f0b49a]">召唤成功后 {PAYMENT_MINUTES} 分钟内未完成支付结算，判定逾期违约</p>
       <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">暂扣的召唤蟠桃已全部转给传承人，不予退还，系统保留违约记录。可继续参与后续召唤。</p>
       <div className="mt-3 flex justify-center"><Link href="/world" className="btn-ghost-gold profile-button inline-flex items-center justify-center">返回召唤</Link></div>
     </section>}

@@ -55,8 +55,12 @@ export const TRIBE_REWARD = {
 export const AI_CUSTODY_FEE_PCT = 5
 /** Gas 费：平台对召唤收取的费用。召唤的悟空传承后有利润，就收利润的 5%，扣蟠桃（1 蟠桃 = 1 USDT）；蟠桃不够的部分从这次到账的 USDT 里扣。同行、部族奖励不收 */
 export const GAS_FEE_PCT = 2
-/** 支付期：召唤成功后 1 小时内完成支付结算；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
+/** 支付期：开启后 5 分钟公布结果，召唤成功后到本轮周期结束（开启后 1 小时，例如 12:00）前完成支付结算，共 55 分钟；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
 export const PAYMENT_WINDOW_HOURS = 1
+/** 召唤开启后几分钟内要点「立即召唤」；到点统一公布结果 */
+export const CAST_WINDOW_MINUTES = 5
+/** 召唤成功（开启后 5 分钟公布）后的支付时间：到本轮召唤周期结束为止，例如 11:05–12:00 共 55 分钟 */
+export const PAYMENT_MINUTES = PAYMENT_WINDOW_HOURS * 60 - CAST_WINDOW_MINUTES
 
 export interface WukongLevel {
   id: Stage
@@ -90,7 +94,7 @@ export interface WukongLevel {
   summonStartTime: string
   /** 召唤周期结束，例如 12:00 */
   summonEndTime: string
-  /** 结算截止 = 召唤成功后 1 小时，例如 12:00 */
+  /** 结算截止 = 本轮开启后 1 小时，例如 12:00（召唤成功 11:05 起 55 分钟） */
   paymentDeadline: string
   /** @deprecated 请使用 paymentDeadline */
   paymentCutoff: string

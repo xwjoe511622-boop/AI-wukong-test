@@ -40,7 +40,7 @@ test('体验版没有秒级加速：召唤按钟点匹配，修炼后要等满�
   assert.equal(transition(s, { type: 'tick' }, pub - 1).state.entries[0].status, 'waiting')
   s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
   // 打款期与正式版相同：1 小时
-  assert.equal(s.trades[0].deadline - pub, PAYMENT_WINDOW_MS)
+  assert.equal(s.trades[0].deadline - open, PAYMENT_WINDOW_MS)
   s = payAndEnter(s, pub)
   const c = s.contracts[0]
   assert.equal(s.offset, 0)

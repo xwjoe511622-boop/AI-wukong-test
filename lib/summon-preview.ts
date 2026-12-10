@@ -1,4 +1,5 @@
-import { LEVELS, LEVEL_BY_ID, RESERVATION_CUTOFF_MINUTES, MATCH_WINDOW_HOURS, type Stage } from './game-data'
+import { LEVELS, LEVEL_BY_ID, RESERVATION_CUTOFF_MINUTES, MATCH_WINDOW_HOURS, CAST_WINDOW_MINUTES, type Stage } from './game-data'
+export { CAST_WINDOW_MINUTES }
 import { todayOccurrence, splitDuration } from './schedule'
 
 // 换键让旧演示记录自然失效（修炼值改以 USDT 计，蟠桃仅暂扣召唤消耗）
@@ -47,7 +48,6 @@ export const matchAt = (entry: Pick<Entry, 'deadline'>) => entry.deadline
  * 开启后的 5 分钟：已经报名（截止前点过「召唤」）的人要在这 5 分钟内再点一次「立即召唤」才参与匹配；
  * 5 分钟内什么时候点都一样，不分先后。5 分钟到统一公布结果；没点的不参与匹配，召唤蟠桃罚没。
  */
-export const CAST_WINDOW_MINUTES = 5
 export const CAST_WINDOW_MS = CAST_WINDOW_MINUTES * 60_000
 /** 「立即召唤」截止的时刻 = 结果揭晓的时刻 */
 export const castEnd = (entry: Pick<Entry, 'deadline'>) => matchAt(entry) + CAST_WINDOW_MS

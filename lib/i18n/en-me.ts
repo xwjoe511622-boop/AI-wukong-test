@@ -341,6 +341,9 @@ export const ME: Record<string, string> = {
   '交易完成': 'Trade complete',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['请在 (\\d+) 分钟内完成支付结算', 'Pay within $1 min'],
+  ['(\\d\\d:\\d\\d) 前', 'by $1'],
+  ['超过 (\\d+) 分钟未支付判定逾期违约，暂扣的蟠桃全部转给传承人。', 'Not paid within $1 min counts as overdue; the held IP goes to the passer-on.'],
   ['(.+?)召唤 (\\d+) 分钟后开启', '$1 summoning opens in $2 min'],
   ['(.+?)召唤已开启', '$1 summoning is open'],
   ['(.+?) · 未在 (\\d+) 分钟内召唤', '$1 · not summoned within $2 min'],
