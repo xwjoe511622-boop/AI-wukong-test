@@ -1,6 +1,7 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  'USDT 不能转账，只能转蟠桃。': 'USDT cannot be transferred; only IP can.',
   '对方的钱包地址': 'Recipient\'s wallet address',
   '0x 开头的 42 位地址': '42-character address starting with 0x',
   '我的上级': 'My upline',
@@ -355,6 +356,7 @@ export const ME: Record<string, string> = {
   '交易完成': 'Trade complete',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
+  ['只能转蟠桃。填对方的钱包地址，数量须为 (\\d+) 的倍数。(体验蟠桃和 )?USDT 不能转账。', "Only IP can be transferred. Enter the recipient's wallet address; amounts in multiples of $1. USDT cannot be transferred."],
   ['填对方的钱包地址，蟠桃数量须为 (\\d+) 的倍数。体验蟠桃和体验 USDT 不能转账。', "Enter the recipient's wallet address. IP goes in multiples of $1. Trial IP and trial USDT cannot be transferred."],
   ['转给 (0x\\S+)：(.+)', 'Sent to $1: $2'],
   ['已向 (0x\\S+) 转出 (.+)', 'Sent $2 to $1'],

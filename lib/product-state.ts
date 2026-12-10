@@ -582,7 +582,9 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const label = CURRENCY_LABEL[action.currency]
     const key = balanceKey(action.currency)
     if (!label) return { state, message: '不支持的资产类型。' }
-    if (PREHEAT && action.currency !== 'real') return { state, message: action.currency === 'real_usdt' ? '预热期只有蟠桃可以转账。' : '体验资产不能转账，只有蟠桃可以转。' }
+    // 只能转蟠桃，USDT 不能转账
+    if (action.currency === 'usdt' || action.currency === 'real_usdt') return { state, message: 'USDT 不能转账，只能转蟠桃。' }
+    if (PREHEAT && action.currency !== 'real') return { state, message: '体验资产不能转账，只有蟠桃可以转。' }
     // 蟠桃和 USDT 都按对方的钱包地址转
     const address = action.to.trim()
     if (!isBscAddress(address)) return { state, message: '请输入对方的钱包地址（0x 开头的 42 位地址）。' }

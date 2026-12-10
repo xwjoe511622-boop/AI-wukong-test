@@ -39,7 +39,7 @@ export const FAQ: FaqGroup[] = [
     ...(PREHEAT ? [{ q: ['体验蟠桃和蟠桃有什么区别？', 'What is the difference between Trial IP and IP?'] as Pair, a: ['体验蟠桃和体验 USDT 用于预热期的召唤与修炼，不能转账。蟠桃和 USDT 是真实资产：USDT 来自充值，蟠桃可以用 USDT 购买，也可以转给别人。', 'Trial IP and Trial USDT are for summoning and training before launch and cannot be transferred. IP and USDT are real assets: USDT comes from deposits, IP can be bought with USDT and sent to others.'] as Pair }] : []),
     { q: ['怎么充值？', 'How do I deposit?'], a: ['「我的」页面点「充值」，输入数量，在钱包里确认。充的是 BSC 链上的 USDT，钱包里需要少量 BNB 作矿工费。', 'On the Me page tap Deposit, enter an amount and confirm in your wallet. Deposits are USDT on BSC; you need a little BNB for gas.'] },
     { q: ['怎么购买蟠桃？', 'How do I buy IP?'], a: ['「我的」页面点「购买蟠桃」，用 USDT 购买，1 蟠桃 = 1 USDT，立即到账。', 'On the Me page tap Buy. IP cost 1 USDT each and arrive instantly.'] },
-    { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['蟠桃和 USDT 都按对方的钱包地址转，蟠桃数量须为 50 的倍数。转出后无法撤回，请核对地址。', 'Both IP and USDT go to the other person\'s wallet address. IP goes in multiples of 50. Transfers cannot be undone, so check the address.'] },
+    { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['只能转蟠桃，USDT 不能转账。按对方的钱包地址转，数量须为 50 的倍数。转出后无法撤回，请核对地址。', 'Only IP can be transferred, not USDT. Send it to the other person\'s wallet address in multiples of 50. Transfers cannot be undone, so check the address.'] },
     { q: ['「暂扣」是什么意思？', 'What does On hold mean?'], a: ['参与召唤时先扣下的召唤蟠桃。没匹配上全额退回；匹配成功，悟空进洞府时才真正扣除。', 'IP set aside when you summon. They are returned in full if there is no match, and only spent when your Wukong moves into the Den.'] },
   ] },
   { id: 'team', title: ['团队', 'Team'], items: [

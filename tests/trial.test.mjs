@@ -250,10 +250,10 @@ test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给�
 test('预热期：体验资产不能转账，真实蟠桃由团队转入后可以互转；充值进真实 USDT，购买的是体验蟠桃', () => {
   const to = '0x1111111111111111111111111111111111111111'
   // 体验蟠桃、体验 USDT 都转不出去
-  for (const currency of ['peach', 'usdt']) {
+  for (const [currency, why] of [['peach', /体验资产不能转账/], ['usdt', /USDT 不能转账/]]) {
     const r = transition(initial, { type: 'transfer-to', currency, amountCents: 100, to }, now)
     assert.equal(r.state, initial)
-    assert.match(r.message, /体验资产不能转账/)
+    assert.match(r.message, why)
   }
   // 没有真实蟠桃时转不了
   assert.equal(transition(initial, { type: 'transfer-to', currency: 'real', amountCents: 100, to }, now).state, initial)

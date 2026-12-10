@@ -24,7 +24,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const node = ref.current; node?.showModal(); node?.scrollTo(0, 0); return () => node?.close() }, [])
   const { state, ready, act, notice } = useProduct()
-  const [currency, setCurrency] = useState<Currency>(PREHEAT ? 'real' : 'usdt')
+  // 转账只转蟠桃（预热期是真实蟠桃）；USDT 不能转账
+  const [currency] = useState<Currency>(PREHEAT ? 'real' : 'peach')
   const [amount, setAmount] = useState('')
   const [uid, setUid] = useState('')
   const [confirming, setConfirming] = useState(false)
@@ -64,13 +65,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
-      {PREHEAT ? <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">填对方的钱包地址，蟠桃数量须为 {step / 100} 的倍数。体验蟠桃和体验 USDT 不能转账。</p>
-        <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={real} size="md" currency="real" /></div>
-      </> : <>
-        <span className="asset-label !mt-3">转哪种资产</span>
-        <div role="group" aria-label="转账资产" className="asset-pick">{(['usdt', 'peach'] as const).map(id => <button type="button" key={id} aria-pressed={currency === id} onClick={() => { setCurrency(id); setConfirming(false) }}>{CURRENCY_LABEL[id]}<strong>{money(id === 'usdt' ? usdt : peach)}</strong></button>)}</div>
-      </>}
+      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的钱包地址，数量须为 {step / 100} 的倍数。{PREHEAT ? '体验蟠桃和 USDT 不能转账。' : 'USDT 不能转账。'}</p>
+      <div className="transfer-balance"><span>可转蟠桃</span>{PREHEAT ? <ProfileAmount cents={real} size="md" currency="real" /> : <ProfileAmount cents={peach} size="md" />}</div>
       <label htmlFor="transfer-uid" className="asset-label">对方的钱包地址</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\s/g, '').slice(0, 42)); setConfirming(false) }} placeholder="0x 开头的 42 位地址" autoComplete="off" autoCapitalize="off" spellCheck={false} className="font-mono !text-[12px] !tracking-normal" data-no-i18n /></div>
       {target && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">地址格式不对：应为 0x 开头的 42 位地址。</p>}
