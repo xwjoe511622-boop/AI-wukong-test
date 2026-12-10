@@ -118,7 +118,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
         <li>修炼值以 USDT 计，由承接人向传承人完成支付结算；蟠桃只是召唤与修炼的消耗单位，{PEACH_UNIT_TEXT}。</li>
         <li>{free ? '本阶段不需要消耗蟠桃：召唤与修炼均不扣费。' : `蟠桃消耗：召唤 ${peachWhole(level.summonCost)}，点召唤时暂扣，召唤失败全额退还，悟空进洞府时正式扣除；修炼每日 ${peachWhole(level.perCycleCost)}，每天点修炼时扣当天的。`}</li>
         <li>召唤成功后，承接人须在 {PAYMENT_MINUTES} 分钟内（{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)}–{level.paymentDeadline}，本轮召唤周期结束前）向系统匹配的传承人完成支付结算（从 USDT 余额扣除）；传承人确认到账后，悟空进入洞府。{level.paymentDeadline} 前未完成打款判定违约。</li>
-        <li className="text-[#f6c0b0]">违约处罚：每次违约，暂扣的召唤蟠桃都转给对方作为违约补偿；第 2 次违约停止召唤 48 小时，第 3 次及以后每次停止召唤 72 小时。只停召唤，修炼、收款、打款不受影响。停用期间完成一次打款履约，立即解除停用、违约次数清零，之后再违约从第 1 次重新算。</li>
+        <li className="text-[#f6c0b0]">违约处罚：每次违约，暂扣的召唤蟠桃都转给对方作为违约补偿；第 2 次违约起暂停召唤。只停召唤，修炼、收款、打款不受影响。停用期间完成一次打款履约，立即解除停用、违约次数清零，之后再违约从第 1 次重新算。</li>
         <li>修炼周期 {level.cycleDays} 天，从召唤成功时刻起算。需要每天进修炼室点一次「修炼」：点了扣当天的蟠桃、算当天的修炼加成；当天没点，悟空停在原进度，收益不扣，只是晚一天完成。修满后延期几天就缴几天的修炼蟠桃作为罚款，缴清后进入传承。</li>
         <li>修炼加成 +{level.gainPct}% 是每天都修炼时的总加成，按实际修炼的天数计：修炼增长 = 修炼值 × {level.gainPct}% × 已修炼天数 ÷ {level.cycleDays}。要修满规定天数才能传承。传承有利润的，平台收利润的 {GAS_FEE_PCT}% 作为 Gas 费，扣蟠桃。</li>
       </ul>

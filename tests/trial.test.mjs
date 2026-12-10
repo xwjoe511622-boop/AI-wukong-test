@@ -120,7 +120,7 @@ test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定违
   s = miss(s, 't2', overdueAt)
   assert.equal(s.overdueCount, 2)
   assert.equal(s.bannedUntil, overdueAt + 48 * 3_600_000)
-  assert.match(s.records[0].description, /第 2 次违约，停止召唤 48 小时/)
+  assert.match(s.records[0].description, /第 2 次违约，召唤暂停至/); assert.doesNotMatch(s.records[0].description, /小时（/)
   const held = { ...s, usdt: rich.usdt, contracts: [{ id: 'old', stage: 'stone_spirit', principal: 10_000, started: overdueAt - 1000, completed: 0 }] }
   const t1 = overdueAt + 60_000
   assert.notEqual(transition(held, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(held.contracts, t1, false).total } }, t1).state, held)

@@ -19,7 +19,7 @@ export function EncyclopediaJourney() {
       <div className="hud-panel rounded-xl p-4"><h3 className="font-display text-base text-[var(--gold-100)]">承接人与传承人交易</h3><p className="mt-2">承接人为支付方：收到交易通知后，系统自动启动 {PAYMENT_MINUTES} 分钟支付倒计时，须在规定时间内向指定传承人完成支付结算，支付结算从 USDT 余额扣除。传承人为收款方：核实实际到账金额后确认收款，不得无故拖延或拒绝。交易有争议时请联系客服，以系统记录为准。</p></div>
       <div className="hud-panel rounded-xl p-4"><h3 className="font-display text-base text-[var(--gold-100)]">召唤履约与违约处罚</h3>
         <p className="mt-2">召唤成功即进入履约阶段：须在本轮召唤周期结束前（例如石灵 11:05 出结果、12:00 前）完成打款，向匹配对方履行支付义务。请确保账户资金充足。</p>
-        <ul className="mt-2 flex flex-col gap-1"><li>· 每次违约：暂扣的召唤蟠桃转给对方作为违约补偿</li><li>· 第 2 次违约：停止召唤 48 小时</li><li>· 第 3 次及以后：每次停止召唤 72 小时</li></ul>
+        <ul className="mt-2 flex flex-col gap-1"><li>· 每次违约：暂扣的召唤蟠桃转给对方作为违约补偿</li><li>· 第 2 次违约起：暂停召唤</li></ul>
         <p className="mt-2">只停召唤，修炼、收款、打款不受影响。停用期间只要完成一次打款履约，即自动解除停用，违约次数清零；之后再违约从第 1 次重新算。停用期满自动恢复召唤，违约次数保留。</p></div>
       <div className="hud-panel rounded-xl p-4"><h3 className="font-display text-base text-[var(--gold-100)]">蟠桃用途</h3>
         <p className="mt-2">蟠桃是 AI 悟空生态内的功能道具，1 USDT = 1 蟠桃，主要有四种用途：</p>
