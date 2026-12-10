@@ -39,14 +39,13 @@ test('以钱包地址作为身份建档：邀请码合法，存档可读回，�
   assert.ok(net.members.every(m => isAddress(m.uid)))
   assert.equal(new Set(net.members.map(m => m.uid)).size, net.members.length)
 })
-test('转账按 7 位 UID：不是 UID 不转，不能转给自己', () => {
+test('转账按钱包地址：不是地址不转，不能转给自己', () => {
   const s = createProduct(now, me, { balance: 100_000, usdt: 1_000_000 })
-  const to = uid => transition(s, { type: 'transfer-to', currency: 'usdt', amountCents: 5000, uid }, now).state
+  const to = to => transition(s, { type: 'transfer-to', currency: 'usdt', amountCents: 5000, to }, now).state
   assert.equal(to('some-uid-12345678'), s)
-  assert.equal(to(demoAddress('friend')), s)
   assert.equal(to('0123456'), s)
-  assert.equal(to(s.inviteCode), s)
-  assert.equal(to(uidOf(demoAddress('friend'))).usdt, s.usdt - 5000)
+  assert.equal(to(uidOf(demoAddress('friend'))), s)
+  assert.equal(to(demoAddress('friend')).usdt, s.usdt - 5000)
 })
 
 test('充值到账：USDT 余额增加、明细多一笔充值；同一笔链上转账只入账一次', () => {

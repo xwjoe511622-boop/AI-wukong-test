@@ -94,8 +94,9 @@ export type ProductAction =
   | { type: 'demo-receive'; currency: Currency; amountCents: number }
   | { type: 'withdraw'; amountCents: number; to: string }
   | { type: 'buy-peach'; amountCents: number; /** 预热期：trial 表示用体验 USDT 买体验蟠桃 */ source?: 'trial' }
-  /** 平台内转账：按对方钱包地址转蟠桃或 USDT（uid 字段里是地址） */
-  | { type: 'transfer-to'; currency: Currency; amountCents: number; uid: string }
+  /** 平台内转账：按对方钱包地址转蟠桃或 USDT */
+  /** 蟠桃和 USDT 都按对方钱包地址转（to 是 0x 开头的 BSC 地址） */
+  | { type: 'transfer-to'; currency: Currency; amountCents: number; to: string }
   /** 承接人：从 USDT 余额向传承人支付修炼值 */
   | { type: 'trade-pay'; id: string }
   /** 传承人：核实到账后确认收款，完成传承所得 */
@@ -580,20 +581,23 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'transfer-to') {
     const label = CURRENCY_LABEL[action.currency]
     const key = balanceKey(action.currency)
-    const uid = action.uid.trim()
     if (!label) return { state, message: '不支持的资产类型。' }
     if (PREHEAT && action.currency !== 'real') return { state, message: action.currency === 'real_usdt' ? '预热期只有蟠桃可以转账。' : '体验资产不能转账，只有蟠桃可以转。' }
-    if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }
-    if (uid === state.inviteCode) return { state, message: '不能转给自己。' }
+    // 蟠桃和 USDT 都按对方的钱包地址转
+    const address = action.to.trim()
+    if (!isBscAddress(address)) return { state, message: '请输入对方的钱包地址（0x 开头的 42 位地址）。' }
+    const same = (a?: string) => !!a && a.toLowerCase() === address.toLowerCase()
+    if (same(state.playerId) || same(walletAddress(state.playerId))) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    // 蟠桃转账：只能在自己的网体里往下转（收款人必须是自己团队里的下级），数量必须是 50 的倍数。用对方的 7 位 UID 转
+    // 蟠桃：只能在自己的团队里转，上级、下级都可以；数量必须是 50 的倍数（正式版由后端校验整条上下级关系）
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
-      if (!state.members.some(m => uidOf(m.uid) === uid)) return { state, message: '只能转给自己团队里的下级成员。' }
+      const upline = same(state.inviterAddress) || (!!state.inviter && uidOf(address) === state.inviter)
+      if (!upline && !state.members.some(m => same(m.uid))) return { state, message: '只能转给自己团队里的上级或下级。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
-    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 UID ${uid}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 UID ${uid} 转出 ${money(action.amountCents)} ${label}。` }
+    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 ${shortAddress(address)}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 ${shortAddress(address)} 转出 ${money(action.amountCents)} ${label}。` }
   }
   if (action.type === 'transfer' || action.type === 'demo-receive') {
     const label = CURRENCY_LABEL[action.currency]
