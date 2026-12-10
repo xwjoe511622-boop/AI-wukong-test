@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PencilLine, Settings2 } from 'lucide-react'
 import { CopyIcon } from './copy-icon'
 import { TierMedalArt } from './tier-medal'
-import { shortAddress, uidOf } from '@/lib/wallet'
+import { shortAddress } from '@/lib/wallet'
 import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
 
 /** tier：部族等级名（如「部族 Ⅱ 阶」）；null 表示还没入阶；不传则不显示。只是标识，不能点 */
@@ -32,7 +32,7 @@ export function PlayerIdentity({ playerId, settingsHref, avatar, tier, name, onR
             </div>
             <div className="mt-1 flex flex-col items-start gap-0.5 text-xs text-[var(--gold-200)]">
               {playerId ? <>
-                <span className="inline-flex items-center gap-1"><span className="font-mono text-[var(--gold-100)]" data-no-i18n>UID {uidOf(playerId)}</span><CopyIcon value={uidOf(playerId)} label="UID" /></span>
+                {/* UID 只在「设置」里显示，这里只放钱包地址 */}
                 <span className="inline-flex items-center gap-1"><span className="whitespace-nowrap font-mono" title={playerId} data-no-i18n>{shortAddress(playerId)}</span><CopyIcon value={playerId} label="钱包地址" /></span>
               </> : <span>读取中</span>}
             </div>
