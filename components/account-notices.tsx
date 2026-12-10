@@ -19,7 +19,9 @@ export function BanNotice({ className = '' }: { className?: string }) {
   const count = state!.overdueCount ?? 2
   return <div role="alert" className={`ban-notice ${className}`}>
     <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
-    <div className="min-w-0"><p className="font-semibold">召唤已暂停 · {banHoursFor(count)} 小时</p><p className="mt-1">{`第 ${count} 次违约未打款，期间不能召唤；修炼、收款、打款不受影响。完成一次打款即可立即解除，违约次数清零。`}</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p><p className="mt-1">有疑问？<Link href="/me/support" className="ml-1 underline underline-offset-2">联系客服</Link></p></div>
+    {count >= 3
+      ? <div className="min-w-0"><p className="font-semibold">召唤功能已暂停</p><p className="mt-1">{`第 ${count} 次违约未打款，召唤功能已暂停，请联系客服。修炼、收款、打款不受影响。`}</p><p className="mt-1"><Link href="/me/support" className="underline underline-offset-2">联系客服</Link></p></div>
+      : <div className="min-w-0"><p className="font-semibold">召唤已暂停 · {banHoursFor(count)} 小时</p><p className="mt-1">{`第 ${count} 次违约未打款，期间不能召唤；修炼、收款、打款不受影响。完成一次打款即可立即解除，违约次数清零。`}</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p><p className="mt-1">有疑问？<Link href="/me/support" className="ml-1 underline underline-offset-2">联系客服</Link></p></div>}
   </div>
 }
 
