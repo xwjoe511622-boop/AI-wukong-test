@@ -72,7 +72,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
         <div role="group" aria-label="转账资产" className="asset-pick">{(['usdt', 'peach'] as const).map(id => <button type="button" key={id} aria-pressed={currency === id} onClick={() => { setCurrency(id); setConfirming(false) }}>{CURRENCY_LABEL[id]}<strong>{money(id === 'usdt' ? usdt : peach)}</strong></button>)}</div>
       </>}
       <label htmlFor="transfer-uid" className="asset-label">{stepped ? '对方的钱包地址（团队里的上级或下级）' : '对方的钱包地址'}</label>
-      <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\s/g, '').slice(0, 42)); setConfirming(false) }} placeholder="0x 开头的 42 位地址" autoComplete="off" autoCapitalize="off" spellCheck={false} className="font-mono !text-[13px]" data-no-i18n /></div>
+      <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\s/g, '').slice(0, 42)); setConfirming(false) }} placeholder="0x 开头的 42 位地址" autoComplete="off" autoCapitalize="off" spellCheck={false} className="font-mono !text-[12px] !tracking-normal" data-no-i18n /></div>
       {target && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">地址格式不对：应为 0x 开头的 42 位地址。</p>}
       {validTarget && (receiver || upline) && <p className="mt-2 text-xs leading-5 text-[var(--profile-muted)]">{upline ? '我的上级' : '我的下级'} · UID <span className="num" data-no-i18n>{uidOf(target)}</span></p>}
       {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个地址不在你的团队里。蟠桃只能转给自己团队里的上级或下级。</p>}
