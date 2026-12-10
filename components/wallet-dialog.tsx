@@ -65,17 +65,17 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
       {PREHEAT ? <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">填对方的钱包地址。蟠桃只能转给自己团队里的上级或下级，数量须为 {step / 100} 的倍数。体验蟠桃和体验 USDT 不能转账。</p>
+        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">填对方的钱包地址，蟠桃数量须为 {step / 100} 的倍数。体验蟠桃和体验 USDT 不能转账。</p>
         <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={real} size="md" currency="real" /></div>
       </> : <>
         <span className="asset-label !mt-3">转哪种资产</span>
         <div role="group" aria-label="转账资产" className="asset-pick">{(['usdt', 'peach'] as const).map(id => <button type="button" key={id} aria-pressed={currency === id} onClick={() => { setCurrency(id); setConfirming(false) }}>{CURRENCY_LABEL[id]}<strong>{money(id === 'usdt' ? usdt : peach)}</strong></button>)}</div>
       </>}
-      <label htmlFor="transfer-uid" className="asset-label">{stepped ? '对方的钱包地址（团队里的上级或下级）' : '对方的钱包地址'}</label>
+      <label htmlFor="transfer-uid" className="asset-label">对方的钱包地址</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\s/g, '').slice(0, 42)); setConfirming(false) }} placeholder="0x 开头的 42 位地址" autoComplete="off" autoCapitalize="off" spellCheck={false} className="font-mono !text-[12px] !tracking-normal" data-no-i18n /></div>
       {target && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">地址格式不对：应为 0x 开头的 42 位地址。</p>}
-      {validTarget && (receiver || upline) && <p className="mt-2 text-xs leading-5 text-[var(--profile-muted)]">{upline ? '我的上级' : '我的下级'} · UID <span className="num" data-no-i18n>{uidOf(target)}</span></p>}
-      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个地址不在你的团队里。蟠桃只能转给自己团队里的上级或下级。</p>}
+      {validTarget && (receiver || upline) && <p className="mt-2 text-xs leading-5 text-[var(--profile-muted)]">UID <span className="num" data-no-i18n>{uidOf(target)}</span></p>}
+      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个地址暂时不能接收蟠桃，请核对地址。</p>}
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}

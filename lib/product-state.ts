@@ -593,7 +593,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
       const upline = same(state.inviterAddress) || (!!state.inviter && uidOf(address) === state.inviter)
-      if (!upline && !state.members.some(m => same(m.uid))) return { state, message: '只能转给自己团队里的上级或下级。' }
+      if (!upline && !state.members.some(m => same(m.uid))) return { state, message: '这个地址暂时不能接收蟠桃，请核对地址。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }

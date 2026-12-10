@@ -262,13 +262,13 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   assert.equal(s.realPeach, 12_000)
   assert.equal(s.balance, initial.balance)
   // 还没有团队成员时，谁也转不了
-  assert.match(transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to }, now + 1).message, /只能转给自己团队里的上级或下级/)
+  assert.match(transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to }, now + 1).message, /暂时不能接收蟠桃/)
   s = transition(s, { type: 'demo-network' }, now).state
   const down = s.members.find(m => m.generation === 3).uid
   // 只能往下转：不在自己团队里的地址转不了
   const outside = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to }, now + 1)
   assert.equal(outside.state, s)
-  assert.match(outside.message, /只能转给自己团队里的上级或下级/)
+  assert.match(outside.message, /暂时不能接收蟠桃/)
   // 只能是 50 的倍数
   for (const amountCents of [3_000, 5_050, 7_500, 100]) {
     const r = transition(s, { type: 'transfer-to', currency: 'real', amountCents, to: down }, now + 1)

@@ -2,13 +2,11 @@
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
   '对方的钱包地址': 'Recipient\'s wallet address',
-  '对方的钱包地址（团队里的上级或下级）': 'Recipient\'s wallet address (someone above or below you in your team)',
   '0x 开头的 42 位地址': '42-character address starting with 0x',
   '我的上级': 'My upline',
   '我的下级': 'My downline',
-  '这个地址不在你的团队里。蟠桃只能转给自己团队里的上级或下级。': 'This address is not in your team. IP can only go to someone above or below you in your team.',
+  '这个地址暂时不能接收蟠桃，请核对地址。': 'This address cannot receive IP right now. Check the address.',
   '地址格式不对：应为 0x 开头的 42 位地址。': 'Invalid address: it must be 42 characters starting with 0x.',
-  '只能转给自己团队里的上级或下级。': 'IP can only go to someone above or below you in your team.',
   '请输入对方的钱包地址（0x 开头的 42 位地址）。': 'Enter the recipient\'s wallet address (42 characters, starting with 0x).',
   '召唤履约与违约处罚': 'Payment duty and penalties',
   '蟠桃用途': 'What IP is for',
@@ -357,7 +355,7 @@ export const ME: Record<string, string> = {
   '交易完成': 'Trade complete',
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
-  ['填对方的钱包地址。蟠桃只能转给自己团队里的上级或下级，数量须为 (\\d+) 的倍数。体验蟠桃和体验 USDT 不能转账。', "Enter the recipient's wallet address. IP can only go to someone above or below you in your team, in multiples of $1. Trial IP and trial USDT cannot be transferred."],
+  ['填对方的钱包地址，蟠桃数量须为 (\\d+) 的倍数。体验蟠桃和体验 USDT 不能转账。', "Enter the recipient's wallet address. IP goes in multiples of $1. Trial IP and trial USDT cannot be transferred."],
   ['转给 (0x\\S+)：(.+)', 'Sent to $1: $2'],
   ['已向 (0x\\S+) 转出 (.+)', 'Sent $2 to $1'],
   ['召唤已暂停 · (\\d+) 小时', 'Summoning paused · $1 h'],
