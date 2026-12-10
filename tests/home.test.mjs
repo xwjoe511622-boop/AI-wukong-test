@@ -23,7 +23,7 @@ test('召唤周期内：显示此刻轮到的仙境，以及我有没有参与',
   assert.equal(currentSummon([], at('17:59')).stage, 'infinite_sage')
   const s = reserve(initial, 'stone_spirit', '09:00')
   assert.equal(currentSummon(s.entries, at('10:59')).mine, 'reserved')
-  // 11:00 开启后 5 分钟内点「立即召唤」，11:05 公布结果
+  // 11:00 开启后 5 分钟内点「确认召唤」，11:05 公布结果
   const cast = transition(s, { type: 'summon-cast', key: s.entries[0].key }, at('11:01')).state
   const done = transition(cast, { type: 'tick' }, at('11:05')).state
   assert.equal(currentSummon(done.entries, at('11:05')).mine, 'success')
@@ -48,7 +48,7 @@ test('18:00 之后今日结束，等 19:00 开放明日的召唤；19:00 起可�
   const wait = dailyTodos(s, at('20:00'))[0]
   assert.equal(wait.status, 'wait'); assert.equal(wait.until, tomorrow11); assert.ok(wait.sub.startsWith('明日 11:00'))
   assert.equal(reserve(s, 'stone_spirit', '21:00'), s)
-  // 第二天开启后立即召唤，5 分钟后出结果
+  // 第二天开启后确认召唤，5 分钟后出结果
   s = transition(s, { type: 'summon-cast', key: s.entries[0].key }, tomorrow11 + 60_000).state
   s = transition(s, { type: 'tick' }, tomorrow11 + 5 * 60_000).state
   assert.equal(s.entries[0].status, 'success')
@@ -75,9 +75,9 @@ test('今日待办固定四行：召唤、支付结算、修炼、收款', () =>
   // 11:00 自动匹配成功：支付结算待处理，带金额和倒计时
   // 整点前 10 秒进入倒数，整点起显示正在匹配，后端出结果才揭晓
   assert.equal(dailyTodos(s, at('10:59') + 55_000)[0].live, true)
-  // 11:00 开启：待办提示 5 分钟内立即召唤；点了之后是「正在寻找传承人」
+  // 11:00 开启：待办提示 5 分钟内确认召唤；点了之后是「正在寻找传承人」
   assert.equal(dailyTodos(s, at('11:00') + 5_000)[0].title.includes('召唤已开启'), true)
-  assert.equal(dailyTodos(s, at('11:00') + 5_000)[0].cta, '立即召唤')
+  assert.equal(dailyTodos(s, at('11:00') + 5_000)[0].cta, '确认召唤')
   s = transition(s, { type: 'summon-cast', key: s.entries[0].key }, at('11:00') + 5_000).state
   assert.equal(dailyTodos(s, at('11:01'))[0].title.includes('正在寻找传承人'), true)
   assert.equal(transition(s, { type: 'tick' }, at('11:04')).state, s)

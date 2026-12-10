@@ -21,8 +21,8 @@ export function monkeyLines(todos: DailyTodo[], now: number, guest: boolean): Mo
   const out: (MonkeySay & { rank: number })[] = []
   const add = (rank: number, todo: DailyTodo, mood: MonkeyMood, id: string, ...lines: Line[]) => out.push({ rank, id, lines, href: todo.href, mood })
   const { summon, pay, train, receive } = by
-  // 开启后 5 分钟内要点「立即召唤」：催着去点；点过了才是等结果
-  if (summon?.live && summon.cta === '立即召唤') add(0, summon, 'rush', 'cast', ['召唤开了！快去点「立即召唤」。', 'Summoning is open! Tap "Summon now".'], ['就 5 分钟，晚了蟠桃要罚没。', 'Five minutes only, or the IP is forfeited.'], ['快，法阵已经亮了。', 'Hurry, the circle is lit.'])
+  // 开启后 5 分钟内要点「确认召唤」：催着去点；点过了才是等结果
+  if (summon?.live && summon.cta === '确认召唤') add(0, summon, 'rush', 'cast', ['召唤开了！快去点「确认召唤」。', 'Summoning is open! Tap "Confirm summon".'], ['就 5 分钟，晚了蟠桃就失效了。', 'Five minutes only, or the IP is forfeited.'], ['快，法阵已经亮了。', 'Hurry, the circle is lit.'])
   else if (summon?.live) add(0, summon, 'rush', 'live', ['别走，马上出结果。', 'Stay here. The result is coming.'], ['正给你找传承人呢，盯紧了。', 'Finding your passer-on. Eyes on it.'], ['就这一下了。别眨眼。', 'This is the moment. Do not blink.'])
   if (pay?.status === 'todo') {
     if (pay.warn) add(1, pay, 'rush', 'pay-short', ['该付账了，可你的钱不够。', 'Payment is due, and you are short.'], ['账要付，钱不够。先想想办法。', 'The bill is due and you are short. Sort it out.'])
@@ -35,7 +35,7 @@ export function monkeyLines(todos: DailyTodo[], now: number, guest: boolean): Mo
     else add(4, train, 'calm', 'train', ['有悟空今天还没练。过了今天，可就补不回来了。', 'One of yours has not trained today. Miss it and it is gone.'], ['洞府里有人等你练功呢。', 'Someone in the Den is waiting to train.'], ['今天的功还没练。去按一下，俺替他谢你。', 'Today has not been trained yet. Go do it. I will thank you for him.'])
   }
   if (summon?.status === 'todo' && !summon.live) {
-    if (soon(summon, now)) add(5, summon, 'rush', 'summon-rush', ['这一轮快截止了，你还没召唤。', 'This round is closing and you have not summoned.'], ['要截止了！想召唤就趁现在。', 'Closing soon! Summon now if you want in.'])
+    if (soon(summon, now)) add(5, summon, 'rush', 'summon-rush', ['这一轮快截止了，你还没召唤。', 'This round is closing and you have not summoned.'], ['要截止了！想召唤就趁现在。', 'Closing soon! Confirm summon if you want in.'])
     else add(6, summon, 'calm', 'summon', ['今天还没召唤，去看看？', 'No summon yet today. Take a look?'], ['仙境开着呢，去唤醒一只？', 'The realms are open. Wake one up?'], ['石头里还有俺的兄弟，等人去叫。', 'My brothers are still inside the rock, waiting to be called.'])
   }
   if (out.length) return out.sort((a, b) => a.rank - b.rank)

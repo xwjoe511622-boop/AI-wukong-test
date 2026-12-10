@@ -156,11 +156,11 @@ test('AI 托管修炼：今天已修炼时只托管明天起的天数；已经�
   const full = { ...c, completed: days, trainedDays: Array.from({ length: days }, (_, i) => i) }
   assert.deepEqual(custodySlots(full, now), [])
 })
-test('只修炼一天的悟空没有 AI Agent 修炼', () => {
+test('只修炼一天的悟空没有悟空分身', () => {
   const stone = { id: 'st', stage: 'stone_spirit', principal: 10000, started: now - DAY * 0.2, completed: 0 }
   assert.deepEqual(custodySlots(stone, now), [])
   const state = { version: 2, balance: 100000, contracts: [stone], history: [] }
   const r = transition(state, { type: 'custody', id: stone.id, expected: 0 }, now)
   assert.equal(r.state, state)
-  assert.match(r.message, /不需要 AI Agent/)
+  assert.match(r.message, /不需要悟空分身/)
 })

@@ -254,11 +254,11 @@ export function transition(state: PreviewState, action: Action, now: number): { 
   if (action.type === 'custody') {
     // AI 托管修炼：余下天数的蟠桃现在一次扣完，这些天记为已修炼（到了那天自动算加成）；托管费等传承结算时再收
     const q = custodyQuote(c, now)
-    if (!q.days) return { state, message: RULES[c.stage].days <= 1 ? '这只悟空只修炼一天，不需要 AI Agent。' : inCustody(c) ? '这只悟空已经由 AI Agent 修炼。' : '没有可以交给 AI Agent 的天数：修炼周期已结束，或余下的天数都已修炼。' }
+    if (!q.days) return { state, message: RULES[c.stage].days <= 1 ? '这只悟空只修炼一天，不需要悟空分身。' : inCustody(c) ? '这只悟空已经派出悟空分身。' : '没有可以交给悟空分身的天数：修炼周期已结束，或余下的天数都已修炼。' }
     if (q.cost !== action.expected) return { state, message: '修炼状态已变化，请重新确认费用' }
     if (state.balance < q.cost) return { state, message: '蟠桃不足' }
     const completed = c.completed + q.days
-    return { state: { ...state, balance: state.balance - q.cost, contracts: state.contracts.map(item => item.id === c.id ? { ...item, completed, trainedDays: [...trainedDays(c), ...q.slots], custodyDays: q.slots, trainingCompletedAt: completed === RULES[c.stage].days ? now : item.trainingCompletedAt } : item) }, message: `AI Agent 已启动：余下 ${shownDays(c.stage, q.days)} 天自动修炼` }
+    return { state: { ...state, balance: state.balance - q.cost, contracts: state.contracts.map(item => item.id === c.id ? { ...item, completed, trainedDays: [...trainedDays(c), ...q.slots], custodyDays: q.slots, trainingCompletedAt: completed === RULES[c.stage].days ? now : item.trainingCompletedAt } : item) }, message: `悟空分身已派出：余下 ${shownDays(c.stage, q.days)} 天自动修炼` }
   }
   if (action.type === 'penalty') {
     // 缴延期罚款：延期几天罚几天的修炼蟠桃，缴清后这只悟空进入传承匹配

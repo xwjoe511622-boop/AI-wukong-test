@@ -9,7 +9,7 @@ export const SUMMON_PREVIEW_KEY = 'wukong-summon-preview-v4'
  * 召唤失败全部退还；悟空进洞府时正式扣除；召唤成功却逾期未支付，全部转给传承人。
  * amount = 本轮修炼值（USDT 分），不占用蟠桃
  */
-export type Entry = { key: string; stage: Stage; date: string; deadline: number; paid: number; amount?: number; enteredAt: number; /** 召唤周期内玩家点下「召唤」的时刻 */ summonedAt?: number; /** missed：开启后 5 分钟内没点「立即召唤」，不参与匹配，召唤蟠桃罚没 */ status: 'waiting' | 'success' | 'refunded' | 'forfeited' | 'missed'; settledAt?: number; adoptedAt?: number; summonFee?: number }
+export type Entry = { key: string; stage: Stage; date: string; deadline: number; paid: number; amount?: number; enteredAt: number; /** 召唤周期内玩家点下「召唤」的时刻 */ summonedAt?: number; /** missed：开启后 5 分钟内没点「确认召唤」，不参与匹配，召唤蟠桃罚没 */ status: 'waiting' | 'success' | 'refunded' | 'forfeited' | 'missed'; settledAt?: number; adoptedAt?: number; summonFee?: number }
 export type PreviewState = { version: 2; balance: number; offset: number; entries: Entry[] }
 export type PreviewAction = { type: 'join'; stage: Stage; now: number } | { type: 'settle'; key: string; result: 'success' | 'refunded'; now: number } | { type: 'clock'; offset: number } | { type: 'poor' } | { type: 'reset' }
 export const initialPreview = (): PreviewState => ({ version: 2, balance: 128650, offset: 0, entries: [] })
@@ -45,11 +45,11 @@ export const WINDOW_MS = MATCH_WINDOW_HOURS * 3600_000
  */
 export const matchAt = (entry: Pick<Entry, 'deadline'>) => entry.deadline
 /**
- * 开启后的 5 分钟：已经报名（截止前点过「召唤」）的人要在这 5 分钟内再点一次「立即召唤」才参与匹配；
+ * 开启后的 5 分钟：已经报名（截止前点过「召唤」）的人要在这 5 分钟内再点一次「确认召唤」才参与匹配；
  * 5 分钟内什么时候点都一样，不分先后。5 分钟到统一公布结果；没点的不参与匹配，召唤蟠桃罚没。
  */
 export const CAST_WINDOW_MS = CAST_WINDOW_MINUTES * 60_000
-/** 「立即召唤」截止的时刻 = 结果揭晓的时刻 */
+/** 「确认召唤」截止的时刻 = 结果揭晓的时刻 */
 export const castEnd = (entry: Pick<Entry, 'deadline'>) => matchAt(entry) + CAST_WINDOW_MS
 export const resultAt = castEnd
 /** 开启前多久进入「即将开启」的倒数 */
@@ -57,7 +57,7 @@ export const MATCH_LEAD_MS = 10_000
 /** 开启前几分钟提醒一次 */
 export const REMIND_BEFORE_MINUTES = [10, 1]
 /**
- * 一场召唤此刻处在哪一步：soon 即将开启（最后 10 秒）、cast 已开启待点「立即召唤」、matching 已召唤正在匹配；其余为 null
+ * 一场召唤此刻处在哪一步：soon 即将开启（最后 10 秒）、cast 已开启待点「确认召唤」、matching 已召唤正在匹配；其余为 null
  */
 export const matchStage = (entry: Pick<Entry, 'deadline' | 'status' | 'summonedAt'>, now: number): 'soon' | 'cast' | 'matching' | null => {
   if (entry.status !== 'waiting') return null
@@ -128,7 +128,7 @@ export function transition(state: PreviewState, action: PreviewAction): { state:
     const paid = lockCents(action.stage)
     if (state.balance < paid) return { state, message: '蟠桃不足，无法参与本次召唤。' }
     const entry: Entry = { key: round.key, date: round.date, deadline: round.deadline, stage: action.stage, paid, amount: costCents(action.stage), summonFee, enteredAt: action.now, status: 'waiting' }
-    return { state: { ...state, balance: state.balance - paid, entries: [...state.entries, entry] }, message: `已参与召唤。${LEVEL_BY_ID[action.stage].summonStartTime} 开启后 ${CAST_WINDOW_MINUTES} 分钟内请点「立即召唤」；${paid ? '已暂扣召唤蟠桃，未召唤将罚没，召唤失败全额退还' : '本阶段不消耗蟠桃'}。` }
+    return { state: { ...state, balance: state.balance - paid, entries: [...state.entries, entry] }, message: `已参与召唤。${LEVEL_BY_ID[action.stage].summonStartTime} 开启后 ${CAST_WINDOW_MINUTES} 分钟内请点「确认召唤」；${paid ? '已暂扣召唤蟠桃，未确认将视为放弃、不予退还，确认但未匹配成功全额退还' : '本阶段不消耗蟠桃'}。` }
   }
   const entry = state.entries.find(e => e.key === action.key)
   if (!entry || entry.status !== 'waiting') return { state, message: '没有召唤中的记录，或本轮已完成召唤。' }

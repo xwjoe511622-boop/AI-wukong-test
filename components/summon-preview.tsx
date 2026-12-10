@@ -63,7 +63,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     : entry?.status === 'success' ? 'owned' : entry?.status === 'refunded' ? 'missed' : !round.open ? 'closed' : !free && state.balance < lockCents ? 'short' : 'idle'
   const steps = [
     ['召唤', `${level.summonStopTime} 前`],
-    ['立即召唤', `${level.summonStartTime} 起 ${CAST_WINDOW_MINUTES} 分钟`],
+    ['确认召唤', `${level.summonStartTime} 起 ${CAST_WINDOW_MINUTES} 分钟`],
     ['公布结果', plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)],
     ['支付结算', `${level.paymentDeadline} 前`],
     ['修炼', `${level.cycleDays} 天`],
@@ -76,7 +76,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
 
     <div className="stage-hero -mx-4 -mt-4"><RealmCardHero key={stage} level={level} state={realmState} /></div>
 
-    {/* 开启后的 5 分钟：上半屏是法阵，「立即召唤」→ 正在寻找传承人 */}
+    {/* 开启后的 5 分钟：上半屏是法阵，「确认召唤」→ 正在寻找传承人 */}
     {ready && entry && (matching === 'cast' || matching === 'matching') && <SummonRitual entry={entry} level={level} phase={matching} now={now} onCast={() => { play('nav'); product.act({ type: 'summon-cast', key: entry.key }) }} />}
 
     {/* 本轮已出结果：成功待支付 / 已入舍 / 失败 */}
@@ -114,7 +114,9 @@ export function SummonPreview({ stage }: { stage: Stage }) {
       <summary className="relative flex min-h-12 cursor-pointer list-none items-center justify-center px-10 text-sm text-[var(--gold-100)]">召唤规则<ChevronRight className="absolute right-4 size-4 text-[var(--gold-400)]" aria-hidden /></summary>
       <ul className="flex flex-col gap-2 px-4 pb-4 text-[12px] leading-5 text-[var(--gold-200)]">
         <li>每晚 19:00（北京时间）起可以召唤次日的悟空，到次日 {level.summonStopTime} 截止。截止前点「召唤」报名，每轮每人一次；没报名的不参与本轮。</li>
-        <li className="text-[#ffd27a]">{level.summonStartTime} 召唤开启：报名的人须在 {CAST_WINDOW_MINUTES} 分钟内（{level.summonStartTime}–{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)}）点「立即召唤」才参与匹配，什么时候点都一样、不分先后；{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)} 统一公布结果。{CAST_WINDOW_MINUTES} 分钟内未召唤的不参与匹配，暂扣的召唤蟠桃罚没。</li>
+        <li className="text-[#ffd27a]">{level.summonStartTime} 召唤开启：报名的人须在 {CAST_WINDOW_MINUTES} 分钟内（{level.summonStartTime}–{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)}）点「确认召唤」才参与匹配，什么时候点都一样、不分先后；{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)} 统一公布结果。</li>
+        <li className="text-[#f6c0b0]">· <strong>未确认召唤</strong>：未在规定时间内完成确认，将视为自动放弃本轮召唤资格，所投入的蟠桃自动失效，不予退还。</li>
+        <li className="text-[#bfe8c8]">· <strong>确认但未匹配成功</strong>：已完成召唤确认，但最终未能匹配成功，所投入的蟠桃将全额退还。</li>
         <li>修炼值以 USDT 计，由承接人向传承人完成支付结算；蟠桃只是召唤与修炼的消耗单位，{PEACH_UNIT_TEXT}。</li>
         <li>{free ? '本阶段不需要消耗蟠桃：召唤与修炼均不扣费。' : `蟠桃消耗：召唤 ${peachWhole(level.summonCost)}，点召唤时暂扣，召唤失败全额退还，悟空进洞府时正式扣除；修炼每日 ${peachWhole(level.perCycleCost)}，每天点修炼时扣当天的。`}</li>
         <li>召唤成功后，承接人须在 {PAYMENT_MINUTES} 分钟内（{plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)}–{level.paymentDeadline}，本轮召唤周期结束前）向系统匹配的传承人完成支付结算（从 USDT 余额扣除）；传承人确认到账后，悟空进入洞府。{level.paymentDeadline} 前未完成打款判定违约。</li>
@@ -158,11 +160,11 @@ export function SummonPreview({ stage }: { stage: Stage }) {
         {button}
       </div>
       <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12px] ${!product.guest && canReserve && (shortPeach || shortUsdt) ? 'text-[#f0a58a]' : 'text-[var(--gold-200)]/85'}`}>
-        {product.guest ? <>连接钱包后即可召唤<button type="button" onClick={wallet.connect} className="underline underline-offset-2">连接钱包</button></> : matching === 'soon' ? `开启后请在 ${CAST_WINDOW_MINUTES} 分钟内点「立即召唤」` : error ? error : product.notice && !entry ? product.notice
-          : entry ? <span className="text-[#ffd27a]">{level.summonStartTime} 开启后 {CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」，未召唤将罚没召唤蟠桃</span>
+        {product.guest ? <>连接钱包后即可召唤<button type="button" onClick={wallet.connect} className="underline underline-offset-2">连接钱包</button></> : matching === 'soon' ? `开启后请在 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」` : error ? error : product.notice && !entry ? product.notice
+          : entry ? <span className="text-[#ffd27a]">{level.summonStartTime} 开启后 {CAST_WINDOW_MINUTES} 分钟内须点「确认召唤」，未确认将视为放弃，所投入的蟠桃不予退还</span>
           : canReserve && shortPeach ? <>{PREHEAT ? '体验蟠桃不足：召唤需暂扣 ' : '蟠桃不足：召唤需暂扣 '}{peachText(lockCents)}，余额 {peachText(state.balance)}<PeachIcon size={11} />{!PREHEAT && <Link href="/me/wallet?mode=buy" className="underline underline-offset-2">购买蟠桃</Link>}</>
           : canReserve && shortUsdt ? <>{PREHEAT ? '体验 USDT 不足：本轮修炼值 ' : 'USDT 不足：本轮修炼值 '}{peachText(cost)}，余额 {peachText(usdt)}{!PREHEAT && <Link href="/me/wallet?mode=deposit" className="underline underline-offset-2">去充值</Link>}</>
-          : canReserve ? `${round.tomorrow ? '明日 ' : ''}${level.summonStartTime} 开启 · 开启后 ${CAST_WINDOW_MINUTES} 分钟内立即召唤`
+          : canReserve ? `${round.tomorrow ? '明日 ' : ''}${level.summonStartTime} 开启 · 开启后 ${CAST_WINDOW_MINUTES} 分钟内确认召唤`
           : '可继续参与其他仙境的召唤'}
       </p>
       {entry && entry.paid > 0 && <Link href="/me/locked" className="stage-locked">已暂扣<PeachValue cents={entry.paid} size="md" /><em>明细<ChevronRight className="size-3.5" aria-hidden /></em></Link>}

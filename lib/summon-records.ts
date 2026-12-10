@@ -4,7 +4,7 @@ import { matchAt, resultAt, CAST_WINDOW_MINUTES, type Entry } from './summon-pre
 
 /**
  * 召唤记录：一次召唤一行。
- * 结果：等待匹配（开启后那 5 分钟也算在内）/ 召唤失败（参与了但没有匹配成功）/ 召唤成功 / 未召唤（开启后 5 分钟内没点「立即召唤」，召唤蟠桃罚没）。
+ * 结果：等待匹配（开启后那 5 分钟也算在内）/ 召唤失败（参与了但没有匹配成功）/ 召唤成功 / 未召唤（开启后 5 分钟内没点「确认召唤」，召唤蟠桃罚没）。
  * 「召唤成功」的意思是抢到了，和付没付款无关；抢到了还没打款的，旁边多一个「待处理」，打完款就没有了；
  * 抢到了却超时没付的，显示「召唤成功 · 逾期未支付」。
  * 消耗的召唤蟠桃后面跟一个去向：暂扣中（还没出结果，或成功了悟空还没进洞府）、召唤已用（悟空已进洞府）、
@@ -27,12 +27,12 @@ export type SummonRecord = {
   joinedAt: number
   cents: number
   /** 召唤蟠桃的去向 */
-  fate: '' | '暂扣中' | '召唤已用' | '已返还' | '逾期扣除' | '已罚没'
+  fate: '' | '暂扣中' | '召唤已用' | '已返还' | '逾期扣除' | '已失效'
   /** 点这一行去哪儿接着办 */
   href: string
 }
 
-export const RESULT_LABEL: Record<SummonRecord['result'], string> = { waiting: '等待匹配', success: '召唤成功', missed: '召唤失败', overdue: '召唤成功 · 逾期未支付', absent: '未召唤 · 已罚没' }
+export const RESULT_LABEL: Record<SummonRecord['result'], string> = { waiting: '等待匹配', success: '召唤成功', missed: '召唤失败', overdue: '召唤成功 · 逾期未支付', absent: '未确认召唤 · 蟠桃已失效' }
 
 export function summonRecords(state: Pick<ProductState, 'entries' | 'trades'> | null | undefined, now: number): SummonRecord[] {
   if (!state) return []
@@ -42,10 +42,10 @@ export function summonRecords(state: Pick<ProductState, 'entries' | 'trades'> | 
     const room = `/house/room/${e.stage}`, world = `/world?stage=${e.stage}`
     if (e.status === 'waiting') {
       const open = now >= matchAt(e)
-      return { ...base, result: 'waiting', pending: open && !e.summonedAt, step: e.summonedAt ? '已召唤，等待结果公布' : open ? `召唤已开启，${CAST_WINDOW_MINUTES} 分钟内点「立即召唤」` : `开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「立即召唤」`, time: e.summonedAt ? resultAt(e) : matchAt(e), timeLabel: e.summonedAt ? '结果时间' : '开启时间', fate: e.paid ? '暂扣中' : '', href: world }
+      return { ...base, result: 'waiting', pending: open && !e.summonedAt, step: e.summonedAt ? '已确认召唤，等待结果公布' : open ? `召唤已开启，${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」` : `开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「确认召唤」`, time: e.summonedAt ? resultAt(e) : matchAt(e), timeLabel: e.summonedAt ? '结果时间' : '开启时间', fate: e.paid ? '暂扣中' : '', href: world }
     }
     const time = e.settledAt ?? resultAt(e)
-    if (e.status === 'missed') return { ...base, result: 'absent', step: `开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「立即召唤」，未参与匹配`, time, timeLabel: '结果时间', fate: e.paid ? '已罚没' : '', href: world }
+    if (e.status === 'missed') return { ...base, result: 'absent', step: `开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「确认召唤」，未参与匹配`, time, timeLabel: '结果时间', fate: e.paid ? '已失效' : '', href: world }
     if (e.status === 'refunded') return { ...base, result: 'missed', step: '本轮没有匹配到，可以再次召唤', time, timeLabel: '结果时间', fate: e.paid ? '已返还' : '', href: world }
     if (e.status === 'forfeited') return { ...base, result: 'overdue', step: '没有在时限内完成支付，召唤蟠桃已转给传承人', time, timeLabel: '结果时间', fate: e.paid ? '逾期扣除' : '', href: trade ? `/me/trades/${encodeURIComponent(trade.id)}` : world }
     const adopted = e.adoptedAt !== undefined || trade?.status === 'completed'

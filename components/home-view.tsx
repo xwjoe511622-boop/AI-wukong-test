@@ -11,7 +11,7 @@ import { monkeyLines } from '@/lib/home-voice'
 import { useProduct } from './product-provider'
 import { useWallet } from './wallet-gate'
 
-const GUEST_ROWS: Record<DailyKind, [string, string]> = { summon: ['召唤悟空', '截止前报名，开启后 5 分钟内立即召唤'], pay: ['支付结算', '召唤成功后 55 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
+const GUEST_ROWS: Record<DailyKind, [string, string]> = { summon: ['召唤悟空', '截止前报名，开启后 5 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 55 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
 
 const ICONS: Record<DailyKind, LucideIcon> = { summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
