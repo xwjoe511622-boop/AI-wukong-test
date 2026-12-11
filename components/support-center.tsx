@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Headset, ImagePlus, MessageSquareText, X } from 'lucide-react'
-import { FAQ, ISSUE_TYPES, SUPPORT_API, SUPPORT_HOURS, SUPPORT_URL } from '@/lib/faq'
+import { ExternalLink, Headset, ImagePlus, MessageSquareText, QrCode, X } from 'lucide-react'
+import { FAQ, ISSUE_TYPES, SUPPORT_API, SUPPORT_HOURS } from '@/lib/faq'
+import { SUPPORT_AGENTS, type SupportAgent } from '@/lib/support-agents'
 import { useLang } from './lang-provider'
 import { ProfileButton } from './profile-ui'
 
@@ -11,7 +12,7 @@ const MAX_SHOTS = 3, MAX_BYTES = 5 * 1024 * 1024
 /**
  * 客服中心：两种联系方式 + 常见疑问。
  *  · 提交问题：选类型、写描述、附截图，钱包地址自动带上——不紧急的事留言，客服不用实时在线；
- *  · 人工服务：直接跳到客服渠道。
+ *  · 人工客服：在 DeBox 上联系，可直接跳转或扫码。
  * 两个通道都靠部署时配置（接口地址、客服链接）。没配的时候如实告诉用户「尚未开通」，绝不假装提交成功。
  */
 export function SupportCenter({ address }: { address?: string | null }) {
@@ -23,6 +24,7 @@ export function SupportCenter({ address }: { address?: string | null }) {
   const [shots, setShots] = useState<{ file: File; url: string }[]>([])
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
+  const [qr, setQr] = useState<SupportAgent | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const urls = useRef<string[]>([])
   useEffect(() => () => { urls.current.forEach(URL.revokeObjectURL) }, [])
@@ -42,7 +44,7 @@ export function SupportCenter({ address }: { address?: string | null }) {
   }
   async function submit() {
     if (busy || text.trim().length < 5) return
-    // 提交通道没开通：如实说，不假装成功。内容还在，可以复制下来走人工服务
+    // 提交通道没开通：如实说，不假装成功。内容还在，可以复制下来找人工客服
     if (!SUPPORT_API) { setResult({ ok: false, text: en ? 'Online submission is not open yet, so this was NOT sent. You can copy your question and send it through live support.' : '在线提交通道尚未开通，这条问题还没有发出去。你可以先复制问题内容，通过人工服务发给客服。' }); return }
     setBusy(true); setResult(null)
     try {
@@ -55,7 +57,7 @@ export function SupportCenter({ address }: { address?: string | null }) {
       setResult({ ok: true, text: en ? `Submitted${data?.id ? `. Reference: ${data.id}` : ''}. Support will reply as soon as possible.` : `已提交${data?.id ? `，编号 ${data.id}` : ''}。客服会尽快处理。` })
       setText(''); setShots([])
     } catch {
-      setResult({ ok: false, text: en ? 'Could not submit. Your question is still here: please try again, or copy it and use live support.' : '提交失败，问题内容还在。请稍后再试，或复制内容走人工服务。' })
+      setResult({ ok: false, text: en ? 'Could not submit. Your question is still here: please try again, or copy it and use live support.' : '提交失败，问题内容还在。请稍后再试，或复制内容找人工客服。' })
     } finally { setBusy(false) }
   }
 
@@ -84,12 +86,17 @@ export function SupportCenter({ address }: { address?: string | null }) {
     </section>
 
     <section className="profile-surface" aria-labelledby="support-live">
-      <h2 id="support-live" className="support-title"><Headset className="size-4" aria-hidden />{en ? 'Live support' : '人工服务'}</h2>
-      <p className="support-note">{SUPPORT_URL ? (en ? `Talk to a person directly.${SUPPORT_HOURS ? ` Hours: ${SUPPORT_HOURS}.` : ''}` : `直接联系客服人员。${SUPPORT_HOURS ? `服务时间：${SUPPORT_HOURS}。` : ''}`) : (en ? 'Live support is opening soon. Until then, please leave your question above.' : '人工服务即将开放。在此之前，请先在上面留下你的问题。')}</p>
-      <div className="mt-3">{SUPPORT_URL
-        ? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="btn-gold profile-button inline-flex w-full items-center justify-center">{en ? 'Contact support' : '联系人工客服'}</a>
-        : <button type="button" disabled className="btn-gold profile-button w-full opacity-45">{en ? 'Opening soon' : '即将开放'}</button>}</div>
-      <p className="mt-3 text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Support never messages you first, never asks for your private key or seed phrase, and never asks you to send funds to a person.' : '客服不会主动私信你，不会索要私钥或助记词，也不会让你向个人转账。'}</p>
+      <h2 id="support-live" className="support-title"><Headset className="size-4" aria-hidden />{en ? 'Live support' : '人工客服'}</h2>
+      <p className="support-note">{en ? 'Contact any of our support staff on DeBox. Tap to open their DeBox profile, or show the QR code and scan it in DeBox.' : '以下客服都在 DeBox 上，任选一位联系。点「去 DeBox 联系」直接打开对方的 DeBox 名片；也可以点「二维码」，用 DeBox 扫一扫加好友。'}{SUPPORT_HOURS ? (en ? ` Hours: ${SUPPORT_HOURS}.` : `服务时间：${SUPPORT_HOURS}。`) : ''}</p>
+      <ul className="support-agents">{SUPPORT_AGENTS.map(a => <li key={a.id} className="support-agent">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={a.avatar} alt="" width={44} height={44} className="support-agent-avatar" />
+        <div className="min-w-0 flex-1"><p className="support-agent-name" data-no-i18n>{a.name}</p><p className="support-agent-meta" data-no-i18n>{a.handle ?? 'DeBox'}</p></div>
+        <button type="button" className="support-agent-qr" onClick={() => setQr(a)} aria-label={en ? `${a.name} QR code` : `${a.name} 的二维码`}><QrCode className="size-4" aria-hidden /></button>
+        <a href={a.url} target="_blank" rel="noopener noreferrer" className="support-agent-go">{en ? 'Open DeBox' : '去 DeBox 联系'}<ExternalLink className="size-3" aria-hidden /></a>
+      </li>)}</ul>
+      {qr && <AgentQr agent={qr} en={en} onClose={() => setQr(null)} />}
+      <p className="mt-3 text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Only contact the support staff listed here. Support never messages you first, never asks for your private key or seed phrase, and never asks you to send funds to a person.' : '请只联系这里列出的客服。客服不会主动私信你，不会索要私钥或助记词，也不会让你向个人转账。'}</p>
     </section>
 
     <section className="profile-surface profile-article" aria-labelledby="support-faq">
@@ -100,4 +107,17 @@ export function SupportCenter({ address }: { address?: string | null }) {
       </div>)}
     </section>
   </div>
+}
+
+/** 客服的 DeBox 名片码：放大显示，方便另一台手机用 DeBox 扫，或截图保存 */
+function AgentQr({ agent, en, onClose }: { agent: SupportAgent; en: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
+  return <dialog ref={ref} aria-label={en ? `${agent.name} QR code` : `${agent.name} 的二维码`} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-qr-dialog">
+    <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={agent.qr} alt={en ? `${agent.name} DeBox QR code` : `${agent.name} 的 DeBox 二维码`} className="support-qr-img" />
+    <p className="mt-3 text-center text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Scan with DeBox, or long-press to save.' : '用 DeBox 扫一扫加好友，也可以长按保存图片。'}</p>
+    <a href={agent.url} target="_blank" rel="noopener noreferrer" className="btn-gold profile-button mt-3 inline-flex w-full items-center justify-center">{en ? 'Open DeBox' : '去 DeBox 联系'}</a>
+  </dialog>
 }
