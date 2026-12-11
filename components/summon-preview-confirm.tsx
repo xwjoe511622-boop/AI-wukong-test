@@ -1,6 +1,6 @@
 'use client'
 
-import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
+import { PEACH_NAME, USDT_NAME } from '@/lib/game-data'
 import { useEffect, useRef, useState } from 'react'
 import { CAST_WINDOW_MINUTES } from '@/lib/summon-preview'
 import Link from 'next/link'
@@ -26,7 +26,7 @@ export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onCl
 
     <dl className="cultivation-facts mt-4">
       <div><dt>修炼值</dt><dd><UsdtValue cents={cost} size="sm" /></dd></div>
-      <div><dt>{PREHEAT ? '我的余额（体验）' : '我的余额'}</dt><dd className="flex flex-col items-end gap-1"><PeachValue cents={balance} size="sm" muted /><UsdtValue cents={usdt} size="sm" muted /></dd></div>
+      <div><dt>我的余额</dt><dd className="flex flex-col items-end gap-1"><PeachValue cents={balance} size="sm" muted /><UsdtValue cents={usdt} size="sm" muted /></dd></div>
     </dl>
 
     {/* 开启后 5 分钟内要再点一次「确认召唤」：没点的召唤蟠桃罚没，所以必须先讲清楚、勾选知晓 */}

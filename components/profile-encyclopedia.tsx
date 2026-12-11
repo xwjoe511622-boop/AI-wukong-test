@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { NitianLore } from './nitian'
 import Link from 'next/link'
-import { LEVELS, PEACH_UNIT_TEXT, ALL_OPEN } from '@/lib/game-data'
+import { LEVELS, PEACH_UNIT_TEXT, ALL_OPEN, CLOSED_LEVELS } from '@/lib/game-data'
 import { PageBar } from './profile-ui'
 import { BrandLogo } from './brand-logo'
 import { LoreChapter } from './lore-chapter'
@@ -71,7 +71,7 @@ export function ProfileEncyclopedia() {
       <p className="font-display text-base text-[var(--gold-200)]">悟空真正重要的，从来不是出生时拥有什么，而是他最终成为了谁。</p><p className="text-[12px] leading-6 text-stone-400">七个阶段各自独立：每个阶段的悟空在自己的修炼范围内成长，不会进化成下一个阶段。各阶段的口气已经不同；戏份与出演按路线图逐步开放。</p>
       <NitianLore />
     </LoreChapter>
-    <LoreChapter id="realms" number="04" title="七境修炼" subtitle={`七种不同难度、周期与成长幅度的修炼世界${ALL_OPEN ? '。' : '；无极神境暂未开放。'}`}>
+    <LoreChapter id="realms" number="04" title="七境修炼" subtitle={`七种不同难度、周期与成长幅度的修炼世界${ALL_OPEN ? '。' : `；${CLOSED_LEVELS.map(l => l.realm).join('、')}暂未开放。`}`}>
       <div className="flex flex-col gap-5">{LEVELS.map(level => <article key={level.id} className={`hud-panel overflow-hidden rounded-xl ${level.isOpen ? '' : 'grayscale-[.7]'}`}><Image src={level.realmCover} alt={level.realm} width={1672} height={941} sizes="(max-width: 480px) calc(100vw - 32px), 448px" className="h-auto w-full" /><div className="px-4 pb-4 pt-3"><h3 className="flex items-center gap-2 font-display text-base text-[var(--gold-100)]">{level.realm} · {level.name}{!level.isOpen && <span className="rounded-full border border-[var(--gold-600)]/50 px-2 py-0.5 text-[12px] font-normal tracking-wide text-[var(--gold-200)]">未开放</span>}</h3><p className="mt-2 flex items-baseline gap-1 font-latin text-lg text-gold">{level.cultivationMin.toLocaleString('en-US')}–{level.cultivationMax.toLocaleString('en-US')}<span className="text-[12px] opacity-80">USDT</span></p><div className="mt-2 flex justify-between gap-3 text-xs"><span>修炼 {level.cycleDays} 天</span><span className="text-[var(--gold-200)]">修炼加成 +{level.growthRate}%</span></div><p className="mt-2 text-[12px] text-stone-400">{level.summonStopTime} 召唤截止 · {level.summonStartTime} 开启 · 5 分钟内确认召唤<br />召唤成功后 55 分钟内（{level.paymentDeadline} 前）完成支付结算</p>{level.isOpen ? <Link href={`/world?stage=${level.id}`} className="mt-3 inline-flex min-h-9 items-center text-xs text-[var(--gold-200)] underline underline-offset-4">探索{level.realm} →</Link> : <p className="mt-3 text-xs text-stone-400">当前不可召唤</p>}</div></article>)}</div>
       <p className="text-[12px] leading-6 text-stone-400">各阶段按照各自的修炼加成与修炼天数独立运行；修炼加成不构成收益保证，传承所得以实际匹配和到账为准。</p>
     </LoreChapter>

@@ -1,7 +1,7 @@
 'use client'
 
 import { Gift } from 'lucide-react'
-import { PREHEAT, SUMMON_BONUS } from '@/lib/game-data'
+import { SUMMON_BONUS } from '@/lib/game-data'
 import { dateTime, money } from '@/lib/cultivation-preview'
 import { summonedTotal } from '@/lib/product-state'
 import { PeachValue } from './peach-value'
@@ -25,7 +25,7 @@ export function SummonProgress() {
     </div>
     <div className="summon-progress-prize">
       <p className="text-[12.5px] text-[var(--gold-200)]">累计召唤满 <strong className="num text-[var(--gold-100)]" data-no-i18n>{SUMMON_BONUS.thresholdUsdt.toLocaleString('en-US')}</strong> USDT，送</p>
-      <p className="mt-1 flex items-center justify-center gap-1.5"><PeachValue cents={SUMMON_BONUS.peach * 100} size="xl" className="summon-progress-peach" /><span className="font-display text-base text-[var(--gold-100)]">{PREHEAT ? '体验蟠桃' : '蟠桃'}</span></p>
+      <p className="mt-1 flex items-center justify-center gap-1.5"><PeachValue cents={SUMMON_BONUS.peach * 100} size="xl" className="summon-progress-peach" /><span className="font-display text-base text-[var(--gold-100)]">蟠桃</span></p>
     </div>
     <div className="summon-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="累计进度"><span style={{ width: `${pct}%` }} /></div>
     <div className="mt-2 flex items-center justify-between gap-3 text-[12px]">

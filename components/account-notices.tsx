@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { Ban } from 'lucide-react'
-import { banHoursFor, PREHEAT } from '@/lib/game-data'
+import { banHoursFor } from '@/lib/game-data'
 import Link from 'next/link'
 import { dateTime } from '@/lib/cultivation-preview'
 import { isBanned } from '@/lib/product-state'
@@ -37,7 +37,7 @@ export function BonusDialog() {
     <p className="text-[12px] tracking-[.3em] text-[var(--gold-200)]">累计召唤奖励</p>
     <h2 id="bonus-title" className="mt-2 font-display text-2xl text-gold">获得蟠桃奖励</h2>
     <div className="lock-total"><p>额外奖励</p><PeachValue cents={bonus.cents} size="xl" className="lock-value" /></div>
-    <p className="mt-4 text-sm leading-7 text-[var(--gold-100)]">你召唤的悟空修炼值累计已达 5,000 USDT，奖励已发到{PREHEAT ? '体验蟠桃' : '蟠桃'}余额。</p>
+    <p className="mt-4 text-sm leading-7 text-[var(--gold-100)]">你召唤的悟空修炼值累计已达 5,000 USDT，奖励已发到蟠桃余额。</p>
     <button autoFocus type="button" className="btn-gold mt-5 w-full text-sm" onClick={close}>收下</button>
   </dialog>
 }

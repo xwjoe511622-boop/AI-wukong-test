@@ -10,7 +10,6 @@ import { ProfileSummons } from '@/components/profile-summons'
 import { ProfileCultivation } from '@/components/profile-cultivation'
 import { ProfileRanking } from '@/components/profile-ranking'
 import { NotificationList } from '@/components/notifications'
-import { TRIAL_MODE } from '@/lib/game-data'
 
 export default async function ProfileSectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ filter?: string; code?: string; mode?: string; stage?: string }> }) {
   const { section } = await params

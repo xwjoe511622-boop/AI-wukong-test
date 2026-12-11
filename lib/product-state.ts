@@ -1,6 +1,6 @@
 import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, castEnd, CAST_WINDOW_MINUTES, REMIND_BEFORE_MINUTES, type PreviewAction, type Entry } from './summon-preview'
-import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREHEAT, PREVIEW_ONLY, TRIAL_MODE, TRIAL_PEACH, TRIAL_USDT, USDT_NAME } from './game-data'
+import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREVIEW_ONLY, USDT_NAME } from './game-data'
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
@@ -8,8 +8,7 @@ import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, 
 import { isValidUser, nextSettle } from './valid-user'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
-// 正式版与体验版各用各的存档，互不影响
-export const PRODUCT_KEY = TRIAL_MODE ? 'wukong-trial-v10' : 'wukong-official-v10'
+export const PRODUCT_KEY = 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
 export const REAL_TRANSFER_STEP_CENTS = 1_000
 /** 购买蟠桃：数量必须是 10 的倍数 */
@@ -93,7 +92,7 @@ export type ProductAction =
   | { type: 'transfer'; currency: Currency; amountCents: number; address: string }
   | { type: 'demo-receive'; currency: Currency; amountCents: number }
   | { type: 'withdraw'; amountCents: number; to: string }
-  | { type: 'buy-peach'; amountCents: number; /** 预热期：trial 表示用体验 USDT 买体验蟠桃 */ source?: 'trial' }
+  | { type: 'buy-peach'; amountCents: number }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT */
   /** 蟠桃按对方的 7 位 UID 转（to 是 UID） */
   | { type: 'transfer-to'; currency: Currency; amountCents: number; to: string }
@@ -145,9 +144,9 @@ function sampleMembers(now: number): DemoMember[] {
     return { uid: demoAddress(`member-${index + 1}`), generation, tribeSize, ...(lineLevel ? { lineLevel } : {}), ...(level ? { level } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
   })
 }
-/** 新存档的初始内容。正式版从零开始；体验版只多赠送余额，不预置悟空和成员 */
+/** 新存档的初始内容：从零开始，不赠送余额，不预置悟空和成员 */
 export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
-export const defaultSeed = (): ProductSeed => TRIAL_MODE ? { balance: TRIAL_PEACH * 100, usdt: TRIAL_USDT * 100 } : { balance: 0, usdt: 0 }
+export const defaultSeed = (): ProductSeed => ({ balance: 0, usdt: 0 })
 export function createProduct(now: number, playerId: string, seed: ProductSeed = defaultSeed()): ProductState {
   return { version: 6, realCleared: 1, playerId, inviteCode: uidOf(playerId), balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
 }
@@ -328,7 +327,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const { profit } = settlement(source)
     const tier = tribeTier(state.members.filter(m => m.generation === 1 && m.valid !== false).length, state.members.filter(m => m.valid !== false).length)
     let next = { ...state, demoSettlements: [...state.demoSettlements, eventId] }
-    // 奖励发 USDT（预热期是体验 USDT）：按成员修炼利润的比例
+    // 奖励发 USDT：按成员修炼利润的比例
     const parts = rewardParts(profit, member.generation, tier?.level ?? 0, member.lineLevel ?? 0)
     for (const part of parts) {
       const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString() }
@@ -492,7 +491,6 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'withdraw') {
     // 提现：正式版才开放。填 BSC 收款地址、输支付密码（界面上校验）后提交，由托管钱包转出。真正打款要后端处理，这里先扣余额、记一笔「提现申请」
-    if (PREHEAT) return { state, message: '提现将在正式版开放。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的提现数量，最多两位小数。' }
     if (action.amountCents < WITHDRAW_MIN_CENTS) return { state, message: `最低提现 ${money(WITHDRAW_MIN_CENTS)} USDT。` }
     if (!isBscAddress(action.to ?? '')) return { state, message: '请填写正确的 BSC 收款地址（0x 开头的 42 位地址）。' }
@@ -527,23 +525,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的购买数量，最多两位小数。' }
     if (action.amountCents % BUY_PEACH_STEP_CENTS !== 0) return { state, message: `购买数量必须是 ${BUY_PEACH_STEP_CENTS / 100} 的倍数。` }
-    // 预热期也可以用体验 USDT 买体验蟠桃，1 比 1，立即到账
-    if (PREHEAT && action.source === 'trial') {
-      if (state.usdt < action.amountCents) return { state, message: '体验 USDT 不足，无法购买。' }
-      let next: ProductState = { ...state, usdt: state.usdt - action.amountCents, balance: state.balance + action.amountCents }
-      next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} 体验蟠桃，支付 ${money(action.amountCents)} 体验 USDT。`, now, 'usdt')
-      next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} 体验蟠桃。`, now)
-      return { state: next, message: `已购买 ${money(action.amountCents)} 体验蟠桃。` }
-    }
     // 预热期默认：买的是真实蟠桃，花的是充值进来的真实 USDT
-    if (PREHEAT) {
-      const have = state.realUsdt ?? 0
-      if (have < action.amountCents) return { state, message: 'USDT 余额不足，请先充值。' }
-      let next: ProductState = { ...state, realUsdt: have - action.amountCents, realPeach: (state.realPeach ?? 0) + action.amountCents }
-      next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} 蟠桃，支付 ${money(action.amountCents)} USDT。`, now, 'real_usdt')
-      next = record(next, 'recharge', action.amountCents, `购买到账 ${money(action.amountCents)} 蟠桃，已显示在「我的资产」。`, now, 'real')
-      return { state: next, message: `已购买 ${money(action.amountCents)} 蟠桃。` }
-    }
     if (state.usdt < action.amountCents) return { state, message: `${USDT_NAME} 余额不足，无法购买。` }
     let next: ProductState = { ...state, usdt: state.usdt - action.amountCents, balance: state.balance + action.amountCents }
     next = record(next, 'buy_pay', -action.amountCents, `购买 ${money(action.amountCents)} ${PEACH_NAME}，支付 ${money(action.amountCents)} ${USDT_NAME}。`, now, 'usdt')
@@ -559,22 +541,21 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const at = new Date(now).toISOString()
     // 低于最低充值金额的不入账，但要告诉用户，免得以为钱丢了
     if (action.amountCents < DEPOSIT_MIN_CENTS) {
-      const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，未入账。`, createdAt: at, currency: PREHEAT ? 'real_usdt' : 'usdt', status: 'rejected', txHash: action.txHash, reason: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT` }
+      const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，未入账。`, createdAt: at, currency: 'usdt', status: 'rejected', txHash: action.txHash, reason: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT` }
       const next = notify({ ...state, records: [item, ...state.records.filter(r => r.id !== id)] }, `${id}-rejected`, '充值未入账', `收到 ${money(action.amountCents)} USDT，低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，未入账。如需处理请联系客服。`, now, ASSET_HREF, 'asset')
       return { state: next, message: `低于最低充值 ${money(DEPOSIT_MIN_CENTS)} USDT，不入账。` }
     }
     if (action.type === 'deposit-seen') {
       const confirmations = Math.max(0, Math.min(DEPOSIT_CONFIRMATIONS - 1, Math.floor(action.confirmations) || 0))
       if (existing) return { state: { ...state, records: state.records.map(r => r.id === id ? { ...r, confirmations: Math.max(r.confirmations ?? 0, confirmations) } : r) }, message: '' }
-      const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），区块确认中。`, createdAt: at, currency: PREHEAT ? 'real_usdt' : 'usdt', status: 'confirming', txHash: action.txHash, confirmations }
+      const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），区块确认中。`, createdAt: at, currency: 'usdt', status: 'confirming', txHash: action.txHash, confirmations }
       const next = notify({ ...state, records: [item, ...state.records] }, `${id}-seen`, '检测到一笔充值', `${money(action.amountCents)} USDT 正在区块确认（需 ${DEPOSIT_CONFIRMATIONS} 个确认，约 1 分钟），确认后自动入账。`, now, ASSET_HREF, 'asset')
       return { state: next, message: '' }
     }
-    // 预热期充值进来的是真实 USDT，和体验 USDT 分开记
-    const key = PREHEAT ? 'realUsdt' as const : 'usdt' as const
+    const key = ('usdt' as const)
     const have = state[key] ?? 0
     if (have + action.amountCents > 1e12) return { state, message: '超出余额上限。' }
-    const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），已入账。`, createdAt: existing?.createdAt ?? at, currency: PREHEAT ? 'real_usdt' : 'usdt', status: 'credited', txHash: action.txHash, confirmations: DEPOSIT_CONFIRMATIONS }
+    const item: AccountRecord = { id, kind: 'deposit', amountCents: action.amountCents, description: `专属充值地址收到 ${money(action.amountCents)} USDT（BSC），已入账。`, createdAt: existing?.createdAt ?? at, currency: 'usdt', status: 'credited', txHash: action.txHash, confirmations: DEPOSIT_CONFIRMATIONS }
     let next: ProductState = { ...state, [key]: have + action.amountCents, records: [item, ...state.records.filter(r => r.id !== id)] }
     next = notify(next, `${id}-credited`, '充值成功', `${money(action.amountCents)} USDT 已到账，可在「我的资产」查看。`, now, ASSET_HREF, 'asset')
     return { state: next, message: `充值到账 ${money(action.amountCents)} USDT。` }
@@ -585,7 +566,6 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!label) return { state, message: '不支持的资产类型。' }
     // 只能转蟠桃，USDT 不能转账
     if (action.currency === 'usdt' || action.currency === 'real_usdt') return { state, message: 'USDT 不能转账，只能转蟠桃。' }
-    if (PREHEAT && action.currency !== 'real') return { state, message: '体验资产不能转账，只有蟠桃可以转。' }
     // 蟠桃按对方的 7 位 UID 转
     const uid = action.to.trim()
     if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }

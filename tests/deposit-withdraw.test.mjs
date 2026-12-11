@@ -2,7 +2,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 // 正式版规则（非体验版）：提现开放
-delete process.env.NEXT_PUBLIC_WUKONG_TRIAL
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
 const { createProduct, productTransition: transition } = require('../lib/product-state.ts')

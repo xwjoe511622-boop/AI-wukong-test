@@ -83,7 +83,7 @@ export const LORE: Record<string, string> = {
   '七重境界，七级智能': 'Seven realms, seven levels of intelligence', '从石灵到无极大圣：境界越高，智能越强，也越稀少。': 'From Stoneborn to Limitless Sage: the higher the realm, the smarter — and rarer.',
   '悟空真正重要的，从来不是出生时拥有什么，而是他最终成为了谁。': 'What matters about Wukong was never what he was born with, but who he became.',
   '七个阶段各自独立：每个阶段的悟空在自己的修炼范围内成长，不会进化成下一个阶段。各阶段的智能能力是路线图上的方向，将逐步开放。': 'The seven stages are independent: each Wukong grows within its own range and does not evolve into the next. Stage abilities are roadmap goals, opening over time.',
-  '七境修炼': 'Seven realms of training', '；无极神境暂未开放。': '; the Limitless Realm is not open yet.', '召唤截止 ·': 'Closes ·', '召唤成功后 1 小时内完成支付结算': 'Pay within 1h of a match', '当前不可召唤': 'Not open',
+  '七境修炼': 'Seven realms of training', '；无极神境暂未开放。': '; the Limitless Realm is not open yet.', '；天命神境、无极神境暂未开放。': '; the Destiny and Limitless Realms are not open yet.', '召唤截止 ·': 'Closes ·', '召唤成功后 1 小时内完成支付结算': 'Pay within 1h of a match', '当前不可召唤': 'Not open',
   '各阶段按照各自的修炼加成与修炼天数独立运行；修炼加成不构成收益保证，传承所得以实际匹配和到账为准。': 'Each stage runs on its own growth rate and cycle. Growth is not a guaranteed return; payouts depend on real matches and payments.',
   // 蟠桃
   '悟空世界的核心资源。': 'The core resource of this world.', '蟠桃是悟空世界里的消耗单位，': 'Immortal Peaches (IP) are what you spend here —', '召唤与修炼都使用它。': 'on every summon and every day of training.',

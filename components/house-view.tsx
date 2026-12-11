@@ -1,6 +1,6 @@
 'use client'
 
-import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
+import { PEACH_NAME, USDT_NAME } from '@/lib/game-data'
 import { useLang } from './lang-provider'
 import Image from 'next/image'
 import Link from 'next/link'

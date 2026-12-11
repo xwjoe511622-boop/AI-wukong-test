@@ -1,6 +1,6 @@
 'use client'
 
-import { PEACH_NAME, PREHEAT, USDT_NAME, GAS_FEE_PCT } from '@/lib/game-data'
+import { PEACH_NAME, USDT_NAME, GAS_FEE_PCT } from '@/lib/game-data'
 import { useEffect, useRef, useState } from 'react'
 import { RealmCardHero } from './realm-card-hero'
 import type { RealmState } from '@/lib/realm-voice'
@@ -162,8 +162,8 @@ export function SummonPreview({ stage }: { stage: Stage }) {
       <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12px] ${!product.guest && canReserve && (shortPeach || shortUsdt) ? 'text-[#f0a58a]' : 'text-[var(--gold-200)]/85'}`}>
         {product.guest ? <>连接钱包后即可召唤<button type="button" onClick={wallet.connect} className="underline underline-offset-2">连接钱包</button></> : matching === 'soon' ? `开启后请在 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」` : error ? error : product.notice && !entry ? product.notice
           : entry ? <span className="text-[#ffd27a]">{level.summonStartTime} 开启后 {CAST_WINDOW_MINUTES} 分钟内须点「确认召唤」，未确认将视为放弃，所投入的蟠桃不予退还</span>
-          : canReserve && shortPeach ? <>{PREHEAT ? '体验蟠桃不足：召唤需暂扣 ' : '蟠桃不足：召唤需暂扣 '}{peachText(lockCents)}，余额 {peachText(state.balance)}<PeachIcon size={11} />{!PREHEAT && <Link href="/me/wallet?mode=buy" className="underline underline-offset-2">购买蟠桃</Link>}</>
-          : canReserve && shortUsdt ? <>{PREHEAT ? '体验 USDT 不足：本轮修炼值 ' : 'USDT 不足：本轮修炼值 '}{peachText(cost)}，余额 {peachText(usdt)}{!PREHEAT && <Link href="/me/wallet?mode=deposit" className="underline underline-offset-2">去充值</Link>}</>
+          : canReserve && shortPeach ? <>{'蟠桃不足：召唤需暂扣 '}{peachText(lockCents)}，余额 {peachText(state.balance)}<PeachIcon size={11} /><Link href="/me/wallet?mode=buy" className="underline underline-offset-2">购买蟠桃</Link></>
+          : canReserve && shortUsdt ? <>{'USDT 不足：本轮修炼值 '}{peachText(cost)}，余额 {peachText(usdt)}<Link href="/me/wallet?mode=deposit" className="underline underline-offset-2">去充值</Link></>
           : canReserve ? `${round.tomorrow ? '明日 ' : ''}${level.summonStartTime} 开启 · 开启后 ${CAST_WINDOW_MINUTES} 分钟内确认召唤`
           : '可继续参与其他仙境的召唤'}
       </p>

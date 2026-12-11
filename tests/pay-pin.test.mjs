@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-process.env.NEXT_PUBLIC_WUKONG_TRIAL = '1'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
 const { setPin, verifyPin, changePin, resetPin, hasPin, lockedUntil, weakPin, pinProblem, MAX_FAILS, LOCK_MINUTES } = require('../lib/pay-pin.ts')

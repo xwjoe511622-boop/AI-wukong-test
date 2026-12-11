@@ -1,7 +1,7 @@
 'use client'
 
 import { UserName } from './user-name'
-import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
+import { PEACH_NAME, USDT_NAME } from '@/lib/game-data'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -66,8 +66,8 @@ export function TradeView({ id }: { id: string }) {
 
     {/* 操作区：只在需要我处理时出现 */}
     {payer && trade.status === 'awaiting_payment' && <section className="profile-surface" aria-label="支付结算">
-      <p className="flex items-center justify-between text-xs text-[var(--profile-muted)]"><span>{PREHEAT ? '可用体验 USDT' : '可用 USDT 余额'}</span><UsdtValue cents={state.usdt} size="sm" muted /></p>
-      {short ? <><p role="alert" className="mt-3 flex items-start gap-2 text-xs leading-5 text-[#f0b49a]"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{PREHEAT ? '体验 USDT 不足，还差 ' : 'USDT 余额不足，还差 '}{money(trade.amountCents - state.usdt)}{PREHEAT ? ' 体验 USDT。' : ' USDT。请先补足 USDT 余额，再回来支付。'}</p><div className="mt-3"><ProfileButtonLink href="/me/wallet" size="large">查看我的资产</ProfileButtonLink></div></>
+      <p className="flex items-center justify-between text-xs text-[var(--profile-muted)]"><span>可用 USDT 余额</span><UsdtValue cents={state.usdt} size="sm" muted /></p>
+      {short ? <><p role="alert" className="mt-3 flex items-start gap-2 text-xs leading-5 text-[#f0b49a]"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{'USDT 余额不足，还差 '}{money(trade.amountCents - state.usdt)}{' USDT。请先补足 USDT 余额，再回来支付。'}</p><div className="mt-3"><ProfileButtonLink href="/me/wallet" size="large">查看我的资产</ProfileButtonLink></div></>
         : <div className="mt-3"><ProfileButton size="large" onClick={() => setPaying(true)}>立即支付 {money(trade.amountCents)} USDT</ProfileButton></div>}
     </section>}
 

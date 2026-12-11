@@ -4,8 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BookOpen, ChevronRight, Copy, Headset, Megaphone, Wallet, X } from 'lucide-react'
-import { TRIAL_MODE } from '@/lib/game-data'
 import { shortAddress } from '@/lib/wallet'
+import { PREVIEW_ONLY } from '@/lib/game-data'
 import { demoSession, getProvider, loadSession, requestAddress, saveSession, signLogin, WalletError, type WalletSession } from '@/lib/wallet-client'
 
 type Step = 'idle' | 'connecting' | 'signing'
@@ -84,7 +84,8 @@ function ConnectDialog({ onClose, onDone }: { onClose: () => void; onDone: (sess
       <p className="mt-1.5 text-xs leading-5 text-[var(--gold-200)]/90">请在 MetaMask、TokenPocket、OKX、imToken 等钱包 App 的内置浏览器里打开本页面，或在电脑浏览器安装钱包插件后刷新。</p>
       <button type="button" onClick={copyLink} className="mt-2 min-h-9 text-xs text-[var(--gold-100)] underline underline-offset-4">{copied ? '链接已复制，去钱包里粘贴打开' : '复制本页链接'}</button>
     </div>}
-    {TRIAL_MODE && <button type="button" onClick={() => onDone(demoSession())} disabled={busy} className="mt-3 min-h-11 w-full text-xs text-[var(--gold-200)] underline underline-offset-4">暂不连接，用演示地址进入</button>}
+    {/* 只在 Claude 这边的预览页里有：线上网站没有这个入口 */}
+    {PREVIEW_ONLY && <button type="button" onClick={() => onDone(demoSession())} disabled={busy} className="mt-3 min-h-11 w-full text-xs text-[var(--gold-200)] underline underline-offset-4">暂不连接，用演示地址进入</button>}
   </dialog>
 }
 

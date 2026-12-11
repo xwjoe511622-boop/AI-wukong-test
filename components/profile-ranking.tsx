@@ -4,7 +4,6 @@ import { UserName } from './user-name'
 import Link from 'next/link'
 import { ChevronRight, Crown, ScrollText } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { TRIAL_MODE } from '@/lib/game-data'
 import { RANKING_SIZE, ranking, type RankingRow } from '@/lib/ranking'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { Avatar } from './avatar'
@@ -25,7 +24,7 @@ function Who({ uid, address, nickname, center = false }: { uid: string; address:
     <span className="rank-addr"><span data-no-i18n>{shortAddress(address)}</span><CopyIcon value={address} label="钱包地址" /></span>
   </span>
 }
-/** 盈利金额：页面顶部已经标明比的是体验资产，每行不再重复「体验」标签 */
+/** 盈利金额 */
 function Profit({ cents, big = false }: { cents: number; big?: boolean }) {
   return <span className={`rank-profit ${big ? 'is-big' : ''}`} data-no-i18n>+{(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<small>USDT</small></span>
 }
@@ -54,7 +53,7 @@ function RulesDialog({ weekly, onClose }: { weekly: boolean; onClose: () => void
     <h2 id="rank-rules-title" className="font-display text-xl text-gold">{weekly ? '周榜活动规则' : '日榜活动规则'}</h2>
     <div className="rank-rules">
       <section><h3>排名方式</h3><p>{weekly ? '按本周完成传承获得的修炼盈利，从高到低排名，展示前 100 名。' : '按今日完成传承获得的修炼盈利，从高到低排名，展示前 100 名。'}盈利相同时，先达到的排在前面。</p></section>
-      <section><h3>统计范围</h3><p>{weekly ? '只统计本周内完成传承的悟空；修炼值本身不计入盈利。' : '只统计今日内完成传承的悟空，统计的是体验资产产生的修炼盈利；修炼值本身不计入盈利。'}</p></section>
+      <section><h3>统计范围</h3><p>{weekly ? '只统计本周内完成传承的悟空；修炼值本身不计入盈利。' : '只统计今日内完成传承的悟空；修炼值本身不计入盈利。'}</p></section>
       <section><h3>统计时间</h3><p>{weekly ? '每周一 00:00 至周日 24:00（北京时间），每周结算一次。' : '每日 00:00 至 24:00（北京时间），次日 00:00 起重新统计。'}</p></section>
       <section><h3>{weekly ? '周榜奖励' : '日榜奖励'}</h3><p className="rank-rules-tbd">{weekly ? '前 100 名发放蟠桃奖励，具体奖励待公布。' : '奖励规则待公布，敬请期待。'}</p></section>
       <section><h3>其他说明</h3><p>如发现刷榜、作弊等异常行为，平台有权取消排名及奖励资格。本活动最终解释权归平台所有。</p></section>
@@ -64,13 +63,13 @@ function RulesDialog({ weekly, onClose }: { weekly: boolean; onClose: () => void
 }
 
 /**
- * 盈利排行榜：最上面切「日榜 / 周榜」。现阶段开的是日榜（按体验资产的修炼盈利排名）；周榜是正式开放后的每周比赛，
- * 还没开时显示「暂未开启该活动」。上面是本期信息和我的名次，接着前三名领奖台，下面第 4–100 名。每人有头像，UID 和地址都能复制
+ * 盈利排行榜：最上面切「日榜 / 周榜」。现在开的是周榜（每周盈利排名赛）；日榜还没开，显示「暂未开启该活动」。
+ *上面是本期信息和我的名次，接着前三名领奖台，下面第 4–100 名。每人有头像，UID 和地址都能复制
  */
 export function ProfileRanking() {
   const { state, ready, now } = useProduct()
-  // 现阶段开日榜；正式开放后开周榜
-  const open: 'daily' | 'weekly' = TRIAL_MODE ? 'daily' : 'weekly'
+  // 现在开周榜；日榜暂未开启
+  const open: 'daily' | 'weekly' = 'weekly'
   const [tab, setTab] = useState<'daily' | 'weekly'>(open)
   const [rules, setRules] = useState(false)
   const weekly = tab === 'weekly'
@@ -85,12 +84,11 @@ export function ProfileRanking() {
     {tab !== open ? <ProfileEmpty title="暂未开启该活动">{weekly ? '每周盈利排名赛开启后，会在这里公布' : '日榜开启后，会在这里公布'}</ProfileEmpty> : <>
     <section className="rank-hero">
       <div className="flex items-center justify-between gap-2">
-        <span className="rank-chip">{board.trial ? '按体验资产盈利计算' : '每周盈利排名赛'}</span>
+        <span className="rank-chip">每周盈利排名赛</span>
         <span className="text-[12px] text-[var(--gold-200)]">{weekly ? '本周' : '今日'} <span className="num" data-no-i18n>{period}</span></span>
       </div>
       <h2 className="mt-3 font-display text-[22px] leading-tight text-gold">{weekly ? '本周盈利排行' : '今日盈利排行'}</h2>
       <p className="mt-1 text-[12px] leading-5 text-[var(--gold-200)]/85">{weekly ? `按本周完成传承获得的修炼盈利排名，每周结算一次，前 ${RANKING_SIZE} 名发放蟠桃奖励。` : `按今日完成传承获得的修炼盈利排名，展示前 ${RANKING_SIZE} 名。`}</p>
-      {board.trial && <p className="mt-1 text-[12px] leading-5 text-[#9fdcd3]">本榜统计的是体验资产产生的修炼盈利。</p>}
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-[12px] text-[var(--profile-muted)]">距本期结束 <span className="num text-[var(--gold-100)]" data-no-i18n>{left(board.to - now)}</span></p>
         <button type="button" onClick={() => setRules(true)} className="rank-rules-btn"><ScrollText className="size-3.5" aria-hidden />活动规则</button>

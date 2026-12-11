@@ -3,7 +3,7 @@
 import { isUid, uidOf } from '@/lib/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { PEACH_NAME, PEACH_UNIT_TEXT, PREHEAT, USDT_NAME } from '@/lib/game-data'
+import { PEACH_NAME, PEACH_UNIT_TEXT, USDT_NAME } from '@/lib/game-data'
 import { CURRENCY_LABEL, BUY_PEACH_STEP_CENTS, REAL_TRANSFER_STEP_CENTS, type Currency } from '@/lib/product-state'
 import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
@@ -24,8 +24,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const node = ref.current; node?.showModal(); node?.scrollTo(0, 0); return () => node?.close() }, [])
   const { state, ready, act, notice } = useProduct()
-  // 转账只转蟠桃（预热期是真实蟠桃）；USDT 不能转账
-  const [currency] = useState<Currency>(PREHEAT ? 'real' : 'peach')
+  // 转账只转蟠桃；USDT 不能转账
+  const [currency] = useState<Currency>('peach')
   const [amount, setAmount] = useState('')
   const [uid, setUid] = useState('')
   const [confirming, setConfirming] = useState(false)
@@ -35,12 +35,10 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const opened = useRef(notice)
   const fresh = notice && notice !== opened.current ? notice : ''
   const cents = toCents(amount)
-  const usdt = state?.usdt ?? 0, peach = state?.balance ?? 0, real = state?.realPeach ?? 0, realUsdt = state?.realUsdt ?? 0
-  // 预热期购买蟠桃：花的是充值进来的真实 USDT，买到的是真实蟠桃
-  const [buyTrial, setBuyTrial] = useState(false)
-  const payable = PREHEAT ? (buyTrial ? usdt : realUsdt) : usdt
-  const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : currency === 'real' ? real : peach
-  // 真实蟠桃：只能转给团队里的上级或下级，数量是 10 的倍数
+  const usdt = state?.usdt ?? 0, peach = state?.balance ?? 0
+  const payable = usdt
+  const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : peach
+  // 蟠桃：只能转给团队里的上级或下级，数量是 10 的倍数
   // 购买蟠桃：数量是 10 的倍数
   const stepped = mode === 'buy' || (mode === 'transfer' && (currency === 'real' || currency === 'peach'))
   const step = mode === 'buy' ? BUY_PEACH_STEP_CENTS : REAL_TRANSFER_STEP_CENTS
@@ -53,7 +51,6 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const self = !!state && validTarget && (target === state.inviteCode || target === uidOf(state.playerId))
   const notDownline = mode === 'transfer' && stepped && validTarget && !self && !receiver && !upline
   const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep
-  const pick = (next: WalletMode) => { onMode(next); setConfirming(false); setAmount('') }
   function transfer() {
     if (!confirming) { setConfirming(true); return }
     if (act({ type: 'transfer-to', currency, amountCents: cents, to: target })) { setAmount(''); setUid('') }
@@ -65,8 +62,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
-      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的 UID，数量须为 {step / 100} 的倍数。{PREHEAT ? '体验蟠桃和 USDT 不能转账。' : 'USDT 不能转账。'}</p>
-      <div className="transfer-balance"><span>可转蟠桃</span>{PREHEAT ? <ProfileAmount cents={real} size="md" currency="real" /> : <ProfileAmount cents={peach} size="md" />}</div>
+      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的 UID，数量须为 {step / 100} 的倍数。USDT 不能转账。</p>
+      <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={peach} size="md" /></div>
       <label htmlFor="transfer-uid" className="asset-label">对方的 UID</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} inputMode="numeric" placeholder="7 位数字 UID" autoComplete="off" className="num" data-no-i18n /></div>
       {target.length === 7 && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">UID 格式不对，请核对。</p>}
@@ -81,23 +78,19 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'buy' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">购买蟠桃</h2>
-      {PREHEAT && <div role="group" aria-label="用哪种 USDT 购买" className="relation-filter is-validity mt-2">{([[false, 'USDT 买蟠桃'], [true, '体验 USDT 买体验蟠桃']] as const).map(([trial, label]) => <button type="button" key={label} aria-pressed={buyTrial === trial} onClick={() => { setBuyTrial(trial); setAmount('') }}>{label}</button>)}</div>}
-      <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">{PREHEAT ? (buyTrial ? '用体验 USDT 购买体验蟠桃，1 体验蟠桃 = 1 体验 USDT，立即到账，只能用于召唤与修炼，不能转账。' : '用充值进来的 USDT 购买蟠桃，1 蟠桃 = 1 USDT，立即到账。买到的蟠桃可以转账。') : `用 USDT 余额购买，${PEACH_UNIT_TEXT}，立即到账。`}</p>
-      <div className="buy-balances"><div><span>{PREHEAT && buyTrial ? '可用体验 USDT' : '可用 USDT'}</span><ProfileAmount cents={payable} size="md" currency={PREHEAT && !buyTrial ? 'real_usdt' : 'usdt'} /></div><div><span>{PREHEAT ? (buyTrial ? '现有体验蟠桃' : '现有蟠桃') : '现有蟠桃'}</span><ProfileAmount cents={PREHEAT && !buyTrial ? real : peach} size="md" currency={PREHEAT && !buyTrial ? 'real' : 'peach'} /></div></div>
+      <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">用 USDT 余额购买，{PEACH_UNIT_TEXT}，立即到账。</p>
+      <div className="buy-balances"><div><span>可用 USDT</span><ProfileAmount cents={payable} size="md" currency="usdt" /></div><div><span>现有蟠桃</span><ProfileAmount cents={peach} size="md" currency="peach" /></div></div>
       <label htmlFor="wallet-amount" className="asset-label">购买数量</label>
-      <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="numeric" placeholder="10 的倍数" className="num" /><span className="text-xs text-[var(--gold-200)]">{PREHEAT ? (buyTrial ? '体验蟠桃' : '蟠桃') : PEACH_NAME}</span><button type="button" onClick={() => setAmount(String(Math.floor(payable / BUY_PEACH_STEP_CENTS) * BUY_PEACH_STEP_CENTS / 100))}>全部</button></div>
+      <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="numeric" placeholder="10 的倍数" className="num" /><span className="text-xs text-[var(--gold-200)]">{PEACH_NAME}</span><button type="button" onClick={() => setAmount(String(Math.floor(payable / BUY_PEACH_STEP_CENTS) * BUY_PEACH_STEP_CENTS / 100))}>全部</button></div>
       <div className="buy-quick mt-2" role="group" aria-label="快捷数量">{[10, 50, 100, 500].map(n => <button key={n} type="button" aria-pressed={cents === n * 100} onClick={() => setAmount(String(n))}><span className="num" data-no-i18n>{n}</span></button>)}</div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">购买数量必须是 10 的倍数，如 10、50、100。</p>}
-      {Number.isFinite(cents) && cents > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--gold-200)]">支付 <ProfileAmount cents={cents} size="sm" currency={PREHEAT && !buyTrial ? 'real_usdt' : 'usdt'} /> → 到账 <ProfileAmount cents={cents} size="sm" currency={PREHEAT && !buyTrial ? 'real' : 'peach'} /></p>}
-      {Number.isFinite(cents) && cents > payable && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PREHEAT ? (buyTrial ? '体验 USDT 不足。' : <>USDT 余额不足，<button type="button" className="underline underline-offset-2" onClick={() => pick('deposit')}>先去充值</button></>) : `${USDT_NAME} 余额不足。`}</p>}
-      <div className="mt-5"><ProfileButton size="large" disabled={!ready || badAmount} onClick={() => { if (act({ type: 'buy-peach', amountCents: cents, ...(PREHEAT && buyTrial ? { source: 'trial' as const } : {}) })) setAmount('') }}>确认购买</ProfileButton></div>
+      {Number.isFinite(cents) && cents > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--gold-200)]">支付 <ProfileAmount cents={cents} size="sm" currency="usdt" /> → 到账 <ProfileAmount cents={cents} size="sm" currency="peach" /></p>}
+      {Number.isFinite(cents) && cents > payable && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{`${USDT_NAME} 余额不足。`}</p>}
+      <div className="mt-5"><ProfileButton size="large" disabled={!ready || badAmount} onClick={() => { if (act({ type: 'buy-peach', amountCents: cents })) setAmount('') }}>确认购买</ProfileButton></div>
     </div>}
     {mode === 'withdraw' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">提现 USDT</h2>
-      {PREHEAT ? <>
-        <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">正式开启后，可以把 USDT 余额提现到任意 BSC（BEP-20）地址，提交时输入 6 位支付密码确认。体验 USDT 只用于体验流程，不能提现。</p>
-        <div className="mt-5"><ProfileButton size="large" disabled>正式版开放</ProfileButton></div>
-      </> : <>
+      <>
         <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">由托管钱包转到你填写的 BSC 地址，提交时输入支付密码确认。转出和到账都会通知你，链上到账时间以网络为准。</p>
         <div className="buy-balances"><div><span>可提现 USDT</span><ProfileAmount cents={usdt} size="md" currency="usdt" /></div></div>
         <label htmlFor="withdraw-to" className="asset-label">收款地址（BSC · BEP-20）</label>
@@ -117,7 +110,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
             <div><dt>网络</dt><dd>BSC（BEP-20）</dd></div>
           </dl>
         </PinConfirm>}
-      </>}
+      </>
     </div>}
     {mode !== 'deposit' && fresh && <p role="status" className="mt-2 text-center text-xs leading-6 text-[var(--gold-200)]">{fresh}</p>}
   </dialog>

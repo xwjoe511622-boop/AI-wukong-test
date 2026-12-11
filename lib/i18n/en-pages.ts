@@ -42,7 +42,7 @@ export const PAGES: Record<string, string> = {
   '召唤 · 七大仙境': 'Summon · The Seven Realms', '七大仙境': 'The Seven Realms', '选择仙境 · 发起召唤 · 每日修炼': 'Pick a realm · Summon · Train daily',
   '选择仙境，发起召唤，召唤成功后进入洞府修炼。七大仙境自每日 11:00 起依次召唤。': 'Pick a realm and summon. Seven realms open in turn from 11:00 daily.',
   '未找到该仙境': 'Realm not found', '返回七大仙境': 'Back to Summon', '· 未开放': '· Locked', '未开放': 'Locked', '该阶段尚未开放召唤 · 静待天时': 'Not open yet · Stay tuned',
-  '前 30 分钟召唤截止 · 每日 19:00 可以开启新一天的召唤': "Summons close 30 min before · Next day's opens at 19:00", '· 无极大圣未开放': '· Limitless Sage coming soon',
+  '前 30 分钟召唤截止 · 每日 19:00 可以开启新一天的召唤': "Summons close 30 min before · Next day's opens at 19:00", '· 无极大圣未开放': '· Limitless Sage coming soon', '· 天命大圣、无极大圣未开放': '· Destiny Sage and Limitless Sage coming soon',
   '本轮已匹配 · 距本轮结束': 'Round ends in', '召唤已截止 · 距系统匹配': 'Closed · Matching in',
   // ── 仙境页 ──
   '匹配': 'Match', '传承': 'Pass On', '到期后': 'At the end', '本轮修炼值': 'Value', '修炼天数': 'Cycle', '本轮修炼加成': 'Growth', '修炼加成': 'Growth', '每日修炼消耗': 'Daily Cost', '不消耗': 'Free', '修炼范围': 'Value Range', '起点': 'Start', '上限': 'Cap', '流程': 'How it works', '召唤规则': 'Rules',
@@ -165,7 +165,7 @@ export const PAGES_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)
   ['(\\d+)月(\\d+)日 · (周.)', (m) => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[1]) - 1]} ${m[2]} · ${({ 周日: 'Sun', 周一: 'Mon', 周二: 'Tue', 周三: 'Wed', 周四: 'Thu', 周五: 'Fri', 周六: 'Sat' } as Record<string, string>)[m[3]]}`],
   ['(\\d+) ?项待处理', '$1 to do'], ['(.+?)，(\\d+) 笔交易待处理', '$1, $2 trades pending'], ['通知，(\\d+) 条未读', 'Notifications, $1 unread'], ['钱包 (.+)', 'Wallet $1'], [`满 ${N} 为有效用户`, 'Hold $1+ to stay active'],
   // 悟空世界
-  ['每日北京时间 11:00—17:00，(七|前六)阶段依次召唤匹配', 'Daily 11:00–17:00 (UTC+8) · Realms match in turn'],
+  ['每日北京时间 (\\d+:00)—(\\d+:00)，(七|前[一二三四五六])阶段依次召唤匹配', 'Daily $1–$2 (UTC+8) · Realms match in turn'],
   ['难度 (\\d) 星', 'Level $1'], ['(\\d)星', 'Level $1'], [`已参与 · (明日 )?${T} 匹配`, 'Joined · Matches $2'], [`(明日 )?${T} 截止 · ${T} 匹配`, 'Closes $2 · Match $3'], ['进入(.+)', 'Enter'], ['(.+?)角色立绘', '$1 artwork'], ['(.+?)仙境封面', '$1 cover'],
   // 仙境页
   [`${T} 前`, 'By $1'], ['(\\d+) 小时内', 'Within $1h'], [`修炼范围 ${N} 到 ${N}，本轮修炼值 ${N}`, 'Value range $1 to $2, this round $3'],

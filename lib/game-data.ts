@@ -4,34 +4,14 @@ export type Stage = 'stone_spirit' | 'spirit_monkey' | 'wukong' | 'battle_wukong
 export const RESERVATION_CUTOFF_MINUTES = 30
 // 数值以《AI悟空进阶 · 蟠桃召唤与交易释放机制》正式执行版（2026-11-25）为准。契约功能已取消。
 export const PEACH_UNIT_TEXT = '1蟠桃 = 1 USDT'
-/**
- * 两个独立版本，打包或启动时用环境变量选择，互不混用：
- * - 正式版（默认）：按正式规则运行，周期 1/3/5/8/12/15/20 天，第七阶段未开放，不赠送余额。
- * - 体验版（NEXT_PUBLIC_WUKONG_TRIAL=1）：赠送 500 蟠桃、5000 USDT，七个阶段全部开放，并且时间加速——
- *   正式版的整个修炼周期压缩为真实的 1 天、修炼 1 次，这一次扣满正式周期的全部修炼蟠桃。
- *   页面上的周期、每日修炼、消耗等一律显示正式版数值，不出现「体验版 / 正式版」字样（顶部偶尔浮出的提示除外）。
- */
-export const TRIAL_MODE = process.env.NEXT_PUBLIC_WUKONG_TRIAL === '1'
-export const EDITION = TRIAL_MODE ? '体验版' : '正式版'
-/**
- * 预热期（= 体验版）：账户里同时有两套资产。
- * - 体验资产：体验蟠桃、体验 USDT，系统赠送，用来走召唤、修炼、支付结算和传承；奖励也按体验资产发。不能转账。
- * - 真实蟠桃：由团队转给用户，单独显示；用户之间可以互转，预热期不参与召唤和修炼。
- * - 真实 USDT：从钱包充值进来，单独显示；预热期只是放着，不参与召唤、购买和转账。
- * 购买蟠桃是用体验 USDT 买体验蟠桃。
- */
-export const PREHEAT = TRIAL_MODE
 /** 页面上怎么称呼召唤、修炼用的那两种资产 */
-export const PEACH_NAME = PREHEAT ? '体验蟠桃' : '蟠桃'
-export const USDT_NAME = PREHEAT ? '体验 USDT' : 'USDT'
-/** 蟠桃图标：预热期召唤、修炼用的体验蟠桃是青玉色，真实蟠桃是原本的粉金色 */
+export const PEACH_NAME = '蟠桃'
+export const USDT_NAME = 'USDT'
+/** 蟠桃图标 */
 export const REAL_PEACH_ICON = '/assets/peach.png'
-export const PEACH_ICON = PREHEAT ? '/assets/peach-trial.png' : REAL_PEACH_ICON
-export const TRIAL_CYCLE_DAYS = 1
+export const PEACH_ICON = REAL_PEACH_ICON
 /** 只在 Claude 这边的预览页里为真（预览打包时写入）；v0 / 线上网站打包时没有这个变量，相关入口整个不存在 */
 export const PREVIEW_ONLY = process.env.NEXT_PUBLIC_WUKONG_PREVIEW === '1'
-export const TRIAL_PEACH = 500
-export const TRIAL_USDT = 5000
 /** 召唤周期时长：小时 */
 export const MATCH_WINDOW_HOURS = 1
 /** 旧常量：第 2 次违约停止召唤的小时数（新的处罚梯度见 banHoursFor） */
@@ -313,7 +293,7 @@ const SEEDS: StageSeed[] = [
     realmEn: 'REALM OF DESTINY',
     name: '天命大圣',
     nameEn: 'DESTINY SAGE',
-    isOpen: true,
+    isOpen: false,
     characterImage: '/assets/characters/destiny_sage.png',
     realmCover: '/assets/realms/destiny_sage.webp',
     roomCover: '/assets/room-horse.png',
@@ -338,8 +318,8 @@ const SEEDS: StageSeed[] = [
     realmEn: 'REALM OF THE INFINITE',
     name: '无极大圣',
     nameEn: 'INFINITE SAGE',
-    // 正式版未开放，体验版开放；立绘暂借天命大圣
-    isOpen: TRIAL_MODE,
+    // 未开放；立绘暂借天命大圣
+    isOpen: false,
     characterImage: '/assets/characters/infinite_sage.png',
     realmCover: '/assets/realms/infinite_sage.webp',
     roomCover: '/assets/room-wuji.png',
@@ -393,7 +373,7 @@ export const WUKONG_CONFIG: WukongLevel[] = SEEDS.map((seed, order) => {
     cost: seed.cultivationMin,
     gainPct: seed.growthRate,
     perCycleCost: seed.cultivationCost,
-    runDays: TRIAL_MODE ? TRIAL_CYCLE_DAYS : seed.cycleDays,
+    runDays: seed.cycleDays,
     cultivationCount: seed.cycleDays,
     lifecycleCost: stageCost(seed),
     cumulativeCost: SEEDS.slice(0, order + 1).reduce((sum, item) => sum + stageCost(item), 0),
@@ -407,6 +387,11 @@ export const cycleText = (level: Pick<WukongLevel, 'cycleDays'>) => `${level.cyc
 export const runCost = (level: Pick<WukongLevel, 'lifecycleCost'>) => level.lifecycleCost
 export const ALL_OPEN = WUKONG_CONFIG.every(level => level.isOpen)
 export const OPEN_LEVELS = LEVELS.filter(level => level.isOpen)
+/** 还没开放的阶段（现在是天命大圣、无极大圣） */
+export const CLOSED_LEVELS = LEVELS.filter(level => !level.isOpen)
+const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七']
+/** 开放阶段数的中文（如「五」） */
+export const OPEN_COUNT_CN = CN_NUM[OPEN_LEVELS.length]
 
 export const LEVEL_BY_ID: Record<Stage, WukongLevel> = LEVELS.reduce(
   (acc, l) => {

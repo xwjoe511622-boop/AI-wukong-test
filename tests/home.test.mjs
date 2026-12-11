@@ -1,13 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-process.env.NEXT_PUBLIC_WUKONG_TRIAL = '1'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
 const { currentSummon, realmStatus, dailyTodos } = require('../lib/home.ts')
 const { createProduct, productTransition: transition } = require('../lib/product-state.ts')
 const at = time => Date.parse(`2026-09-19T${time}:00+08:00`)
-const initial = createProduct(at('09:00'), '01234567-89ab-cdef-0123-456789abcdef')
+const initial = createProduct(at('09:00'), '01234567-89ab-cdef-0123-456789abcdef', { balance: 100_000, usdt: 1_000_000 })
 const reserve = (s, stage, time) => transition(s, { type: 'summon', action: { type: 'join', stage, now: at(time) } }, at(time)).state
 
 test('11:00 之前：即将召唤石灵；10:30 后不能再参与它，提示下一个可召唤的', () => {
@@ -20,7 +19,9 @@ test('召唤周期内：显示此刻轮到的仙境，以及我有没有参与',
   const stone = currentSummon([], at('11:20'))
   assert.equal(stone.kind, 'live'); assert.equal(stone.stage, 'stone_spirit'); assert.equal(stone.until, at('12:00')); assert.equal(stone.mine, 'none')
   assert.equal(currentSummon([], at('12:00')).stage, 'spirit_monkey')
-  assert.equal(currentSummon([], at('17:59')).stage, 'infinite_sage')
+  assert.equal(currentSummon([], at('15:59')).stage, 'great_sage')
+  // 天命大圣、无极大圣未开放：16:00 后没有召唤
+  assert.notEqual(currentSummon([], at('16:30')).stage, 'destiny_sage')
   const s = reserve(initial, 'stone_spirit', '09:00')
   assert.equal(currentSummon(s.entries, at('10:59')).mine, 'reserved')
   // 11:00 开启后 5 分钟内点「确认召唤」，11:05 公布结果
@@ -37,7 +38,7 @@ test('18:00 之后今日结束，等 19:00 开放明日的召唤；19:00 起可�
   // 下午石灵这一轮已经结束：等 19:00
   assert.equal(realmStatus('stone_spirit', [], at('15:00')), 'ended')
   assert.equal(dailyTodos(initial, at('18:30'))[0].status, 'none')
-  // 19:00 起：七个仙境都可以召唤明天那一轮
+  // 19:00 起：开放的仙境都可以召唤明天那一轮
   assert.equal(realmStatus('stone_spirit', [], at('19:00')), 'open')
   const todo = dailyTodos(initial, at('19:30'))[0]
   assert.equal(todo.status, 'todo'); assert.ok(todo.sub.startsWith('明日 11:00'))

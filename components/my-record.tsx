@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { ChevronRight, Share2 } from 'lucide-react'
 import { netProfit, money } from '@/lib/cultivation-preview'
 import { rankingPeriod } from '@/lib/ranking'
-import { PREHEAT } from '@/lib/game-data'
 import { useProduct } from './product-provider'
 import { RecordPoster } from './record-poster'
 import { UsdtValue } from './peach-value'
@@ -31,7 +30,7 @@ export function MyRecord() {
   if (!state) return null
   return <section aria-labelledby="me-record">
     <div className="mb-2 flex items-center justify-between">
-      <h2 id="me-record" className="profile-heading">我的战绩{PREHEAT && <span className="record-tag">体验</span>}</h2>
+      <h2 id="me-record" className="profile-heading">我的战绩</h2>
       <button type="button" className="profile-inline-link inline-flex items-center gap-1" onClick={() => setPoster(true)}><Share2 className="size-3.5" aria-hidden />生成战绩海报</button>
     </div>
     <div className="record-card">

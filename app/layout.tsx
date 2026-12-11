@@ -1,4 +1,3 @@
-import { TRIAL_MODE } from '@/lib/game-data'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { connection } from 'next/server'
@@ -33,8 +32,7 @@ export default async function RootLayout({
   await connection()
   const initialNow = Date.now()
 
-  return (
-    <html lang="zh-CN">
+  return <html lang="zh-CN">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -60,5 +58,4 @@ export default async function RootLayout({
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
-  )
 }

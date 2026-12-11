@@ -1,0 +1,191 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+const require = createRequire(import.meta.url)
+require('../scripts/register-typescript.cjs')
+const { LEVELS } = require('../lib/game-data.ts')
+const { RULES, DAY, quote } = require('../lib/cultivation-preview.ts')
+const { roundFor, matchAt, resultAt } = require('../lib/summon-preview.ts')
+const { createProduct, productTransition: transition, parseProduct, walletAddress } = require('../lib/product-state.ts')
+const { uidOf } = require('../lib/wallet.ts')
+const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter } = require('../lib/trade.ts')
+// 承接人完成支付结算后，传承人（模拟）确认到账，悟空入舍
+const payAndEnter = (s, at) => transition(transition(s, { type: 'trade-pay', id: s.trades.find(t => t.role === 'payer' && t.status === 'awaiting_payment').id }, at).state, { type: 'tick' }, at + COUNTERPARTY_DELAY_MS).state
+// 进洞府后修炼一次（石灵周期 1 天，修一次就满）：修满才会进入传承
+const trainOnce = (s, id, at) => transition(s, { type: 'cultivate', action: { type: 'train', ids: [id], accelerate: false, expected: RULES[s.contracts.find(c => c.id === id).stage].daily } }, at).state
+const now = Date.parse('2026-09-19T10:00:00+08:00')
+const initial = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef', { balance: 50_000, usdt: 500_000 })
+const other = '0x' + 'ab'.repeat(20)
+const rich = { ...initial, balance: 100_000, usdt: 1_000_000 }
+
+test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定违约：召唤蟠桃转给对方；第 2 次停召唤 48 小时、第 3 次起 72 小时；打款一次即解除并清零', () => {
+  const round = roundFor('great_sage', now)
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
+  let s = transition(rich, { type: 'summon', action: { type: 'join', stage: 'great_sage', now } }, now).state
+  s = transition(s, { type: 'transfer', currency: 'usdt', amountCents: 900_000, address: other }, now).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
+  assert.equal(transition(s, { type: 'trade-pay', id: s.trades[0].id }, pub).state, s)
+  s = transition(s, { type: 'tick' }, pub + PAYMENT_WINDOW_MS).state
+  assert.equal(s.entries[0].status, 'forfeited')
+  assert.equal(s.trades[0].status, 'overdue')
+  assert.equal(s.contracts.length, rich.contracts.length)
+  assert.equal(s.balance, rich.balance - 2_500)
+  assert.equal(s.usdt, 100_000)
+  assert.deepEqual(parseProduct(JSON.stringify(parseProduct(JSON.stringify(s)))), parseProduct(JSON.stringify(s)))
+  // 第 1 次违约：召唤蟠桃转给对方，不停用
+  const overdueAt = s.trades[0].deadline
+  assert.equal(overdueAt, open + PAYMENT_WINDOW_MS)
+  assert.equal(s.overdueCount, 1)
+  assert.equal(s.bannedUntil, undefined)
+  assert.match(s.records[0].description, /第 1 次违约/)
+  const miss = (st, id, at) => transition({ ...st, trades: [{ ...st.trades[0], id, status: 'awaiting_payment', deadline: at }, ...st.trades.slice(1)] }, { type: 'tick' }, at).state
+  // 第 2 次：停止召唤 48 小时；只停召唤，修炼照常
+  s = miss(s, 't2', overdueAt)
+  assert.equal(s.overdueCount, 2)
+  assert.equal(s.bannedUntil, overdueAt + 48 * 3_600_000)
+  assert.match(s.records[0].description, /第 2 次违约，暂停召唤 48 小时/); assert.match(s.records[0].description, /联系客服/)
+  const held = { ...s, usdt: rich.usdt, contracts: [{ id: 'old', stage: 'stone_spirit', principal: 10_000, started: overdueAt - 1000, completed: 0 }] }
+  const t1 = overdueAt + 60_000
+  assert.notEqual(transition(held, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(held.contracts, t1, false).total } }, t1).state, held)
+  const again = transition(held, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t1 } }, t1)
+  assert.equal(again.state, held)
+  assert.match(again.message, /召唤已暂停/)
+  // 第 3 次及以后：每次 72 小时
+  let third = miss(s, 't3', overdueAt + 3_600_000)
+  assert.equal(third.overdueCount, 3)
+  assert.equal(third.bannedUntil, overdueAt + 3_600_000 + 72 * 3_600_000)
+  const fourth = miss(third, 't4', overdueAt + 7_200_000)
+  assert.equal(fourth.bannedUntil, overdueAt + 7_200_000 + 72 * 3_600_000)
+  // 期满自动恢复召唤，但违约次数保留
+  assert.equal(fourth.overdueCount, 4)
+  // 停用期间完成一次打款：立即解除停用、违约次数清零
+  const owed = { ...third, usdt: rich.usdt, trades: [{ ...third.trades[0], id: 'p5', status: 'awaiting_payment', deadline: overdueAt + 9e6 }, ...third.trades.slice(1)] }
+  const paid = transition(owed, { type: 'trade-pay', id: 'p5' }, overdueAt + 8e6).state
+  assert.equal(paid.overdueCount, 0)
+  assert.equal(paid.bannedUntil, undefined)
+  assert.equal(paid.notifications[0].title, '召唤已恢复')
+  assert.notEqual(transition(paid, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: overdueAt + 4 * 3_600_000 } }, overdueAt + 4 * 3_600_000).state, paid)
+})
+test('USDT 余额不足时不能提交召唤', () => {
+  const poor = { ...initial, usdt: 100 }
+  assert.equal(transition(poor, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now } }, now).state, poor)
+})
+test('蟠桃和 USDT 可以转出与接收，并分别记账', () => {
+  let s = transition(initial, { type: 'transfer', currency: 'peach', amountCents: 5_000, address: other }, now).state
+  assert.equal(s.balance, initial.balance - 5_000)
+  s = transition(s, { type: 'transfer', currency: 'usdt', amountCents: 20_000, address: other }, now).state
+  assert.equal(s.usdt, initial.usdt - 20_000)
+  s = transition(s, { type: 'demo-receive', currency: 'peach', amountCents: 1_000 }, now).state
+  s = transition(s, { type: 'demo-receive', currency: 'usdt', amountCents: 2_000 }, now).state
+  assert.equal(s.balance, initial.balance - 4_000)
+  assert.equal(s.usdt, initial.usdt - 18_000)
+  assert.deepEqual(s.records.map(r => [r.kind, r.currency ?? 'peach', r.amountCents]), [['transfer_in', 'usdt', 2_000], ['transfer_in', 'peach', 1_000], ['transfer_out', 'usdt', -20_000], ['transfer_out', 'peach', -5_000]])
+})
+test('转出校验：地址格式、不能转给自己、不能超额、数量有效', () => {
+  for (const action of [
+    { type: 'transfer', currency: 'peach', amountCents: 100, address: 'abc' },
+    { type: 'transfer', currency: 'peach', amountCents: 100, address: walletAddress(initial.playerId) },
+    { type: 'transfer', currency: 'peach', amountCents: initial.balance + 1, address: other },
+    { type: 'transfer', currency: 'usdt', amountCents: 0, address: other },
+    { type: 'transfer', currency: 'usdt', amountCents: 1.5, address: other },
+    { type: 'demo-receive', currency: 'usdt', amountCents: -1 },
+  ]) assert.equal(transition(initial, action, now).state, initial)
+  assert.match(walletAddress(initial.playerId), /^0x[0-9a-f]{40}$/)
+})
+test('各阶段蟠桃消耗', () => {
+  const { runCost } = require('../lib/game-data.ts')
+  assert.deepEqual(LEVELS.map(runCost), [0.2, 1.4, 5, 13, 58, 125, 300])
+  assert.equal(LEVELS[0].notes, undefined)
+})
+test('有效用户：未达标成员不产生奖励，自己未达标不能拿奖励，且都不补发', () => {
+  const team = transition(initial, { type: 'demo-network' }, now).state
+  assert.equal(team.members.length, 320)
+  // 来源成员未达标
+  const fromInvalid = transition(team, { type: 'demo-reward', generation: 1, invalid: true }, now)
+  assert.equal(fromInvalid.state.rewards.length, 0)
+  assert.equal(fromInvalid.state.usdt, team.usdt)
+  assert.match(fromInvalid.message, /不产生奖励/)
+  assert.equal(transition(fromInvalid.state, { type: 'demo-reward', generation: 1, invalid: true }, now).state, fromInvalid.state)
+  // 自己未达标：本周期没召唤过、洞府里也没有悟空（蟠桃再多也不算）
+  const poor = { ...team, balance: 1_000_000, contracts: [], entries: [] }
+  const blocked = transition(poor, { type: 'demo-reward', generation: 1 }, now)
+  assert.equal(blocked.state.rewards.length, 0)
+  assert.equal(blocked.state.usdt, poor.usdt)
+  assert.match(blocked.message, /无法获得/)
+  // 洞府里有悟空即达标：同行奖励马上到账，部族奖励等 18:00
+  const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
+  assert.equal(ok.rewards.length, 1)
+  assert.equal(ok.pendingRewards.length, 1)
+  // 奖励发的是 USDT（一代 10%），不收 Gas 费
+  assert.equal(ok.balance, 0)
+  assert.equal(ok.usdt, team.usdt + 1_800)
+})
+
+test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给我，悟空次日优先匹配', () => {
+  const round = roundFor('stone_spirit', now)
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
+  let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now } }, now).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
+  s = payAndEnter(s, pub)
+  const c = s.contracts.find(item => item.id.startsWith('summon-'))
+  s = trainOnce(s, c.id, pub + COUNTERPARTY_DELAY_MS + 1000)
+  const matched = nextMatchAfter('stone_spirit', c.started + DAY)
+  s = transition(s, { type: 'tick' }, matched + 1000).state
+  const first = s.trades.find(t => t.contractId === c.id)
+  assert.equal(first.status, 'awaiting_payment')
+  const before = s.balance
+  s = transition(s, { type: 'demo-counterparty-overdue', id: first.id }, matched + 3_600_000).state
+  // 石灵阶段的召唤蟠桃是 0.1
+  assert.equal(s.balance, before + 10)
+  assert.equal(s.trades.find(t => t.id === first.id).status, 'overdue')
+  assert.ok(s.records.some(r => r.kind === 'overdue_comp' && r.amountCents === 10))
+  // 次日同阶段这一轮重新匹配到新的承接人，之后照常支付、确认
+  const again = nextMatchAfter('stone_spirit', matched + 3_600_000)
+  assert.ok(again > matched)
+  s = transition(parseProduct(JSON.stringify(s)), { type: 'tick' }, again + 1000).state
+  const second = s.trades.find(t => t.contractId === c.id && t.status !== 'overdue')
+  assert.ok(second && second.id !== first.id)
+  s = transition(s, { type: 'tick' }, again + COUNTERPARTY_DELAY_MS + 1000).state
+  assert.equal(s.trades.find(t => t.id === second.id).status, 'awaiting_confirm')
+})
+
+test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气，不动蟠桃和 USDT', () => {
+  const { speech, temper, prior } = require('../lib/wukong-voice.ts')
+  const round = roundFor('stone_spirit', now)
+  const open = matchAt({ key: round.key, deadline: round.deadline })
+  const pub = resultAt({ key: round.key, deadline: round.deadline })
+  let s = transition(initial, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now } }, now).state
+  s = transition(transition(s, { type: 'summon-cast', key: round.key }, open).state, { type: 'tick' }, pub).state
+  s = payAndEnter(s, pub)
+  let c = s.contracts.find(item => item.id.startsWith('summon-'))
+  // 还没修炼：不说话，也回不了
+  assert.equal(speech(c, 0), null)
+  assert.equal(transition(s, { type: 'cultivate', action: { type: 'answer', id: c.id, day: 0, pick: 0 } }, pub).state, s)
+  const at = pub + COUNTERPARTY_DELAY_MS + 5_000
+  s = transition(s, { type: 'cultivate', action: { type: 'train', ids: [c.id], accelerate: false, expected: RULES.stone_spirit.daily } }, at).state
+  c = s.contracts.find(item => item.id === c.id)
+  const said = speech(c, 0)
+  assert.ok(said.line[0] && said.line[1])
+  // 第一天一定会问一句，有两个字可选；同一只悟空同一天说的话固定不变
+  assert.equal(said.question.options.length, 2)
+  assert.equal(said.answer, null)
+  assert.deepEqual(speech(c, 0), said)
+  const before = temper(c)
+  const answered = transition(s, { type: 'cultivate', action: { type: 'answer', id: c.id, day: 0, pick: 1 } }, at + 1).state
+  const next = answered.contracts.find(item => item.id === c.id)
+  assert.equal(next.answers[0], 1)
+  assert.equal(answered.balance, s.balance)
+  assert.equal(answered.usdt, s.usdt)
+  assert.equal(answered.records.length, s.records.length)
+  assert.equal(speech(next, 0).answer, 1)
+  assert.ok(speech(next, 0).reply[0])
+  // 选第二个字：那一项 −1；另一项不变
+  const after = temper(next)
+  assert.equal(after.bold + after.kind, before.bold + before.kind - 1)
+  // 回过就不能改
+  assert.equal(transition(answered, { type: 'cultivate', action: { type: 'answer', id: c.id, day: 0, pick: 0 } }, at + 2).state, answered)
+  assert.ok(prior(c).keepers >= 0 && prior(c).keepers <= 3)
+  assert.equal(parseProduct(JSON.stringify(answered)).contracts.find(item => item.id === c.id).answers[0], 1)
+})

@@ -1,5 +1,5 @@
 import { TRIBE_TIERS, rewardParts } from '@/lib/profile-rules'
-import { AI_CUSTODY_FEE_PCT, LEVELS, LEVEL_BY_ID, COMPANION_REWARD, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, TRIAL_MODE, GAS_FEE_PCT } from '@/lib/game-data'
+import { AI_CUSTODY_FEE_PCT, LEVELS, LEVEL_BY_ID, COMPANION_REWARD, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, GAS_FEE_PCT } from '@/lib/game-data'
 import { TierMedalArt } from './tier-medal'
 import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
 import { settlement } from '@/lib/cultivation-preview'

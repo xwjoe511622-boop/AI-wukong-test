@@ -5,7 +5,6 @@ import { ArrowLeftRight, ArrowUpRight, Award, ChevronDown, Coins, Flame, Lock, S
 import { PeachText } from './peach-value'
 import { useProfileList } from '@/lib/use-profile'
 import { LEDGER_LABELS, profileTime } from '@/lib/profile-rules'
-import { PREHEAT } from '@/lib/game-data'
 import { ProfileAmount, ProfileButton, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
 
 const LEDGER_ICONS: Record<string, LucideIcon> = { summon: Sparkles, summon_lock: Lock, summon_return: Undo2, summon_forfeit: Lock, summon_missed: Lock, summon_pay: ArrowUpRight, cycle: Flame, inherit: ScrollText, companion: Users, tribe: Award, recharge: ShoppingBag, buy_pay: ShoppingBag, transfer_out: ArrowLeftRight, transfer_in: ArrowLeftRight }
@@ -16,14 +15,10 @@ export function ProfileRecordList({ title, kind }: { title: string; kind: string
   const [page, setPage] = useState(0)
   const [more, setMore] = useState(false)
   const picked = MORE_FILTERS.find(([id]) => id === filter)
-  // 预热期：体验资产和真实蟠桃的明细分开看
-  const [scope, setScope] = useState<'trial' | 'real'>('real')
-  const split = PREHEAT && kind === 'all'
-  const { data, error, mutate } = useProfileList('records', split && scope === 'real' ? 'real' : filter, page)
+  const { data, error, mutate } = useProfileList('records', filter, page)
   return <div className="flex flex-col gap-5"><ProfilePageHeader title={title} />
-    {split && <div role="tablist" aria-label="资产类别" className="relation-tabs">{([['real', '真实资产'], ['trial', '体验资产']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={scope === id} onClick={() => { setScope(id); setPage(0) }}>{label}</button>)}</div>}
     {/* 类别不横向滑动：前三个常用的直接点，其余收进「更多」 */}
-    {kind === 'all' && !(split && scope === 'real') && <div className="ledger-filter">
+    {kind === 'all' && <div className="ledger-filter">
       <div role="group" aria-label="明细类型" className="ledger-filter-row">
         {MAIN_FILTERS.map(([id, label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0); setMore(false) }}>{label}</button>)}
         <button type="button" aria-expanded={more} aria-controls="ledger-more" aria-pressed={!!picked} onClick={() => setMore(open => !open)}>{picked ? picked[1] : '更多'}<ChevronDown className={`size-3.5 transition-transform ${more ? 'rotate-180' : ''}`} aria-hidden /></button>

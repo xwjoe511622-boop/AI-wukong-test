@@ -1,7 +1,6 @@
 'use client'
 
 import { PEACH_ICON } from '@/lib/game-data'
-import { PEACH_NAME, PREHEAT, USDT_NAME } from '@/lib/game-data'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
@@ -105,7 +104,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
     <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
       {status === '修炼中' && (canTrain ? <>
         <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
-        <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? (PREHEAT ? '体验蟠桃不足，这次修炼不了。' : <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></>) : rule.days > 1 ? '按住不放，运功完成才算；今天不修就晚一天完成。' : '按住不放，运功完成才算；今天不修就晚一天完成。'}</p>
+        <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></> : rule.days > 1 ? '按住不放，运功完成才算；今天不修就晚一天完成。' : '按住不放，运功完成才算；今天不修就晚一天完成。'}</p>
       </> : <p className="rounded-lg border border-[var(--gold-600)]/30 bg-black/30 py-2.5 text-center text-xs text-[var(--gold-100)]"><span className="inline-flex flex-wrap items-center justify-center gap-1">{rule.days > 1 ? '今日已修炼' : '已修炼'} ✓{rule.daily > 0 && <> · 本次消耗 <PeachValue cents={rule.daily} size="sm" /></>}</span>{rule.days > 1 && run > 1 ? ` · 已连续修炼 ${shownDays(c.stage, run)} 天` : ''}{custody ? '' : rule.days > 1 && current < rule.days - 1 ? ' · 明天记得再来' : ''}</p>)}
       {status === '修炼中' && custody && <p className="slip-custody-on"><Bot className="size-4 shrink-0" aria-hidden /><span>悟空分身修炼中 · 每日自动运功，直到修满</span></p>}
       {status === '修炼中' && offer.days > 0 && (asking ? <div role="alert" className="trade-confirm text-xs leading-6">
@@ -116,7 +115,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
           <div><dt>{`AI Agent 服务费（全部修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(offer.fee)} USDT`}</dd></div>
         </dl>
         <p className="mt-2 text-stone-300">AI Agent 服务费按这只悟空期满的全部修炼增长算，不管之前自己修了几天；传承结算时扣，现在不收。从今天起连续修满，不会再延期；之前已经延期的天数照样要缴罚款。派出后不可撤回。</p>
-        {state.balance < offer.cost && <p className="mt-1 text-[#f0a58a]">{PREHEAT ? '体验蟠桃不足，暂时派不出悟空分身。' : '蟠桃不足，暂时派不出悟空分身。'}</p>}
+        {state.balance < offer.cost && <p className="mt-1 text-[#f0a58a]">蟠桃不足，暂时派不出悟空分身。</p>}
         <div className="mt-3 flex gap-2"><button type="button" className="cultivation-primary flex-1" disabled={state.balance < offer.cost} onClick={entrust}>派出悟空分身</button><button type="button" className="cultivation-secondary flex-1" onClick={() => setAsking(false)}>再想想</button></div>
       </div> : <div className="slip-custody">
         <div className="flex items-center gap-2">
@@ -136,7 +135,7 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
           <div><dt>延期罚款（{delay} 天的修炼蟠桃）</dt><dd><PeachValue cents={fine} size="xs" /></dd></div>
         </dl>
         <p className="mt-2 text-stone-300">漏修不扣收益，只是晚完成。缴清罚款后，这只悟空进入下一轮传承匹配。</p>
-        {state.balance < fine ? <p className="mt-2 text-[#f0a58a]">{PREHEAT ? '体验蟠桃不足，暂时缴不了。' : <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></>}</p>
+        {state.balance < fine ? <p className="mt-2 text-[#f0a58a]">蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></p>
           : <button type="button" className="cultivation-primary mt-3 w-full" onClick={() => { act({ type: 'penalty', id: c.id, expected: fine }); play('breakthrough') }}>缴纳罚款 {money(fine)} 蟠桃</button>}
       </div>}
 

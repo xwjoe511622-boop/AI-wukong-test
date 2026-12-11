@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Download, Lock, X } from 'lucide-react'
 import { money } from '@/lib/cultivation-preview'
-import { LEVELS, PREHEAT, PEACH_ICON } from '@/lib/game-data'
+import { LEVELS, PEACH_ICON } from '@/lib/game-data'
 import { NITIAN } from './nitian'
 
 type Level = (typeof LEVELS)[number]
@@ -120,7 +120,6 @@ async function drawPoster({ record, level }: { record: PosterRecord; level: Leve
   const lw = 620, lh = logo.height * lw / logo.width
   g.drawImage(logo, (W - lw) / 2, 70, lw, lh)
   // 海报上不写名字、境界名；体验版只标「体验战绩」
-  if (PREHEAT) { g.textBaseline = 'middle'; g.fillStyle = 'rgba(95,200,180,.18)'; roundRect(g, W / 2 - 90, 1240, 180, 60, 30); g.fill(); g.fillStyle = '#8fe3d2'; g.font = `600 30px ${serif}`; g.textAlign = 'center'; g.fillText('体验战绩', W / 2, 1270); g.textAlign = 'left' }
   // 两块战绩
   const box = (x: number, title: string, total: string, today: string) => {
     g.fillStyle = 'rgba(30,21,9,.86)'; roundRect(g, x, 1345, 450, 330, 28); g.fill(); g.lineWidth = 3; g.strokeStyle = rgba(accent, .8); g.stroke()
