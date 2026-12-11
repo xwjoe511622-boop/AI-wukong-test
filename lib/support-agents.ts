@@ -11,4 +11,5 @@ export const SUPPORT_AGENTS: SupportAgent[] = [
   { id: 'jay', name: 'Jay', url: card('0kl3dl3w'), avatar: '/assets/support/jay-avatar.webp', qr: '/assets/support/jay-qr.webp' },
   { id: 'xiaoer', name: '小儿', url: card('hsj2zn64'), avatar: '/assets/support/xiaoer-avatar.webp', qr: '/assets/support/xiaoer-qr.webp' },
   { id: 'jingshu', name: '静书', url: card('jp7bje63'), avatar: '/assets/support/jingshu-avatar.webp', qr: '/assets/support/jingshu-qr.webp' },
+  { id: 'qunzhuli', name: '群助理', handle: '@Shara', url: card('igocvw64'), avatar: '/assets/support/qunzhuli-avatar.webp', qr: '/assets/support/qunzhuli-qr.webp' },
 ]
