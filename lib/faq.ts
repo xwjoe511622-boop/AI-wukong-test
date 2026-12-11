@@ -38,7 +38,7 @@ export const FAQ: FaqGroup[] = [
   { id: 'asset', title: ['资产', 'Assets'], items: [
     { q: ['怎么充值？', 'How do I deposit?'], a: ['「我的」页面点「充值」，输入数量，在钱包里确认。充的是 BSC 链上的 USDT，钱包里需要少量 BNB 作矿工费。', 'On the Me page tap Deposit, enter an amount and confirm in your wallet. Deposits are USDT on BSC; you need a little BNB for gas.'] },
     { q: ['怎么购买蟠桃？', 'How do I buy IP?'], a: ['「我的」页面点「购买蟠桃」，用 USDT 购买，1 蟠桃 = 1 USDT，立即到账。', 'On the Me page tap Buy. IP cost 1 USDT each and arrive instantly.'] },
-    { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['只能转蟠桃，USDT 不能转账。按对方的 UID 转，数量须为 10 的倍数。转出后无法撤回，请核对 UID。', 'Only IP can be transferred, not USDT. Send it to the other person\'s UID in multiples of 10. Transfers cannot be undone, so check the UID.'] },
+    { q: ['转账要注意什么？', 'What should I know about transfers?'], a: ['只能转蟠桃，USDT 不能转账。按对方的 UID 转，数量须为 10 的倍数，转出时要输入支付密码。转出后无法撤回，请核对 UID。', 'Only IP can be transferred, not USDT. Send it to the other person\'s UID in multiples of 10 and confirm with your payment PIN. Transfers cannot be undone, so check the UID.'] },
     { q: ['「暂扣」是什么意思？', 'What does On hold mean?'], a: ['参与召唤时先扣下的召唤蟠桃。没匹配上全额退回；匹配成功，悟空进洞府时才真正扣除。', 'IP set aside when you summon. They are returned in full if there is no match, and only spent when your Wukong moves into the Den.'] },
   ] },
   { id: 'team', title: ['团队', 'Team'], items: [

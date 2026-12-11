@@ -30,7 +30,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const [uid, setUid] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [to, setTo] = useState('')
-  const [pinFor, setPinFor] = useState<'withdraw' | null>(null)
+  const [pinFor, setPinFor] = useState<'withdraw' | 'transfer' | null>(null)
   // 只显示这次打开弹框之后产生的提示，不把上一次操作的旧提示带进来
   const opened = useRef(notice)
   const fresh = notice && notice !== opened.current ? notice : ''
@@ -53,8 +53,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep
   function transfer() {
     if (!confirming) { setConfirming(true); return }
-    if (act({ type: 'transfer-to', currency, amountCents: cents, to: target })) { setAmount(''); setUid('') }
-    setConfirming(false)
+    // 核对无误后输入支付密码，密码对了才转出
+    setPinFor('transfer')
   }
   return <dialog ref={ref} aria-label={WALLET_MODES.find(([id]) => id === mode)?.[1]} onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }} className="cultivation-dialog wallet-sheet">
     <button type="button" onClick={onClose} aria-label="关闭" className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
@@ -62,7 +62,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
-      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的 UID，数量须为 {step / 100} 的倍数。USDT 不能转账。</p>
+      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的 UID，数量须为 {step / 100} 的倍数，转出时输入支付密码确认。USDT 不能转账。</p>
       <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={peach} size="md" /></div>
       <label htmlFor="transfer-uid" className="asset-label">对方的 UID</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} inputMode="numeric" placeholder="7 位数字 UID" autoComplete="off" className="num" data-no-i18n /></div>
@@ -74,6 +74,12 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}
       {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 UID <code className="text-[var(--gold-100)]" data-no-i18n>{target}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
       <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownline || !validTarget || self} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
+      {pinFor === 'transfer' && <PinConfirm player={state?.playerId ?? ''} title="确认转账" busyText="转出中…" onClose={() => setPinFor(null)} onConfirm={() => { setPinFor(null); if (act({ type: 'transfer-to', currency, amountCents: cents, to: target })) { setAmount(''); setUid('') } setConfirming(false) }}>
+        <dl className="pay-sign-facts">
+          <div><dt>转账数量</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(cents)} <small>{CURRENCY_LABEL[currency]}</small></dd></div>
+          <div><dt>收款 UID</dt><dd className="font-mono" data-no-i18n>{target}</dd></div>
+        </dl>
+      </PinConfirm>}
     </div>}
 
     {mode === 'buy' && <div role="tabpanel">

@@ -1,6 +1,10 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '确认转账': 'Confirm transfer',
+  '转出中…': 'Sending…',
+  '收款 UID': 'Recipient UID',
+  '转账数量': 'Amount',
   '7 位数字 UID': "7-digit UID",
   'UID 格式不对，请核对。': "Invalid UID, please check.",
   '这个 UID 暂时不能接收蟠桃，请核对 UID。': "This UID can't receive IP right now. Please check it.",
@@ -384,7 +388,7 @@ export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][]
   ['现在只一次付清余下天数的修炼蟠桃；AI Agent 服务费在传承结算时才收取，为这只悟空全部修炼增长的 (\\d+)%。', 'You only pay the IP for the remaining days now; the AI Agent fee is charged at pass-on: $1% of this Wukong\'s total growth.'],
   ['悟空分身已派出：余下 (\\d+) 天自动修炼', 'Wukong Double sent out: $1 days will train automatically'],
   ['AI Agent 服务费（启用过才收，修炼增长的 (\\d+)%）', 'AI Agent fee (only if used, $1% of growth)'],
-  ['只能转蟠桃。填对方的 UID，数量须为 (\\d+) 的倍数。(体验蟠桃和 )?USDT 不能转账。', "Only IP can be transferred. Enter the recipient's UID; amounts in multiples of $1. USDT cannot be transferred."],
+  ['只能转蟠桃。填对方的 UID，数量须为 (\\d+) 的倍数，转出时输入支付密码确认。USDT 不能转账。', "Only IP can be transferred. Enter the recipient's UID and confirm with your payment PIN; amounts in multiples of $1. USDT cannot be transferred."],
   ['填对方的钱包地址，蟠桃数量须为 (\\d+) 的倍数。体验蟠桃和体验 USDT 不能转账。', "Enter the recipient's wallet address. IP goes in multiples of $1. Trial IP and trial USDT cannot be transferred."],
   ['转给 (0x\\S+)：(.+)', 'Sent to $1: $2'],
   ['已向 (0x\\S+) 转出 (.+)', 'Sent $2 to $1'],
