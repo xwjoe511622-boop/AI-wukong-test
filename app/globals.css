@@ -1715,6 +1715,11 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 
 /* 首页公告条：常驻在悟空下方，「今日待办」标题和待办列表之间 */
 .announce-bar { position: relative; z-index: 2; flex: none; margin: 0 0 10px; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid #c59b5288; background: linear-gradient(90deg, #2a1c06f2, #17110af2); font-size: 12px; color: var(--gold-100); box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 1px 0 #ffe2a01a; backdrop-filter: blur(4px); }
+.announce-marquee { position: relative; min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent); }
+.announce-marquee-track { display: inline-flex; animation: announce-scroll var(--marquee-s, 30s) linear infinite; }
+.announce-marquee-track > span { padding-right: 3em; }
+@keyframes announce-scroll { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@media (prefers-reduced-motion: reduce) { .announce-marquee { text-overflow: ellipsis; } .announce-marquee-track { animation: none; } .announce-marquee-track > span + span { display: none; } }
 .announce-bar-tag { flex: none; padding: 1px 7px; border-radius: 6px; background: linear-gradient(180deg, #ffd862, #c8922c); font-size: 11px; font-weight: 700; color: #2a1a06; letter-spacing: .08em; }
 
 /* 用户名：自己起的名字亮金色；没起名的默认名淡一点 */

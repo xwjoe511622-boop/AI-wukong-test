@@ -1,6 +1,8 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  "AI 悟空正式上线": "AI Wukong is live",
+  "AI 悟空正式上线！每日 11:00—15:00，五大仙境依次开启召唤。召唤开启后请在 5 分钟内点「确认召唤」，召唤成功后请在本轮结束前完成打款。有疑问请联系客服。": "AI Wukong is live! Every day from 11:00 to 15:00, five realms open for summoning in turn. Tap 'Confirm summon' within 5 minutes of opening, and pay before the round ends once matched. Contact support with any questions.",
   '确认转账': 'Confirm transfer',
   '转出中…': 'Sending…',
   '收款 UID': 'Recipient UID',
