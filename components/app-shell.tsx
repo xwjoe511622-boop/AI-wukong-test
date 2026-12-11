@@ -6,7 +6,7 @@ import { useGame } from '@/lib/game-context'
 import { NoticeBell } from './notifications'
 import { MatchBanner } from './summon-matching'
 import Link from 'next/link'
-import { Headset } from 'lucide-react'
+import { SupportIcon } from './support-icon'
 import { ConnectCard, WalletButton, useWallet } from './wallet-gate'
 import { LangSwitch } from './lang-provider'
 
@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <BonusDialog />
       <MatchBanner />
       {/* 首页左上角：最左边是客服入口；没连接钱包时后面跟「连接钱包」，连接后是通知铃铛。其他页面不显示 */}
-      <div className="home-tools"><Link href="/me/support" aria-label="客服中心" title="客服中心" className="notice-bell"><Headset className="size-[18px]" aria-hidden /></Link>{connected ? <NoticeBell /> : <WalletButton />}<LangSwitch /></div>
+      <div className="home-tools"><Link href="/me/support" aria-label="客服中心" title="客服中心" className="notice-bell support-icon"><SupportIcon className="size-[21px]" /></Link>{connected ? <NoticeBell /> : <WalletButton />}<LangSwitch /></div>
       <main>{children}</main>
       <BottomNav />
     </div>
