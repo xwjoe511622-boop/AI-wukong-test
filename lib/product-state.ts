@@ -95,7 +95,7 @@ export type ProductAction =
   | { type: 'withdraw'; amountCents: number; to: string }
   | { type: 'buy-peach'; amountCents: number; /** 预热期：trial 表示用体验 USDT 买体验蟠桃 */ source?: 'trial' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT */
-  /** 蟠桃和 USDT 都按对方钱包地址转（to 是 0x 开头的 BSC 地址） */
+  /** 蟠桃按对方的 7 位 UID 转（to 是 UID） */
   | { type: 'transfer-to'; currency: Currency; amountCents: number; to: string }
   /** 承接人：从 USDT 余额向传承人支付修炼值 */
   | { type: 'trade-pay'; id: string }
@@ -586,21 +586,20 @@ export function productTransition(state: ProductState, action: ProductAction, no
     // 只能转蟠桃，USDT 不能转账
     if (action.currency === 'usdt' || action.currency === 'real_usdt') return { state, message: 'USDT 不能转账，只能转蟠桃。' }
     if (PREHEAT && action.currency !== 'real') return { state, message: '体验资产不能转账，只有蟠桃可以转。' }
-    // 蟠桃和 USDT 都按对方的钱包地址转
-    const address = action.to.trim()
-    if (!isBscAddress(address)) return { state, message: '请输入对方的钱包地址（0x 开头的 42 位地址）。' }
-    const same = (a?: string) => !!a && a.toLowerCase() === address.toLowerCase()
-    if (same(state.playerId) || same(walletAddress(state.playerId))) return { state, message: '不能转给自己。' }
+    // 蟠桃按对方的 7 位 UID 转
+    const uid = action.to.trim()
+    if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }
+    if (uid === state.inviteCode || uid === uidOf(state.playerId)) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
     // 蟠桃：只能在自己的团队里转，上级、下级都可以；数量必须是 10 的倍数（正式版由后端校验整条上下级关系）
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
-      const upline = same(state.inviterAddress) || (!!state.inviter && uidOf(address) === state.inviter)
-      if (!upline && !state.members.some(m => same(m.uid))) return { state, message: '这个地址暂时不能接收蟠桃，请核对地址。' }
+      const upline = state.inviter === uid || (!!state.inviterAddress && uidOf(state.inviterAddress) === uid)
+      if (!upline && !state.members.some(m => uidOf(m.uid) === uid)) return { state, message: '这个 UID 暂时不能接收蟠桃，请核对 UID。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
-    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 ${shortAddress(address)}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 ${shortAddress(address)} 转出 ${money(action.amountCents)} ${label}。` }
+    return { state: record({ ...state, [key]: have - action.amountCents }, 'transfer_out', -action.amountCents, `转给 UID ${uid}：${money(action.amountCents)} ${label}。`, now, action.currency), message: `已向 UID ${uid} 转出 ${money(action.amountCents)} ${label}。` }
   }
   if (action.type === 'transfer' || action.type === 'demo-receive') {
     const label = CURRENCY_LABEL[action.currency]

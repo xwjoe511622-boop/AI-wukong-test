@@ -1,6 +1,7 @@
 'use client'
 
-import { uidOf } from '@/lib/wallet'
+import { isUid, uidOf } from '@/lib/wallet'
+import { DEFAULT_NAME } from '@/lib/names'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { PEACH_NAME, PEACH_UNIT_TEXT, PREHEAT, USDT_NAME } from '@/lib/game-data'
@@ -46,12 +47,12 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const step = mode === 'buy' ? BUY_PEACH_STEP_CENTS : REAL_TRANSFER_STEP_CENTS
   const badStep = stepped && Number.isFinite(cents) && cents > 0 && cents % step !== 0
   const target = uid.trim()
-  // 蟠桃和 USDT 都按对方钱包地址转；蟠桃只能转给团队里的上级或下级
-  const validTarget = isBscAddress(target)
-  const same = (a?: string) => !!a && a.toLowerCase() === target.toLowerCase()
-  const receiver = (state?.members ?? []).find(m => same(m.uid))
-  const upline = !!state && (same(state.inviterAddress) || (!!state.inviter && validTarget && uidOf(target) === state.inviter))
-  const notDownline = mode === 'transfer' && stepped && validTarget && !receiver && !upline
+  // 蟠桃按对方的 7 位 UID 转；只能转给团队里的上级或下级（页面上不写这层关系）
+  const validTarget = isUid(target)
+  const receiver = validTarget ? (state?.members ?? []).find(m => uidOf(m.uid) === target) : undefined
+  const upline = !!state && validTarget && (state.inviter === target || (!!state.inviterAddress && uidOf(state.inviterAddress) === target))
+  const self = !!state && validTarget && (target === state.inviteCode || target === uidOf(state.playerId))
+  const notDownline = mode === 'transfer' && stepped && validTarget && !self && !receiver && !upline
   const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep
   const pick = (next: WalletMode) => { onMode(next); setConfirming(false); setAmount('') }
   function transfer() {
@@ -65,18 +66,19 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
-      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的钱包地址，数量须为 {step / 100} 的倍数。{PREHEAT ? '体验蟠桃和 USDT 不能转账。' : 'USDT 不能转账。'}</p>
+      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃。填对方的 UID，数量须为 {step / 100} 的倍数。{PREHEAT ? '体验蟠桃和 USDT 不能转账。' : 'USDT 不能转账。'}</p>
       <div className="transfer-balance"><span>可转蟠桃</span>{PREHEAT ? <ProfileAmount cents={real} size="md" currency="real" /> : <ProfileAmount cents={peach} size="md" />}</div>
-      <label htmlFor="transfer-uid" className="asset-label">对方的钱包地址</label>
-      <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\s/g, '').slice(0, 42)); setConfirming(false) }} placeholder="0x 开头的 42 位地址" autoComplete="off" autoCapitalize="off" spellCheck={false} className="font-mono !text-[12px] !tracking-normal" data-no-i18n /></div>
-      {target && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">地址格式不对：应为 0x 开头的 42 位地址。</p>}
-      {validTarget && (receiver || upline) && <p className="mt-2 text-xs leading-5 text-[var(--profile-muted)]">UID <span className="num" data-no-i18n>{uidOf(target)}</span></p>}
-      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个地址暂时不能接收蟠桃，请核对地址。</p>}
+      <label htmlFor="transfer-uid" className="asset-label">对方的 UID</label>
+      <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} inputMode="numeric" placeholder="7 位数字 UID" autoComplete="off" className="num" data-no-i18n /></div>
+      {target.length === 7 && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">UID 格式不对，请核对。</p>}
+      {self && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">不能转给自己。</p>}
+      {receiver && <p className="mt-2 text-xs leading-5 text-[var(--profile-muted)]">收款人：{receiver.nickname || DEFAULT_NAME}</p>}
+      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">这个 UID 暂时不能接收蟠桃，请核对 UID。</p>}
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}
-      {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 <code className="break-all text-[var(--gold-100)]" data-no-i18n>{target}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
-      <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownline || !validTarget} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
+      {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 UID <code className="text-[var(--gold-100)]" data-no-i18n>{target}</code>{receiver?.nickname ? `（${receiver.nickname}）` : ''} 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
+      <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownline || !validTarget || self} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
     </div>}
 
     {mode === 'buy' && <div role="tabpanel">

@@ -39,13 +39,14 @@ test('以钱包地址作为身份建档：邀请码合法，存档可读回，�
   assert.ok(net.members.every(m => isAddress(m.uid)))
   assert.equal(new Set(net.members.map(m => m.uid)).size, net.members.length)
 })
-test('只能转蟠桃：USDT 不能转账；不是地址不转', () => {
+test('只能转蟠桃：USDT 不能转账；按 UID 转，地址不转', () => {
   const s = transition(createProduct(now, me, { balance: 100_000, usdt: 1_000_000 }), { type: 'demo-network' }, now).state
-  const down = s.members[0].uid
+  const down = uidOf(s.members[0].uid)
   const to = (to, currency = 'peach') => transition(s, { type: 'transfer-to', currency, amountCents: 5000, to }, now).state
   assert.equal(to(down, 'usdt'), s)
   assert.equal(to('some-uid-12345678'), s)
-  assert.equal(to(uidOf(down)), s)
+  assert.equal(to(s.members[0].uid), s)
+  assert.equal(to(s.inviteCode), s)
   assert.equal(to(down).balance, s.balance - 5000)
 })
 

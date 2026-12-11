@@ -183,7 +183,7 @@ test('预热期购买蟠桃：用充值进来的真实 USDT 买真实蟠桃，1�
   for (const amountCents of [0, -5, 1.5, 30_001]) assert.equal(transition(funded, { type: 'buy-peach', amountCents }, now).state, funded)
   // 买来的真实蟠桃可以转账
   const team = transition(s, { type: 'demo-network' }, now + 1).state
-  const sent = transition(team, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to: team.members[0].uid }, now + 2).state
+  const sent = transition(team, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to: require('../lib/wallet.ts').uidOf(team.members[0].uid) }, now + 2).state
   assert.equal(sent.realPeach, 20_000)
 })
 test('体验版只是时间加速：各阶段蟠桃消耗与正式版相同', () => {
@@ -248,7 +248,7 @@ test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给�
 })
 
 test('预热期：体验资产不能转账，真实蟠桃由团队转入后可以互转；充值进真实 USDT，购买的是体验蟠桃', () => {
-  const to = '0x1111111111111111111111111111111111111111'
+  const to = '1111111'
   // 体验蟠桃、体验 USDT 都转不出去
   for (const [currency, why] of [['peach', /体验资产不能转账/], ['usdt', /USDT 不能转账/]]) {
     const r = transition(initial, { type: 'transfer-to', currency, amountCents: 100, to }, now)
@@ -264,7 +264,7 @@ test('预热期：体验资产不能转账，真实蟠桃由团队转入后可�
   // 还没有团队成员时，谁也转不了
   assert.match(transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to }, now + 1).message, /暂时不能接收蟠桃/)
   s = transition(s, { type: 'demo-network' }, now).state
-  const down = s.members.find(m => m.generation === 3).uid
+  const down = require('../lib/wallet.ts').uidOf(s.members.find(m => m.generation === 3).uid)
   // 只能往下转：不在自己团队里的地址转不了
   const outside = transition(s, { type: 'transfer-to', currency: 'real', amountCents: 5_000, to }, now + 1)
   assert.equal(outside.state, s)
