@@ -1965,3 +1965,4 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .support-agent-go { display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: linear-gradient(180deg, #ffd862, #c8922c); font-size: 12px; font-weight: 700; color: #2a1a06; }
 .support-qr-dialog { max-width: 340px; }
 .support-qr-img { display: block; width: 100%; border-radius: 16px; }
+.support-fold { width: 100%; min-height: 32px; }
