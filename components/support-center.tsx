@@ -91,7 +91,7 @@ export function SupportCenter({ address }: { address?: string | null }) {
       <ul className="support-agents">{SUPPORT_AGENTS.map(a => <li key={a.id} className="support-agent">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={a.avatar} alt="" width={44} height={44} className="support-agent-avatar" />
-        <div className="min-w-0 flex-1"><p className="support-agent-name" data-no-i18n>{a.name}</p><p className="support-agent-meta" data-no-i18n>{a.handle ?? 'DeBox'}</p></div>
+        <div className="min-w-0 flex-1"><p className="support-agent-name">{en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name}</p><p className="support-agent-meta">DeBox</p></div>
         <button type="button" className="support-agent-qr" onClick={() => setQr(a)} aria-label={en ? `${a.name} QR code` : `${a.name} 的二维码`}><QrCode className="size-4" aria-hidden /></button>
         <a href={a.url} target="_blank" rel="noopener noreferrer" className="support-agent-go">{en ? 'Open DeBox' : '去 DeBox 联系'}<ExternalLink className="size-3" aria-hidden /></a>
       </li>)}</ul>
