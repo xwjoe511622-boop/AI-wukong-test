@@ -33,7 +33,12 @@ export function PaySign({ amountCents, payee, payeeName, tradeId, onPay, onClose
       <PinConfirmBody player={state?.playerId ?? ''} title="确认支付" onConfirm={() => { onPay(); setPhase('paid') }} onCancel={onClose} busyText="支付中…">
         <dl className="pay-sign-facts">
           <div><dt>支付金额</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(amountCents)} <small>USDT</small></dd></div>
-          <div><dt>收款方</dt><dd className="flex flex-col items-end gap-0.5"><UserName address={payee} nickname={payeeName} /><span className="font-mono text-[12px] text-[var(--profile-muted)]" data-no-i18n>UID {uidOf(payee)}</span><span className="font-mono text-[12px] text-[var(--profile-muted)]" title={payee} data-no-i18n>{shortAddress(payee)}</span></dd></div>
+          {/* 收款方：标题单独一行，下面三行分别标明用户名、UID、地址 */}
+          <div className="!flex-col !items-start gap-1.5"><dt>收款方</dt><dd className="flex w-full flex-col items-start gap-1 text-left text-[13px] leading-5">
+            <span className="flex flex-wrap items-baseline gap-x-1"><span className="text-[var(--profile-muted)]">用户名：</span><UserName address={payee} nickname={payeeName} /></span>
+            <span><span className="text-[var(--profile-muted)]">UID：</span><span className="font-mono" data-no-i18n>{uidOf(payee)}</span></span>
+            <span><span className="text-[var(--profile-muted)]">地址：</span><span className="font-mono" title={payee} data-no-i18n>{shortAddress(payee)}</span></span>
+          </dd></div>
         </dl>
       </PinConfirmBody>
     </> : <div className="pay-done" role="status">
