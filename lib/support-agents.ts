@@ -12,4 +12,13 @@ export const SUPPORT_AGENTS: SupportAgent[] = [
   { id: 'xiaoer', name: '客服 4 号', url: card('hsj2zn64'), avatar: '/assets/support/xiaoer-avatar.webp', qr: '/assets/support/xiaoer-qr.webp' },
   { id: 'jingshu', name: '客服 5 号', url: card('jp7bje63'), avatar: '/assets/support/jingshu-avatar.webp', qr: '/assets/support/jingshu-qr.webp' },
   { id: 'qunzhuli', name: '客服 6 号', url: card('igocvw64'), avatar: '/assets/support/qunzhuli-avatar.webp', qr: '/assets/support/qunzhuli-qr.webp' },
+  { id: 'namo', name: '客服 7 号', url: card('o96teyjm'), avatar: '/assets/support/namo-avatar.webp', qr: '/assets/support/namo-qr.webp' },
+  { id: 'lian', name: '客服 8 号', url: card('7tck9pkr'), avatar: '/assets/support/lian-avatar.webp', qr: '/assets/support/lian-qr.webp' },
+  // 9 号给的是手机拍屏幕的照片，二维码按解出的链接重新生成
+  { id: 'lisa', name: '客服 9 号', url: card('4t4pax59'), avatar: '/assets/support/lisa-avatar.webp', qr: '/assets/support/lisa-qr.webp' },
 ]
+
+/** 「联系客服」随机分配一位，咨询平均分到每位客服身上 */
+export function pickAgent(random = Math.random): SupportAgent {
+  return SUPPORT_AGENTS[Math.floor(random() * SUPPORT_AGENTS.length) % SUPPORT_AGENTS.length]
+}

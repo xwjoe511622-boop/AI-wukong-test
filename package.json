@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node scripts/test-summon-preview.cjs && node scripts/test-cultivation.cjs && node scripts/test-product-state.cjs && node --test tests/cultivation-contract.test.mjs tests/profile-rules.test.mjs tests/game-flow.test.mjs tests/home.test.mjs tests/summon-records.test.mjs tests/ranking.test.mjs tests/cultivation-records.test.mjs tests/wallet.test.mjs tests/pay-pin.test.mjs tests/deposit-withdraw.test.mjs"
+    "test": "node scripts/test-summon-preview.cjs && node scripts/test-cultivation.cjs && node scripts/test-product-state.cjs && node --test tests/cultivation-contract.test.mjs tests/profile-rules.test.mjs tests/game-flow.test.mjs tests/support.test.mjs tests/home.test.mjs tests/summon-records.test.mjs tests/ranking.test.mjs tests/cultivation-records.test.mjs tests/wallet.test.mjs tests/pay-pin.test.mjs tests/deposit-withdraw.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

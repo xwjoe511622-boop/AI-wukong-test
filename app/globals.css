@@ -1956,14 +1956,13 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .agent-intro-foot { margin-top: 12px; font-size: 11px; line-height: 1.6; color: var(--profile-muted, #a8977a); }
 @media (prefers-reduced-motion: reduce) { .agent-intro-mark { animation: none; } }
 
-/* 客服中心 · 人工客服（DeBox） */
-.support-agents { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.support-agent { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--profile-border); background: #ffffff06; }
-.support-agent-avatar { width: 44px; height: 44px; flex: none; border-radius: 10px; object-fit: cover; }
-.support-agent-name { font-size: 14px; color: var(--gold-100); }
-.support-agent-meta { margin-top: 2px; font-size: 11px; color: var(--profile-muted); }
-.support-agent-qr { display: flex; width: 34px; height: 34px; flex: none; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--profile-border); color: var(--gold-300); }
-.support-agent-go { display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: linear-gradient(180deg, #ffd862, #c8922c); font-size: 12px; font-weight: 700; color: #2a1a06; }
 .support-qr-dialog { max-width: 340px; }
 .support-qr-img { display: block; width: 100%; border-radius: 16px; }
 .support-fold { width: 100%; min-height: 32px; }
+.support-quick { margin-top: 14px; display: flex; width: 100%; align-items: center; justify-content: center; gap: 6px; min-height: 48px; font-size: 16px; }
+.support-sub { margin: 16px 0 8px; font-size: 12px; color: var(--profile-muted); text-align: center; }
+.support-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.support-tile { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 9px; border-radius: 12px; border: 1px solid var(--profile-border); background: #ffffff06; }
+.support-tile:active { background: #ffffff10; }
+.support-tile-avatar { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.support-tile-name { font-size: 13px; color: var(--gold-100); white-space: nowrap; }

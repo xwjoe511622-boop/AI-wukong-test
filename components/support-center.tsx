@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ChevronDown, ExternalLink, Headset, ImagePlus, MessageSquareText, QrCode, X } from 'lucide-react'
+import { ChevronDown, ExternalLink, Headset, ImagePlus, MessageSquareText, X } from 'lucide-react'
 import { FAQ, ISSUE_TYPES, SUPPORT_API, SUPPORT_HOURS } from '@/lib/faq'
-import { SUPPORT_AGENTS, type SupportAgent } from '@/lib/support-agents'
+import { SUPPORT_AGENTS, pickAgent, type SupportAgent } from '@/lib/support-agents'
 import { useLang } from './lang-provider'
 import { ProfileButton } from './profile-ui'
 
@@ -25,6 +25,9 @@ export function SupportCenter({ address }: { address?: string | null }) {
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
   const [qr, setQr] = useState<SupportAgent | null>(null)
+  // 一键联系分到的客服：进页面后随机挑一位（先用 1 号占位，避免服务端和浏览器渲染不一致）
+  const [quick, setQuick] = useState<SupportAgent>(SUPPORT_AGENTS[0])
+  useEffect(() => { setQuick(pickAgent()) }, [])
   // 提交问题默认收起，点标题展开
   const [open, setOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -68,13 +71,17 @@ export function SupportCenter({ address }: { address?: string | null }) {
 
     <section className="profile-surface" aria-labelledby="support-live">
       <h2 id="support-live" className="support-title"><Headset className="size-4" aria-hidden />{en ? 'Live support' : '人工客服'}</h2>
-      <p className="support-note">{en ? 'Contact any of our support staff on DeBox. Tap to open their DeBox profile, or show the QR code and scan it in DeBox.' : '以下客服都在 DeBox 上，任选一位联系。点「去 DeBox 联系」直接打开对方的 DeBox 名片；也可以点「二维码」，用 DeBox 扫一扫加好友。'}{SUPPORT_HOURS ? (en ? ` Hours: ${SUPPORT_HOURS}.` : `服务时间：${SUPPORT_HOURS}。`) : ''}</p>
-      <ul className="support-agents">{SUPPORT_AGENTS.map(a => <li key={a.id} className="support-agent">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.avatar} alt="" width={44} height={44} className="support-agent-avatar" />
-        <div className="min-w-0 flex-1"><p className="support-agent-name">{en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name}</p><p className="support-agent-meta">DeBox</p></div>
-        <button type="button" className="support-agent-qr" onClick={() => setQr(a)} aria-label={en ? `${a.name} QR code` : `${a.name} 的二维码`}><QrCode className="size-4" aria-hidden /></button>
-        <a href={a.url} target="_blank" rel="noopener noreferrer" className="support-agent-go">{en ? 'Open DeBox' : '去 DeBox 联系'}<ExternalLink className="size-3" aria-hidden /></a>
+      <p className="support-note">{en ? 'Our support staff are on DeBox. Tap Contact support to be connected at random, or pick an agent below to open DeBox or scan their QR code.' : '客服都在 DeBox 上。点「联系客服」随机分配一位；也可以在下面点选某位客服，用 DeBox 联系或扫码加好友。'}{SUPPORT_HOURS ? (en ? ` Hours: ${SUPPORT_HOURS}.` : `服务时间：${SUPPORT_HOURS}。`) : ''}</p>
+      {/* 一键联系：进页面时随机分配一位客服，点了直接跳 DeBox */}
+      <a href={quick.url} target="_blank" rel="noopener noreferrer" className="btn-gold profile-button support-quick">{en ? 'Contact support' : '联系客服'}<ExternalLink className="size-4" aria-hidden /></a>
+      <p className="mt-1.5 text-center text-[12px] text-[var(--profile-muted)]">{en ? 'We will connect you to an available agent at random.' : '随机为你分配一位客服'}</p>
+      <p className="support-sub">{en ? 'Or choose an agent' : '或者选一位客服'}</p>
+      <ul className="support-grid">{SUPPORT_AGENTS.map(a => <li key={a.id}>
+        <button type="button" onClick={() => setQr(a)} className="support-tile" aria-label={en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.avatar} alt="" width={52} height={52} className="support-tile-avatar" />
+          <span className="support-tile-name">{en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name}</span>
+        </button>
       </li>)}</ul>
       {qr && <AgentQr agent={qr} en={en} onClose={() => setQr(null)} />}
       <p className="mt-3 text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Only contact the support staff listed here. Support never messages you first, never asks for your private key or seed phrase, and never asks you to send funds to a person.' : '请只联系这里列出的客服。客服不会主动私信你，不会索要私钥或助记词，也不会让你向个人转账。'}</p>
@@ -125,6 +132,7 @@ function AgentQr({ agent, en, onClose }: { agent: SupportAgent; en: boolean; onC
   useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
   return <dialog ref={ref} aria-label={en ? `${agent.name} QR code` : `${agent.name} 的二维码`} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-qr-dialog">
     <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
+    <p className="mb-3 text-center font-display text-[17px] text-[var(--gold-100)]">{en ? agent.name.replace(/客服 (\d+) 号/, 'Support #$1') : agent.name}</p>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={agent.qr} alt={en ? `${agent.name} DeBox QR code` : `${agent.name} 的 DeBox 二维码`} className="support-qr-img" />
     <p className="mt-3 text-center text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Scan with DeBox, or long-press to save.' : '用 DeBox 扫一扫加好友，也可以长按保存图片。'}</p>
