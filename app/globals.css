@@ -1743,6 +1743,11 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .pay-sign-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid #b0904b26; padding-bottom: 8px; }
 .pay-sign-facts dt { flex: none; font-size: 12px; color: #a59b88; }
 .pay-sign-facts dd { text-align: right; font-size: 13px; }
+.pay-sign-facts .pay-sign-amount { flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 12px; }
+.pay-sign-amount dt { font-size: 12px; }
+.pay-sign-amount dd { display: flex; align-items: baseline; gap: 6px; text-align: center; }
+.pay-sign-amount-num { font-family: var(--font-display, inherit); font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: .01em; color: var(--gold-100); text-shadow: 0 0 18px #f3c35c40; font-variant-numeric: tabular-nums; }
+.pay-sign-amount small { font-size: 14px; color: #c9b88f; }
 .pay-sign-wait { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 0 6px; text-align: center; font-size: 14px; color: #ffe9c2; }
 .pay-done { position: relative; display: flex; flex-direction: column; align-items: center; padding: 18px 0 4px; text-align: center; overflow: hidden; }
 .pay-done-flash { position: absolute; inset: -40%; background: radial-gradient(circle, rgba(255, 226, 150, .95) 0%, rgba(255, 190, 80, .45) 30%, transparent 62%); animation: pay-flash 1s ease-out forwards; pointer-events: none; }

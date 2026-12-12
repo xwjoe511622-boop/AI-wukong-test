@@ -32,7 +32,8 @@ export function PaySign({ amountCents, payee, payeeName, tradeId, onPay, onClose
     {phase !== 'paid' ? <>
       <PinConfirmBody player={state?.playerId ?? ''} title="确认支付" onConfirm={() => { onPay(); setPhase('paid') }} onCancel={onClose} busyText="支付中…">
         <dl className="pay-sign-facts">
-          <div><dt>支付金额</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(amountCents)} <small>USDT</small></dd></div>
+          {/* 支付金额放在最上面居中、放大，用户先看清付多少钱，再核对付给谁 */}
+          <div className="pay-sign-amount"><dt>支付金额</dt><dd><span className="pay-sign-amount-num" data-no-i18n>{money(amountCents)}</span><small>USDT</small></dd></div>
           {/* 收款方：标题单独一行，下面三行分别标明用户名、UID、地址 */}
           <div className="!flex-col !items-start gap-1.5"><dt>收款方</dt><dd className="flex w-full flex-col items-start gap-1 text-left text-[13px] leading-5">
             <span className="flex flex-wrap items-baseline gap-x-1"><span className="text-[var(--profile-muted)]">用户名：</span><UserName address={payee} nickname={payeeName} /></span>
