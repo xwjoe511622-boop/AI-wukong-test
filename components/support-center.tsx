@@ -132,7 +132,12 @@ function AgentQr({ agent, en, onClose }: { agent: SupportAgent; en: boolean; onC
   useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
   return <dialog ref={ref} aria-label={en ? `${agent.name} QR code` : `${agent.name} 的二维码`} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-qr-dialog">
     <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
-    <p className="mb-3 text-center font-display text-[17px] text-[var(--gold-100)]">{en ? agent.name.replace(/客服 (\d+) 号/, 'Support #$1') : agent.name}</p>
+    {/* 弹窗顶部：头像 + 编号 */}
+    <div className="mb-3 flex items-center justify-center gap-3">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={agent.avatar} alt="" width={48} height={48} className="size-12 rounded-xl object-cover" />
+      <p className="font-display text-[17px] text-[var(--gold-100)]">{en ? agent.name.replace(/客服 (\d+) 号/, 'Support #$1') : agent.name}</p>
+    </div>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={agent.qr} alt={en ? `${agent.name} DeBox QR code` : `${agent.name} 的 DeBox 二维码`} className="support-qr-img" />
     <p className="mt-3 text-center text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Scan with DeBox, or long-press to save.' : '用 DeBox 扫一扫加好友，也可以长按保存图片。'}</p>
