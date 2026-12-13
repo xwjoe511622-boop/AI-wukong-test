@@ -1971,3 +1971,29 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .support-tile:active { background: #ffffff10; }
 .support-tile-avatar { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
 .support-tile-name { font-size: 13px; color: var(--gold-100); white-space: nowrap; }
+
+/* 修炼室 · 悟空分身卡片（本体 + 发光分身 + 召唤法阵） */
+.agent-card { position: relative; overflow: hidden; padding: 12px 12px 14px; border-radius: 16px; border: 1px solid #d8b46a66; background: radial-gradient(90% 120% at 22% 40%, #2c2412 0%, #16110a 70%); }
+.agent-card-top { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; }
+.agent-card-text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.agent-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; color: #f6e2b0; }
+.agent-card-tag { padding: 1px 6px; border-radius: 6px; border: 1px solid #f3d38a55; background: #f3d38a22; font-size: 10px; font-weight: 500; color: #f3d38a; }
+.agent-card-desc { margin-top: 6px; font-size: 12px; line-height: 19px; color: #c9b88f; }
+.agent-card-desc b { color: #f6e2b0; }
+.agent-card-cta { margin-top: 10px; width: 100%; }
+.agent-art { position: relative; flex: none; width: 124px; height: 112px; color: #f3d38a; }
+.agent-ring { position: absolute; left: 14px; top: 0; width: 110px; height: 110px; animation: agent-spin 18s linear infinite; filter: drop-shadow(0 0 4px #f3c35c55); }
+.agent-art-body, .agent-art-clone { position: absolute; background: center bottom / contain no-repeat; }
+.agent-art-body { left: -4px; top: 18px; width: 70px; height: 92px; filter: drop-shadow(0 4px 6px #000a); }
+.agent-art-clone { left: 48px; top: 0; width: 80px; height: 100px; opacity: .78; filter: grayscale(1) brightness(1.6) sepia(1) hue-rotate(170deg) saturate(3) drop-shadow(0 0 8px #5cb8ff); animation: agent-float 2.6s ease-in-out infinite; }
+.agent-card.is-on { border-color: #6fb8ff66; background: radial-gradient(90% 120% at 22% 40%, #132a48 0%, #0b1424 70%); }
+.agent-card.is-on .agent-art { color: #7cc8ff; }
+.agent-card.is-on .agent-art-clone { opacity: .95; animation: agent-float 2.6s ease-in-out infinite, agent-glow 2.4s ease-in-out infinite; }
+.agent-card.is-on .agent-card-title { color: #eaf6ff; }
+.agent-card.is-on .agent-card-desc { color: #a9c3de; }
+.agent-card.is-on .agent-card-desc b { color: #eaf6ff; }
+.agent-intro-facts { margin-top: 14px; text-align: left; }
+@keyframes agent-spin { to { transform: rotate(360deg) } }
+@keyframes agent-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+@keyframes agent-glow { 0%, 100% { filter: grayscale(1) brightness(1.6) sepia(1) hue-rotate(170deg) saturate(3) drop-shadow(0 0 6px #5cb8ff) } 50% { filter: grayscale(1) brightness(1.9) sepia(1) hue-rotate(170deg) saturate(3) drop-shadow(0 0 14px #8fd6ff) } }
+@media (prefers-reduced-motion: reduce) { .agent-ring, .agent-art-clone, .agent-card.is-on .agent-art-clone { animation: none; } }

@@ -4,8 +4,9 @@ import { PEACH_ICON } from '@/lib/game-data'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
-import { Bot, ChevronDown, CircleHelp, Hourglass } from 'lucide-react'
+import { ChevronDown, Hourglass } from 'lucide-react'
 import { AgentIntro } from './agent-intro'
+import { AgentOnCard, AgentSummonCard } from './agent-summon'
 import { DAY, RULES, money, dateTime, custodyQuote, dayIndex, delaySlots, due, endsAt, inCustody, penaltyCents, journal, liveCents, phase, profitAfter, settlement, progress, shownDays, streak, trainedDays, type Contract } from '@/lib/cultivation-preview'
 import { useCultivationPreview } from './cultivation-preview-provider'
 import { PeachValue, UsdtValue } from './peach-value'
@@ -56,7 +57,6 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
   // AI 托管修炼的报价：余下几天、一次扣多少蟠桃、结算时收多少托管费
   const offer = custodyQuote(c, now)
   const [asking, setAsking] = useState(false)
-  const [agentHelp, setAgentHelp] = useState(false)
   const entrust = () => { act({ type: 'custody', id: c.id, expected: offer.cost }); play('breakthrough'); setAsking(false); if (canTrain) setBurst(n => n + 1) }
   const short = state.balance < rule.daily
   const run = streak(c, now)
@@ -106,25 +106,10 @@ export function ContractSlip({ contract: c, compact = false }: { contract: Contr
         <HoldButton onDone={train} disabled={short} charge ms={HOLD_BY_STAGE[c.stage] ?? 1400} label={`按住修炼${rule.daily > 0 ? `，消耗 ${rule.daily / 100} 蟠桃` : ''}`}>按住{rule.dayFactor > 1 ? `修炼 ${rule.dayFactor} 天` : '修炼'}{rule.daily > 0 && <> · 消耗 <PeachValue cents={rule.daily} size="sm" /></>}</HoldButton>
         <p className={`text-center text-[12px] leading-5 ${short ? 'text-[#f0a58a]' : 'text-stone-400'}`}>{short ? <>蟠桃不足，<Link href="/me/wallet?mode=buy" className="underline underline-offset-2">去购买蟠桃</Link></> : rule.days > 1 ? '按住不放，运功完成才算；今天不修就晚一天完成。' : '按住不放，运功完成才算；今天不修就晚一天完成。'}</p>
       </> : <p className="rounded-lg border border-[var(--gold-600)]/30 bg-black/30 py-2.5 text-center text-xs text-[var(--gold-100)]"><span className="inline-flex flex-wrap items-center justify-center gap-1">{rule.days > 1 ? '今日已修炼' : '已修炼'} ✓{rule.daily > 0 && <> · 本次消耗 <PeachValue cents={rule.daily} size="sm" /></>}</span>{rule.days > 1 && run > 1 ? ` · 已连续修炼 ${shownDays(c.stage, run)} 天` : ''}{custody ? '' : rule.days > 1 && current < rule.days - 1 ? ' · 明天记得再来' : ''}</p>)}
-      {status === '修炼中' && custody && <p className="slip-custody-on"><Bot className="size-4 shrink-0" aria-hidden /><span>悟空分身修炼中 · 每日自动运功，直到修满</span></p>}
-      {status === '修炼中' && offer.days > 0 && (asking ? <div role="alert" className="trade-confirm text-xs leading-6">
-        <p className="font-display text-sm text-[var(--gold-100)]">派出悟空分身</p>
-        <dl className="cultivation-facts mt-2">
-          <div><dt>悟空分身修炼天数</dt><dd>余下 {shownDays(c.stage, offer.days)} 天</dd></div>
-          <div><dt>现在一次消耗</dt><dd>{offer.cost > 0 ? <PeachValue cents={offer.cost} size="xs" /> : '不消耗'}</dd></div>
-          <div><dt>{`AI Agent 服务费（全部修炼增长的 ${AI_CUSTODY_FEE_PCT}%）`}</dt><dd data-no-i18n>{`−${money(offer.fee)} USDT`}</dd></div>
-        </dl>
-        <p className="mt-2 text-stone-300">AI Agent 服务费按这只悟空期满的全部修炼增长算，不管之前自己修了几天；传承结算时扣，现在不收。从今天起连续修满，不会再延期；之前已经延期的天数照样要缴罚款。派出后不可撤回。</p>
-        {state.balance < offer.cost && <p className="mt-1 text-[#f0a58a]">蟠桃不足，暂时派不出悟空分身。</p>}
-        <div className="mt-3 flex gap-2"><button type="button" className="cultivation-primary flex-1" disabled={state.balance < offer.cost} onClick={entrust}>派出悟空分身</button><button type="button" className="cultivation-secondary flex-1" onClick={() => setAsking(false)}>再想想</button></div>
-      </div> : <div className="slip-custody">
-        <div className="flex items-center gap-2">
-          <button type="button" className="cultivation-secondary flex-1" onClick={() => setAsking(true)}><Bot className="mr-1.5 inline size-4 align-[-3px]" aria-hidden />悟空分身</button>
-          <button type="button" className="agent-help" aria-label="什么是悟空分身" onClick={() => setAgentHelp(true)}><CircleHelp className="size-4" aria-hidden /></button>
-        </div>
-        <p>你的专属 AI Agent · 替你修完余下的天数</p>
-      </div>)}
-      {agentHelp && <AgentIntro onClose={() => setAgentHelp(false)} />}
+      {/* 悟空分身：不管前面修了几天，只要还有没修的天数就能召唤；召唤后卡片变成状态 */}
+      {status === '修炼中' && custody && <AgentOnCard stage={c.stage} left={shownDays(c.stage, [...held].filter(i => i > current).length)} />}
+      {status === '修炼中' && offer.days > 0 && <AgentSummonCard stage={c.stage} days={shownDays(c.stage, offer.days)} cost={offer.cost} onSummon={() => setAsking(true)} />}
+      {asking && offer.days > 0 && <AgentIntro onClose={() => setAsking(false)} offer={{ days: String(shownDays(c.stage, offer.days)), cost: offer.cost, fee: offer.fee, short: state.balance < offer.cost, onConfirm: entrust }} />}
       {status === '传承中' && (trade ? <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />传承中 · 已匹配承接人，等待对方支付</span><span className="text-[12px] text-stone-400">支付剩余 <span className="num text-[var(--gold-100)]">{durationText(Math.max(0, trade.deadline - now))}</span> · 查看交易</span></Link>
         : <p className="flex flex-col items-center gap-1 text-center text-xs text-[var(--gold-200)]"><span className="flex items-center gap-2"><Hourglass className="size-4" aria-hidden />{missed ? '承接人逾期未支付 · 次日优先匹配' : '待召唤 · 等待下一轮召唤匹配承接人'}</span><span className="text-[12px] text-stone-400">预计 {dateTime(nextMatchAfter(c.stage, Math.max(endsAt(c, now), now)))} 匹配</span></p>)}
       {status === '传承完成' && trade && <Link href={`/me/trades/${encodeURIComponent(trade.id)}`} className="cultivation-primary flex w-full items-center justify-center">承接人已支付 · 去确认收款</Link>}

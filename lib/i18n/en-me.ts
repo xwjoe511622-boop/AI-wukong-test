@@ -1,6 +1,14 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '召唤分身': 'Summon clone',
+  '悟空分身修炼中': 'Clone is training',
+  '化出一道分身，每日准时运功': 'A clone trains on time every day',
+  '分身修炼天数': 'Days for the clone',
+  '今天是最后一天': 'Today is the last day',
+  '蟠桃不足，暂时召唤不了分身。': 'Not enough IP to summon the clone.',
+  '每日自动运功，直到修满': 'Trains automatically every day until done',
+  '了解并召唤悟空分身': 'Learn about and summon the Wukong clone',
   '用户名：': 'Username: ',
   'UID：': 'UID: ',
   '地址：': 'Address: ',
@@ -35,7 +43,7 @@ export const ME: Record<string, string> = {
   '体验蟠桃不足，暂时派不出悟空分身。': 'Not enough Trial IP to start the AI Agent.',
   '蟠桃不足，暂时派不出悟空分身。': 'Not enough IP to start the AI Agent.',
   '这只悟空只修炼一天，不需要悟空分身。': 'This Wukong trains for one day only. No AI Agent needed.',
-  '这只悟空已经派出悟空分身。': 'This Wukong is already on AI Agent training.',
+  '这只悟空已经召唤了悟空分身。': 'This Wukong is already on AI Agent training.',
   'USDT 不能转账，只能转蟠桃。': 'USDT cannot be transferred; only IP can.',
   '对方的钱包地址': 'Recipient\'s wallet address',
   '0x 开头的 42 位地址': '42-character address starting with 0x',
@@ -392,7 +400,7 @@ export const ME: Record<string, string> = {
 }
 export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][] = [
   ['现在只一次付清余下天数的修炼蟠桃；AI Agent 服务费在传承结算时才收取，为这只悟空全部修炼增长的 (\\d+)%。', 'You only pay the IP for the remaining days now; the AI Agent fee is charged at pass-on: $1% of this Wukong\'s total growth.'],
-  ['悟空分身已派出：余下 (\\d+) 天自动修炼', 'Wukong Double sent out: $1 days will train automatically'],
+  ['悟空分身已召唤：余下 (\\d+) 天自动修炼', 'Wukong Double sent out: $1 days will train automatically'],
   ['AI Agent 服务费（启用过才收，修炼增长的 (\\d+)%）', 'AI Agent fee (only if used, $1% of growth)'],
   ['只能转蟠桃。填对方的 UID，数量须为 (\\d+) 的倍数，转出时输入支付密码确认。USDT 不能转账。', "Only IP can be transferred. Enter the recipient's UID and confirm with your payment PIN; amounts in multiples of $1. USDT cannot be transferred."],
   ['填对方的钱包地址，蟠桃数量须为 (\\d+) 的倍数。体验蟠桃和体验 USDT 不能转账。', "Enter the recipient's wallet address. IP goes in multiples of $1. Trial IP and trial USDT cannot be transferred."],
@@ -403,6 +411,7 @@ export const ME_PATTERNS: [string, string | ((m: RegExpMatchArray) => string)][]
   ['收款人：(.+)', 'Recipient: $1'],
   ['转给 UID (\\d{7})：(.+?) (.+)。', 'Sent to UID $1: $2 $3.'],
   ['已向 UID (\\d{7}) 转出 (.+?) (.+)。', 'Sent $2 $3 to UID $1.'],
+  ['AI Agent 服务费（全部修炼增长的 (\\d+)%，传承结算时扣）', 'AI Agent fee ($1% of total growth, charged at settlement)'],
   ['召唤已暂停 · (\\d+) 小时', 'Summoning paused · $1 h'],
   ['第 (\\d+) 次违约未打款，期间不能召唤.+', 'Missed payment #$1. You cannot summon for now; training, receiving and paying still work. Complete one payment to lift the pause and reset the count.'],
   ['(.+?) · 逾期未打款', '$1 · payment missed'],
