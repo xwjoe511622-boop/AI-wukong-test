@@ -2,7 +2,7 @@
 
 import { AnnounceBar } from './announce-bar'
 import Link from 'next/link'
-import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon, UserX } from 'lucide-react'
 import { contractDay, money } from '@/lib/cultivation-preview'
 import { durationText } from '@/lib/summon-preview'
 import { dailyTodos, type DailyKind, type DailyTodo } from '@/lib/home'
@@ -11,9 +11,9 @@ import { monkeyLines } from '@/lib/home-voice'
 import { useProduct } from './product-provider'
 import { useWallet } from './wallet-gate'
 
-const GUEST_ROWS: Record<DailyKind, [string, string]> = { summon: ['召唤悟空', '截止前报名，开启后 5 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 55 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
+const GUEST_ROWS: Record<DailyKind, [string, string]> = { valid: ['有效用户', '本周期召唤过或洞府持有悟空即为有效用户'], summon: ['召唤悟空', '截止前报名，开启后 5 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 55 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
 
-const ICONS: Record<DailyKind, LucideIcon> = { summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
+const ICONS: Record<DailyKind, LucideIcon> = { valid: UserX, summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 const weekday = (now: number) => WEEKDAYS[new Date(now + 8 * 3600000).getUTCDay()]
 
@@ -54,7 +54,7 @@ function Row({ todo, now }: { todo: DailyTodo; now: number }) {
     <span className="min-w-0 flex-1">
       <span className="home-label">{todo.label}</span>
       <span className="home-row-title">{todo.title}</span>
-      <span className={`home-sub ${todo.warn ? '!text-[#f0a58a]' : ''}`}>{todo.sub}</span>
+      <span className={`home-sub ${todo.warn ? '!text-[#f0a58a]' : ''} ${todo.kind === 'valid' ? 'is-wrap' : ''}`}>{todo.sub}</span>
     </span>
     <span className="flex shrink-0 flex-col items-end gap-1">
       {todo.amountCents !== undefined && <span className="home-amount">{money(todo.amountCents)}<span className="unit">USDT</span></span>}

@@ -50,8 +50,9 @@ export const REALM_STATUS_LABEL: Record<RealmStatus, string> = { live: '匹配�
  * 召唤 → 支付结算 → 修炼 → 收款。
  * 召唤只点一次，到点系统自动匹配；修炼要每天自己点，没点的那天悟空停在原进度、晚一天完成；完成后按延期天数缴罚款才进入传承。
  * 每行四种状态：todo 待处理（可以现在做）、wait 等待中（等时间或等对方）、done 今日已完成、none 今日无。
- */
-export type DailyKind = 'summon' | 'pay' | 'train' | 'receive'
+ */import { isValidUser } from './valid-user'
+
+export type DailyKind = 'valid' | 'summon' | 'pay' | 'train' | 'receive'
 export type DailyStatus = 'todo' | 'wait' | 'done' | 'none'
 export type DailyTodo = {
   kind: DailyKind; label: string; status: DailyStatus; title: string; sub: string
@@ -64,7 +65,7 @@ export type DailyTodo = {
   /** 余额不足等需要提醒的情况 */
   warn?: boolean
 }
-type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number }
+type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; members?: unknown[] }
 const tradeHref = (list: Trade[]) => list.length === 1 ? `/me/trades/${encodeURIComponent(list[0].id)}` : '/me/trades'
 const names = (stages: Stage[]) => [...new Set(stages)].map(s => LEVEL_BY_ID[s].name).join('、')
 
@@ -127,5 +128,9 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   else if (unmatched.length) receive = { kind: 'receive', label: '收款', status: 'wait', title: `${names(unmatched.map(c => c.stage))} · 待召唤`, sub: '等待下一轮召唤匹配承接人', until: Math.min(...unmatched.map(c => nextMatchAfter(c.stage, Math.max(endsAt(c, now), now)))), href: '/me/trades' }
   else receive = { kind: 'receive', label: '收款', status: 'none', title: '无待收款', sub: '悟空传承时，在这里确认收款', href: '/me/trades' }
 
-  return [summon, pay, train, receive]
+  // 有同行或部族成员、自己却不是有效用户（本周期没召唤过、洞府也没有悟空）：排在最前面提醒去召唤一次
+  const valid: DailyTodo[] = state.members?.length && !isValidUser(state.entries, state.contracts, now)
+    ? [{ kind: 'valid', label: '有效用户', status: 'todo', warn: true, title: '你现在不是有效用户', sub: '请去召唤一次悟空，否则同行和部族奖励无法获得', href: '/world', cta: '去召唤' }]
+    : []
+  return [...valid, summon, pay, train, receive]
 }

@@ -113,3 +113,16 @@ test('首页召唤状态和召唤记录一致：失败写「召唤失败」；�
   assert.match(both.title, /石灵 召唤失败/)
   assert.match(both.title, /明日 灵猴 等待匹配/)
 })
+
+test('不是有效用户、又有同行或部族成员：待办最前面提醒去召唤', () => {
+  const t0 = at('12:30')
+  const base = { ...initial, entries: [], trades: [], contracts: [] }
+  assert.notEqual(dailyTodos(base, t0)[0].kind, 'valid')
+  const todos = dailyTodos({ ...base, members: [{ uid: 'x' }] }, t0)
+  assert.equal(todos[0].kind, 'valid')
+  assert.equal(todos[0].title, '你现在不是有效用户')
+  assert.match(todos[0].sub, /同行和部族奖励/)
+  assert.doesNotMatch(todos[0].sub, /伞下/)
+  // 洞府持有悟空就是有效用户，不再提醒
+  assert.notEqual(dailyTodos({ ...base, members: [{ uid: 'x' }], contracts: [{ id: 'c', stage: 'stone_spirit', principal: 1000, started: t0 - 3600e3, completed: 0 }] }, t0)[0].kind, 'valid')
+})

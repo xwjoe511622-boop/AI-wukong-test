@@ -1997,3 +1997,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 @keyframes agent-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
 @keyframes agent-glow { 0%, 100% { filter: grayscale(1) brightness(1.6) sepia(1) hue-rotate(170deg) saturate(3) drop-shadow(0 0 6px #5cb8ff) } 50% { filter: grayscale(1) brightness(1.9) sepia(1) hue-rotate(170deg) saturate(3) drop-shadow(0 0 14px #8fd6ff) } }
 @media (prefers-reduced-motion: reduce) { .agent-ring, .agent-art-clone, .agent-card.is-on .agent-art-clone { animation: none; } }
+
+/* 首页待办：「有效用户」提醒的说明整句显示，不截断 */
+.home-sub.is-wrap { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: unset; }

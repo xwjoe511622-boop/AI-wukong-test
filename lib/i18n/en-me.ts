@@ -1,6 +1,9 @@
 /** 我的、同行与部族、奖励、明细、邀请、设置、客服、关于 */
 const N = '([\\d.,]+)'
 export const ME: Record<string, string> = {
+  '你现在不是有效用户': "You're not an active user right now",
+  '请去召唤一次悟空，否则同行和部族奖励无法获得': "Summon a Wukong once, or you will miss peer and tribe rewards",
+  '有效用户': "Active user",
   '召唤分身': 'Summon clone',
   '悟空分身修炼中': 'Clone is training',
   '化出一道分身，每日准时运功': 'A clone trains on time every day',
