@@ -164,7 +164,7 @@ function settleTribe(state: ProductState, now: number): ProductState {
   return next
 }
 /**
- * 收 Gas 费（平台对召唤收取的费用）：这只悟空传承利润的 5%，先扣蟠桃；蟠桃不够的部分从 USDT 扣（这时 USDT 里已经有这次到账的钱）。
+ * 收 Gas 费（平台对召唤收取的费用）：这只悟空传承利润的 GAS_FEE_PCT（2%），先扣蟠桃；蟠桃不够的部分从 USDT 扣（这时 USDT 里已经有这次到账的钱）。
  * 两部分各记一条资产明细。返回实际扣了多少。
  */
 function chargeGas(state: ProductState, profitCents: number, label: string, at: number): { state: ProductState; peach: number; usdt: number } {
