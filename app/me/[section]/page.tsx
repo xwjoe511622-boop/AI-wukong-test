@@ -24,7 +24,7 @@ export default async function ProfileSectionPage({ params, searchParams }: { par
   if (section === 'summons') return <ProfileSummons key={search.stage ?? 'all'} stage={search.stage} />
   if (section === 'cultivation') return <ProfileCultivation />
   if (section === 'ranking') return <ProfileRanking />
-  if (section === 'assistant') return <AssistantChat />
+  if (section === 'assistant') return <AssistantChat /> // 旧链接，和客服中心同一页
   if (section === 'wallet') return <ProfileWallet key={search.mode ?? 'default'} initialMode={search.mode} />
   const records: Record<string, { title: string; kind: string }> = {
     ledger: { title: '资产明细', kind: 'all' },

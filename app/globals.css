@@ -2002,8 +2002,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .home-sub.is-wrap { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: unset; }
 
 /* 客服中心 · AI 悟空小助手 */
-.assistant-entry { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid #d8b46a66; background: radial-gradient(90% 140% at 10% 50%, #2c2412 0%, #16110a 75%); }
-.assistant-entry-go { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: linear-gradient(180deg, #ffd862, #c8922c); font-size: 12px; font-weight: 700; color: #2a1a06; }
 .assistant-avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; object-fit: cover; border: 1.5px solid #f3d38a; box-shadow: 0 0 10px #f3c35c44; }
 .assistant-top .assistant-avatar { width: 36px; height: 36px; }
 .assistant-avatar.is-small { width: 30px; height: 30px; border-width: 1px; box-shadow: none; }
@@ -2016,7 +2014,10 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .assistant-bubble { padding: 9px 12px; border-radius: 4px 14px 14px 14px; border: 1px solid #d8b46a40; background: #2a2114; font-size: 14px; line-height: 1.65; color: #f2e6c8; white-space: pre-wrap; word-break: break-word; }
 .assistant-bubble.is-me { max-width: 80%; border-radius: 14px 4px 14px 14px; border-color: #f3d38a66; background: linear-gradient(180deg, #5a4416, #3d2e0f); color: #fff3d4; }
 .assistant-links { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
-.assistant-link { display: inline-flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 10px; border-radius: 999px; background: linear-gradient(180deg, #ffd862, #c8922c); font-size: 12px; font-weight: 700; color: #2a1a06; }
+.assistant-link { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: #f3c95a; font-family: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 600; letter-spacing: .02em; color: #241503; text-shadow: none; -webkit-text-stroke: 0; filter: none; }
+.assistant-agents { margin-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.assistant-agents button { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1px solid #d8b46a33; background: #ffffff08; font-size: 12px; color: #f2e6c8; }
+.assistant-agents img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
 .assistant-suggest { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .assistant-suggest-title { width: 100%; font-size: 11.5px; color: var(--profile-muted); }
 .assistant-chip { min-height: 30px; padding: 4px 10px; border-radius: 999px; border: 1px solid #f3d38a55; background: #f3d38a10; font-size: 12.5px; color: #f3d38a; text-align: left; }

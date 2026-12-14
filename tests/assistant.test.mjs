@@ -51,8 +51,20 @@ test('助记词一律提醒防骗；问收益不承诺', () => {
   assert.doesNotMatch(answer('能赚多少', 'zh').text, /稳赚|保证/)
 })
 
+test('人工客服按钮只在答不了或需要人工处理时出现', () => {
+  const human = q => answer(q, 'zh').links.some(l => l.href === '#human')
+  for (const q of ['怎么充值', '灵猴几点开', '什么是悟空分身', '助记词发给你', '逾期没打款怎么办', '有人私信说是客服']) assert.equal(human(q), false, q)
+  for (const q of ['我要找人工客服', '充值没到账', '转错网络了怎么办', '我已经付款了对方不确认']) assert.equal(human(q), true, q)
+})
+
+test('问客服真假：给官方客服名单', () => {
+  hit('怎么确认客服是不是官方的', 'verify')
+  hit('官方客服有哪些', 'verify')
+  hit('有人私信我说是客服', 'scam')
+})
+
 test('匹配不上：给相近问题和人工客服', () => {
   const r = answer('asdfgh', 'zh')
   assert.equal(r.matched, null)
-  assert.ok(r.links.some(l => l.href === '/me/support'))
+  assert.ok(r.links.some(l => l.href === '#human'))
 })

@@ -72,7 +72,7 @@ export function answer(raw: string, uiLang: Lang): Reply {
   const t = (p: Pair) => lang === 'en' ? p[1] : p[0]
   const text = normalize(raw)
   if (!text) return { text: t(INTENTS.greet.a), links: [], suggestions: [], matched: 'greet' }
-  if (hitAny(text, INTENTS.secret.keys)) return { text: t(INTENTS.secret.a), links: [GO.human], suggestions: [], matched: 'secret' }
+  if (hitAny(text, INTENTS.secret.keys)) return { text: t(INTENTS.secret.a), links: [], suggestions: [], matched: 'secret' }
 
   const ranked = KB.map(e => ({ e, s: scoreEntry(text, e) })).sort((a, b) => b.s - a.s)
   const best = ranked[0]

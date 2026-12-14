@@ -40,7 +40,7 @@ export const GO = {
   security: { label: ['设置', 'Settings'], href: '/me/security' },
   wiki: { label: ['悟空百科', 'Encyclopedia'], href: '/me/encyclopedia' },
   notice: { label: ['公告中心', 'Announcements'], href: '/me/announcements' },
-  human: { label: ['联系人工客服', 'Contact live support'], href: '/me/support' },
+  human: { label: ['联系人工客服', 'Contact live support'], href: '#human' },
 } satisfies Record<string, KbLink>
 
 export const KB: KbEntry[] = [
@@ -92,7 +92,7 @@ export const KB: KbEntry[] = [
   { id: 'deadline', q: ['打款时限是多久？', 'What is the payment deadline?'], keys: ['时限', '多久内', '多长时间', '几点前', '截止打款', '打款截止', '打款时间', '付款时间', '打款多久', '多久付', '多久打款', 'deadline', 'time limit', 'how long to pay'],
     a: [`本轮结束前，即开启后 1 小时：${OPEN_LEVELS.map(l => `${l.name} ${hh(l.summonHour + 1)} 前`).join('、')}。`, `By the end of the round, one hour after opening: ${OPEN_LEVELS.map(l => `${titleCase(l.nameEn)} by ${hh(l.summonHour + 1)}`).join(', ')}.`], links: [GO.trades] },
   { id: 'overdue', q: ['逾期没打款会怎样？', 'What if I pay late?'], keys: ['逾期', '没付', '没打款', '超时', '违约', '晚了', '来不及付', 'late', 'overdue', 'missed payment', 'default'],
-    a: ['逾期即违约：这次召唤作废，暂扣的召唤蟠桃转给对方。第 2 次违约起会暂停召唤（只停召唤，修炼、收款、打款照常）。暂停期间完成一次打款，立即恢复并清零违约次数。', 'Late payment is a default: the summon is void and your held IP goes to the other side. From the 2nd default, summoning is paused (training, receiving and paying still work). Completing any payment lifts it and resets the count.'], links: [GO.trades, GO.human] },
+    a: ['逾期即违约：这次召唤作废，暂扣的召唤蟠桃转给对方。第 2 次违约起会暂停召唤（只停召唤，修炼、收款、打款照常）。暂停期间完成一次打款，立即恢复并清零违约次数。', 'Late payment is a default: the summon is void and your held IP goes to the other side. From the 2nd default, summoning is paused (training, receiving and paying still work). Completing any payment lifts it and resets the count.'], links: [GO.trades] },
   { id: 'ban', q: ['召唤被暂停了怎么办？', 'My summoning is paused. What now?'], keys: ['暂停', '停用', '封', '封号', '被封', '禁止召唤', '不能召唤了', 'paused', 'banned', 'suspended', 'blocked'],
     a: ['召唤暂停只影响召唤，修炼、收款、打款、转账、提现都照常。完成任意一笔打款即可立即恢复并清零违约次数。召唤页顶部的提示会写明情况，有疑问请联系客服。', 'A pause only stops summoning; training, receiving, paying, transfers and withdrawals still work. Completing any payment restores it and resets the count. The notice on the summon page explains more; contact support with questions.'], links: [GO.human] },
   { id: 'pin', q: ['支付密码是什么？怎么设置？', 'What is the payment PIN?'], keys: ['支付密码', '交易密码', '6位', '六位', '设置密码', '密码忘了', '忘记密码', '改密码', 'pin', 'payment pin', 'password', 'forgot pin'],
@@ -190,9 +190,11 @@ export const KB: KbEntry[] = [
   { id: 'records-summon', q: ['在哪看召唤记录？', 'Where are my summon records?'], keys: ['召唤记录', '参与记录', '历史召唤', 'summon records', 'summon history'],
     a: ['「我的 → 召唤记录」，能看到每一轮的结果：成功、已返还、未确认召唤（蟠桃已失效）、违约等。', 'Me → Summon records shows each round: matched, returned, not confirmed (IP expired), defaulted, etc.'], links: [GO.summons] },
   { id: 'contact', q: ['怎么联系人工客服？', 'How do I reach live support?'], keys: ['人工', '真人', '客服', '找客服', '联系客服', '投诉', 'human', 'agent', 'live support', 'customer service', 'complain'],
-    a: ['在客服中心点「联系客服」会随机分配一位在线客服，也可以在下面选择客服 1～9 号，都在 DeBox 上联系。', 'In the Support center tap Contact support to be assigned an agent at random, or pick Support #1–#9 below; all are on DeBox.'], links: [GO.human] },
+    a: ['点下面的「联系人工客服」，会随机为你分配一位在线客服，在 DeBox 上联系。右上角的「转人工」也可以。', 'Tap Contact live support below to be assigned an online agent at random on DeBox. The Live support button at the top works too.'], links: [GO.human] },
   { id: 'scam', q: ['有人私信说是客服，可信吗？', 'Someone DM\'d me claiming to be support.'], keys: ['私信', '骗子', '诈骗', '假客服', '被骗', '可信吗', '安全吗', 'scam', 'fraud', 'fake support', 'dm', 'safe'],
-    a: ['不要信。客服不会主动私信你，不会索要私钥、助记词或支付密码，也不会让你向个人转账。只通过客服中心列出的客服联系。', 'Don\'t trust it. Support never messages you first, never asks for your private key, seed phrase or PIN, and never asks you to send funds to a person. Only use the agents listed in the Support center.'], links: [GO.human] },
+    a: ['不要信。客服不会主动私信你，不会索要私钥、助记词或支付密码，也不会让你向个人转账。官方客服只有下面的客服 1～9 号，回复前先对照头像。', 'Don\'t trust it. Support never messages you first, never asks for your private key, seed phrase or PIN, and never asks you to send funds to a person. The only official agents are Support #1–#9 below; compare the avatar before you reply.'] },
+  { id: 'verify', q: ['怎么确认客服是不是官方的？', 'How do I check an agent is official?'], keys: ['官方客服', '真假', '是不是客服', '是不是官方', '核对', '客服有哪些', '哪些客服', '客服名单', '真客服', 'official', 'real support', 'verify', 'which agents'],
+    a: ['官方客服只有下面这 9 位：客服 1～9 号，都在 DeBox 上。点头像可以看他的 DeBox 名片和二维码，对照头像和名字核对。不在名单里的都不是官方客服。', 'The only official agents are the 9 below: Support #1–#9, all on DeBox. Tap an avatar to see their DeBox card and QR code and compare. Anyone not on this list is not official support.'] },
   { id: 'announce', q: ['在哪看公告？', 'Where are the announcements?'], keys: ['公告', '通知公告', '最新消息', '新闻', 'announcement', 'news', 'update'],
     a: ['首页「今日待办」上方的公告条会滚动显示最新公告，点进去是公告中心。', 'The announcement bar above Home → Today\'s tasks scrolls the latest one; tap it for the Announcements page.'], links: [GO.notice] },
 ]
