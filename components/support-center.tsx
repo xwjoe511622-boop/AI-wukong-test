@@ -1,7 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ChevronDown, ExternalLink, Headset, ImagePlus, MessageSquareText, X } from 'lucide-react'
+import { ChevronDown, ExternalLink, Headset, ImagePlus, MessageSquareText, X, ChevronRight } from 'lucide-react'
 import { FAQ, ISSUE_TYPES, SUPPORT_API, SUPPORT_HOURS } from '@/lib/faq'
 import { SUPPORT_AGENTS, pickAgent, type SupportAgent } from '@/lib/support-agents'
 import { useLang } from './lang-provider'
@@ -67,6 +68,13 @@ export function SupportCenter({ address }: { address?: string | null }) {
   }
 
   return <div className="flex flex-col gap-4" data-no-i18n>
+    {/* AI 悟空小助手：放在最上面，先问它，答不了再找人工 */}
+    <Link href="/me/assistant" className="assistant-entry">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/assets/avatars/default-monkey.jpg" alt="" width={48} height={48} className="assistant-avatar" />
+      <span className="min-w-0 flex-1"><span className="block font-display text-[16px] text-[var(--gold-100)]">{en ? 'AI Wukong Assistant' : 'AI 悟空小助手'}</span><span className="mt-0.5 block text-[12px] leading-5 text-[var(--profile-muted)]">{en ? 'Ask me anything about AI Wukong · instant answers 24/7' : '召唤、打款、修炼、充值……有问题先问我，24 小时秒回'}</span></span>
+      <span className="assistant-entry-go">{en ? 'Ask' : '去提问'}<ChevronRight className="size-3.5" aria-hidden /></span>
+    </Link>
 
 
     <section className="profile-surface" aria-labelledby="support-live">
