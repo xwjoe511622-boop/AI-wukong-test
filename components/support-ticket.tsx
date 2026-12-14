@@ -35,6 +35,8 @@ export function HumanSheet({ en, onDeBox, onMessage, onClose }: { en: boolean; o
         <ChevronRight className="size-4 opacity-60" aria-hidden />
       </button>
     </div>
+    {/* 看以前的留言和客服回复 */}
+    <Link href="/me/tickets" className="mt-3 flex min-h-10 items-center justify-center gap-1 text-[13px] text-[var(--gold-200)]">{en ? 'View my messages' : '查看我的留言'}<ChevronRight className="size-3.5" aria-hidden /></Link>
   </dialog>
 }
 

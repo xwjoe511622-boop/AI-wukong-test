@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ChevronRight, Headset, MessageSquareText } from 'lucide-react'
+import { ArrowUp, ChevronRight, Headset } from 'lucide-react'
 import { SUPPORT_AGENTS, pickAgent, type SupportAgent } from '@/lib/support-agents'
 import { AgentQr } from './agent-qr'
 import { HumanSheet, TicketForm } from './support-ticket'
@@ -64,7 +64,6 @@ export function AssistantChat() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={AVATAR} alt="" width={36} height={36} className="assistant-avatar" />
       <div className="min-w-0 flex-1"><p className="font-display text-[15px] text-[var(--gold-100)]">{en ? 'AI Wukong Assistant' : 'AI 悟空小助手'}</p><p className="text-[11.5px] text-[var(--profile-muted)]">{en ? 'Online 24/7 · instant answers' : '24 小时在线 · 秒回'}</p></div>
-      {TICKETS_ENABLED && <Link href="/me/tickets" className="assistant-human is-plain"><MessageSquareText className="size-3.5" aria-hidden />{en ? 'My messages' : '我的留言'}</Link>}
       <button type="button" onClick={() => human()} className="assistant-human"><Headset className="size-3.5" aria-hidden />{en ? 'Live support' : '转人工'}</button>
     </div>
 
