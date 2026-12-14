@@ -63,7 +63,7 @@ export function AssistantChat() {
     <div className="assistant-top">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={AVATAR} alt="" width={36} height={36} className="assistant-avatar" />
-      <div className="min-w-0 flex-1"><p className="font-display text-[15px] text-[var(--gold-100)]">{en ? 'AI Wukong Assistant' : 'AI 悟空小助手'}</p><p className="text-[11.5px] text-[var(--profile-muted)]">{en ? 'Online 24/7 · instant answers' : '24 小时在线 · 秒回'}</p></div>
+      <div className="min-w-0 flex-1"><p className="font-display text-[15px] text-[var(--gold-100)]">{en ? 'AI Wukong Assistant' : 'AI 悟空小助手'}</p><p className="text-[11.5px] text-[var(--profile-muted)]">{en ? 'AI answers · online 24/7' : 'AI 智能解答 · 7×24 在线'}</p></div>
       <button type="button" onClick={() => human()} className="assistant-human"><Headset className="size-3.5" aria-hidden />{en ? 'Live support' : '转人工'}</button>
     </div>
 
