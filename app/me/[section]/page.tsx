@@ -11,6 +11,7 @@ import { ProfileCultivation } from '@/components/profile-cultivation'
 import { ProfileRanking } from '@/components/profile-ranking'
 import { NotificationList } from '@/components/notifications'
 import { AssistantChat } from '@/components/assistant-chat'
+import { MyTickets } from '@/components/support-ticket'
 
 export default async function ProfileSectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ filter?: string; code?: string; mode?: string; stage?: string }> }) {
   const { section } = await params
@@ -25,6 +26,7 @@ export default async function ProfileSectionPage({ params, searchParams }: { par
   if (section === 'cultivation') return <ProfileCultivation />
   if (section === 'ranking') return <ProfileRanking />
   if (section === 'assistant') return <AssistantChat /> // 旧链接，和客服中心同一页
+  if (section === 'tickets') return <MyTickets />
   if (section === 'wallet') return <ProfileWallet key={search.mode ?? 'default'} initialMode={search.mode} />
   const records: Record<string, { title: string; kind: string }> = {
     ledger: { title: '资产明细', kind: 'all' },

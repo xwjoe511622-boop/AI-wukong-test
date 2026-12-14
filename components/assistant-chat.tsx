@@ -2,15 +2,17 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ChevronRight, Headset } from 'lucide-react'
+import { ArrowUp, ChevronRight, Headset, MessageSquareText } from 'lucide-react'
 import { SUPPORT_AGENTS, pickAgent, type SupportAgent } from '@/lib/support-agents'
 import { AgentQr } from './agent-qr'
+import { HumanSheet, TicketForm } from './support-ticket'
+import { TICKETS_ENABLED, TICKET_TYPE_FOR } from '@/lib/support-tickets'
 import { answer, type Reply } from '@/lib/assistant/match'
 import { STARTERS, type KbLink, type Pair } from '@/lib/assistant/kb'
 import { useLang } from './lang-provider'
 import { ProfilePageHeader } from './profile-ui'
 
-type Msg = { id: number; from: 'me' | 'bot'; text: string; links?: KbLink[]; suggestions?: Pair[]; agents?: boolean }
+type Msg = { id: number; from: 'me' | 'bot'; text: string; links?: KbLink[]; suggestions?: Pair[]; agents?: boolean; matched?: string | null }
 const AVATAR = '/assets/avatars/default-monkey.jpg'
 /** 这一次打开页面里的对话；换页再回来还在，关掉网页就清空 */
 let saved: Msg[] | null = null
@@ -33,7 +35,10 @@ export function AssistantChat() {
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const [agent, setAgent] = useState<SupportAgent | null>(null)
-  const human = () => setAgent(pickAgent())
+  // 转人工：有留言通道时先二选一（DeBox / 留言），没有就直接分配 DeBox 客服
+  const [sheet, setSheet] = useState<number | null>(null)
+  const [form, setForm] = useState<number | null>(null)
+  const human = (type = 6) => TICKETS_ENABLED ? setSheet(type) : setAgent(pickAgent())
   const end = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => { saved = msgs; end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [msgs, typing])
@@ -48,7 +53,7 @@ export function AssistantChat() {
     // 稍等一下再回，像在思考；按字数略微变长
     timer.current = setTimeout(() => {
       const r: Reply = answer(text, en ? 'en' : 'zh')
-      setMsgs(m => [...m, { id: Date.now() + 1, from: 'bot', text: r.text, links: r.links, suggestions: r.suggestions, agents: SHOW_AGENTS.has(r.matched ?? '') }])
+      setMsgs(m => [...m, { id: Date.now() + 1, from: 'bot', text: r.text, links: r.links, suggestions: r.suggestions, agents: SHOW_AGENTS.has(r.matched ?? ''), matched: r.matched }])
       setTyping(false)
     }, 450 + Math.min(500, text.length * 15))
   }
@@ -59,7 +64,8 @@ export function AssistantChat() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={AVATAR} alt="" width={36} height={36} className="assistant-avatar" />
       <div className="min-w-0 flex-1"><p className="font-display text-[15px] text-[var(--gold-100)]">{en ? 'AI Wukong Assistant' : 'AI 悟空小助手'}</p><p className="text-[11.5px] text-[var(--profile-muted)]">{en ? 'Online 24/7 · instant answers' : '24 小时在线 · 秒回'}</p></div>
-      <button type="button" onClick={human} className="assistant-human"><Headset className="size-3.5" aria-hidden />{en ? 'Live support' : '转人工'}</button>
+      {TICKETS_ENABLED && <Link href="/me/tickets" className="assistant-human is-plain"><MessageSquareText className="size-3.5" aria-hidden />{en ? 'My messages' : '我的留言'}</Link>}
+      <button type="button" onClick={() => human()} className="assistant-human"><Headset className="size-3.5" aria-hidden />{en ? 'Live support' : '转人工'}</button>
     </div>
 
     <div className="assistant-log" role="log" aria-live="polite">
@@ -71,7 +77,7 @@ export function AssistantChat() {
           <div className="min-w-0 max-w-[82%]">
             <p className="assistant-bubble" data-no-i18n>{m.text}</p>
             {!!m.links?.length && <div className="assistant-links">{m.links.map(l => l.href === '#human'
-              ? <button key={l.href} type="button" onClick={human} className="assistant-link" data-no-i18n><Headset className="size-3.5" aria-hidden />{t(l.label)}</button>
+              ? <button key={l.href} type="button" onClick={() => human(TICKET_TYPE_FOR[m.matched ?? ''] ?? 6)} className="assistant-link" data-no-i18n><Headset className="size-3.5" aria-hidden />{t(l.label)}</button>
               : <Link key={l.href + l.label[0]} href={l.href} className="assistant-link" data-no-i18n>{t(l.label)}<ChevronRight className="size-3.5" aria-hidden /></Link>)}</div>}
             {m.agents && <ul className="assistant-agents">{SUPPORT_AGENTS.map(a => <li key={a.id}><button type="button" onClick={() => setAgent(a)} data-no-i18n>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -95,6 +101,8 @@ export function AssistantChat() {
       <input value={input} onChange={e => setInput(e.target.value.slice(0, 200))} placeholder={en ? 'Ask about AI Wukong…' : '输入你的问题…'} aria-label={en ? 'Your question' : '你的问题'} enterKeyHint="send" />
       <button type="submit" disabled={!input.trim() || typing} aria-label={en ? 'Send' : '发送'}><ArrowUp className="size-4" aria-hidden /></button>
     </form>
+    {sheet !== null && <HumanSheet en={en} onClose={() => setSheet(null)} onDeBox={() => { setSheet(null); setAgent(pickAgent()) }} onMessage={() => { setForm(sheet); setSheet(null) }} />}
+    {form !== null && <TicketForm en={en} initialType={form} onClose={() => setForm(null)} />}
     {agent && <AgentQr agent={agent} en={en} onClose={() => setAgent(null)} />}
   </div>
 }

@@ -68,3 +68,14 @@ test('匹配不上：给相近问题和人工客服', () => {
   assert.equal(r.matched, null)
   assert.ok(r.links.some(l => l.href === '#human'))
 })
+
+test('客服留言：校验和类型预选', () => {
+  const { validateTicket, TICKET_TYPE_FOR, TICKET_TYPES, TICKETS_MODE } = require('../lib/support-tickets.ts')
+  assert.equal(TICKETS_MODE, 'off') // 没配接口、不是预览：正式版不显示留言入口
+  assert.ok(validateTicket('太短', 0))
+  assert.equal(validateTicket('充值三小时没到账', 3), null)
+  assert.ok(validateTicket('充值三小时没到账', 4))
+  assert.ok(validateTicket('x'.repeat(1001), 0))
+  const ids = new Set(KB.map(e => e.id))
+  for (const [id, type] of Object.entries(TICKET_TYPE_FOR)) { assert.ok(ids.has(id), id); assert.ok(TICKET_TYPES[type], id) }
+})
