@@ -82,7 +82,7 @@ export function AssistantChat() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.avatar} alt="" width={40} height={40} />{agentName(a, en)}</button></li>)}</ul>}
             {!!m.suggestions?.length && <div className="assistant-suggest">
-              {m.id !== 0 && <p className="assistant-suggest-title">{en ? 'You may also ask' : '你可能还想问'}</p>}
+              {m.id !== 0 && m.matched !== 'clarify' && m.matched !== null && <p className="assistant-suggest-title">{en ? 'You may also ask' : '你可能还想问'}</p>}
               {m.suggestions.map(s => <button key={s[0]} type="button" className="assistant-chip" onClick={() => ask(t(s))} data-no-i18n>{t(s)}</button>)}
             </div>}
           </div>

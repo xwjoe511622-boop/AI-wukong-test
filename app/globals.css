@@ -2052,3 +2052,5 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .ticket-viewer { max-width: 100vw; max-height: 100dvh; padding: 0; border: 0; background: transparent; }
 .ticket-viewer::backdrop { background: #000e; }
 .ticket-viewer img { max-width: 96vw; max-height: 92dvh; object-fit: contain; }
+/* 金色按钮上不要深色发光描边（全局文字阴影会让字发糊） */
+.assistant-page .assistant-link, .assistant-page .assistant-link * { text-shadow: none !important; }
