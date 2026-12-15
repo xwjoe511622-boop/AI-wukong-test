@@ -571,11 +571,10 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }
     if (uid === state.inviteCode || uid === uidOf(state.playerId)) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    // 蟠桃：只能在自己的团队里转，上级、下级都可以；数量必须是 10 的倍数（正式版由后端校验整条上下级关系）
+    // 蟠桃：只能转给自己邀请的人（不能转给邀请自己的人）；数量必须是 10 的倍数（正式版由后端校验邀请关系）
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
-      const upline = state.inviter === uid || (!!state.inviterAddress && uidOf(state.inviterAddress) === uid)
-      if (!upline && !state.members.some(m => uidOf(m.uid) === uid)) return { state, message: '这个 UID 暂时不能接收蟠桃，请核对 UID。' }
+      if (!state.members.some(m => uidOf(m.uid) === uid)) return { state, message: '蟠桃只能转给你邀请的人，请核对 UID。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
