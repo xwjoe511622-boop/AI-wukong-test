@@ -38,13 +38,13 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const usdt = state?.usdt ?? 0, peach = state?.balance ?? 0
   const payable = usdt
   const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : peach
-  // 蟠桃：只能转给自己邀请的人，数量是 10 的倍数
+  // 蟠桃：只能转给自己部族里的人，数量是 10 的倍数
   // 购买蟠桃：数量是 10 的倍数
   const stepped = mode === 'buy' || (mode === 'transfer' && (currency === 'real' || currency === 'peach'))
   const step = mode === 'buy' ? BUY_PEACH_STEP_CENTS : REAL_TRANSFER_STEP_CENTS
   const badStep = stepped && Number.isFinite(cents) && cents > 0 && cents % step !== 0
   const target = uid.trim()
-  // 蟠桃按对方的 7 位 UID 转；只能转给自己邀请的人
+  // 蟠桃按对方的 7 位 UID 转；只能转给自己部族里的人
   const validTarget = isUid(target)
   const receiver = validTarget ? (state?.members ?? []).find(m => uidOf(m.uid) === target) : undefined
   const self = !!state && validTarget && (target === state.inviteCode || target === uidOf(state.playerId))
@@ -61,13 +61,13 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
-      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃，蟠桃只能转给你邀请的人。填对方的 UID，数量须为 {step / 100} 的倍数，转出时输入支付密码确认。USDT 不能转账。</p>
+      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃，蟠桃只能转给你部族里的人。填对方的 UID，数量须为 {step / 100} 的倍数，转出时输入支付密码确认。USDT 不能转账。</p>
       <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={peach} size="md" /></div>
       <label htmlFor="transfer-uid" className="asset-label">对方的 UID</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} inputMode="numeric" placeholder="7 位数字 UID" autoComplete="off" className="num" data-no-i18n /></div>
       {target.length === 7 && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">UID 格式不对，请核对。</p>}
       {self && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">不能转给自己。</p>}
-      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">蟠桃只能转给你邀请的人，请核对 UID。</p>}
+      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">蟠桃只能转给你部族里的人，请核对 UID。</p>}
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}
