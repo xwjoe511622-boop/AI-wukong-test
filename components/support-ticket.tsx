@@ -20,7 +20,7 @@ function useModal() {
 /** 转人工：二选一——在线联系（DeBox，急事）或给客服留言（可传截图，后台处理） */
 export function HumanSheet({ en, onDeBox, onMessage, onClose }: { en: boolean; onDeBox: () => void; onMessage: () => void; onClose: () => void }) {
   const ref = useModal()
-  return <dialog ref={ref} aria-label={en ? 'Live support' : '人工客服'} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog" data-no-i18n>
+  return <dialog ref={ref} aria-label={en ? 'Live support' : '人工客服'} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-dialog" data-no-i18n>
     <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     <h2 className="mb-3 text-center font-display text-[17px] text-[var(--gold-100)]">{en ? 'Live support' : '人工客服'}</h2>
     <div className="flex flex-col gap-2.5">
@@ -77,7 +77,7 @@ export function TicketForm({ en, initialType = 6, onClose }: { en: boolean; init
     } finally { setBusy(false) }
   }
 
-  return <dialog ref={ref} aria-label={en ? 'Leave a message' : '给客服留言'} onCancel={onClose} className="cultivation-dialog ticket-dialog" data-no-i18n>
+  return <dialog ref={ref} aria-label={en ? 'Leave a message' : '给客服留言'} onCancel={onClose} className="cultivation-dialog support-dialog ticket-dialog" data-no-i18n>
     <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     {done ? <div className="py-4 text-center">
       <p className="font-display text-[18px] text-[var(--gold-100)]">{en ? 'Message sent' : '留言已提交'}</p>
@@ -123,7 +123,7 @@ export function MyTickets() {
     listTickets(playerId).then(setList).catch(() => setFailed(true))
   }, [playerId])
 
-  return <div className="flex flex-col gap-4" data-no-i18n>
+  return <div className="support-dialog flex flex-col gap-4" data-no-i18n>
     <ProfilePageHeader title={en ? 'My messages' : '我的留言'} back="/me/support" backLabel={en ? 'Support' : '客服中心'} />
     {TICKETS_MODE === 'demo' && <p className="text-center text-[11.5px] text-[var(--profile-muted)]">{en ? 'Preview: messages are saved on this device only; a demo reply appears after 1 minute.' : '预览演示：留言只存在本机，提交 1 分钟后出现演示回复。'}</p>}
     {failed ? <ProfileEmpty title={en ? 'Could not load' : '加载失败'}>{en ? 'Please try again later.' : '请稍后再试。'}</ProfileEmpty>

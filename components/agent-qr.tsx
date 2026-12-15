@@ -8,7 +8,7 @@ import type { SupportAgent } from '@/lib/support-agents'
 export function AgentQr({ agent, en, onClose }: { agent: SupportAgent; en: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const node = ref.current; node?.showModal(); return () => node?.close() }, [])
-  return <dialog ref={ref} aria-label={en ? `${agent.name} QR code` : `${agent.name} 的二维码`} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-qr-dialog">
+  return <dialog ref={ref} aria-label={en ? `${agent.name} QR code` : `${agent.name} 的二维码`} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-qr-dialog support-dialog">
     <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     {/* 弹窗顶部：头像 + 编号 */}
     <div className="mb-3 flex items-center justify-center gap-3">
