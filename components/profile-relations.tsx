@@ -44,7 +44,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
   const count = (gen: number | string) => all.filter(m => gen === 'deep' ? m.generation > COMPANION_DEPTH : m.generation === Number(gen)).length
   const validOf = (gen: number) => all.filter(m => m.generation === gen && m.valid !== false).length
   return <div className="flex flex-col gap-5">
-    <ProfilePageHeader title="同行与部族" subtitle={"你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
+    <ProfilePageHeader title="同行与部族" subtitle={drill ? undefined : "你直接邀请的人（一代同行者）和他们再邀请的人（二代同行者）是同行者；连同更深的层级，合起来是你的部族。"} />
     {!drill && PREVIEW_ONLY && <section aria-label="测试入口" className="rounded-xl border border-dashed border-[#7fd4c2]/50 bg-[#0d1a18]/70 p-3" data-no-i18n>
       <p className="text-[13px] font-semibold text-[#9fe6d6]">测试入口 · 仅预览页有，线上没有</p>
       <p className="mt-1 text-[12px] leading-5 text-stone-400">载入 320 人的示例团队（一代 32、二代 88、更深层 200，达到三阶部族），再点「模拟成员传承」看奖励怎么进来。</p>
@@ -86,7 +86,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
     </>}
 
     <section aria-labelledby="detail-title">
-      <h2 id="detail-title" className="profile-heading">{tab === 'tribe' ? '部族成员' : '同行者'}明细</h2>
+      <h2 id="detail-title" className={`profile-heading ${drill ? 'sr-only' : ''}`}>{tab === 'tribe' ? '部族成员' : '同行者'}明细</h2>
       <MemberDetail key={tab} section={tab} empty={!all.length} count={count} now={now} invalid={all.filter(m => m.valid === false && (tab === 'tribe' || m.generation <= 3)).length} valid={all.filter(m => m.valid !== false && (tab === 'tribe' || m.generation <= 3)).length} all={all} drill={drill} setDrill={setDrill} />
     </section>
 
@@ -139,8 +139,12 @@ function MemberDetail({ section, empty, count, all, drill, setDrill }: { section
   return <div role="tabpanel" className="mt-3">
     {drillMember && <div className="relation-drill">
       <button type="button" onClick={() => { setDrill(null); setKeyword(''); top() }} className="relation-back"><ChevronLeft className="size-4" aria-hidden />一代同行者</button>
-      <p className="mt-2 text-[15px] text-[var(--gold-100)]"><UserName address={drillMember.uid} nickname={drillMember.nickname} /> 邀请的一代同行者</p>
-      <p className="mt-1 text-[12.5px] text-[var(--profile-muted)]"><span className="num text-[var(--gold-200)]">{kids(drillMember.uid).length}</span> 人 / <span className="relation-valid">有效 {kids(drillMember.uid).filter(m => m.valid !== false).length} 人</span></p>
+      <p className="mt-3 text-[15px] text-[var(--gold-100)]"><span className="text-[var(--profile-muted)]">名称：</span><UserName address={drillMember.uid} nickname={drillMember.nickname} /></p>
+      <p className="mt-1 text-[13px] text-[var(--profile-muted)]">他的一代同行者</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">总人数</span><strong className="mt-1 block font-latin text-[30px] leading-tight tabular-nums"><span className="text-gold">{kids(drillMember.uid).length}</span><small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong></div>
+        <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">有效</span><strong className="mt-1 block font-latin text-[30px] leading-tight tabular-nums"><span className="relation-valid">{kids(drillMember.uid).filter(m => m.valid !== false).length}</span><small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong></div>
+      </div>
     </div>}
     <div className={`flex gap-2 ${drill ? 'mb-3' : ''}`}>
       {search}
@@ -153,8 +157,7 @@ function MemberDetail({ section, empty, count, all, drill, setDrill }: { section
       : <ul className="flex flex-col gap-2.5">{members.data.members.map(m => {
         const from = m.generation === 2 && !drill && m.parent ? byUid.get(m.parent) : undefined
         const open = !drill && m.generation === 1 ? () => { setDrill(m.uid); setKeyword(''); top() } : undefined
-        const own = kids(m.uid)
-        return <MemberCard key={`${m.uid}-${m.joinedAt}`} m={m} onOpen={open} invited={open ? { total: own.length, valid: own.filter(k => k.valid !== false).length } : undefined}
+        return <MemberCard key={`${m.uid}-${m.joinedAt}`} m={m} onOpen={open}
           note={from ? <>来自：<UserName address={from.uid} nickname={from.nickname} /></> : undefined} />
       })}</ul>}
     <div className="mt-3"><ProfilePager page={page} hasMore={members.data?.hasMore ?? false} onPage={setPage} /></div>
@@ -162,9 +165,12 @@ function MemberDetail({ section, empty, count, all, drill, setDrill }: { section
 }
 
 /** 一张成员卡：名字 + 状态；UID、地址；账户等级、层级、部族人数（同行者另有有效人数）。一代同行者可点开看他邀请的人 */
-function MemberCard({ m, note, onOpen, invited }: { m: Member; note?: React.ReactNode; onOpen?: () => void; invited?: { total: number; valid: number } }) {
+function MemberCard({ m, note, onOpen }: { m: Member; note?: React.ReactNode; onOpen?: () => void }) {
   const tier = TRIBE_TIERS.find(t => t.level === m.level)
-  return <li className={`member-card ${m.valid === false ? 'is-bad' : ''}`}>
+  // 一代同行者：整张卡可点，右边有箭头，按下去有反馈；复制按钮自己拦住点击，不会误开
+  const press = onOpen ? { role: 'button', tabIndex: 0, 'aria-label': `查看 ${nameFor(m.uid, m.nickname) || uidOf(m.uid)} 的一代同行者`, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } } } : {}
+  return <li className={`member-card ${m.valid === false ? 'is-bad' : ''} ${onOpen ? 'is-open' : ''}`} {...press}>
+    {onOpen && <ChevronRight className="member-arrow" aria-hidden />}
     <div className="member-head">
       <span className="member-name"><UserName address={m.uid} nickname={m.nickname} /></span>
       <span className={`member-chip ${m.valid === false ? 'is-bad' : 'is-ok'}`}><span className="member-dot" aria-hidden />{m.valid === false ? '未达标' : '有效用户'}</span>
@@ -180,7 +186,6 @@ function MemberCard({ m, note, onOpen, invited }: { m: Member; note?: React.Reac
       <div><dt>部族人数</dt><dd><span data-no-i18n><span className="num">{(m.tribeSize ?? 0).toLocaleString('en-US')}</span> 人</span>
         {m.validTribeSize !== undefined && <><span className="text-[var(--profile-muted)]">/</span><span className="relation-valid" data-no-i18n>有效 <span className="num">{m.validTribeSize.toLocaleString('en-US')}</span> 人</span></>}</dd></div>
     </dl>
-    {onOpen && invited && <button type="button" onClick={onOpen} className="member-open">查看他的一代同行者 <span className="num">{invited.total}</span> 人 / <span className="relation-valid">有效 {invited.valid} 人</span><ChevronRight className="size-4" aria-hidden /></button>}
   </li>
 }
 

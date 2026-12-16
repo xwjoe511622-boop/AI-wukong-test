@@ -2075,3 +2075,9 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 /* 各部族分布：折叠的部族 */
 .tribe-group { border-radius: 12px; border: 1px solid #b0904b44; background: #ffffff05; }
 .tribe-group-head { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; font-size: 13.5px; color: #f2e6c8; }
+/* 一代同行者卡片：整张可点 */
+.member-card.is-open { position: relative; cursor: pointer; padding-right: 34px; border-color: #c9a35c66; transition: transform .12s ease, background-color .12s ease, border-color .12s ease; -webkit-tap-highlight-color: transparent; }
+.member-card.is-open:hover { border-color: #e3bd6a99; }
+.member-card.is-open:active { transform: scale(.985); background-color: #ffffff0d; }
+.member-card.is-open:focus-visible { outline: 2px solid #f3c95a; outline-offset: 2px; }
+.member-arrow { position: absolute; top: 50%; right: 10px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--gold-200); }
