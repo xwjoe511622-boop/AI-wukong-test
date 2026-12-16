@@ -2085,3 +2085,10 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .profile-progress.is-valid::-moz-progress-bar { background: linear-gradient(90deg, #2f8f70, #5fd3a8); }
 .tribe-head-bad { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #f2857c22; font-size: 11px; color: #f2a08f; vertical-align: 1px; }
 .page-bar > button { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; color: var(--gold-200); white-space: nowrap; }
+/* 部族分布：一行一个部族，双色条（绿 = 有效，红 = 未达标） */
+.tribe-row { display: block; width: 100%; padding: 12px 12px 10px; border-radius: 12px; border: 1px solid #b0904b44; background: #ffffff05; text-align: left; transition: transform .12s ease, background-color .12s ease; -webkit-tap-highlight-color: transparent; }
+.tribe-row:active { transform: scale(.985); background-color: #ffffff0d; }
+.tribe-bar { display: flex; flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: #ffffff14; }
+.tribe-bar i { display: block; height: 100%; }
+.tribe-bar i.is-ok { background: #3fae8a; }
+.tribe-bar i.is-bad { background: #e0715f; }
