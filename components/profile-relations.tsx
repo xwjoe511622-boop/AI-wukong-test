@@ -173,7 +173,7 @@ function MemberDetail({ section, empty, count, all, openDrill }: { section: Sect
   const [keyword, setKeyword] = useState('')
   const [sort, setSort] = useState<MemberSort>('size')
   const [generation, setGeneration] = useState<string>('1')
-  const [validity, setValidity] = useState<Validity>('all')
+  const [tribeSort, setTribeSort] = useState<TribeSort>('size')
   const members = useProfileList(section, generation, page, 'all', keyword, sort)
   const byUid = new Map(all.map(m => [m.uid, m]))
   const good = (gen: number) => all.filter(m => m.generation === gen && isValid(m)).length
@@ -182,7 +182,7 @@ function MemberDetail({ section, empty, count, all, openDrill }: { section: Sect
     <div className="flex gap-2"><SearchBox value={keyword} onChange={setKeyword} label="搜索部族成员" /></div>
     {empty ? <div className="mt-3"><ProfileEmpty title="同行之路，从一份邀请开始">目前还没有部族成员。<div className="mt-3"><ProfileButtonLink href="/me" size="small">邀请同行者</ProfileButtonLink></div></ProfileEmpty></div>
       : keyword.trim() ? <SearchResults all={all} keyword={keyword} byUid={byUid} openDrill={openDrill} />
-      : <><ValidityTabs value={validity} onChange={setValidity} list={all} /><TribeDistribution all={all} validity={validity} openDrill={openDrill} /></>}
+      : <TribeDistribution all={all} sort={tribeSort} onSort={setTribeSort} openDrill={openDrill} />}
   </div>
 
   return <div role="tabpanel" className="mt-3">
@@ -203,41 +203,41 @@ function MemberDetail({ section, empty, count, all, openDrill }: { section: Sect
   </div>
 }
 
-/** 部族分布：每位一代同行者带来的所有人算一个部族（不含他本人）。按选中的标签决定显示哪些、怎么排、突出哪个数 */
-function TribeDistribution({ all, validity, openDrill }: { all: Member[]; validity: Validity; openDrill: (d: Drill) => void }) {
+type TribeSort = 'size' | 'invalid'
+/** 部族分布：每位一代同行者带来的所有人算一个部族（不含他本人）。每行三个数加双色条；顶部一句总结；排序可选人数最多 / 未达标最多 */
+function TribeDistribution({ all, sort, onSort, openDrill }: { all: Member[]; sort: TribeSort; onSort: (s: TribeSort) => void; openDrill: (d: Drill) => void }) {
   const rows = all.filter(m => m.generation === 1).map(head => {
     const team = all.filter(x => x.line === head.uid)
     const ok = team.filter(isValid).length
     return { head, size: team.length, ok, bad: team.length - ok }
   })
-  const list = validity === 'invalid' ? rows.filter(r => r.bad > 0 || !isValid(r.head)).sort((a, b) => b.bad - a.bad || Number(isValid(a.head)) - Number(isValid(b.head)) || b.size - a.size)
-    : validity === 'valid' ? [...rows].sort((a, b) => b.ok - a.ok || b.size - a.size)
+  const list = sort === 'invalid'
+    ? [...rows].sort((a, b) => b.bad - a.bad || Number(isValid(a.head)) - Number(isValid(b.head)) || b.size - a.size)
     : [...rows].sort((a, b) => b.size - a.size)
   const totalBad = all.filter(m => !isValid(m)).length
-  const { shown, more } = useMore(list, validity)
-  return <section aria-label="部族分布">
-    <p className="mb-2 text-[12px] leading-5 text-[var(--profile-muted)]">{validity === 'invalid' ? <>未达标 <span className="text-[#f2a08f]">{totalBad} 人</span>，分布在 <span className="text-[var(--gold-100)]">{list.length} 个部族</span>。点进去就是这个部族里的未达标成员。</>
-      : validity === 'valid' ? <>按有效人数从多到少。点进去就是这个部族里的有效成员。</>
-      : <>部族都从一代同行者延伸下去：每位一代同行者带来的所有人，算作他的部族。点进去查看成员。</>}</p>
-    {!list.length ? <ProfileEmpty title="没有未达标的成员">所有部族成员都是有效用户。</ProfileEmpty>
-      : <ul className="flex flex-col gap-2">{shown.map(({ head, size, ok, bad }) => <li key={head.uid}>
-        <button type="button" onClick={() => openDrill({ uid: head.uid, view: 'all', validity, from: 'tribe' })} className="tribe-row">
-          <span className="flex min-w-0 items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-left text-[14px] text-[var(--gold-100)]"><UserName address={head.uid} nickname={head.nickname} />的部族{!isValid(head) && <span className="tribe-head-bad">本人未达标</span>}</span>
-            <span className="shrink-0 text-[13px]">{validity === 'invalid' ? <span className="text-[#f2a08f]">未达标 <span className="num">{bad}</span> 人</span> : validity === 'valid' ? <span className="relation-valid">有效 <span className="num">{ok}</span> 人</span> : <><span className="num">{size}</span> 人</>}</span>
-          </span>
-          <span className="mt-2 flex items-center gap-2">
-            <span className="tribe-bar" aria-hidden><i className="is-ok" style={{ width: `${size ? ok / size * 100 : 0}%` }} /><i className="is-bad" style={{ width: `${size ? bad / size * 100 : 0}%` }} /></span>
-            {/* 条后面写其余两个数：右上角已经突出的那个不再重复 */}
-            <span className="shrink-0 text-[11.5px] text-[var(--profile-muted)]">{[
-              validity !== 'all' && <span key="n">共 <span className="num">{size}</span> 人</span>,
-              validity !== 'valid' && <span key="ok" className="relation-valid">有效 {ok}</span>,
-              validity !== 'invalid' && <span key="bad" className="text-[#f2a08f]">未达标 {bad}</span>,
-            ].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x])}</span>
-            <ChevronRight className="size-4 shrink-0 text-[var(--gold-200)]" aria-hidden />
-          </span>
-        </button>
-      </li>)}</ul>}
+  const badTribes = rows.filter(r => r.bad > 0 || !isValid(r.head)).length
+  const { shown, more } = useMore(list, sort)
+  return <section aria-label="部族分布" className="mt-3">
+    <div className="mb-2 flex items-center justify-between gap-2">
+      <p className="min-w-0 text-[12.5px] leading-5 text-[var(--profile-muted)]">{totalBad ? <>未达标 <span className="text-[#f2a08f]">{totalBad} 人</span>，分布在 <span className="text-[var(--gold-100)]">{badTribes} 个部族</span></> : <span className="relation-valid">全部成员都是有效用户</span>}</p>
+      <label className="relation-sort shrink-0"><ArrowUpDown className="size-3.5 shrink-0 text-[var(--gold-400)]" aria-hidden /><select value={sort} onChange={event => onSort(event.target.value as TribeSort)} aria-label="部族排序">
+        <option value="size">人数最多</option><option value="invalid">未达标最多</option>
+      </select></label>
+    </div>
+    <ul className="flex flex-col gap-2">{shown.map(({ head, size, ok, bad }) => <li key={head.uid}>
+      {/* 按「未达标最多」排时点进去，直接停在这个部族的未达标成员；按人数排时看全部 */}
+      <button type="button" onClick={() => openDrill({ uid: head.uid, view: 'all', validity: sort === 'invalid' && bad > 0 ? 'invalid' : 'all', from: 'tribe' })} className="tribe-row">
+        <span className="flex min-w-0 items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-left text-[14px] text-[var(--gold-100)]"><UserName address={head.uid} nickname={head.nickname} />的部族{!isValid(head) && <span className="tribe-head-bad">本人未达标</span>}</span>
+          <span className="shrink-0 text-[13px]">共 <span className="num">{size}</span> 人</span>
+        </span>
+        <span className="mt-2 flex items-center gap-2">
+          <span className="tribe-bar" aria-hidden><i className="is-ok" style={{ width: `${size ? ok / size * 100 : 0}%` }} /><i className="is-bad" style={{ width: `${size ? bad / size * 100 : 0}%` }} /></span>
+          <span className="shrink-0 text-[11.5px]"><span className="relation-valid">有效 {ok}</span><span className="text-[var(--profile-muted)]"> · </span><span className={bad ? 'text-[#f2a08f]' : 'text-[var(--profile-muted)]'}>未达标 {bad}</span></span>
+          <ChevronRight className="size-4 shrink-0 text-[var(--gold-200)]" aria-hidden />
+        </span>
+      </button>
+    </li>)}</ul>
     {more}
   </section>
 }
