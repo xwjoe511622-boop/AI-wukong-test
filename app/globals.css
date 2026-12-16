@@ -2054,3 +2054,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .ticket-viewer img { max-width: 96vw; max-height: 92dvh; object-fit: contain; }
 /* 客服中心（含弹窗）不要深色发光描边：页面通用的文字阴影会让按钮和文字发糊 */
 .assistant-page, .assistant-page *, .support-dialog, .support-dialog *, .ticket-viewer * { text-shadow: none !important; }
+
+/* 一代同行者：部族里的有效人数 */
+.member-valid-count { display: block; width: 100%; font-size: 11.5px; line-height: 1.4; color: #8fe0c4; }

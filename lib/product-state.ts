@@ -141,7 +141,9 @@ function sampleMembers(now: number): DemoMember[] {
     const level = index % 23 === 0 ? 2 : index % 9 === 0 ? 1 : 0
     // 成员自己部族里的人数：越靠近你、阶位越高的人，下面的人越多
     const tribeSize = generation >= 4 ? (index * 7) % 4 : (index * 13) % (generation === 1 ? 46 : 18) + level * 60
-    return { uid: demoAddress(`member-${index + 1}`), generation, tribeSize, ...(lineLevel ? { lineLevel } : {}), ...(level ? { level } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
+    // 一代同行者显示他部族里的有效人数：大约每 8 人里有 1 人未达标
+    const validTribeSize = generation === 1 ? tribeSize - Math.ceil(tribeSize / 8) + (index % 3 === 0 ? Math.min(1, Math.ceil(tribeSize / 8)) : 0) : undefined
+    return { uid: demoAddress(`member-${index + 1}`), generation, tribeSize, ...(validTribeSize !== undefined ? { validTribeSize } : {}), ...(lineLevel ? { lineLevel } : {}), ...(level ? { level } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
   })
 }
 /** 新存档的初始内容：从零开始，不赠送余额，不预置悟空和成员 */
