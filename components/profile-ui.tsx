@@ -22,11 +22,12 @@ export function ProfileHeading({ title, href, action }: { title: string; href?: 
   return <div className="flex items-center justify-between gap-2"><h2 className="profile-heading">{title}</h2>{href && <Link href={href} className="profile-inline-link">{action ?? '查看'}<ChevronRight className="size-3" /></Link>}</div>
 }
 /** 全站统一的顶部返回条：左边返回，中间标题，右边留给通知铃铛 */
-export function PageBar({ title, back = '/me', backLabel = '返回' }: { title: string; back?: string; backLabel?: string }) {
-  return <header className="page-bar"><Link href={back} aria-label={`${backLabel}上一页`}><ArrowLeft className="size-4" aria-hidden />{backLabel}</Link><h1>{title}</h1><span aria-hidden /></header>
+/** onBack：页面内部的返回（比如从某人的部族回到列表），给了就用按钮，不跳链接 */
+export function PageBar({ title, back = '/me', backLabel = '返回', onBack }: { title: string; back?: string; backLabel?: string; onBack?: () => void }) {
+  return <header className="page-bar">{onBack ? <button type="button" onClick={onBack} aria-label={`返回${backLabel === '返回' ? '上一页' : backLabel}`}><ArrowLeft className="size-4" aria-hidden />{backLabel}</button> : <Link href={back} aria-label={`${backLabel}上一页`}><ArrowLeft className="size-4" aria-hidden />{backLabel}</Link>}<h1>{title}</h1><span aria-hidden /></header>
 }
-export function ProfilePageHeader({ title, subtitle, back, backLabel }: { title: string; subtitle?: string; back?: string; backLabel?: string }) {
-  return <><PageBar title={title} back={back} backLabel={backLabel} />{subtitle && <p className="page-intro">{subtitle}</p>}</>
+export function ProfilePageHeader({ title, subtitle, back, backLabel, onBack }: { title: string; subtitle?: string; back?: string; backLabel?: string; onBack?: () => void }) {
+  return <><PageBar title={title} back={back} backLabel={backLabel} onBack={onBack} />{subtitle && <p className="page-intro">{subtitle}</p>}</>
 }
 export function ProfileMenu({ title, items }: { title: string; items: { label: string; href: string; icon: LucideIcon }[] }) {
   return <section className="profile-surface"><h2 className="profile-heading mb-2">{title}</h2><ul className="profile-menu">{items.map(({ label, href, icon: Icon }) => <li key={label}><Link href={href}><Icon className="size-4" /><span className="flex-1">{label}</span><ChevronRight className="size-3.5 opacity-50" /></Link></li>)}</ul></section>

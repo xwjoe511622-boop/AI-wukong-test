@@ -2083,3 +2083,5 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .member-arrow { position: absolute; top: 50%; right: 10px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--gold-200); }
 .profile-progress.is-valid::-webkit-progress-value { background: linear-gradient(90deg, #2f8f70, #5fd3a8); }
 .profile-progress.is-valid::-moz-progress-bar { background: linear-gradient(90deg, #2f8f70, #5fd3a8); }
+.tribe-head-bad { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #f2857c22; font-size: 11px; color: #f2a08f; vertical-align: 1px; }
+.page-bar > button { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; color: var(--gold-200); white-space: nowrap; }
