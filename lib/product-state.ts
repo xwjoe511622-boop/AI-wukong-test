@@ -4,7 +4,7 @@ import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
-import { GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
+import { COMPANION_DEPTH, GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
 import { isValidUser, nextSettle } from './valid-user'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
@@ -130,21 +130,37 @@ function starterContracts(now: number): Contract[] {
   })
 }
 /**
- * 示例部族 320 人：一代同行者 32、二代同行者 88、更深层 200；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，达到部族Ⅲ阶）。
- * 加入时间错开在近 30 天内，方便看排序。二代同行者和更深层里，有的上线自己已经入阶（lineLevel），用来看级差。
+ * 示例部族 320 人：一代同行者 32、二代同行者 88、三代 100、更深层 100；每 16 人中 1 人本周期没召唤、洞府也没有悟空，不算有效用户（有效一代同行者 30、有效成员 300，达到部族Ⅲ阶）。
+ * 每人都有真实的邀请关系（parent）和所属的线（line，即属于哪位一代同行者），部族人数、有效人数按这棵树算出来，前后对得上。
+ * 越靠前的人邀请得越多，方便看排序。加入时间错开在近 30 天内。二代及更深层里，有的上线自己已经入阶（lineLevel），用来看级差。
  */
+/** 示例一代同行者的名字：各不相同，方便在「各条线情况」里分清是哪条线 */
+const DEMO_NAMES = ['青云', '紫霞', '赤焰', '玄武', '白泽', '金蝉', '星河', '流云', '踏雪', '凌风', '听澜', '惊鸿', '墨竹', '烈阳', '碧落', '长庚', '归鹤', '寒江', '飞羽', '松涛', '月白', '霜降', '南山', '北斗', '晴川', '远岫', '扶摇', '鹿鸣', '清商', '沧浪', '朝露', '暮雪']
 function sampleMembers(now: number): DemoMember[] {
-  return Array.from({ length: 320 }, (_, index) => {
-    const generation = index < 32 ? 1 : index < 120 ? 2 : index < 220 ? 3 : 4 + (index % 3)
+  const generationOf = (index: number) => index < 32 ? 1 : index < 120 ? 2 : index < 220 ? 3 : index < 270 ? 4 : index < 300 ? 5 : 6
+  const list: DemoMember[] = []
+  for (let index = 0; index < 320; index++) {
+    const generation = generationOf(index)
     const lineLevel = generation === 1 ? 0 : index % 7 === 0 ? 2 : index % 3 === 0 ? 1 : 0
     // 成员自己的部族阶位（成员列表上的「账户级别」）
     const level = index % 23 === 0 ? 2 : index % 9 === 0 ? 1 : 0
-    // 成员自己部族里的人数：越靠近你、阶位越高的人，下面的人越多
-    const tribeSize = generation >= 4 ? (index * 7) % 4 : (index * 13) % (generation === 1 ? 46 : 18) + level * 60
-    // 一代同行者显示他部族里的有效人数：大约每 8 人里有 1 人未达标
-    const validTribeSize = generation === 1 ? tribeSize - Math.ceil(tribeSize / 8) + (index % 3 === 0 ? Math.min(1, Math.ceil(tribeSize / 8)) : 0) : undefined
-    return { uid: demoAddress(`member-${index + 1}`), generation, tribeSize, ...(validTribeSize !== undefined ? { validTribeSize } : {}), ...(lineLevel ? { lineLevel } : {}), ...(level ? { level } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 }
-  })
+    // 上一代里挑一位当邀请人：越靠前的人分到的越多
+    const above = list.filter(m => m.generation === generation - 1)
+    const pick = (n: number, k: number) => Math.min(n - 1, Math.floor(Math.pow(k, 1.8) * n))
+    const parentMember = generation === 1 ? undefined : above[pick(above.length, ((index * 37) % 97) / 97)]
+    const line = parentMember ? (parentMember.line ?? parentMember.uid) : undefined
+    list.push({ uid: demoAddress(`member-${index + 1}`), ...(generation === 1 ? { nickname: DEMO_NAMES[index] } : {}), generation, tribeSize: 0, ...(parentMember ? { parent: parentMember.uid, line } : {}), ...(lineLevel ? { lineLevel } : {}), ...(level ? { level } : {}), joinedAt: new Date(now - ((index * 37) % 30) * 86400000 - ((index * 53) % 24) * 3600000).toISOString(), days: (index * 37) % 30, valid: index % 16 !== 15 })
+  }
+  // 部族人数 = 这个人下面所有层级的人数；同行者（一代、二代）另给其中的有效人数
+  const children = new Map<string, DemoMember[]>()
+  for (const m of list) if (m.parent) children.set(m.parent, [...children.get(m.parent) ?? [], m])
+  const below = (uid: string): DemoMember[] => (children.get(uid) ?? []).flatMap(c => [c, ...below(c.uid)])
+  for (const m of list) {
+    const all = below(m.uid)
+    m.tribeSize = all.length
+    if (m.generation <= COMPANION_DEPTH) m.validTribeSize = all.filter(x => x.valid !== false).length
+  }
+  return list
 }
 /** 新存档的初始内容：从零开始，不赠送余额，不预置悟空和成员 */
 export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
@@ -310,7 +326,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: { ...state, members: [], rewards: [], demoSettlements: [] }, message: '已清空示例团队。' }
   }
   if (action.type === 'demo-network') {
-    if (state.members.length) return { state, message: '演示部族已载入，无需重复添加。' }
+    // 已有带邀请关系的示例部族就不重复载入；旧版示例数据（没有邀请关系）直接换成新的
+    if (state.members.length && state.members.some(m => m.parent)) return { state, message: '演示部族已载入，无需重复添加。' }
     const members = sampleMembers(now)
     return { state: { ...state, members }, message: '已载入演示部族：有效一代同行者 30 人、部族有效成员 300 人（本周期召唤过或洞府持有悟空才算有效用户），达到三阶部族；非真实用户。' }
   }
