@@ -2081,3 +2081,5 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .member-card.is-open:active { transform: scale(.985); background-color: #ffffff0d; }
 .member-card.is-open:focus-visible { outline: 2px solid #f3c95a; outline-offset: 2px; }
 .member-arrow { position: absolute; top: 50%; right: 10px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--gold-200); }
+.profile-progress.is-valid::-webkit-progress-value { background: linear-gradient(90deg, #2f8f70, #5fd3a8); }
+.profile-progress.is-valid::-moz-progress-bar { background: linear-gradient(90deg, #2f8f70, #5fd3a8); }

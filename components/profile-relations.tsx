@@ -66,7 +66,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
         <div className={`mt-3 grid gap-2 companion-gens ${GENS.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {GENS.map(g => <div key={g} className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">{GEN_CN[g]}同行者</span><strong className="my-1 block font-latin text-[30px] leading-tight tabular-nums"><span className="text-gold">{count(g)}</span><small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong><span className="block text-[12px] leading-5 text-[var(--profile-muted)]"><span className="relation-valid">有效 {validOf(g)} 人</span></span><span className="mt-1 block text-[12px] text-[var(--gold-200)]">奖励比例 {RATES[g - 1]}%</span></div>)}
         </div>
-        <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计同行奖励</p><ProfileAmount cents={data.companionCents} /></div><ProfileButtonLink href="/me/rewards?filter=companion" size="small" secondary>同行奖励明细</ProfileButtonLink></div>
+        <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计同行奖励</p><ProfileAmount cents={data.companionCents} currency="usdt" /></div><ProfileButtonLink href="/me/rewards?filter=companion" size="small" secondary>同行奖励明细</ProfileButtonLink></div>
       </section>}
 
       {tab === 'tribe' && <section className="profile-surface" aria-labelledby="tribe-title">
@@ -81,7 +81,7 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
           <Progress label="部族有效成员" value={data.members} target={next.members} />
           <p className="text-[12px] text-[var(--profile-muted)]">两个条件同时满足后自动晋升。</p>
         </div> : <p className="mt-4 border-t border-[var(--profile-border)] pt-3 text-xs leading-6 text-[var(--gold-200)]">已达最高阶。部族奖励比例 {TRIBE_TIERS[2].rate}%，每天 18:00 结算。</p>}
-        <div className="mt-4 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计部族奖励</p><ProfileAmount cents={data.tribeCents} /></div><ProfileButtonLink href="/me/rewards?filter=tribe" size="small" secondary>部族奖励明细</ProfileButtonLink></div>
+        <div className="mt-4 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计部族奖励</p><ProfileAmount cents={data.tribeCents} currency="usdt" /></div><ProfileButtonLink href="/me/rewards?filter=tribe" size="small" secondary>部族奖励明细</ProfileButtonLink></div>
       </section>}
     </>}
 
@@ -137,15 +137,22 @@ function MemberDetail({ section, empty, count, all, drill, setDrill }: { section
   }
 
   return <div role="tabpanel" className="mt-3">
-    {drillMember && <div className="relation-drill">
-      <button type="button" onClick={() => { setDrill(null); setKeyword(''); top() }} className="relation-back"><ChevronLeft className="size-4" aria-hidden />一代同行者</button>
-      <p className="mt-3 text-[15px] text-[var(--gold-100)]"><span className="text-[var(--profile-muted)]">名称：</span><UserName address={drillMember.uid} nickname={drillMember.nickname} /></p>
-      <p className="mt-1 text-[13px] text-[var(--profile-muted)]">他的一代同行者</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">总人数</span><strong className="mt-1 block font-latin text-[30px] leading-tight tabular-nums"><span className="text-gold">{kids(drillMember.uid).length}</span><small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong></div>
-        <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">有效</span><strong className="mt-1 block font-latin text-[30px] leading-tight tabular-nums"><span className="relation-valid">{kids(drillMember.uid).filter(m => m.valid !== false).length}</span><small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong></div>
+    {drillMember && (() => {
+      const own = kids(drillMember.uid), ownValid = own.filter(m => m.valid !== false).length
+      const stat = (label: string, n: number, green = false) => <div className="relation-stat"><span className="block text-[12px] text-[var(--profile-muted)]">{label}</span><strong className="mt-1 block font-latin text-[30px] leading-tight tabular-nums"><span className={green ? 'relation-valid' : 'text-gold'}>{n.toLocaleString('en-US')}</span><small className="ml-1 text-[13px] font-normal text-[var(--profile-muted)]">人</small></strong></div>
+      return <div className="relation-drill">
+        <button type="button" onClick={() => { setDrill(null); setKeyword(''); top() }} className="relation-back"><ChevronLeft className="size-4" aria-hidden />一代同行者</button>
+        <p className="mt-3 text-[15px] text-[var(--gold-100)]"><span className="text-[var(--profile-muted)]">名称：</span><UserName address={drillMember.uid} nickname={drillMember.nickname} /></p>
+        {/* 他的整个部族 */}
+        <div className="mt-3 grid grid-cols-2 gap-2">{stat('部族总人数', drillMember.tribeSize ?? 0)}{stat('有效', drillMember.validTribeSize ?? 0, true)}</div>
+        {/* 他直接邀请的人：有效占比进度条 */}
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-baseline justify-between text-[13px]"><span>他的一代同行者</span><span><span className="num text-[var(--gold-100)]">{own.length}</span> 人 / <span className="relation-valid">有效 {ownValid} 人</span></span></div>
+          <progress className="profile-progress is-valid" max={Math.max(1, own.length)} value={ownValid} aria-label={`他的一代同行者 ${own.length} 人，其中有效 ${ownValid} 人`} />
+        </div>
       </div>
-    </div>}
+    })()}
+    {drillMember && <h3 className="mb-2 mt-1 flex items-baseline gap-2 text-[15px] text-[var(--gold-100)]">他的一代同行者<span className="text-[12px] text-[var(--profile-muted)]"><span className="num">{kids(drillMember.uid).length}</span> 人</span></h3>}
     <div className={`flex gap-2 ${drill ? 'mb-3' : ''}`}>
       {search}
       <label className="relation-sort"><ArrowUpDown className="size-3.5 shrink-0 text-[var(--gold-400)]" aria-hidden /><select value={sort} onChange={event => { setSort(event.target.value as MemberSort); setPage(0) }} aria-label="排序方式">{MEMBER_SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
