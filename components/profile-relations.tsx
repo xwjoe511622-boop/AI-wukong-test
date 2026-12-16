@@ -233,7 +233,7 @@ function TribeGroups({ all, keyword, validity }: { all: Member[]; keyword: strin
             <span className="relation-line-bar" aria-hidden><i style={{ width: `${pct(valid, size)}%` }} /></span>
             <ChevronDown className={`size-4 shrink-0 text-[var(--gold-200)] transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden />
           </button>
-          {expanded && <ul className="flex flex-col gap-2.5 px-2 pb-2.5">{shown.length ? shown.map(m => <MemberCard key={m.uid} m={m} note={<>属于 <UserName address={head.uid} nickname={head.nickname} /> 的部族</>} />) : <li className="py-2 text-center text-[12px] text-[var(--profile-muted)]">这个部族里没有符合条件的成员</li>}</ul>}
+          {expanded && <ul className="flex flex-col gap-2.5 px-2 pb-2.5">{shown.length ? shown.map(m => <MemberCard key={m.uid} m={m} />) : <li className="py-2 text-center text-[12px] text-[var(--profile-muted)]">这个部族里没有符合条件的成员</li>}</ul>}
         </li>
       })}</ul>}
   </section>
