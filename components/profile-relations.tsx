@@ -133,15 +133,15 @@ function MemberDetail({ section, empty, count, all }: { section: Section; empty:
     {drillMember && <div className="relation-drill">
       <button type="button" onClick={() => { setDrill(null); setKeyword(''); reset() }} className="relation-back"><ChevronLeft className="size-4" aria-hidden />一代同行者</button>
       <p className="mt-2 text-[15px] text-[var(--gold-100)]"><UserName address={drillMember.uid} nickname={drillMember.nickname} /> 邀请的人<span className="ml-1 text-[12px] text-[var(--profile-muted)]">（你的二代同行者）</span></p>
-      <p className="mt-1 text-[12px] text-[var(--profile-muted)]">邀请 <span className="num text-[var(--gold-200)]">{kids(drillMember.uid).length}</span> 人 · 有效 <span className="num text-[#8fe0c4]">{kids(drillMember.uid).filter(m => m.valid !== false).length}</span> 人</p>
+      <p className="mt-1 text-[12.5px] text-[var(--profile-muted)]">他的一代同行者 <span className="num text-[var(--gold-200)]">{kids(drillMember.uid).length}</span> 人 / <span className="text-[#8fe0c4]">有效 <span className="num">{kids(drillMember.uid).filter(m => m.valid !== false).length}</span></span></p>
     </div>}
 
-    <div className="flex gap-2">
+    <div className={`flex gap-2 ${drill ? 'mb-3' : ''}`}>
       <label className="relation-search min-w-0 flex-1"><Search className="size-4 shrink-0 text-[var(--gold-400)]" aria-hidden /><input type="search" inputMode="search" value={keyword} onChange={event => { setKeyword(event.target.value); setPage(0) }} placeholder={`搜索名字、UID 或地址`} aria-label={`搜索${name}`} />{keyword && <button type="button" onClick={() => { setKeyword(''); setPage(0) }} aria-label="清空搜索"><X className="size-4" /></button>}</label>
       <label className="relation-sort"><ArrowUpDown className="size-3.5 shrink-0 text-[var(--gold-400)]" aria-hidden /><select value={sort} onChange={event => { setSort(event.target.value as MemberSort); setPage(0) }} aria-label="排序方式">{MEMBER_SORTS.filter(([key]) => companions || key !== 'invalid').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
     </div>
 
-    {companions && !drill && <div role="group" aria-label="按代数" className="relation-filter my-3">{GENS.map(g => <button type="button" key={g} aria-pressed={generation === String(g)} onClick={() => { setGeneration(String(g)); setPage(0) }}>{GEN_CN[g]}<small>{count(g)}</small>{bad(g) > 0 && <em className="relation-bad">未达标 {bad(g)}</em>}</button>)}</div>}
+    {companions && !drill && <div role="group" aria-label="按代数" className="relation-filter my-3">{GENS.map(g => <button type="button" key={g} aria-pressed={generation === String(g)} onClick={() => { setGeneration(String(g)); setPage(0) }}>{GEN_CN[g]} <span className="num">{count(g)}</span>人<em className="relation-good">有效 <span className="num">{count(g) - bad(g)}</span></em></button>)}</div>}
 
     {!companions && <>
       {lineMember && <div className="relation-line-chip"><span>只看 <UserName address={lineMember.uid} nickname={lineMember.nickname} /> 这条线</span><button type="button" onClick={() => { setLine(null); setPage(0) }} aria-label="取消，看全部"><X className="size-3.5" /></button></div>}
@@ -153,7 +153,6 @@ function MemberDetail({ section, empty, count, all }: { section: Section; empty:
         <p className="text-[12px] text-[var(--profile-muted)]">符合条件 {members.data?.total ?? 0} 人</p>
       </div>
     </>}
-    {companions && <p className="mb-2 mt-1 text-right text-[12px] text-[var(--profile-muted)]">{drill ? '' : generation === '1' ? '点一代同行者，看他邀请的人 · ' : ''}共 {members.data?.total ?? 0} 人</p>}
 
     {!members.data ? <p role="status" className="text-xs">正在读取成员…</p>
       : empty ? <ProfileEmpty title="同行之路，从一份邀请开始">目前还没有{name}。<div className="mt-3"><ProfileButtonLink href="/me" size="small">邀请同行者</ProfileButtonLink></div></ProfileEmpty>
@@ -162,7 +161,7 @@ function MemberDetail({ section, empty, count, all }: { section: Section; empty:
         const from = m.generation === 2 && companions && !drill && m.parent ? byUid.get(m.parent) : undefined
         const lineOf = !companions && (m.generation ?? 0) >= 2 && m.line ? byUid.get(m.line) : undefined
         const open = companions && !drill && m.generation === 1 ? () => { setDrill(m.uid); setKeyword(''); reset() } : undefined
-        return <MemberCard key={`${m.uid}-${m.joinedAt}`} m={m} onOpen={open} invited={open ? kids(m.uid).length : undefined}
+        return <MemberCard key={`${m.uid}-${m.joinedAt}`} m={m} onOpen={open} invited={open ? { total: kids(m.uid).length, valid: kids(m.uid).filter(k => k.valid !== false).length } : undefined}
           note={from ? <>来自：<UserName address={from.uid} nickname={from.nickname} /></> : lineOf ? <><UserName address={lineOf.uid} nickname={lineOf.nickname} /> 这条线</> : undefined} />
       })}</ul>}
     <div className="mt-3"><ProfilePager page={page} hasMore={members.data?.hasMore ?? false} onPage={setPage} /></div>
@@ -170,7 +169,7 @@ function MemberDetail({ section, empty, count, all }: { section: Section; empty:
 }
 
 /** 一张成员卡：名字 + 状态；UID、地址；账户等级、层级、部族人数（同行者另有有效人数）。一代同行者可点开看他邀请的人 */
-function MemberCard({ m, note, onOpen, invited }: { m: Member; note?: React.ReactNode; onOpen?: () => void; invited?: number }) {
+function MemberCard({ m, note, onOpen, invited }: { m: Member; note?: React.ReactNode; onOpen?: () => void; invited?: { total: number; valid: number } }) {
   return <li className={`member-card ${m.valid === false ? 'is-bad' : ''} ${onOpen ? 'is-open' : ''}`}>
     <div className="member-head">
       <span className="member-name"><UserName address={m.uid} nickname={m.nickname} /></span>
@@ -182,12 +181,12 @@ function MemberCard({ m, note, onOpen, invited }: { m: Member; note?: React.Reac
     </p>
     {note && <p className="member-from">{note}</p>}
     <dl className="member-facts">
-      <div><dt>账户等级</dt><dd><TierMedalArt level={m.level ?? 0} size={22} still flat className="-my-1 shrink-0" /><span className="truncate">{TRIBE_TIERS.find(t => t.level === m.level)?.name ?? '未入阶'}</span></dd></div>
+      <div><dt>账户等级</dt><dd><span className="truncate">{TRIBE_TIERS.find(t => t.level === m.level) ? `${TRIBE_TIERS.find(t => t.level === m.level)!.short}阶` : '未入阶'}</span></dd></div>
       <div><dt>账户层级</dt><dd><span className="truncate">{generationName(m.generation ?? 0)}</span></dd></div>
-      <div><dt>部族人数</dt><dd className="flex-wrap"><span><span className="num" data-no-i18n>{(m.tribeSize ?? 0).toLocaleString('en-US')}</span><span className="text-[11px] text-[var(--profile-muted)]">人</span></span>
-        {m.validTribeSize !== undefined && <span className="member-valid-count">有效 <span className="num" data-no-i18n>{m.validTribeSize.toLocaleString('en-US')}</span></span>}</dd></div>
+      <div><dt>部族人数{m.validTribeSize !== undefined && ' / 有效'}</dt><dd><span className="num" data-no-i18n>{(m.tribeSize ?? 0).toLocaleString('en-US')}</span><span className="text-[11px] text-[var(--profile-muted)]">人</span>
+        {m.validTribeSize !== undefined && <><span className="text-[var(--profile-muted)]">/</span><span className="member-valid-count">有效 <span className="num" data-no-i18n>{m.validTribeSize.toLocaleString('en-US')}</span></span></>}</dd></div>
     </dl>
-    {onOpen && <button type="button" onClick={onOpen} className="member-open">看他邀请的 <span className="num">{invited ?? 0}</span> 人<ChevronRight className="size-4" aria-hidden /></button>}
+    {onOpen && <button type="button" onClick={onOpen} className="member-open">查看他的一代同行者 <span className="num">{invited?.total ?? 0}</span> 人 / <span className="text-[#8fe0c4]">有效 <span className="num">{invited?.valid ?? 0}</span></span><ChevronRight className="size-4" aria-hidden /></button>}
   </li>
 }
 
