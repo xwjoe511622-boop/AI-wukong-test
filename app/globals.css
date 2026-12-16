@@ -2056,7 +2056,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .assistant-page, .assistant-page *, .support-dialog, .support-dialog *, .ticket-viewer * { text-shadow: none !important; }
 
 /* 一代同行者：部族里的有效人数 */
-.member-valid-count { color: #8fe0c4; }
 /* 同行者：点一代看他邀请的人；部族：各条线情况 */
 .relation-filter .relation-bad { font-style: normal; font-size: 11px; color: #f2a08f; }
 .relation-drill { margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #b0904b44; background: #ffffff06; }
@@ -2070,3 +2069,9 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .relation-line-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 6px 4px 12px; border-radius: 999px; background: #f3c95a1f; font-size: 12.5px; color: var(--gold-100); }
 .relation-line-chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: #ffffff14; }
 .relation-filter .relation-good { font-style: normal; font-size: 11.5px; color: #8fe0c4; }
+/* 有效人数：全站同一字号和颜色 */
+.relation-valid, .member-facts .relation-valid, .relation-filter .relation-valid { font-size: inherit; font-weight: inherit; font-style: normal; color: #8fe0c4; }
+.relation-filter button .relation-valid { margin-left: 4px; }
+/* 各部族分布：折叠的部族 */
+.tribe-group { border-radius: 12px; border: 1px solid #b0904b44; background: #ffffff05; }
+.tribe-group-head { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; font-size: 13.5px; color: #f2e6c8; }
