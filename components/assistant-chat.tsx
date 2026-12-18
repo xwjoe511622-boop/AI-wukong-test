@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ChevronRight, Headset } from 'lucide-react'
-import { SUPPORT_AGENTS, pickAgent, type SupportAgent } from '@/lib/support-agents'
+import { SUPPORT_AGENTS, type SupportAgent } from '@/lib/support-agents'
 import { AgentQr } from './agent-qr'
 import { HumanSheet, TicketForm } from './support-ticket'
 import { TICKETS_ENABLED, TICKET_TYPE_FOR } from '@/lib/support-tickets'
@@ -24,7 +24,7 @@ const agentName = (a: SupportAgent, en: boolean) => en ? a.name.replace(/客服 
 /**
  * 客服中心 = AI 悟空小助手：打开就是对话框。回答来自本地题库（lib/assistant），不接大模型、不读个人数据。
  * 人工客服只在两处出现：右上角「转人工」，以及小助手答不了 / 需要人工处理的回答下面的按钮——
- * 点了随机分配一位 DeBox 客服，弹出名片（头像、二维码、去 DeBox 联系）。
+ * 点了先选客服（客服 1 号 DeBox、客服 2 号 QQ），再弹出那位客服的名片（头像、二维码、去 DeBox 联系 / 去 QQ 添加）。
  */
 export function AssistantChat() {
   const { lang } = useLang()
@@ -38,7 +38,8 @@ export function AssistantChat() {
   // 转人工：有留言通道时先二选一（DeBox / 留言），没有就直接分配 DeBox 客服
   const [sheet, setSheet] = useState<number | null>(null)
   const [form, setForm] = useState<number | null>(null)
-  const human = (type = 6) => TICKETS_ENABLED ? setSheet(type) : setAgent(pickAgent())
+  // 转人工：先让用户自己选客服；留言接口开通后，同一个弹窗里还能选「给客服留言」
+  const human = (type = 6) => setSheet(type)
   const end = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => { saved = msgs; end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [msgs, typing])
@@ -100,7 +101,7 @@ export function AssistantChat() {
       <input value={input} onChange={e => setInput(e.target.value.slice(0, 200))} placeholder={en ? 'Ask about AI Wukong…' : '输入你的问题…'} aria-label={en ? 'Your question' : '你的问题'} enterKeyHint="send" />
       <button type="submit" disabled={!input.trim() || typing} aria-label={en ? 'Send' : '发送'}><ArrowUp className="size-4" aria-hidden /></button>
     </form>
-    {sheet !== null && <HumanSheet en={en} onClose={() => setSheet(null)} onDeBox={() => { setSheet(null); setAgent(pickAgent()) }} onMessage={() => { setForm(sheet); setSheet(null) }} />}
+    {sheet !== null && <HumanSheet en={en} onClose={() => setSheet(null)} onAgent={a => { setSheet(null); setAgent(a) }} onMessage={TICKETS_ENABLED ? () => { setForm(sheet); setSheet(null) } : undefined} />}
     {form !== null && <TicketForm en={en} initialType={form} onClose={() => setForm(null)} />}
     {agent && <AgentQr agent={agent} en={en} onClose={() => setAgent(null)} />}
   </div>

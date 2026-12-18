@@ -9,8 +9,3 @@ export const SUPPORT_AGENTS: SupportAgent[] = [
   { id: 'jay', name: '客服 1 号', app: 'debox', url: card('0kl3dl3w'), avatar: '/assets/support/jay-avatar.webp', qr: '/assets/support/jay-qr.webp' },
   { id: 'qq', name: '客服 2 号', app: 'qq', account: '2858566958', url: 'https://qm.qq.com/q/ZMyKoRsUG4', avatar: '/assets/support/qq-avatar.webp', qr: '/assets/support/qq-qr.webp' },
 ]
-
-/** 「联系客服」随机分配一位，咨询平均分到每位客服身上 */
-export function pickAgent(random = Math.random): SupportAgent {
-  return SUPPORT_AGENTS[Math.floor(random() * SUPPORT_AGENTS.length) % SUPPORT_AGENTS.length]
-}

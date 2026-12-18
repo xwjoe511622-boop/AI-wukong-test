@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, ImagePlus, MessageSquareText, Send, X } from 'lucide-react'
+import { ChevronRight, ImagePlus, MessageSquareText, X } from 'lucide-react'
+import { SUPPORT_AGENTS, type SupportAgent } from '@/lib/support-agents'
 import { useGame } from '@/lib/game-context'
 import { uidOf } from '@/lib/wallet'
 import { STATUS_LABEL, TICKET_MAX_CHARS, TICKET_MAX_IMAGES, TICKET_MAX_IMAGE_BYTES, TICKET_MIN_CHARS, TICKET_TYPES, TICKETS_MODE, compressImage, listTickets, submitTicket, validateTicket, type Ticket } from '@/lib/support-tickets'
@@ -17,26 +18,28 @@ function useModal() {
   return ref
 }
 
-/** 转人工：二选一——在线联系（DeBox，急事）或给客服留言（可传截图，后台处理） */
-export function HumanSheet({ en, onDeBox, onMessage, onClose }: { en: boolean; onDeBox: () => void; onMessage: () => void; onClose: () => void }) {
+/** 转人工：用户自己选客服（客服 1 号 DeBox、客服 2 号 QQ）；留言接口开通后，下面多一项「给客服留言」 */
+export function HumanSheet({ en, onAgent, onMessage, onClose }: { en: boolean; onAgent: (agent: SupportAgent) => void; onMessage?: () => void; onClose: () => void }) {
   const ref = useModal()
   return <dialog ref={ref} aria-label={en ? 'Live support' : '人工客服'} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-dialog" data-no-i18n>
     <button type="button" onClick={onClose} aria-label={en ? 'Close' : '关闭'} className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
-    <h2 className="mb-3 text-center font-display text-[17px] text-[var(--gold-100)]">{en ? 'Live support' : '人工客服'}</h2>
+    <h2 className="mb-1 text-center font-display text-[17px] text-[var(--gold-100)]">{en ? 'Live support' : '人工客服'}</h2>
+    <p className="mb-3 text-center text-[12px] text-[var(--profile-muted)]">{en ? 'Choose an agent' : '选一位客服联系'}</p>
     <div className="flex flex-col gap-2.5">
-      <button type="button" onClick={onDeBox} className="ticket-choice">
-        <Send className="size-5 shrink-0 text-[var(--gold-200)]" aria-hidden />
-        <span className="flex-1"><b>{en ? 'Chat with an agent (DeBox)' : '在线联系客服（DeBox）'}</b><small>{en ? 'For urgent issues. We assign an agent at random.' : '急事用，随机分配一位在线客服'}</small></span>
+      {SUPPORT_AGENTS.map(a => <button key={a.id} type="button" onClick={() => onAgent(a)} className="ticket-choice">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={a.avatar} alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl object-cover" />
+        <span className="flex-1"><b>{en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name}</b><small>{a.app === 'qq' ? `QQ ${a.account ?? ''}` : 'DeBox'}</small></span>
         <ChevronRight className="size-4 opacity-60" aria-hidden />
-      </button>
-      <button type="button" onClick={onMessage} className="ticket-choice">
+      </button>)}
+      {onMessage && <button type="button" onClick={onMessage} className="ticket-choice">
         <MessageSquareText className="size-5 shrink-0 text-[var(--gold-200)]" aria-hidden />
         <span className="flex-1"><b>{en ? 'Leave a message' : '给客服留言'}</b><small>{en ? 'Describe it and attach screenshots; support replies in My messages.' : '写清问题、附截图，客服处理后在「我的留言」回复你'}</small></span>
         <ChevronRight className="size-4 opacity-60" aria-hidden />
-      </button>
+      </button>}
     </div>
     {/* 看以前的留言和客服回复 */}
-    <Link href="/me/tickets" className="mt-3 flex min-h-10 items-center justify-center gap-1 text-[13px] text-[var(--gold-200)]">{en ? 'View my messages' : '查看我的留言'}<ChevronRight className="size-3.5" aria-hidden /></Link>
+    {onMessage && <Link href="/me/tickets" className="mt-3 flex min-h-10 items-center justify-center gap-1 text-[13px] text-[var(--gold-200)]">{en ? 'View my messages' : '查看我的留言'}<ChevronRight className="size-3.5" aria-hidden /></Link>}
   </dialog>
 }
 
