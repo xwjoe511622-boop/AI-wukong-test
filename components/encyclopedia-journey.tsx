@@ -20,7 +20,7 @@ export function EncyclopediaJourney() {
       <div className="hud-panel rounded-xl p-4"><h3 className="font-display text-base text-[var(--gold-100)]">召唤履约与违约处罚</h3>
         <p className="mt-2">召唤成功即进入履约阶段：须在本轮召唤周期结束前（例如石灵 11:05 出结果、12:00 前）完成打款，向匹配对方履行支付义务。请确保账户资金充足。</p>
         <ul className="mt-2 flex flex-col gap-1"><li>· 每次违约：暂扣的召唤蟠桃转给对方作为违约补偿</li><li>· 第 2 次违约起：暂停召唤</li></ul>
-        <p className="mt-2">只停召唤，修炼、收款、打款不受影响。停用期间只要完成一次打款履约，即自动解除停用，违约次数清零；之后再违约从第 1 次重新算。停用期满自动恢复召唤，违约次数保留。</p></div>
+        <p className="mt-2">暂停期间不能召唤、也不能修炼（含召唤悟空分身），悟空会等你，暂停期间延期的天数不收延期罚款；收款、打款不受影响。停用期间只要完成一次打款履约，即自动解除停用，违约次数清零；之后再违约从第 1 次重新算。停用期满自动恢复召唤，违约次数保留。</p></div>
       <div className="hud-panel rounded-xl p-4"><h3 className="font-display text-base text-[var(--gold-100)]">蟠桃用途</h3>
         <p className="mt-2">蟠桃是 AI 悟空生态内的功能道具，1 USDT = 1 蟠桃，主要有四种用途：</p>
         <ol className="mt-2 flex flex-col gap-1"><li>1｜召唤悟空：参与召唤时暂扣召唤蟠桃。</li><li>2｜悟空修炼：每日修炼消耗蟠桃，推进修炼进程。</li><li>3｜盈利分润：悟空传承有盈利的，按盈利的 {GAS_FEE_PCT}% 收取蟠桃作为生态服务费，实际收到 USDT 后才结算。</li><li>4｜悟空分身 · AI Agent：自愿开启，由你的专属 AI Agent 代为每日修炼，按盈利的 {AI_CUSTODY_FEE_PCT}% 收取蟠桃作为 AI Agent 服务费；不开启不影响其他功能。</li></ol>

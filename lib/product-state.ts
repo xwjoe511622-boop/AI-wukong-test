@@ -1,4 +1,4 @@
-import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
+import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, trainedDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, castEnd, CAST_WINDOW_MINUTES, REMIND_BEFORE_MINUTES, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREVIEW_ONLY, USDT_NAME } from './game-data'
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
@@ -39,7 +39,7 @@ export type ProductState = {
   nickname?: string;
   /** 盈利排行榜：全站数据，由后端给；没有就是还没出榜 */
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
-  /** 召唤停用：第 2 次违约起，到这个时刻之前不能召唤（修炼、收款、打款照常）；完成一次打款立即解除 */
+  /** 召唤和修炼停用：第 2 次违约起，到这个时刻之前不能召唤、不能修炼（收款、打款照常）；完成一次打款立即解除 */
   bannedUntil?: number;
   /** 累计违约（逾期未打款）次数：第 2 次停召唤 48 小时，第 3 次起 72 小时；完成一次打款清零 */
   overdueCount?: number;
@@ -296,13 +296,18 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
     if (trade.role === 'payer' && trade.status === 'awaiting_payment' && now >= trade.deadline) {
       next = updateTrade(next, trade.id, { status: 'overdue', overdueAt: trade.deadline })
       next = { ...next, entries: next.entries.map(e => e.key === trade.entryKey ? { ...e, status: 'forfeited' as const } : e) }
-      // 每次违约召唤蟠桃都转给对方；第 2 次起停止召唤（48 / 72 小时，多次取最晚的）。只停召唤，修炼、收款、打款照常
+      // 每次违约召唤蟠桃都转给对方；第 2 次起召唤和修炼一起暂停（48 / 72 小时，多次取最晚的），收款、打款照常
       const count = (next.overdueCount ?? 0) + 1
       const hours = banHoursFor(count)
       next = { ...next, overdueCount: count, ...(hours ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + hours * 3_600_000) } : {}) }
+      // 第 2 次起修炼也一起暂停：洞府里还没修满的悟空记下暂停时段，漏掉的天只延期、不收延期罚款
+      if (hours) {
+        const pause = { from: trade.deadline, to: next.bannedUntil! }
+        next = { ...next, contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), pause] }) }
+      }
       const after = hours
-        ? count >= 3 ? `这是第 ${count} 次违约，召唤功能已暂停，请联系客服（修炼、收款、打款不受影响）。` : `这是第 ${count} 次违约，暂停召唤 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}（修炼、收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。有疑问请联系客服。`
-        : `这是第 1 次违约。再次违约将暂停召唤。`
+        ? count >= 3 ? `这是第 ${count} 次违约，召唤和修炼已暂停，请联系客服（悟空会等你，暂停期间延期的天数不收延期罚款；收款、打款不受影响）。` : `这是第 ${count} 次违约，暂停召唤和修炼 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}（悟空会等你，暂停期间延期的天数不收延期罚款；收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。有疑问请联系客服。`
+        : `这是第 1 次违约。再次违约将暂停召唤和修炼。`
       next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后未在 ${LEVEL_BY_ID[trade.stage].paymentDeadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline)
       next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未打款`, `已判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline, tradeLink(trade.id))
       message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
@@ -341,7 +346,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (state.demoSettlements.includes(eventId)) return { state, message: '该成员的演示传承已结算，不会重复发奖。' }
     // 有效用户规则：来源成员未达标不产生奖励；自己未达标不能拿奖励。两种情况本次传承都不补发
     if (member.valid === false) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: `成员 ${member.uid} 本周期既没召唤过、洞府也没有悟空，不是有效用户，本次传承不产生奖励。` }
-    if (!isValidUser(state.entries, state.contracts, now)) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: '你本周期还没召唤过、洞府里也没有悟空，不是有效用户，本次传承的同行与部族奖励无法获得。' }
+    if (!isValidUser(state.entries, state.contracts, now)) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: '你最近一轮召唤没点确认或逾期未打款（或还没召唤过、洞府里也没有悟空），不是有效用户，本次传承的同行与部族奖励无法获得。' }
     const source: Contract = { id: eventId, stage: 'great_sage', principal: LEVEL_BY_ID.great_sage.rangeMin * 100, started: now - RULES.great_sage.days * 86400000, completed: RULES.great_sage.days, finishedAt: now }
     const { profit } = settlement(source)
     const tier = tribeTier(state.members.filter(m => m.generation === 1 && m.valid !== false).length, state.members.filter(m => m.valid !== false).length)
@@ -426,7 +431,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
     // 完成一次打款履约：立即解除召唤停用，违约次数清零
     if (state.overdueCount || isBanned(state, now)) {
       const wasBanned = isBanned(state, now)
-      next = { ...next, overdueCount: 0, bannedUntil: undefined }
+      // 修炼暂停也一起提前结束：还没结束的暂停时段截到现在
+      next = { ...next, overdueCount: 0, bannedUntil: undefined, contracts: next.contracts.map(c => c.pauses?.some(p => p.to > now) ? { ...c, pauses: c.pauses.map(p => p.to > now ? { ...p, to: Math.max(p.from, now) } : p) } : c) }
       next = notify(next, `cleared-${trade.id}`, wasBanned ? '召唤已恢复' : '违约次数已清零', wasBanned ? '你完成了一次打款履约，召唤停用已解除，违约次数清零。' : '你完成了一次打款履约，此前的违约次数已清零。', now, `/world?stage=${trade.stage}`)
     }
     next = record(next, 'summon_pay', -trade.amountCents, `${LEVEL_BY_ID[trade.stage].name}召唤：向传承人 ${shortAddress(trade.counterparty.uid)} 支付修炼值 ${money(trade.amountCents)} USDT，等待传承人确认到账。`, now, 'usdt')
@@ -634,7 +640,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
   }
-  // 违约只停召唤：修炼、AI 托管照常
+  // 违约第 2 次起召唤和修炼一起暂停（含召唤悟空分身）；暂停期间漏掉的天只延期、不收延期罚款
   if (operation.type === 'custody') {
     const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
     const target = state.contracts.find(c => c.id === operation.id)

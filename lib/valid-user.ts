@@ -20,16 +20,26 @@ export function cycleStart(now: number) {
 /** 下一次 18:00 结算的时刻 */
 export const nextSettle = (now: number) => cycleStart(now) + DAY
 
-type EntryLike = { enteredAt: number; summonedAt?: number }
+type EntryLike = { enteredAt: number; summonedAt?: number; status?: 'waiting' | 'success' | 'refunded' | 'forfeited' | 'missed' }
 type ContractLike = { finishedAt?: number }
 
-/** 自己现在是不是有效用户 */
+/**
+ * 自己现在是不是有效用户：看最近一轮召唤的结果，每一轮都会更新。
+ * - 确认召唤：有效（没匹配上也算；匹配成功后在打款时限内、或已按时打款，都算）；
+ * - 参与了但没点「确认召唤」：无效；
+ * - 匹配成功后逾期未打款：无效，洞府里有悟空也不算；
+ * - 还在 5 分钟确认时间里、没点确认的那一轮先不算，按上一轮判定；
+ * - 从没参与过召唤：洞府里养着悟空算有效，否则无效。
+ * 一直不参与、多久之后变回无效，由后端设定。
+ */
 export function isValidUser(entries: EntryLike[], contracts: ContractLike[], now: number) {
-  const from = cycleStart(now)
-  const summoned = entries.some(e => (e.summonedAt ?? e.enteredAt) >= from && (e.summonedAt ?? e.enteredAt) <= now)
-  const holding = contracts.some(c => !c.finishedAt)
-  return summoned || holding
+  const decided = entries
+    .filter(e => e.enteredAt <= now && !(e.status === 'waiting' && !e.summonedAt))
+    .sort((a, b) => a.enteredAt - b.enteredAt)
+  const last = decided[decided.length - 1]
+  if (!last) return contracts.some(c => !c.finishedAt)
+  return last.status !== 'missed' && last.status !== 'forfeited'
 }
 
-export const VALID_RULE_SHORT = '本周期内召唤过一次悟空（成功或失败都算），或洞府里持有至少 1 只悟空，即为有效用户。'
-export const VALID_RULE_CYCLE = '每天 18:00 结算一次，周期为前一天 18:00 至当天 18:00；18:00 当时的召唤计入下一周期。修炼中、等待传承的悟空都算持有。'
+export const VALID_RULE_SHORT = '看你最近一轮召唤：确认召唤（没匹配上也算）、匹配成功后按时打款，是有效用户；参与后没点「确认召唤」，或匹配成功后逾期未打款，是无效用户。'
+export const VALID_RULE_CYCLE = '每一轮召唤都会更新：下一轮确认召唤，就恢复为有效。只养悟空、没有再参与召唤也算有效；逾期未打款时，洞府里有悟空也不算。奖励每天 18:00 按当时的状态结算。'

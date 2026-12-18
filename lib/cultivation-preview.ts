@@ -17,7 +17,7 @@ export const ROOMS = Object.fromEntries(LEVELS.map(level => [level.id, { room: `
 /* completed = 实际点过修炼的次数；trainedDays = 点过的是第几个修炼时段（从召唤那刻起每 24 小时一个，从 0 起）。
    漏修不扣收益：悟空停在原来的进度，修满规定的天数才算完成，所以漏几天就晚几天完成；
    完成后按延期的天数缴罚款（每延期一天罚一天的修炼蟠桃），缴清才进入传承匹配。penaltyPaidAt = 缴清罚款的时刻。 */
-export type Contract = { id: string; stage: Stage; principal: number; started: number; completed: number; trainedDays?: number[]; /** 悟空问的话，召唤者回了哪个字：键是第几天（从 0 起），0 = 第一个字，1 = 第二个字 */ answers?: Record<string, 0 | 1>; /** AI 托管修炼：AI 分身替我修的是哪几天（从 0 起，都已算进 trainedDays 和 completed）；没托管过则没有 */ custodyDays?: number[]; contractedAt?: number; trainingCompletedAt?: number; /** 缴清延期罚款的时刻和金额（蟠桃分） */ penaltyPaidAt?: number; penaltyCents?: number; /** 确认收款时实际扣的 Gas 费：蟠桃部分和蟠桃不够时从 USDT 扣的部分（分） */ gasPaid?: { peach: number; usdt: number }; finishedAt?: number }
+export type Contract = { id: string; stage: Stage; principal: number; started: number; completed: number; trainedDays?: number[]; /** 悟空问的话，召唤者回了哪个字：键是第几天（从 0 起），0 = 第一个字，1 = 第二个字 */ answers?: Record<string, 0 | 1>; /** AI 托管修炼：AI 分身替我修的是哪几天（从 0 起，都已算进 trainedDays 和 completed）；没托管过则没有 */ custodyDays?: number[]; contractedAt?: number; trainingCompletedAt?: number; /** 缴清延期罚款的时刻和金额（蟠桃分） */ penaltyPaidAt?: number; penaltyCents?: number; /** 违约暂停修炼的时间段：这段时间不能修炼，漏掉的天只延期、不收延期罚款 */ pauses?: { from: number; to: number }[]; /** 确认收款时实际扣的 Gas 费：蟠桃部分和蟠桃不够时从 USDT 扣的部分（分） */ gasPaid?: { peach: number; usdt: number }; finishedAt?: number }
 export type HistoryEntry = Contract & { claimedAt: number }
 export type PreviewState = { version: 2; balance: number; contracts: Contract[]; history: HistoryEntry[] }
 export type Phase = '修炼中' | '待完成修炼' | '修炼圆满' | '等待传承' | '待缴罚款' | '传承中' | '传承完成'
@@ -52,8 +52,20 @@ export function delaySlots(c: Contract, now: number = Date.now()) {
   const cur = slotAt(c, now)
   return Math.max(0, cur - t.filter(i => i < cur).length)
 }
-/** 延期罚款（蟠桃分）：延期几天罚几天的修炼蟠桃。修炼完成后缴清才进入传承匹配 */
-export const penaltyCents = (c: Contract, now: number = Date.now()) => delaySlots(c, now) * RULES[c.stage].daily
+/** 这个修炼时段有没有碰上违约暂停（只要有重叠就算，暂停期间漏修不收罚款） */
+export const pausedSlot = (c: Contract, slot: number) => (c.pauses ?? []).some(p => Number.isFinite(p.from) && Number.isFinite(p.to) && p.from < c.started + (slot + 1) * DAY && p.to > c.started + slot * DAY)
+/** 现在是不是在违约暂停里（不能修炼） */
+export const pausedNow = (c: Contract, now: number) => (c.pauses ?? []).some(p => now >= p.from && now < p.to)
+/** 延期里因违约暂停漏掉、不收罚款的天数 */
+export function waivedSlots(c: Contract, now: number = Date.now()) {
+  const need = RULES[c.stage].days, t = new Set(trainedDays(c)), sorted = sortedTrained(c)
+  const last = sorted.length >= need ? sorted[need - 1] : slotAt(c, now) - 1
+  let n = 0
+  for (let i = 0; i <= last; i++) if (!t.has(i) && pausedSlot(c, i)) n++
+  return Math.min(n, delaySlots(c, now))
+}
+/** 延期罚款（蟠桃分）：延期几天罚几天的修炼蟠桃，违约暂停期间漏掉的天不罚。修炼完成后缴清才进入传承匹配 */
+export const penaltyCents = (c: Contract, now: number = Date.now()) => (delaySlots(c, now) - waivedSlots(c, now)) * RULES[c.stage].daily
 /** 按正式周期显示：现在是修炼的第几天（1 起），以及 0–1 的进度 */
 export function progress(c: Contract, now: number) {
   const rule = RULES[c.stage], total = rule.cycleDays
@@ -95,7 +107,7 @@ export function journal(c: Contract, now: number) {
   return Array.from({ length: Math.round((last + 1) * factor) }, (_, i) => {
     const slot = Math.floor(i / factor)
     const ok = trained.has(slot)
-    return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current && !done ? '等待修炼' : '未修炼 · 延期一天' }
+    return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current && !done ? (pausedNow(c, now) ? '违约暂停中 · 暂不能修炼' : '等待修炼') : pausedSlot(c, slot) ? '违约暂停 · 延期一天（不收罚款）' : '未修炼 · 延期一天' }
   }).reverse()
 }
 /**
@@ -238,6 +250,7 @@ export function transition(state: PreviewState, action: Action, now: number): { 
   if (action.type === 'poor') return { state: { ...state, balance: 0 }, message: '已模拟余额不足，可重置恢复' }
   if (action.type === 'train') {
     if (action.accelerate) return { state, message: '仅补齐当前已到期修炼，无额外费用，原生命周期不变。' }
+    if (state.contracts.some(c => action.ids.includes(c.id) && pausedNow(c, now))) return { state, message: '违约暂停中，暂时不能修炼。悟空会等你，暂停期间延期的天数不收延期罚款。' }
     const q = quote(state.contracts.filter(c => action.ids.includes(c.id)), now, action.accelerate)
     if (!q.items.length) return { state, message: '现在没有可修炼的悟空：今日已修炼，或修炼周期已结束' }
     if (q.total !== action.expected) return { state, message: '修炼状态已变化，请重新确认费用' }
@@ -252,6 +265,7 @@ export function transition(state: PreviewState, action: Action, now: number): { 
     return { state: { ...state, contracts: state.contracts.map(item => item.id === c.id ? { ...item, answers: { ...item.answers, [action.day]: action.pick } } : item) }, message: '' }
   }
   if (action.type === 'custody') {
+    if (pausedNow(c, now)) return { state, message: '违约暂停中，暂时不能召唤悟空分身。暂停结束后再来。' }
     // AI 托管修炼：余下天数的蟠桃现在一次扣完，这些天记为已修炼（到了那天自动算加成）；托管费等传承结算时再收
     const q = custodyQuote(c, now)
     if (!q.days) return { state, message: RULES[c.stage].days <= 1 ? '这只悟空只修炼一天，不需要悟空分身。' : inCustody(c) ? '这只悟空已经召唤了悟空分身。' : '没有可以交给悟空分身的天数：修炼周期已结束，或余下的天数都已修炼。' }
