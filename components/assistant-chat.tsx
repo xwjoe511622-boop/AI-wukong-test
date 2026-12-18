@@ -17,7 +17,7 @@ const AVATAR = '/assets/avatars/default-monkey.jpg'
 /** 这一次打开页面里的对话；换页再回来还在，关掉网页就清空 */
 let saved: Msg[] | null = null
 
-/** 这两类回答下面列出 9 位官方客服的头像，方便用户核对真假 */
+/** 这两类回答下面列出官方客服的头像，方便用户核对真假 */
 const SHOW_AGENTS = new Set(['scam', 'verify'])
 const agentName = (a: SupportAgent, en: boolean) => en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name
 
