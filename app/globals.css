@@ -2194,3 +2194,11 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .human-preview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 .human-preview button { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #ffffff1f; color: #fff; }
 .human-chat * { text-shadow: none; }
+
+.assistant-guide.is-fold { padding-bottom: 10px; }
+.assistant-guide.is-fold[open] { padding-bottom: 6px; }
+.assistant-guide.is-fold summary { display: flex; align-items: center; gap: 8px; min-height: 28px; list-style: none; cursor: pointer; }
+.assistant-guide.is-fold summary::-webkit-details-marker { display: none; }
+.assistant-guide.is-fold summary span { font-size: 11.5px; font-weight: 400; color: var(--profile-muted); }
+.assistant-guide-chev { margin-left: auto; color: #e6c27a; transition: transform .2s; }
+.assistant-guide.is-fold[open] .assistant-guide-chev { transform: rotate(90deg); }

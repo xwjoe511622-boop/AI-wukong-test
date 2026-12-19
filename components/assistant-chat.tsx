@@ -73,7 +73,10 @@ export function AssistantChat() {
           <img src={AVATAR} alt="" width={30} height={30} className="assistant-avatar is-small" />
           <div className="min-w-0 max-w-[82%]">
             <p className="assistant-bubble" data-no-i18n>{m.text}</p>
-            {m.guide !== undefined && <div className="assistant-guide"><p className="assistant-guide-title">{en ? 'Getting started' : '新手流程'}</p><GuideList en={en} compact highlight={m.guide} detailHref="/me/encyclopedia#guide" /></div>}
+            {m.guide !== undefined && (m.id === 0
+              // 开场那张默认折叠，点标题展开；问到流程时的回答直接展开
+              ? <details className="assistant-guide is-fold"><summary className="assistant-guide-title">{en ? 'Getting started' : '新手流程'}<span>{en ? '5 steps' : '5 步'}</span><ChevronRight className="assistant-guide-chev size-4" aria-hidden /></summary><GuideList en={en} compact highlight={m.guide} detailHref="/me/encyclopedia#guide" /></details>
+              : <div className="assistant-guide"><p className="assistant-guide-title">{en ? 'Getting started' : '新手流程'}</p><GuideList en={en} compact highlight={m.guide} detailHref="/me/encyclopedia#guide" /></div>)}
             {!!m.links?.length && m.guide === undefined && <div className="assistant-links">{m.links.filter(l => l.href !== '#human' || CHAT_ENABLED).map(l => l.href === '#human'
               ? <button key={l.href} type="button" onClick={() => human()} className="assistant-link" data-no-i18n><Headset className="size-3.5" aria-hidden />{t(l.label)}</button>
               : <Link key={l.href + l.label[0]} href={l.href} className="assistant-link" data-no-i18n>{t(l.label)}<ChevronRight className="size-3.5" aria-hidden /></Link>)}</div>}
