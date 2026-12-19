@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { lockedItems, lockedTotal } from '@/lib/locked'
 import { PEACH_ICON, PEACH_NAME, USDT_NAME } from '@/lib/game-data'
@@ -17,6 +17,7 @@ function PeachLabel({ name }: { name: string }) {
   return <span data-no-i18n className="asset-name-en">IP<small>(Immortal Peach)</small></span>
 }
 import { WALLET_MODES, WalletDialog, type WalletMode } from './wallet-dialog'
+import { useIncomeLanding } from './income-landing'
 
 const fmt = (cents: number) => (cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -34,7 +35,12 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
   const balance = state?.balance ?? 0
   const usdt = state?.usdt ?? 0
   const locked = lockedTotal(lockedItems(state))
-  return <div className="asset-card">
+  // 刚领取奖励或确认收款跳过来时：硬币飞进 USDT 余额，余额跳着涨上去（只在「我的」页这张卡上）
+  const cardRef = useRef<HTMLDivElement>(null)
+  const usdtRef = useRef<HTMLParagraphElement>(null)
+  const landing = useIncomeLanding(usdt, usdtRef, cardRef, actions)
+  const usdtShown = landing.usdtShown
+  return <div className="asset-card" ref={cardRef}>
     <div className="asset-cols">
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${PEACH_NAME}`}>
         <p className="asset-name"><Image src={PEACH_ICON} alt="" width={26} height={26} /><PeachLabel name={PEACH_NAME} /></p>
@@ -42,11 +48,13 @@ export function AssetCard({ actions = false, openMode }: { actions?: boolean; op
       </Link>
       <Link href="/me/wallet" className="asset-main" aria-label={`我的资产：${USDT_NAME}`}>
         <p className="asset-name is-usdt">{USDT_NAME}</p>
-        <p className="asset-number">{state ? fmt(usdt) : '—'}</p>
+        <p ref={usdtRef} className={`asset-number ${landing.rolling ? 'is-rolling' : ''}`}><span key={landing.rolling ? usdtShown : 'v'} className="asset-digits">{state ? fmt(usdtShown) : '—'}</span></p>
+        {landing.plus > 0 && <span className="asset-plus num" aria-hidden>+{fmt(landing.plus)}</span>}
       </Link>
     </div>
     {buttons}
     {mode && <WalletDialog mode={mode} onMode={setMode} onClose={() => setMode(null)} />}
+    {landing.overlay}
     <Link href="/me/locked" className="asset-locked"><span>暂扣中</span><strong>{fmt(locked)}</strong><Image src={PEACH_ICON} alt="蟠桃" width={20} height={20} /><em>查看<ChevronRight className="size-3.5" aria-hidden /></em></Link>
   </div>
 }

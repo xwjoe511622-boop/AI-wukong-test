@@ -383,7 +383,6 @@ export const ME: Record<string, string> = {
   '可发文字和截图，客服会在这里回复你': 'Send text or screenshots; we reply here', '输入消息…': 'Type a message…', '请先连接钱包': 'Connect your wallet first', '发送截图': 'Send a screenshot', '返回小助手': 'Back to assistant',
   '领取成功': 'Claimed', '收款成功': 'Received', '领取中': 'Claiming', '本次消耗': 'Cost',
   'Gas 费': 'Gas fees', '已消耗蟠桃': 'IP spent',
-  '乾坤袋 · USDT 余额': 'Bag · USDT balance',
   '可划转': 'Transferable', '划转': 'Move', '划转到乾坤袋': 'Move to my bag', '划转金额': 'Amount', '手续费 2%': 'Fee 2%', '确认划转': 'Confirm', '战绩划转': 'Record transfer', '划转手续费': 'Transfer fee', '超过可划转数量。': 'More than transferable.', '蟠桃不够付手续费，先去买一点吧。': 'Not enough IP for the fee. Buy some first.', '蟠桃不足，去购买': 'Not enough IP · Buy',
   '体验': 'Trial',
   '生成战绩海报': 'Make a poster',

@@ -68,15 +68,11 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
       if (act({ type: 'reward-claim' })) { setDone(got); setPaid(cost); setBurst(true) }
     }, 700)
   }
-  return <dialog ref={ref} aria-label="领取团队奖励" onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }} className="cultivation-dialog wallet-sheet">
+  return <dialog ref={ref} aria-label="领取团队奖励" onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }} className={`cultivation-dialog wallet-sheet ${done ? 'is-hidden-under-burst' : ''}`}>
     <button type="button" onClick={onClose} aria-label="关闭" className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     <h2 className="font-display text-base text-[var(--gold-100)]">领取团队奖励</h2>
     {burst && <IncomeBurst cents={done} title="领取成功" costCents={paid} onDone={onClose} />}
-    {done ? <div className="reward-done" role="status">
-      <span className="reward-done-tick" aria-hidden>✓</span>
-      <p>已领取 <strong>{money(done)} USDT</strong> 到乾坤袋</p>
-      <ProfileButton size="large" onClick={onClose}>好的</ProfileButton>
-    </div> : <>
+    {done ? null : <>
       <div className="transfer-balance"><span>本次领取</span><ProfileAmount cents={amount} size="md" currency="usdt" /></div>
       <p className="mt-1 text-xs text-[var(--profile-muted)]">同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。</p>
       <dl className="reward-facts">
