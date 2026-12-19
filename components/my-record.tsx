@@ -50,7 +50,7 @@ export function MyRecord() {
       {/* 可划转 = 战绩里还没划到乾坤袋的部分（召唤盈利 + 部族奖励），整行可点，弹框划转 */}
       <button type="button" className="record-transfer" onClick={() => setTransfer(true)} aria-label="可划转，点击划转到乾坤袋">
         <span className="record-label">可划转</span>
-        <span className="flex items-center gap-1"><UsdtValue cents={state.rewardUsdt ?? 0} size="md" /><span className="record-transfer-go">划转<ChevronRight className="size-4" aria-hidden /></span></span>
+        <span className="flex items-center gap-1.5"><UsdtValue cents={state.rewardUsdt ?? 0} size="md" /><ChevronRight className="record-transfer-chev size-4" aria-hidden /></span>
       </button>
     </div>
     {transfer && <RewardTransferDialog onClose={() => setTransfer(false)} />}
