@@ -29,13 +29,14 @@ export function RewardClaimCard() {
   </section>
 }
 
-/** 「领取」按钮：在待领取右边。没有待领取时变灰，写「暂无可领取」 */
+/** 「领取」按钮：在待领取右边。领完后变灰写「已领取」；从没领过也没得领时写「暂无可领取」 */
 export function RewardClaimButton() {
   const { state, ready } = useProduct()
   const [open, setOpen] = useState(false)
   const amount = state?.rewardUsdt ?? 0
+  const claimedBefore = (state?.records ?? []).some(x => x.kind === 'reward_claim')
   return <>
-    <ProfileButton size="small" disabled={!ready || amount <= 0} onClick={() => setOpen(true)}>{amount > 0 ? '领取' : '暂无可领取'}</ProfileButton>
+    <ProfileButton size="small" disabled={!ready || amount <= 0} onClick={() => setOpen(true)}>{amount > 0 ? '领取' : claimedBefore ? '已领取' : '暂无可领取'}</ProfileButton>
     {open && <RewardClaimDialog onClose={() => setOpen(false)} />}
   </>
 }
@@ -48,18 +49,25 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
   const { state, ready, act } = useProduct()
   const [done, setDone] = useState(0)
   const [burst, setBurst] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [paid, setPaid] = useState(0)
   const amount = state?.rewardUsdt ?? 0
   const fee = rewardClaimFee(amount)
   const short = fee > (state?.balance ?? 0)
+  // 点确认：按钮先转「领取中」一小会儿，再播到账动画；动画结束直接关掉弹框，回到奖励页
   function submit() {
     if (short) { onClose(); router.push('/me/wallet?mode=buy'); return }
-    const got = amount
-    if (act({ type: 'reward-claim' })) { setDone(got); setBurst(true) }
+    const got = amount, cost = fee
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      if (act({ type: 'reward-claim' })) { setDone(got); setPaid(cost); setBurst(true) }
+    }, 700)
   }
   return <dialog ref={ref} aria-label="领取团队奖励" onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }} className="cultivation-dialog wallet-sheet">
     <button type="button" onClick={onClose} aria-label="关闭" className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     <h2 className="font-display text-base text-[var(--gold-100)]">领取团队奖励</h2>
-    {burst && <IncomeBurst cents={done} label="团队奖励已到账乾坤袋" onDone={() => setBurst(false)} />}
+    {burst && <IncomeBurst cents={done} title="领取成功" costCents={paid} onDone={onClose} />}
     {done ? <div className="reward-done" role="status">
       <span className="reward-done-tick" aria-hidden>✓</span>
       <p>已领取 <strong>{money(done)} USDT</strong> 到乾坤袋</p>
@@ -72,7 +80,7 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
         <div><dt>到账</dt><dd className="text-[var(--gold-100)]">{money(amount)} USDT</dd></div>
       </dl>
       {short && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PEACH_NAME}不够付 Gas：需要 {money(fee)}，你现在有 {money(state?.balance ?? 0)}。先去买一点吧。</p>}
-      <div className="mt-5"><ProfileButton size="large" disabled={!ready || amount <= 0} onClick={submit}>{short ? `${PEACH_NAME}不足，去购买` : '确认领取'}</ProfileButton></div>
+      <div className="mt-5"><ProfileButton size="large" disabled={!ready || amount <= 0 || loading} onClick={submit}>{loading ? <span className="inline-flex items-center gap-1.5"><span className="claim-spinner" aria-hidden />领取中</span> : short ? `${PEACH_NAME}不足，去购买` : '确认领取'}</ProfileButton></div>
     </>}
   </dialog>
 }

@@ -22,7 +22,8 @@ import { PaySign } from './pay-sign'
 export function TradeView({ id }: { id: string }) {
   const { state, ready, now, act, notice } = useProduct()
   const [confirming, setConfirming] = useState(false)
-  const [burst, setBurst] = useState(0)
+  const [burst, setBurst] = useState<{ cents: number; cost: number } | null>(null)
+  const [receiving, setReceiving] = useState(false)
   const [paying, setPaying] = useState(false)
   const router = useRouter()
   if (!ready || !state) return <p role="status" className="py-12 text-center text-sm text-[var(--profile-muted)]">正在读取交易…</p>
@@ -39,7 +40,7 @@ export function TradeView({ id }: { id: string }) {
 
   return <div className="flex flex-col gap-5">
     {/* 确认收款成功：到账动画（交易变成已完成后这块区域会换掉，所以放在最外层） */}
-    {burst > 0 && <IncomeBurst cents={burst} label="传承所得已到账乾坤袋" onDone={() => setBurst(0)} />}
+    {burst && <IncomeBurst cents={burst.cents} title="收款成功" costCents={burst.cost} onDone={() => setBurst(null)} />}
     <PageBar title="交易详情" back="/me/trades" />
     {trade.status === 'completed' && <section className="profile-surface trade-done-hero text-center" aria-label="交易完成">
       <p className="flex items-center justify-center gap-2 font-display text-lg text-[var(--gold-100)]"><span className="trade-done-tick" aria-hidden>✓</span>{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，${money(trade.amountCents)} USDT 已转入乾坤袋`}</p>
@@ -85,7 +86,7 @@ export function TradeView({ id }: { id: string }) {
       <p className="flex items-start gap-2 text-xs leading-6 text-[var(--profile-muted)]"><ShieldCheck className="mt-1 size-4 shrink-0 text-[var(--gold-300)]" />请核实承接人的支付款已实际到账、金额无误后再确认。确认后交易完成，无法撤回；不得无故拖延或拒绝确认。</p>
       {gas > 0 && <p className={`mt-3 flex items-center justify-between rounded-lg bg-black/30 px-3 py-2 text-xs ${gasShort ? 'text-[#f0a58a]' : 'text-[var(--profile-muted)]'}`}><span>确认收款扣 Gas（盈利的 {GAS_FEE_PCT}%）</span><strong className="text-[var(--gold-100)]">{money(gas)} {PEACH_NAME}</strong></p>}
       {gasShort && <p role="alert" className="mt-2 text-xs leading-6 text-[#f0a58a]">{PEACH_NAME}不足：确认收款需要 {money(gas)} {PEACH_NAME} Gas，你现在有 {money(state.balance)}。买够蟠桃后再来确认，款项才会转入乾坤袋。</p>}
-      {confirming ? <div className="trade-confirm mt-3"><p className="text-xs leading-6">确认已收到承接人的支付款 <strong className="text-[var(--gold-100)]">{money(trade.amountCents)} USDT</strong>？</p><div className="mt-3 grid grid-cols-2 gap-2"><ProfileButton secondary onClick={() => setConfirming(false)}>再核实一下</ProfileButton><ProfileButton onClick={() => { if (act({ type: 'trade-confirm', id: trade.id })) setBurst(trade.amountCents); setConfirming(false) }}>确认已收到</ProfileButton></div></div>
+      {confirming ? <div className="trade-confirm mt-3"><p className="text-xs leading-6">确认已收到承接人的支付款 <strong className="text-[var(--gold-100)]">{money(trade.amountCents)} USDT</strong>？</p><div className="mt-3 grid grid-cols-2 gap-2"><ProfileButton secondary onClick={() => setConfirming(false)}>再核实一下</ProfileButton><ProfileButton disabled={receiving} onClick={() => { setReceiving(true); const cost = gas; setTimeout(() => { setReceiving(false); if (act({ type: 'trade-confirm', id: trade.id })) setBurst({ cents: trade.amountCents, cost }); setConfirming(false) }, 700) }}>{receiving ? <span className="inline-flex items-center gap-1.5"><span className="claim-spinner" aria-hidden />确认中</span> : '确认已收到'}</ProfileButton></div></div>
         : <div className="mt-3"><ProfileButton size="large" onClick={() => gasShort ? router.push('/me/wallet?mode=buy') : setConfirming(true)}>{gasShort ? `${PEACH_NAME}不足，去购买` : `确认已收到 ${money(trade.amountCents)} USDT`}</ProfileButton></div>}
     </section>}
 
