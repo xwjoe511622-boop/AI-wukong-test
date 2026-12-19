@@ -125,11 +125,22 @@ function pad(v: Voice, at: number, freqs: number[], dur = 2.2, peak = 0.1) {
 const P = { C4: 261.6, D4: 293.7, E4: 329.6, G4: 392, A4: 440, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5 }
 
 export type SoundName =
-  | 'tap' | 'nav' | 'summon' | 'breakthrough'
+  | 'tap' | 'nav' | 'summon' | 'breakthrough' | 'coins'
   | 'realm:stone_spirit' | 'realm:spirit_monkey' | 'realm:wukong'
   | 'realm:battle_wukong' | 'realm:great_sage' | 'realm:destiny_sage' | 'realm:infinite_sage'
 
 const RECIPES: Record<SoundName, (v: Voice) => void> = {
+  // 到账：一声清脆的「叮」，接一小串金币落袋声，1 秒内收住
+  coins: (v) => {
+    bell(v, 0, 1318.5, 0.9, 0.16, 0.35)
+    const drops = [0.16, 0.24, 0.31, 0.37, 0.43, 0.5, 0.58]
+    const pitch = [2637, 3136, 2794, 3520, 2960, 3322, 3951]
+    drops.forEach((at, i) => {
+      tone(v, { at, freq: pitch[i], type: 'sine', dur: 0.12, peak: 0.07 - i * 0.006, attack: 0.001, send: 0.2, pan: (i % 2 ? 0.3 : -0.3) })
+      noise(v, { at, dur: 0.03, peak: 0.03, type: 'highpass', freq: 5000, attack: 0.001, send: 0.05 })
+    })
+    tone(v, { at: 0.62, freq: P.C6, type: 'sine', dur: 0.35, peak: 0.06, attack: 0.002, send: 0.4 })
+  },
   // ── UI ──
   // 轻点：一声很短的玉石轻叩。不用拨弦和长尾音，连续点也不会糊成一片
   tap: (v) => {

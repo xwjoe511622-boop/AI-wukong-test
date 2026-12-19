@@ -9,6 +9,7 @@ import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
 import { ProfileAmount, ProfileButton } from './profile-ui'
 import { useRecord } from './my-record'
+import { IncomeBurst } from './income-burst'
 
 /**
  * 奖励页顶部卡片：待领取（大字，右边是领取按钮）；下面一行小字是记录：累计总奖励 · 已领取。
@@ -46,17 +47,19 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter()
   const { state, ready, act } = useProduct()
   const [done, setDone] = useState(0)
+  const [burst, setBurst] = useState(false)
   const amount = state?.rewardUsdt ?? 0
   const fee = rewardClaimFee(amount)
   const short = fee > (state?.balance ?? 0)
   function submit() {
     if (short) { onClose(); router.push('/me/wallet?mode=buy'); return }
     const got = amount
-    if (act({ type: 'reward-claim' })) setDone(got)
+    if (act({ type: 'reward-claim' })) { setDone(got); setBurst(true) }
   }
   return <dialog ref={ref} aria-label="领取团队奖励" onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }} className="cultivation-dialog wallet-sheet">
     <button type="button" onClick={onClose} aria-label="关闭" className="wallet-sheet-close"><X className="size-4" aria-hidden /></button>
     <h2 className="font-display text-base text-[var(--gold-100)]">领取团队奖励</h2>
+    {burst && <IncomeBurst cents={done} label="团队奖励已到账乾坤袋" onDone={() => setBurst(false)} />}
     {done ? <div className="reward-done" role="status">
       <span className="reward-done-tick" aria-hidden>✓</span>
       <p>已领取 <strong>{money(done)} USDT</strong> 到乾坤袋</p>
