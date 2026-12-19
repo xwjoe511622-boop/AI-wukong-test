@@ -17,7 +17,7 @@ export function AgentQr({ agent, en, onClose }: { agent: SupportAgent; en: boole
     <div className="mb-3 flex items-center justify-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={agent.avatar} alt="" width={48} height={48} className="size-12 rounded-xl object-cover" />
-      <p className="font-display text-[17px] text-[var(--gold-100)]">{en ? agent.name.replace(/客服 (\d+) 号/, 'Support #$1') : agent.name}</p>
+      <p className="font-display text-[17px] text-[var(--gold-100)]">{en ? agent.nameEn : agent.name}</p>
     </div>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={agent.qr} alt={en ? `${agent.name} ${APP[agent.app]} QR code` : `${agent.name} 的 ${APP[agent.app]} 二维码`} className="support-qr-img" />

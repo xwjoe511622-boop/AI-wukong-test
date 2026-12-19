@@ -18,7 +18,7 @@ function useModal() {
   return ref
 }
 
-/** 转人工：用户自己选客服（客服 1 号 DeBox、客服 2 号 QQ）；留言接口开通后，下面多一项「给客服留言」 */
+/** 转人工：用户自己选客服（DeBox 客服、QQ 客服）；留言接口开通后，下面多一项「给客服留言」 */
 export function HumanSheet({ en, onAgent, onMessage, onClose }: { en: boolean; onAgent: (agent: SupportAgent) => void; onMessage?: () => void; onClose: () => void }) {
   const ref = useModal()
   return <dialog ref={ref} aria-label={en ? 'Live support' : '人工客服'} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }} className="cultivation-dialog support-dialog" data-no-i18n>
@@ -29,7 +29,7 @@ export function HumanSheet({ en, onAgent, onMessage, onClose }: { en: boolean; o
       {SUPPORT_AGENTS.map(a => <button key={a.id} type="button" onClick={() => onAgent(a)} className="ticket-choice">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={a.avatar} alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl object-cover" />
-        <span className="flex-1"><b>{en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name}</b><small>{a.app === 'qq' ? `QQ ${a.account ?? ''}` : 'DeBox'}</small></span>
+        <span className="flex-1"><b>{en ? a.nameEn : a.name}</b><small>{a.app === 'qq' ? `QQ 号 ${a.account ?? ''}` : en ? 'Chat on DeBox' : '在 DeBox 上联系'}</small></span>
         <ChevronRight className="size-4 opacity-60" aria-hidden />
       </button>)}
       {onMessage && <button type="button" onClick={onMessage} className="ticket-choice">

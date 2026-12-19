@@ -19,12 +19,12 @@ let saved: Msg[] | null = null
 
 /** 这两类回答下面列出官方客服的头像，方便用户核对真假 */
 const SHOW_AGENTS = new Set(['scam', 'verify'])
-const agentName = (a: SupportAgent, en: boolean) => en ? a.name.replace(/客服 (\d+) 号/, 'Support #$1') : a.name
+const agentName = (a: SupportAgent, en: boolean) => en ? a.nameEn : a.name
 
 /**
  * 客服中心 = AI 悟空小助手：打开就是对话框。回答来自本地题库（lib/assistant），不接大模型、不读个人数据。
  * 人工客服只在两处出现：右上角「转人工」，以及小助手答不了 / 需要人工处理的回答下面的按钮——
- * 点了先选客服（客服 1 号 DeBox、客服 2 号 QQ），再弹出那位客服的名片（头像、二维码、去 DeBox 联系 / 去 QQ 添加）。
+ * 点了先选客服（DeBox 客服、QQ 客服），再弹出那位客服的名片（头像、二维码、去 DeBox 联系 / 去 QQ 添加）。
  */
 export function AssistantChat() {
   const { lang } = useLang()
