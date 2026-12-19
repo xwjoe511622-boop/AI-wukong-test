@@ -380,6 +380,7 @@ export const ME: Record<string, string> = {
   '团队总奖励（USDT）': 'Team rewards (USDT)', '累计总奖励': 'Total rewards', '领取': 'Claim', '暂无可领取': 'Nothing to claim', '领取团队奖励': 'Claim team rewards', '本次领取': 'Claiming', '确认领取': 'Confirm', '领取 Gas': 'Claim gas', '同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。': 'All companion and tribe rewards are claimed at once into your bag.', '到账': 'You get',
   '待领取': 'Unclaimed', '已领取': 'Claimed', '团队奖励': 'Team rewards',
   '传承所得已到账乾坤袋': 'Pass-on earnings are in your bag', '团队奖励已到账乾坤袋': 'Team rewards are in your bag', '乾坤袋': 'Bag',
+  '可发文字和截图，客服会在这里回复你': 'Send text or screenshots; we reply here', '输入消息…': 'Type a message…', '请先连接钱包': 'Connect your wallet first', '发送截图': 'Send a screenshot', '返回小助手': 'Back to assistant',
   '可划转': 'Transferable', '划转': 'Move', '划转到乾坤袋': 'Move to my bag', '划转金额': 'Amount', '手续费 2%': 'Fee 2%', '确认划转': 'Confirm', '战绩划转': 'Record transfer', '划转手续费': 'Transfer fee', '超过可划转数量。': 'More than transferable.', '蟠桃不够付手续费，先去买一点吧。': 'Not enough IP for the fee. Buy some first.', '蟠桃不足，去购买': 'Not enough IP · Buy',
   '体验': 'Trial',
   '生成战绩海报': 'Make a poster',

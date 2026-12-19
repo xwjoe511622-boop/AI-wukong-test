@@ -2174,3 +2174,23 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 @keyframes income-pop { 0%, 25% { opacity: 0; transform: translateY(8px) } 40% { opacity: 1; transform: translateY(0) } 74% { transform: scale(1) } 82% { transform: scale(1.06) } 90%, 100% { transform: scale(1) } }
 @keyframes income-fade { 0%, 84% { opacity: 1 } 100% { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .income-burst, .income-rays, .income-ring, .income-main-coin, .income-coin, .income-amount, .income-label { animation: none } .income-coin, .income-ring { display: none } }
+
+/* 人工客服聊天 */
+.human-back { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 50%; color: #f3d38a; background: #ffffff0d; }
+.human-avatar { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 50%; border: 1px solid #f3d38a88; background: radial-gradient(circle at 50% 35%, #5a3f12, #24190a); color: #ffe39a; }
+.human-avatar.is-small { width: 30px; height: 30px; }
+.human-msg { display: flex; max-width: 78%; flex-direction: column; align-items: flex-start; gap: 3px; }
+.human-msg.is-me { align-items: flex-end; }
+.human-name { font-size: 11px; color: var(--gold-200); }
+.human-time { font-size: 10.5px; color: #8f8470; font-variant-numeric: tabular-nums; }
+.human-image { display: block; overflow: hidden; border-radius: 12px; border: 1px solid #d8b46a55; background: #0006; }
+.human-image img { display: block; max-width: 200px; max-height: 260px; object-fit: cover; }
+.human-system { align-self: center; max-width: 90%; margin: 4px auto 10px; padding: 6px 12px; border-radius: 10px; background: #ffffff0a; font-size: 11.5px; line-height: 1.6; text-align: center; color: var(--profile-muted); }
+.human-error { padding: 0 6px; font-size: 12px; color: #f0a58a; }
+.human-input .human-attach { background: none; color: #f3d38a; }
+.human-input .human-attach:disabled { opacity: .4; }
+.human-input input:disabled { opacity: .6; }
+.human-preview { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 24px; background: #000000e6; }
+.human-preview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+.human-preview button { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #ffffff1f; color: #fff; }
+.human-chat * { text-shadow: none; }

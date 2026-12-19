@@ -69,13 +69,13 @@ test('匹配不上：给相近问题和人工客服', () => {
   assert.ok(r.links.some(l => l.href === '#human'))
 })
 
-test('客服留言：校验和类型预选', () => {
-  const { validateTicket, TICKET_TYPE_FOR, TICKET_TYPES, TICKETS_MODE } = require('../lib/support-tickets.ts')
-  assert.equal(TICKETS_MODE, 'off') // 没配接口、不是预览：正式版不显示留言入口
-  assert.ok(validateTicket('太短', 0))
-  assert.equal(validateTicket('充值三小时没到账', 3), null)
-  assert.ok(validateTicket('充值三小时没到账', 4))
-  assert.ok(validateTicket('x'.repeat(1001), 0))
-  const ids = new Set(KB.map(e => e.id))
-  for (const [id, type] of Object.entries(TICKET_TYPE_FOR)) { assert.ok(ids.has(id), id); assert.ok(TICKET_TYPES[type], id) }
+test('人工客服聊天：正式版没接后台不显示；文字校验；消息合并去重排序', () => {
+  const { CHAT_MODE, validateChatText, mergeChat } = require('../lib/support-chat.ts')
+  assert.equal(CHAT_MODE, 'off') // 没配接口、不是预览：正式版不显示「转人工」
+  assert.ok(validateChatText('   '))
+  assert.equal(validateChatText('充值没到账'), null)
+  assert.ok(validateChatText('x'.repeat(501)))
+  const a = { id: 'a', from: 'user', text: '1', createdAt: 1 }, b = { id: 'b', from: 'agent', text: '2', createdAt: 2 }
+  assert.deepEqual(mergeChat([b], [a, b]).map(m => m.id), ['a', 'b'])
+  const same = [a]; assert.equal(mergeChat(same, [a]), same)
 })
