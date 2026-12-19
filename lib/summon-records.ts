@@ -27,12 +27,12 @@ export type SummonRecord = {
   joinedAt: number
   cents: number
   /** 召唤蟠桃的去向 */
-  fate: '' | '暂扣中' | '召唤已用' | '已返还' | '逾期扣除' | '已失效'
+  fate: '' | '暂扣中' | '召唤已用' | '已返还' | '逾期扣除' | '不退还'
   /** 点这一行去哪儿接着办 */
   href: string
 }
 
-export const RESULT_LABEL: Record<SummonRecord['result'], string> = { waiting: '等待匹配', success: '召唤成功', missed: '召唤失败', overdue: '召唤成功 · 逾期未支付', absent: '未确认召唤 · 蟠桃已失效' }
+export const RESULT_LABEL: Record<SummonRecord['result'], string> = { waiting: '等待匹配', success: '召唤成功', missed: '召唤失败', overdue: '召唤成功 · 逾期未支付', absent: '未确认召唤 · 蟠桃不退还' }
 
 export function summonRecords(state: Pick<ProductState, 'entries' | 'trades'> | null | undefined, now: number): SummonRecord[] {
   if (!state) return []
@@ -45,7 +45,7 @@ export function summonRecords(state: Pick<ProductState, 'entries' | 'trades'> | 
       return { ...base, result: 'waiting', pending: open && !e.summonedAt, step: e.summonedAt ? '已确认召唤，等待结果公布' : open ? `召唤已开启，${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」` : `开启后 ${CAST_WINDOW_MINUTES} 分钟内须点「确认召唤」`, time: e.summonedAt ? resultAt(e) : matchAt(e), timeLabel: e.summonedAt ? '结果时间' : '开启时间', fate: e.paid ? '暂扣中' : '', href: world }
     }
     const time = e.settledAt ?? resultAt(e)
-    if (e.status === 'missed') return { ...base, result: 'absent', step: `开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「确认召唤」，未参与匹配`, time, timeLabel: '结果时间', fate: e.paid ? '已失效' : '', href: world }
+    if (e.status === 'missed') return { ...base, result: 'absent', step: `开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「确认召唤」，未参与匹配`, time, timeLabel: '结果时间', fate: e.paid ? '不退还' : '', href: world }
     if (e.status === 'refunded') return { ...base, result: 'missed', step: '本轮没有匹配到，可以再次召唤', time, timeLabel: '结果时间', fate: e.paid ? '已返还' : '', href: world }
     if (e.status === 'forfeited') return { ...base, result: 'overdue', step: '没有在时限内完成支付，召唤蟠桃已转给传承人', time, timeLabel: '结果时间', fate: e.paid ? '逾期扣除' : '', href: trade ? `/me/trades/${encodeURIComponent(trade.id)}` : world }
     const adopted = e.adoptedAt !== undefined || trade?.status === 'completed'

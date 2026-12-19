@@ -38,25 +38,25 @@ test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定违
   assert.equal(overdueAt, open + PAYMENT_WINDOW_MS)
   assert.equal(s.overdueCount, 1)
   assert.equal(s.bannedUntil, undefined)
-  assert.match(s.records[0].description, /第 1 次违约/)
+  assert.match(s.records[0].description, /再次打款逾期将暂停召唤和修炼 48 小时/)
   const miss = (st, id, at) => transition({ ...st, trades: [{ ...st.trades[0], id, status: 'awaiting_payment', deadline: at }, ...st.trades.slice(1)] }, { type: 'tick' }, at).state
   // 第 2 次：召唤和修炼一起暂停 48 小时；洞府里还没修满的悟空记下暂停时段，暂停期间漏修只延期、不收延期罚款
   s = miss({ ...s, contracts: [{ id: 'old', stage: 'stone_spirit', principal: 10_000, started: overdueAt - 1000, completed: 0 }] }, 't2', overdueAt)
   assert.equal(s.overdueCount, 2)
   assert.equal(s.bannedUntil, overdueAt + 48 * 3_600_000)
-  assert.match(s.records[0].description, /第 2 次违约，暂停召唤和修炼 48 小时/); assert.match(s.records[0].description, /联系客服/)
+  assert.match(s.records[0].description, /第 2 次打款逾期，召唤和修炼暂停 48 小时/); assert.match(s.notifications[0].body, /面壁 48 小时/)
   assert.deepEqual(s.contracts[0].pauses, [{ from: overdueAt, to: overdueAt + 48 * 3_600_000 }])
   const held = { ...s, usdt: rich.usdt }
   const t1 = overdueAt + 60_000
   const blocked = transition(held, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(held.contracts, t1, false).total } }, t1)
-  assert.equal(blocked.state, held); assert.match(blocked.message, /违约暂停中/)
+  assert.equal(blocked.state, held); assert.match(blocked.message, /面壁中/)
   // 暂停结束后再修：之前漏掉的两天延期，但不收延期罚款
   const after = overdueAt + 49 * 3_600_000
   const trained = transition(held, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(held.contracts, after, false).total } }, after).state
   assert.ok(delaySlots(trained.contracts[0], after) >= 2); assert.equal(penaltyCents(trained.contracts[0], after), 0)
   const again = transition(held, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t1 } }, t1)
   assert.equal(again.state, held)
-  assert.match(again.message, /召唤已暂停/)
+  assert.match(again.message, /面壁中/)
   // 第 3 次及以后：每次 72 小时
   let third = miss(s, 't3', overdueAt + 3_600_000)
   assert.equal(third.overdueCount, 3)
@@ -70,7 +70,7 @@ test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定违
   const paid = transition(owed, { type: 'trade-pay', id: 'p5' }, overdueAt + 8e6).state
   assert.equal(paid.overdueCount, 0)
   assert.equal(paid.bannedUntil, undefined)
-  assert.equal(paid.notifications[0].title, '召唤已恢复')
+  assert.equal(paid.notifications[0].title, '出关啦')
   assert.notEqual(transition(paid, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: overdueAt + 4 * 3_600_000 } }, overdueAt + 4 * 3_600_000).state, paid)
 })
 test('USDT 余额不足时不能提交召唤', () => {

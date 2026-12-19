@@ -46,7 +46,7 @@ export function TradeView({ id }: { id: string }) {
       <p className="text-xs text-[var(--profile-muted)]">{payer ? '应支付修炼值' : '本次传承应收'}</p>
       <UsdtValue cents={trade.amountCents} size="xl" className="mt-2" />
       {trade.status === 'awaiting_payment' && <p className="mt-3 text-xs text-[var(--profile-muted)]">{payer ? '支付剩余时间' : '承接人支付剩余时间'}　<Countdown ms={left} /></p>}
-      {payer && trade.status === 'awaiting_payment' && <p className="mt-2 text-[12px] leading-5 text-[#f0b49a]">超过 {PAYMENT_MINUTES} 分钟未支付判定逾期违约，暂扣的召唤蟠桃全部转给传承人、不予退还。</p>}
+      {payer && trade.status === 'awaiting_payment' && <p className="mt-2 text-[12px] leading-5 text-[#f0b49a]">超过 {PAYMENT_MINUTES} 分钟未支付算打款逾期，暂扣的召唤蟠桃全部转给传承人、不予退还。</p>}
     </section>
 
     <section className="profile-surface"><h2 className="profile-heading mb-3">交易进度</h2><TradeSteps trade={trade} /></section>
@@ -84,9 +84,10 @@ export function TradeView({ id }: { id: string }) {
       <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">对方暂扣的召唤蟠桃已转给你；这只悟空次日优先匹配新的承接人，到时会再通知你。</p>
       <div className="mt-3 flex justify-center"><Link href="/me/ledger" className="btn-ghost-gold profile-button inline-flex items-center justify-center">查看资产明细</Link></div>
     </section>}
-    {trade.status === 'overdue' && trade.role === 'payer' && <section className="profile-surface text-center">
-      <p className="text-sm text-[#f0b49a]">召唤成功后 {PAYMENT_MINUTES} 分钟内未完成支付结算，判定逾期违约</p>
-      <p className="mt-2 text-xs leading-6 text-[var(--profile-muted)]">暂扣的召唤蟠桃已全部转给传承人，不予退还，系统保留违约记录。可继续参与后续召唤。</p>
+    {trade.status === 'overdue' && trade.role === 'payer' && <section className="profile-surface notice-warm-card text-center">
+      <p className="font-display text-[17px]">本轮打款已逾期</p>
+      <p className="mt-2 text-[13px] leading-6">悟空都到门口了，你却没在打款时间内打款。这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。</p>
+      <p className="mt-2 text-[12px] leading-5 opacity-80">下次留意打款时间，再迟到，悟空可是要罚你面壁的。</p>
       <div className="mt-3 flex justify-center"><Link href="/world" className="btn-ghost-gold profile-button inline-flex items-center justify-center">返回召唤</Link></div>
     </section>}
 

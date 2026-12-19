@@ -305,12 +305,17 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
         const pause = { from: trade.deadline, to: next.bannedUntil! }
         next = { ...next, contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), pause] }) }
       }
-      const after = hours
-        ? count >= 3 ? `这是第 ${count} 次违约，召唤和修炼已暂停，请联系客服（悟空会等你，暂停期间延期的天数不收延期罚款；收款、打款不受影响）。` : `这是第 ${count} 次违约，暂停召唤和修炼 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}（悟空会等你，暂停期间延期的天数不收延期罚款；收款、打款不受影响）。完成一次打款即可立即解除，违约次数清零。有疑问请联系客服。`
-        : `这是第 1 次违约。再次违约将暂停召唤和修炼。`
-      next = record(next, 'summon_forfeit', 0, `${LEVEL_BY_ID[trade.stage].name}召唤成功后未在 ${LEVEL_BY_ID[trade.stage].paymentDeadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline)
-      next = notify(next, `overdue-${trade.id}`, `${LEVEL_BY_ID[trade.stage].name} · 逾期未打款`, `已判定违约，暂扣的召唤蟠桃转给对方作为违约补偿。${after}`, trade.deadline, tradeLink(trade.id))
-      message = `${LEVEL_BY_ID[trade.stage].name}逾期未支付，判定违约，暂扣的蟠桃已全部转给传承人。`
+      // 提示用悟空的口吻，轻松一点；资产明细写得平实些
+      const name = LEVEL_BY_ID[trade.stage].name, deadline = LEVEL_BY_ID[trade.stage].paymentDeadline
+      const fun = !hours ? `下次留意打款时间，再迟到，悟空就要罚你面壁 ${banHoursFor(2)} 小时了。`
+        : count >= 3 ? '悟空这回真有点生气了，要请客服来说情才肯原谅你。洞府里的悟空还在等你，快去找客服吧。'
+        : `又迟到啦！悟空决定罚你面壁 ${hours} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。完成一次打款，就能提前出关。恢复时间 ${dateTime(next.bannedUntil!)}。`
+      const plain = !hours ? `再次打款逾期将暂停召唤和修炼 ${banHoursFor(2)} 小时。`
+        : count >= 3 ? `第 ${count} 次打款逾期，召唤和修炼已暂停，请联系客服恢复。`
+        : `第 ${count} 次打款逾期，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}；完成一次打款即可提前恢复。`
+      next = record(next, 'summon_forfeit', 0, `${name}召唤成功后未在 ${deadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，打款逾期，本轮召唤作废，暂扣的召唤蟠桃已转给传承人。${plain}`, trade.deadline)
+      next = notify(next, `overdue-${trade.id}`, `${name} · 本轮打款已逾期`, `悟空都到门口了，你却没在 ${deadline} 前打款。这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。${fun}`, trade.deadline, tradeLink(trade.id))
+      message = `${name}本轮打款已逾期，暂扣的蟠桃已转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
       next = payeeConfirms(next, trade, (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS)
       message = `传承人已确认到账，${LEVEL_BY_ID[trade.stage].name}已进入洞府。`
@@ -385,8 +390,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
       if (!entry.summonedAt) {
         const at = castEnd(entry)
         next = { ...next, entries: next.entries.map(e => e.key === entry.key ? { ...e, status: 'missed' as const, settledAt: at } : e) }
-        next = record(next, 'summon_missed', 0, `${level.name}开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「确认召唤」，已视为自动放弃本轮召唤资格，所投入的 ${money(entry.paid)} 蟠桃自动失效，不予退还。`, at)
-        next = notify(next, `missed-${entry.key}`, `${level.name} · 未确认召唤`, entry.paid ? `已视为自动放弃本轮召唤资格，所投入的 ${money(entry.paid)} 蟠桃自动失效，不予退还。` : '本轮未参与匹配。', at, `/world?stage=${entry.stage}`)
+        next = record(next, 'summon_missed', 0, `${level.name}开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「确认召唤」，本轮自动放弃，投入的 ${money(entry.paid)} 蟠桃不退还。`, at)
+        next = notify(next, `missed-${entry.key}`, `${level.name} · 本轮召唤未确认`, `你报了名，却没点「确认召唤」，悟空在门口等了 ${CAST_WINDOW_MINUTES} 分钟，没等到你，先回花果山了。${entry.paid ? `投入的 ${money(entry.paid)} 蟠桃被悟空当路费带走啦，不退哦。` : ''}下一轮记得在开启后 ${CAST_WINDOW_MINUTES} 分钟内点确认，别再放悟空鸽子啦～`, at, `/world?stage=${entry.stage}`)
         message = `${level.name}未在 ${CAST_WINDOW_MINUTES} 分钟内召唤，本轮未参与匹配。`
         continue
       }
@@ -433,7 +438,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
       const wasBanned = isBanned(state, now)
       // 修炼暂停也一起提前结束：还没结束的暂停时段截到现在
       next = { ...next, overdueCount: 0, bannedUntil: undefined, contracts: next.contracts.map(c => c.pauses?.some(p => p.to > now) ? { ...c, pauses: c.pauses.map(p => p.to > now ? { ...p, to: Math.max(p.from, now) } : p) } : c) }
-      next = notify(next, `cleared-${trade.id}`, wasBanned ? '召唤已恢复' : '违约次数已清零', wasBanned ? '你完成了一次打款履约，召唤停用已解除，违约次数清零。' : '你完成了一次打款履约，此前的违约次数已清零。', now, `/world?stage=${trade.stage}`)
+      next = notify(next, `cleared-${trade.id}`, wasBanned ? '出关啦' : '逾期次数已清零', wasBanned ? '你完成了一次打款，悟空放你出关了：召唤和修炼都恢复了，逾期次数清零。' : '你完成了一次打款，此前的逾期次数已清零。', now, `/world?stage=${trade.stage}`)
     }
     next = record(next, 'summon_pay', -trade.amountCents, `${LEVEL_BY_ID[trade.stage].name}召唤：向传承人 ${shortAddress(trade.counterparty.uid)} 支付修炼值 ${money(trade.amountCents)} USDT，等待传承人确认到账。`, now, 'usdt')
     return { state: next, message: `已支付 ${money(trade.amountCents)} USDT，等待传承人确认到账。` }
@@ -506,7 +511,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
     if (isBanned(state, now) && (state.overdueCount ?? 0) >= 3) return { state, message: '召唤功能已暂停，请联系客服。' }
-    if (isBanned(state, now)) return { state, message: `召唤已暂停：违约未打款，${dateTime(state.bannedUntil!)} 前不能召唤。完成一次打款即可立即解除。` }
+    if (isBanned(state, now)) return { state, message: `悟空罚你面壁中，${dateTime(state.bannedUntil!)} 前不能召唤。完成一次打款，就能提前出关。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }

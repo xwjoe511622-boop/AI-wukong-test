@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { Ban } from 'lucide-react'
+import { AlarmClock } from 'lucide-react'
 import { banHoursFor } from '@/lib/game-data'
 import Link from 'next/link'
 import { dateTime } from '@/lib/cultivation-preview'
@@ -17,11 +17,11 @@ export function BanNotice({ className = '' }: { className?: string }) {
   if (!isBanned(state, now)) return null
   const until = state!.bannedUntil!
   const count = state!.overdueCount ?? 2
-  return <div role="alert" className={`ban-notice ${className}`}>
-    <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
+  return <div role="alert" className={`ban-notice notice-warm ${className}`}>
+    <AlarmClock className="mt-0.5 size-4 shrink-0" aria-hidden />
     {count >= 3
-      ? <div className="min-w-0"><p className="font-semibold">召唤和修炼已暂停</p><p className="mt-1">{`第 ${count} 次违约未打款，召唤和修炼已暂停，请联系客服。悟空会等你，暂停期间延期的天数不收延期罚款；收款、打款不受影响。`}</p><p className="mt-1"><Link href="/me/support" className="underline underline-offset-2">联系客服</Link></p></div>
-      : <div className="min-w-0"><p className="font-semibold">召唤和修炼已暂停 · {banHoursFor(count)} 小时</p><p className="mt-1">{`第 ${count} 次违约未打款，期间不能召唤、不能修炼；悟空会等你，暂停期间延期的天数不收延期罚款。收款、打款不受影响。完成一次打款即可立即解除，违约次数清零。`}</p><p className="mt-1">解除时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p><p className="mt-1">有疑问？<Link href="/me/support" className="ml-1 underline underline-offset-2">联系客服</Link></p></div>}
+      ? <div className="min-w-0"><p className="font-semibold">召唤和修炼已暂停</p><p className="mt-1">悟空这回真有点生气了，要请客服来说情才肯原谅你。洞府里的悟空还在等你，快去找客服吧。</p><p className="mt-2"><Link href="/me/support" className="notice-warm-btn">联系客服</Link></p></div>
+      : <div className="min-w-0"><p className="font-semibold">召唤和修炼暂停 {banHoursFor(count)} 小时</p><p className="mt-1">又迟到啦！悟空决定罚你面壁 {banHoursFor(count)} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。</p><p className="mt-1">完成一次打款，就能提前出关。</p><p className="mt-1">恢复时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p></div>}
   </div>
 }
 

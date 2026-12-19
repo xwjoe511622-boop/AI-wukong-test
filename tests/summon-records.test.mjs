@@ -41,7 +41,7 @@ test('召唤记录：一次召唤一行，结果和召唤蟠桃的去向都说�
   assert.deepEqual([cast.pending, cast.timeLabel, cast.time], [false, '结果时间', at + 3600e3 + 300e3])
   // 5 分钟内没点：未召唤 · 已罚没
   const missed = summonRecords({ entries: [entry('stone_spirit', 'missed', { settledAt: at + 3900e3 })], trades: [] }, at + 4000e3)[0]
-  assert.deepEqual([missed.result, missed.fate, RESULT_LABEL[missed.result]], ['absent', '已失效', '未确认召唤 · 蟠桃已失效'])
+  assert.deepEqual([missed.result, missed.fate, RESULT_LABEL[missed.result]], ['absent', '不退还', '未确认召唤 · 蟠桃不退还'])
   // 已打款、等传承人确认：用户自己没事可做了，不再标待处理
   const paid = summonRecords({ entries: state.entries, trades: [{ ...state.trades[0], status: 'awaiting_confirm' }, state.trades[1]] }, at + 10).find(r => r.name === '悟空')
   assert.deepEqual([paid.result, paid.pending], ['success', false])

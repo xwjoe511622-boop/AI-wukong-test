@@ -4,8 +4,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, cycleText } from '@/lib/game-data'
 import { durationText, ROUND_LABEL, matchAt, resultAt, CAST_WINDOW_MINUTES, type Entry } from '@/lib/summon-preview'
-import { DAY, dateTime } from '@/lib/cultivation-preview'
+import { DAY, dateTime, money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
+import { isBanned } from '@/lib/product-state'
 import { PeachValue, UsdtValue } from './peach-value'
 import { Countdown } from './trade-ui'
 
@@ -25,7 +26,7 @@ export function SummonPreviewEntry({ entry, compact = false }: { entry: Entry; c
     {trade.status === 'awaiting_payment' && <p className="mt-2 text-xs text-[var(--gold-200)]">支付剩余 <Countdown ms={trade.deadline - now} /></p>}
     <p className="mt-2 flex items-center justify-center gap-2 text-[12px] text-[var(--gold-200)]">已暂扣蟠桃 <PeachValue cents={entry.paid} size="xs" /></p>
     <Link href={tradeHref} className="btn-gold mt-4 inline-flex w-full items-center justify-center text-sm">{trade.status === 'awaiting_payment' ? '立即支付' : '查看交易'}</Link>
-    <p className="mt-2 text-[12px] leading-5 text-[var(--gold-200)]/80">{trade.status === 'awaiting_payment' ? `超过 ${PAYMENT_MINUTES} 分钟未支付判定逾期违约，暂扣的蟠桃全部转给传承人。` : `传承人确认到账后，${level.name}进入洞府。`}</p>
+    <p className="mt-2 text-[12px] leading-5 text-[var(--gold-200)]/80">{trade.status === 'awaiting_payment' ? `超过 ${PAYMENT_MINUTES} 分钟未支付算打款逾期，暂扣的蟠桃全部转给传承人。` : `传承人确认到账后，${level.name}进入洞府。`}</p>
   </section>
   if (entry.status === 'success') return <section aria-label="召唤成功" className={`hud-panel rounded-xl p-4 text-center ${compact ? '' : 'panel-glow'}`}>
     <p className="text-[12px] text-[var(--gold-200)]">{ROUND_LABEL} · {level.realm}</p>
@@ -38,8 +39,8 @@ export function SummonPreviewEntry({ entry, compact = false }: { entry: Entry; c
     <Link href={`/house/room/${entry.stage}`} className="btn-gold mt-4 inline-flex w-full items-center justify-center text-sm">进入洞府</Link>
     <p className="mt-2 text-[12px] leading-5 text-[var(--gold-200)]/80">修炼周期结束后进入传承，等下一轮同阶段召唤匹配承接人；承接人完成支付结算、你确认到账后完成传承所得。没修炼的那天没有修炼加成。</p>
   </section>
-  if (entry.status === 'forfeited') return <section aria-label="逾期违约" className="hud-panel rounded-xl p-4 text-center"><h2 className="font-display text-xl text-[var(--gold-100)]">召唤成功 · 逾期未支付</h2><div className="mt-4"><PeachValue cents={entry.paid} size="lg" sign="-" /></div><p className="mt-2 text-xs leading-6 text-[var(--gold-200)]">召唤成功后 {PAYMENT_MINUTES} 分钟内未完成修炼值的支付结算，判定逾期违约：暂扣的召唤蟠桃已全部转给传承人，不予退还。可继续参与后续召唤。</p><Link href={tradeHref} className="btn-ghost-gold mt-4 inline-flex w-full items-center justify-center text-sm">查看交易</Link></section>
-  if (entry.status === 'missed') return <section aria-label="未确认召唤" className="hud-panel summon-missed rounded-xl p-4 text-center"><p className="text-[12px] text-[var(--gold-200)]">{ROUND_LABEL} · {level.realm}</p><h2 className="mt-2 font-display text-xl text-[#f2857c]">未确认召唤</h2><p className="mt-2 text-sm text-[var(--gold-100)]">未在规定时间内完成确认，视为自动放弃本轮召唤资格</p>{entry.paid > 0 && <><div className="mt-4"><PeachValue cents={entry.paid} size="lg" sign="-" /></div><p className="mt-2 text-xs text-[#f2a58a]">所投入的蟠桃自动失效，不予退还</p></>}<p className="mt-3 text-[12px] leading-5 text-[var(--gold-200)]/80">下次召唤开启后，记得在 {CAST_WINDOW_MINUTES} 分钟内点「确认召唤」。</p></section>
+  if (entry.status === 'forfeited') return <section aria-label="本轮打款已逾期" className="hud-panel notice-warm-card rounded-xl p-4 text-center"><p className="text-[12px] text-[var(--gold-200)]">{ROUND_LABEL} · {level.realm}</p><h2 className="mt-2 font-display text-xl">本轮打款已逾期</h2><div className="mt-4"><PeachValue cents={entry.paid} size="lg" sign="-" /></div><p className="mt-2 text-[13px] leading-6">悟空都到门口了，你却没在 {level.paymentDeadline} 前打款。这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。</p>{!isBanned(state, now) && <p className="mt-2 text-[12px] leading-5 opacity-80">下次留意打款时间，再迟到，悟空可是要罚你面壁的。</p>}<Link href={tradeHref} className="btn-ghost-gold mt-4 inline-flex w-full items-center justify-center text-sm">查看交易</Link></section>
+  if (entry.status === 'missed') return <section aria-label="本轮召唤未确认" className="hud-panel notice-warm-card rounded-xl p-4 text-center"><p className="text-[12px] text-[var(--gold-200)]">{ROUND_LABEL} · {level.realm}</p><h2 className="mt-2 font-display text-xl">本轮召唤未确认</h2><p className="mt-2 text-[13px] leading-6">你报了名，却没点「确认召唤」，悟空在门口等了 {CAST_WINDOW_MINUTES} 分钟，没等到你，先回花果山了。</p>{entry.paid > 0 && <><div className="mt-4"><PeachValue cents={entry.paid} size="lg" sign="-" /></div><p className="mt-2 text-[13px]">投入的 {money(entry.paid)} 蟠桃被悟空当路费带走啦，不退哦。</p></>}<p className="mt-3 text-[12px] leading-5 opacity-80">下一轮记得在开启后 {CAST_WINDOW_MINUTES} 分钟内点确认，别再放悟空鸽子啦～</p></section>
   if (entry.status === 'refunded') return <section aria-label="本轮召唤失败" className="hud-panel rounded-xl p-4 text-center"><h2 className="font-display text-xl text-[var(--gold-100)]">本轮召唤失败</h2><div className="mt-4"><PeachValue cents={entry.paid} size="lg" /></div><p className="mt-2 text-xs text-[var(--gold-200)]">本次召唤使用的蟠桃已全额退还，可继续参与后续召唤</p><Link href="/world" className="btn-ghost-gold mt-4 inline-flex w-full items-center justify-center text-sm">返回召唤</Link></section>
   return <section aria-label="已参与召唤" className="hud-panel rounded-xl p-4 text-center">
     <p className="text-[12px] text-[var(--gold-200)]">{level.realm} · {ROUND_LABEL}</p><h2 className="mt-2 font-display text-xl text-gold">{entry.summonedAt ? '已确认召唤，等待结果' : '已参与召唤，等待开启'}</h2>

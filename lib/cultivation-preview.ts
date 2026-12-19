@@ -107,7 +107,7 @@ export function journal(c: Contract, now: number) {
   return Array.from({ length: Math.round((last + 1) * factor) }, (_, i) => {
     const slot = Math.floor(i / factor)
     const ok = trained.has(slot)
-    return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current && !done ? (pausedNow(c, now) ? '违约暂停中 · 暂不能修炼' : '等待修炼') : pausedSlot(c, slot) ? '违约暂停 · 延期一天（不收罚款）' : '未修炼 · 延期一天' }
+    return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current && !done ? (pausedNow(c, now) ? '面壁中 · 暂不能修炼' : '等待修炼') : pausedSlot(c, slot) ? '面壁 · 延期一天（不收罚款）' : '未修炼 · 延期一天' }
   }).reverse()
 }
 /**
@@ -250,7 +250,7 @@ export function transition(state: PreviewState, action: Action, now: number): { 
   if (action.type === 'poor') return { state: { ...state, balance: 0 }, message: '已模拟余额不足，可重置恢复' }
   if (action.type === 'train') {
     if (action.accelerate) return { state, message: '仅补齐当前已到期修炼，无额外费用，原生命周期不变。' }
-    if (state.contracts.some(c => action.ids.includes(c.id) && pausedNow(c, now))) return { state, message: '违约暂停中，暂时不能修炼。悟空会等你，暂停期间延期的天数不收延期罚款。' }
+    if (state.contracts.some(c => action.ids.includes(c.id) && pausedNow(c, now))) return { state, message: '悟空罚你面壁中，暂时不能修炼。洞府里的悟空会乖乖等你回来。' }
     const q = quote(state.contracts.filter(c => action.ids.includes(c.id)), now, action.accelerate)
     if (!q.items.length) return { state, message: '现在没有可修炼的悟空：今日已修炼，或修炼周期已结束' }
     if (q.total !== action.expected) return { state, message: '修炼状态已变化，请重新确认费用' }
@@ -265,7 +265,7 @@ export function transition(state: PreviewState, action: Action, now: number): { 
     return { state: { ...state, contracts: state.contracts.map(item => item.id === c.id ? { ...item, answers: { ...item.answers, [action.day]: action.pick } } : item) }, message: '' }
   }
   if (action.type === 'custody') {
-    if (pausedNow(c, now)) return { state, message: '违约暂停中，暂时不能召唤悟空分身。暂停结束后再来。' }
+    if (pausedNow(c, now)) return { state, message: '悟空罚你面壁中，暂时不能召唤分身。出关后再来吧。' }
     // AI 托管修炼：余下天数的蟠桃现在一次扣完，这些天记为已修炼（到了那天自动算加成）；托管费等传承结算时再收
     const q = custodyQuote(c, now)
     if (!q.days) return { state, message: RULES[c.stage].days <= 1 ? '这只悟空只修炼一天，不需要悟空分身。' : inCustody(c) ? '这只悟空已经召唤了悟空分身。' : '没有可以交给悟空分身的天数：修炼周期已结束，或余下的天数都已修炼。' }
