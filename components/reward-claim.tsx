@@ -10,6 +10,7 @@ import { useProduct } from './product-provider'
 import { ProfileAmount, ProfileButton } from './profile-ui'
 import { useRecord } from './my-record'
 import { IncomeBurst } from './income-burst'
+import { PeachIcon } from './peach'
 
 /**
  * 奖励页顶部卡片：待领取（大字，右边是领取按钮）；下面一行小字是记录：累计总奖励 · 已领取。
@@ -20,12 +21,15 @@ export function RewardClaimCard() {
   const r = useRecord()
   const pending = state?.rewardUsdt ?? 0
   const claimed = (state?.records ?? []).filter(x => x.kind === 'reward_claim').reduce((sum, x) => sum + x.amountCents, 0)
+  const gasUsed = -(state?.records ?? []).filter(x => x.kind === 'claim_fee').reduce((sum, x) => sum + x.amountCents, 0)
   return <section className="profile-surface" aria-label="团队奖励">
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0"><p className="mb-2 text-xs text-[var(--profile-muted)]">待领取</p><ProfileAmount cents={pending} size="lg" currency="usdt" /></div>
       <div className="shrink-0"><RewardClaimButton /></div>
     </div>
     <p className="reward-record-line"><span>累计总奖励 <strong>{money(r.peachTotal)}</strong></span><span aria-hidden>·</span><span>已领取 <strong>{money(claimed)}</strong></span></p>
+    {/* 领取时一共扣了多少蟠桃作 Gas */}
+    <p className="reward-gas-line"><span>已消耗蟠桃<small>（按领取金额的 {REWARD_CLAIM_FEE_PCT}% 扣取）</small></span><strong className="num">{money(gasUsed)} <PeachIcon size={14} /></strong></p>
   </section>
 }
 

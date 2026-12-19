@@ -1,15 +1,15 @@
 'use client'
 import { AssetStatusChip, AssetStatusNote } from './asset-status'
 import { useState } from 'react'
-import { ArrowLeftRight, ArrowUpRight, Award, ChevronDown, Coins, Flame, Lock, ScrollText, ShoppingBag, Sparkles, Undo2, Users, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, Award, ChevronDown, Coins, Flame, Fuel, HandCoins, Lock, ScrollText, ShoppingBag, Sparkles, Undo2, Users, type LucideIcon } from 'lucide-react'
 import { PeachText } from './peach-value'
 import { useProfileList } from '@/lib/use-profile'
 import { LEDGER_LABELS, profileTime } from '@/lib/profile-rules'
 import { ProfileAmount, ProfileButton, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
 
-const LEDGER_ICONS: Record<string, LucideIcon> = { summon: Sparkles, summon_lock: Lock, summon_return: Undo2, summon_forfeit: Lock, summon_missed: Lock, summon_pay: ArrowUpRight, cycle: Flame, inherit: ScrollText, companion: Users, tribe: Award, recharge: ShoppingBag, buy_pay: ShoppingBag, transfer_out: ArrowLeftRight, transfer_in: ArrowLeftRight }
+const LEDGER_ICONS: Record<string, LucideIcon> = { gas: Fuel, claim_fee: Fuel, transfer_fee: Fuel, reward_claim: HandCoins, summon: Sparkles, summon_lock: Lock, summon_return: Undo2, summon_forfeit: Lock, summon_missed: Lock, summon_pay: ArrowUpRight, cycle: Flame, inherit: ScrollText, companion: Users, tribe: Award, recharge: ShoppingBag, buy_pay: ShoppingBag, transfer_out: ArrowLeftRight, transfer_in: ArrowLeftRight }
 const MAIN_FILTERS = [['all','全部'],['lock','召唤暂扣'],['inherit','传承所得']]
-const MORE_FILTERS = [['return','召唤退还'],['pay','修炼值支付'],['companion','同行奖励'],['tribe','部族奖励'],['transfer','转账'],['recharge','购买蟠桃']]
+const MORE_FILTERS = [['return','召唤退还'],['pay','修炼值支付'],['companion','同行奖励'],['tribe','部族奖励'],['transfer','转账'],['recharge','购买蟠桃'],['gas','Gas 费']]
 export function ProfileRecordList({ title, kind }: { title: string; kind: string }) {
   const [filter, setFilter] = useState(kind)
   const [page, setPage] = useState(0)
