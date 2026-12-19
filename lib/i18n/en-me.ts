@@ -377,7 +377,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
   '我的战绩': 'My record',
   '新手指引': 'Getting started', '买蟠桃': 'Buy IP', '确认打款': 'Pay', '下一步 · ': 'Next · ', '关闭新手指引': 'Close guide', '从零开始，五步养起第一只悟空。': 'From zero to your first Wukong in five steps.',
-  '团队总奖励（USDT）': 'Team rewards (USDT)', '累计总奖励': 'Total rewards', '领取': 'Claim', '暂无可领取': 'Nothing to claim', '领取团队奖励': 'Claim team rewards', '本次领取': 'Claiming', '确认领取': 'Confirm', '领取 Gas': 'Claim gas', '同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。': 'All companion and tribe rewards are claimed at once into your bag.', '到账': 'You get',
+  '团队总奖励（USDT）': 'Team rewards (USDT)', '累计总奖励': 'Total rewards', '领取': 'Claim', '暂无可领取': 'Nothing to claim', '领取团队奖励': 'Claim team rewards', '本次领取': 'Claiming', '确认领取': 'Confirm', '领取奖励 Gas 费': 'Claim gas fee', '确认收款 Gas 费': 'Receipt gas fee', '同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。': 'All companion and tribe rewards are claimed at once into your bag.', '到账': 'You get',
   '待领取': 'Unclaimed', '已领取': 'Claimed', '团队奖励': 'Team rewards',
   '传承所得已到账乾坤袋': 'Pass-on earnings are in your bag', '团队奖励已到账乾坤袋': 'Team rewards are in your bag', '乾坤袋': 'Bag',
   '可发文字和截图，客服会在这里回复你': 'Send text or screenshots; we reply here', '输入消息…': 'Type a message…', '请先连接钱包': 'Connect your wallet first', '发送截图': 'Send a screenshot', '返回小助手': 'Back to assistant',
