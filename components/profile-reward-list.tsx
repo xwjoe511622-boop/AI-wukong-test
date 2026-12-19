@@ -1,25 +1,24 @@
 'use client'
 
 import { useProduct } from './product-provider'
-import { RewardClaimButton } from './reward-claim'
+import { RewardClaimCard } from './reward-claim'
 import { UserName } from './user-name'
 import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { useState } from 'react'
-import { useProfile, useProfileList } from '@/lib/use-profile'
+import { useProfileList } from '@/lib/use-profile'
 import { generationName, profileTime, type RewardRecord } from '@/lib/profile-rules'
 import { ProfileAmount, ProfileButton, ProfileButtonLink, ProfileEmpty, ProfilePageHeader, ProfilePager } from './profile-ui'
 
 export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: string }) {
   const [filter, setFilter] = useState(['companion','tribe'].includes(initialFilter) ? initialFilter : 'all')
   const [page, setPage] = useState(0)
-  const { data: summary, error: summaryError, mutate } = useProfile()
   const { data, error, isLoading, mutate: retry } = useProfileList('rewards', filter, page)
   const members = useProduct().state?.members ?? []
   const nameBy = new Map(members.map(m => [m.uid, m.nickname]))
   return <div className="flex flex-col gap-5">
     <ProfilePageHeader title="奖励明细" />
-    <section className="profile-surface flex items-center justify-between gap-3"><div className="min-w-0"><p className="mb-3 text-xs text-[var(--profile-muted)]">累计总奖励</p>{summary ? <ProfileAmount cents={summary.totalCents} size="lg" currency="usdt" /> : <p role="status" className="text-xs">{summaryError ? '累计总奖励暂不可用' : '正在读取…'}</p>}{summaryError && <ProfileButton size="small" onClick={() => mutate()}>重试</ProfileButton>}</div>{/* 领取按钮：在右边、上下居中 */}<div className="shrink-0"><RewardClaimButton /></div></section>
+    <RewardClaimCard />
     <div role="group" aria-label="奖励类型" className="profile-tabs">{[['all','全部'],['companion','同行奖励'],['tribe','部族奖励']].map(([id,label]) => <ProfileButton key={id} size="small" aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0) }}>{label}</ProfileButton>)}</div>
     {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => retry()}>重试读取</ProfileButton></div> : isLoading || !data ? <p role="status" className="py-6 text-center text-sm">正在读取奖励明细…</p> : data.rewards.length ? <ul className="flex flex-col gap-4">{data.rewards.map(r => <RewardItem key={r.id} record={r} nameBy={nameBy} />)}</ul> : <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>}
     <ProfilePager page={page} hasMore={data?.hasMore ?? false} onPage={setPage} />

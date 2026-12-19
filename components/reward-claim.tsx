@@ -8,8 +8,27 @@ import { REWARD_CLAIM_FEE_PCT, rewardClaimFee } from '@/lib/product-state'
 import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
 import { ProfileAmount, ProfileButton } from './profile-ui'
+import { useRecord } from './my-record'
 
-/** 「领取」按钮：放在奖励页「累计总奖励」右边。没有待领取时变灰，写「暂无可领取」 */
+/**
+ * 奖励页顶部卡片：待领取（大字，右边是领取按钮）；下面一行小字是记录：累计总奖励 · 已领取。
+ * 累计总奖励不会因为领取变少；待领取领完变 0。
+ */
+export function RewardClaimCard() {
+  const { state } = useProduct()
+  const r = useRecord()
+  const pending = state?.rewardUsdt ?? 0
+  const claimed = (state?.records ?? []).filter(x => x.kind === 'reward_claim').reduce((sum, x) => sum + x.amountCents, 0)
+  return <section className="profile-surface" aria-label="团队奖励">
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0"><p className="mb-2 text-xs text-[var(--profile-muted)]">待领取</p><ProfileAmount cents={pending} size="lg" currency="usdt" /></div>
+      <div className="shrink-0"><RewardClaimButton /></div>
+    </div>
+    <p className="reward-record-line"><span>累计总奖励 <strong>{money(r.peachTotal)}</strong></span><span aria-hidden>·</span><span>已领取 <strong>{money(claimed)}</strong></span></p>
+  </section>
+}
+
+/** 「领取」按钮：在待领取右边。没有待领取时变灰，写「暂无可领取」 */
 export function RewardClaimButton() {
   const { state, ready } = useProduct()
   const [open, setOpen] = useState(false)

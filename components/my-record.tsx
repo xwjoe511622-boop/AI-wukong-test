@@ -42,7 +42,7 @@ export function MyRecord() {
       <Link href="/me/rewards" className="record-half" aria-label="团队总奖励，查看奖励明细并领取">
         <p className="record-label">团队总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
-        <p className="record-today">今日已赚 <UsdtValue cents={r.peachToday} size="xs" sign={r.peachToday > 0 ? '+' : undefined} /></p>
+        <p className="record-today">待领取 <UsdtValue cents={state.rewardUsdt ?? 0} size="xs" /></p>
         {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 可领取</p>}
       </Link>
     </div>
