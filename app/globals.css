@@ -2239,3 +2239,5 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 @media (prefers-reduced-motion: reduce) { .income-fly, .asset-card.is-receiving, .asset-card.is-receiving::after, .asset-number.is-rolling .asset-digits, .asset-plus { animation: none } .asset-plus { display: none } }
 .wallet-sheet.is-hidden-under-burst { visibility: hidden; }
 .wallet-sheet.is-hidden-under-burst .income-burst { visibility: visible; }
+.ledger-filter-row.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ledger-filter-row.is-four button { padding-inline: 4px; font-size: 13px; white-space: nowrap; }
