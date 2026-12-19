@@ -2154,18 +2154,23 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .reward-record-line { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(230, 180, 92, .18); font-size: 12px; color: var(--profile-muted); }
 .reward-record-line strong { font-weight: 500; color: #e8d6b0; font-variant-numeric: tabular-nums; }
 
-/* 到账反馈：USDT 金币飞进乾坤袋、金额滚动 */
-.income-burst { position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(8, 6, 2, .82); backdrop-filter: blur(4px); animation: income-fade 1.8s ease forwards; cursor: pointer; }
-.income-burst-stage { position: relative; width: 240px; height: 150px; }
-.income-bag { position: absolute; left: 50%; top: 8px; display: grid; width: 92px; height: 92px; margin-left: -46px; place-items: center; align-content: center; gap: 2px; border-radius: 50%; border: 2px solid #ffd978; background: radial-gradient(circle at 50% 35%, #6b4a12, #2a1c06 70%); color: #ffe39a; box-shadow: 0 0 0 6px #ffcf5c22, 0 10px 30px #00000080; animation: income-bag 1.8s ease forwards; }
-.income-bag span { font-size: 11px; letter-spacing: 1px; }
-.income-coin { position: absolute; left: 50%; bottom: -60px; width: 26px; height: 26px; margin-left: -13px; opacity: 0; filter: drop-shadow(0 2px 4px #0008); animation: income-coin .62s cubic-bezier(.3, .7, .4, 1) forwards; animation-delay: calc(var(--i) * 55ms); }
-.income-amount { font-family: var(--font-display, inherit); font-size: 34px; color: #ffe39a; text-shadow: 0 2px 12px #ffb84a66; animation: income-pop 1.8s ease forwards; }
-.income-amount .num { font-variant-numeric: tabular-nums; }
-.income-label { font-size: 13px; color: #e8d6b0; }
-@keyframes income-coin { 0% { opacity: 0; transform: translate(var(--x), 0) scale(.7) rotate(0) } 15% { opacity: 1 } 70% { opacity: 1; transform: translate(calc(var(--x) * .3), -150px) scale(1) rotate(200deg) } 100% { opacity: 0; transform: translate(0, -160px) scale(.4) rotate(260deg) } }
-@keyframes income-bag { 0%, 30% { transform: scale(.9) } 42% { transform: scale(1.12) rotate(-6deg) } 52% { transform: scale(1.04) rotate(5deg) } 62% { transform: scale(1) rotate(0) } 100% { transform: scale(1) } }
-@keyframes income-pop { 0%, 25% { opacity: 0; transform: translateY(6px) } 40% { opacity: 1; transform: translateY(0) } 75% { transform: scale(1) } 82% { transform: scale(1.08) } 90%, 100% { transform: scale(1) } }
+/* 到账反馈：小 USDT 金币从四周飞进中间的大金币，金光一圈，金额用金色字体滚动 */
+.income-burst { position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 50% 42%, rgba(70, 48, 10, .88), rgba(6, 4, 1, .94) 62%); backdrop-filter: blur(4px); animation: income-fade 1.8s ease forwards; cursor: pointer; }
 .income-burst::backdrop { background: transparent; }
-@keyframes income-fade { 0%, 82% { opacity: 1 } 100% { opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .income-burst, .income-bag, .income-coin, .income-amount { animation: none } .income-coin { display: none } }
+.income-burst-stage { position: relative; width: 220px; height: 200px; display: grid; place-items: center; }
+.income-rays { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .22) 0 6deg, transparent 6deg 22deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: income-spin 6s linear infinite, income-rays 1.8s ease forwards; }
+.income-ring { position: absolute; width: 112px; height: 112px; border-radius: 50%; border: 2px solid #ffd978; box-shadow: 0 0 24px #ffc94a88, inset 0 0 18px #ffc94a55; animation: income-ring 1.8s ease forwards; }
+.income-main-coin { position: relative; width: 84px; height: 84px; filter: drop-shadow(0 0 14px #ffd97899) drop-shadow(0 6px 10px #000a); animation: income-main 1.8s ease forwards; }
+.income-coin { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; opacity: 0; filter: drop-shadow(0 2px 3px #0009); animation: income-coin .55s cubic-bezier(.5, 0, .75, .4) forwards; animation-delay: calc(var(--i) * 45ms); }
+.income-amount { margin-top: 6px; font-size: 44px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; animation: income-pop 1.8s ease forwards; }
+.income-amount .unit { font-size: .5em; margin-left: .35em; }
+.income-label { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .08em; color: #e8cf98; animation: income-pop 1.8s ease forwards; }
+.income-label span { font-size: 7px; color: #c99a3f; }
+@keyframes income-coin { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-120px) rotate(calc(-1 * var(--a))) scale(1) } 25% { opacity: 1 } 90% { opacity: 1 } 100% { opacity: 0; transform: rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))) scale(.5) } }
+@keyframes income-main { 0% { transform: scale(.6); opacity: 0 } 15% { opacity: 1 } 34% { transform: scale(.92) } 44% { transform: scale(1.14) } 54%, 100% { transform: scale(1) } }
+@keyframes income-ring { 0%, 34% { transform: scale(.8); opacity: 0 } 44% { transform: scale(1); opacity: 1 } 80% { transform: scale(1.5); opacity: 0 } 100% { opacity: 0 } }
+@keyframes income-rays { 0%, 30% { opacity: 0 } 50%, 85% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes income-spin { to { rotate: 360deg } }
+@keyframes income-pop { 0%, 25% { opacity: 0; transform: translateY(8px) } 40% { opacity: 1; transform: translateY(0) } 74% { transform: scale(1) } 82% { transform: scale(1.06) } 90%, 100% { transform: scale(1) } }
+@keyframes income-fade { 0%, 84% { opacity: 1 } 100% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .income-burst, .income-rays, .income-ring, .income-main-coin, .income-coin, .income-amount, .income-label { animation: none } .income-coin, .income-ring { display: none } }

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { money } from '@/lib/cultivation-preview'
 import { useSound } from '@/lib/sound'
-import { Wallet } from 'lucide-react'
 
 /**
  * 到账反馈（确认收款、领取团队奖励成功时）：几枚 USDT 金币飞进乾坤袋，袋子晃一下，
@@ -35,11 +34,14 @@ export function IncomeBurst({ cents, label, onDone }: { cents: number; label: st
     return () => { cancelAnimationFrame(raf); clearTimeout(end) }
   }, [cents, play])
   return <dialog ref={ref} className="income-burst" aria-label="到账" onCancel={e => { e.preventDefault(); done.current() }} onClick={() => done.current()}>
-    <div className="income-burst-stage">
-      {Array.from({ length: 7 }, (_, i) => <img key={i} src="/assets/usdt.svg" alt="" aria-hidden className="income-coin" style={{ '--i': i, '--x': `${(i - 3) * 34}px` } as React.CSSProperties} />)}
-      <div className="income-bag" aria-hidden><Wallet className="size-9" strokeWidth={1.6} /><span>乾坤袋</span></div>
+    <div className="income-burst-stage" aria-hidden>
+      <span className="income-rays" />
+      <span className="income-ring" />
+      {/* 小金币从四周飞进中间的大 USDT 金币 */}
+      {Array.from({ length: 8 }, (_, i) => <img key={i} src="/assets/usdt.svg" alt="" className="income-coin" style={{ '--a': `${i * 45 + 20}deg`, '--i': i } as React.CSSProperties} />)}
+      <img src="/assets/usdt.svg" alt="" className="income-main-coin" />
     </div>
-    <p className="income-amount"><span className="num" data-no-i18n>+{money(shown)}</span> USDT</p>
-    <p className="income-label">{label}</p>
+    <p className="income-amount num text-gold" data-no-i18n>+{money(shown)}<span className="unit">USDT</span></p>
+    <p className="income-label"><span aria-hidden>◆</span>{label}<span aria-hidden>◆</span></p>
   </dialog>
 }
