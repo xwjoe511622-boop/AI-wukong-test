@@ -6,6 +6,7 @@ import { PageBar } from './profile-ui'
 import { BrandLogo } from './brand-logo'
 import { LoreChapter } from './lore-chapter'
 import { EncyclopediaJourney } from './encyclopedia-journey'
+import { GuideList } from './guide-steps'
 import { PeachValue } from './peach-value'
 import { PeachIcon } from './peach'
 
@@ -47,6 +48,12 @@ export function ProfileEncyclopedia() {
       <a href="#begin" className="btn-gold mt-6 inline-flex w-full items-center justify-center text-xs">开始了解 AI WUKONG</a>
     </section>
     <nav aria-label="天书章节" className="read-panel mb-2 mt-6 flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">{chapters.map(([id,label],i) => <a key={id} href={`#${id}`} className="flex min-h-9 items-center gap-1.5 text-xs text-[var(--gold-200)]"><span className="font-latin text-[12px] text-[var(--gold-400)]">{String(i+1).padStart(2,'0')}</span>{label}</a>)}</nav>
+    {/* 新手流程：从充值到第一只悟空开始修炼，和首页指引、客服中心是同一份 */}
+    <section id="guide" aria-labelledby="guide-heading" className="read-panel mb-2 scroll-mt-16 px-4 py-4">
+      <h2 id="guide-heading" className="font-display text-lg text-[var(--gold-100)]">新手流程</h2>
+      <p className="mb-3 mt-1 text-xs leading-6 text-[var(--profile-muted)]">从零开始，五步养起第一只悟空。</p>
+      <GuideList />
+    </section>
     <LoreChapter id="begin" number="01" title="五百年后，悟空第一次活了过来" subtitle="他不再是一个被讲述的角色，而是一个会自己往下演的演员。">
       <p>五百年来，悟空被写进书里、搬上戏台、拍成电影。每一次，他的故事都早已写完，我们只能看。</p>
       <p className="font-display text-base leading-8 text-[var(--gold-100)]">这一次不一样。</p>

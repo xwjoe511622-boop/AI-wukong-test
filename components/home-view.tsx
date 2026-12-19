@@ -8,6 +8,7 @@ import { durationText } from '@/lib/summon-preview'
 import { BanNotice } from './account-notices'
 import { dailyTodos, type DailyKind, type DailyTodo } from '@/lib/home'
 import { HomeHero } from './home-hero'
+import { GuideCard } from './guide-steps'
 import { monkeyLines } from '@/lib/home-voice'
 import { useProduct } from './product-provider'
 import { useWallet } from './wallet-gate'
@@ -43,6 +44,8 @@ export function HomeView() {
       <AnnounceBar />
       {/* 被罚面壁（第 2 次打款逾期起）：首页也显示，一进来就知道 */}
       {!guest && <BanNotice className="mx-3 mb-2" />}
+      {/* 新用户的新手指引：第一只悟空开始修炼后自动消失 */}
+      <GuideCard />
       {!ready || !state ? <p role="status" className="py-10 text-center text-sm text-stone-400">正在读取…</p>
         : <ol className={`home-list ${guest ? 'is-guest' : ''}`}>{guest && <li className="home-connect"><button type="button" className="home-row" onClick={wallet.connect}><span className="home-node" aria-hidden><Wallet className="size-4" /></span><span className="min-w-0 flex-1"><span className="home-row-title">连接钱包后查看你的待办</span><span className="home-sub">召唤、支付结算、修炼、收款都在这里提醒你</span></span><span className="home-cta">连接钱包<ChevronRight className="size-3.5" /></span></button></li>}{todos.map(todo => <li key={todo.kind} className={`is-${todo.status} ${todo.live ? 'is-live' : ''}`}><Row todo={todo} now={now} /></li>)}</ol>}
     </section>

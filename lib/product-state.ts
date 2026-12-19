@@ -58,6 +58,8 @@ export type ProductState = {
   balance: number; usdt: number;
   /** 战绩里还没划走的 USDT（分）：传承盈利 + 同行奖励 + 部族奖励先记在这里，划转到乾坤袋时收 2% 蟠桃手续费。旧存档没有，按 0 算 */
   rewardUsdt?: number;
+  /** 首页「新手指引」被用户手动关掉了 */
+  guideHidden?: 1;
   /** 真实蟠桃（分）：预热期由团队转入，可以在用户之间互转，不参与召唤和修炼。旧存档没有这一项，按 0 算 */
   realPeach?: number;
   /** 上线前把旧存档里测试用的真实蟠桃清零过一次的记号；有这个记号就不再清 */
@@ -100,6 +102,8 @@ export type ProductAction =
   | { type: 'buy-peach'; amountCents: number }
   /** 战绩可划转 → 乾坤袋 USDT，手续费 2% 用蟠桃付 */
   | { type: 'reward-transfer'; amountCents: number }
+  /** 关掉首页的新手指引 */
+  | { type: 'hide-guide' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT */
   /** 蟠桃按对方的 7 位 UID 转（to 是 UID） */
   | { type: 'transfer-to'; currency: Currency; amountCents: number; to: string }
@@ -564,6 +568,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     next = notify(next, `${item.id}-failed`, '提现失败，已退回', `${money(cents)} USDT 提现未成功（${reason}），已全额退回你的 USDT 余额。`, now, ASSET_HREF, 'asset')
     return { state: next, message: '' }
   }
+  if (action.type === 'hide-guide') return { state: state.guideHidden ? state : { ...state, guideHidden: 1 }, message: '' }
   if (action.type === 'reward-transfer') {
     const amount = action.amountCents
     const available = state.rewardUsdt ?? 0
@@ -732,6 +737,8 @@ export function parseProduct(raw: string): ProductState {
   if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
   if (data.bannedUntil !== undefined && !Number.isFinite(data.bannedUntil)) delete data.bannedUntil
+  if (data.rewardUsdt !== undefined && !(Number.isSafeInteger(data.rewardUsdt) && data.rewardUsdt >= 0 && data.rewardUsdt <= 1e12)) delete data.rewardUsdt
+  if (data.guideHidden !== undefined && data.guideHidden !== 1) delete data.guideHidden
   if (data.overdueCount !== undefined && !(Number.isSafeInteger(data.overdueCount) && data.overdueCount >= 0)) delete data.overdueCount
   if (data.summonedCents !== undefined && !(Number.isSafeInteger(data.summonedCents) && data.summonedCents >= 0)) delete data.summonedCents
   if (data.summonBonus !== undefined && !(data.summonBonus && Number.isFinite(data.summonBonus.at) && Number.isSafeInteger(data.summonBonus.cents))) delete data.summonBonus

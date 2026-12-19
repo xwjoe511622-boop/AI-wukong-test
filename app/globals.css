@@ -2112,3 +2112,41 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .home-row.is-notice { background: linear-gradient(90deg, #e0b04a1f, transparent 80%); }
 .home-row.is-notice .home-node { color: #f3c95a; border-color: #e0b04a99; }
 .home-row.is-notice .home-sub { color: #f3d28a; }
+
+/* 新手指引（首页进度卡） */
+.guide-card { margin: 0 12px 10px; padding: 12px 12px 10px; border-radius: 14px; border: 1px solid #ffcf5c55; background: linear-gradient(160deg, rgba(74, 52, 16, .7), rgba(22, 16, 7, .92)); }
+.guide-card-title { font-family: var(--font-display, inherit); font-size: 14px; color: var(--gold-100); }
+.guide-card-title span { margin-left: 6px; font-family: system-ui, -apple-system, 'PingFang SC', sans-serif; font-size: 11.5px; color: #c9b68f; }
+.guide-card-close { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: #c9b68f; background: #0000004d; }
+.guide-dots { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 10px 0 8px; }
+.guide-dots li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.guide-dots li + li::before { content: ''; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: #5a4a2c; z-index: 0; }
+.guide-dots li.is-done::before, .guide-dots li.is-current::before { background: #d9a440; }
+.guide-dot { position: relative; z-index: 1; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; border: 1px solid #6b5833; background: #1d160b; color: #8f7f60; }
+.guide-dots li.is-done .guide-dot { border-color: #d9a440; background: #d9a440; color: #2b1c05; }
+.guide-dots li.is-current .guide-dot { border-color: #ffd978; color: #ffe39a; box-shadow: 0 0 0 3px #ffcf5c33; }
+.guide-dot-label { font-size: 10.5px; line-height: 1.2; text-align: center; color: #9a8f7b; }
+.guide-dots li.is-current .guide-dot-label { color: #ffe39a; }
+.guide-dots li.is-done .guide-dot-label { color: #d9c9a8; }
+.guide-next { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 230, 180, .08); transition: background .2s, transform .15s; }
+.guide-next:active { background: rgba(255, 230, 180, .16); transform: scale(.98); }
+.guide-next-label { display: block; font-size: 13px; color: #ffe9c2; }
+.guide-next-text { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: #a99c82; }
+.guide-next-cta { display: inline-flex; flex-shrink: 0; align-items: center; padding: 4px 6px 4px 11px; border-radius: 999px; background: #f3c95a; color: #2b1c05; font-size: 12.5px; font-weight: 600; }
+
+/* 新手流程（竖排）：悟空百科、客服中心 */
+.guide-list ol { display: flex; flex-direction: column; }
+.guide-list li { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(230, 180, 92, .14); }
+.guide-list li:last-child { border-bottom: 0; }
+.guide-num { display: grid; flex-shrink: 0; width: 24px; height: 24px; place-items: center; border-radius: 50%; border: 1px solid #c59b5288; color: #ffe39a; font-size: 12px; font-weight: 600; }
+.guide-list li.is-done .guide-num { border-color: #d9a440; background: #d9a440; color: #2b1c05; }
+.guide-step-title { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #ffe9c2; line-height: 24px; }
+.guide-step-title svg { color: #e6b45c; }
+.guide-step-text { display: block; margin-top: 2px; font-size: 12px; line-height: 1.6; color: #a99c82; }
+.guide-step-cta { display: inline-flex; flex-shrink: 0; align-items: center; align-self: center; min-height: 30px; padding: 0 6px 0 11px; border-radius: 999px; background: #f3c95a; color: #2b1c05; font-size: 12.5px; font-weight: 600; }
+.guide-list.is-compact li { align-items: center; padding: 8px 0; }
+.guide-list li.is-highlight { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 10px; background: rgba(255, 207, 92, .14); }
+.guide-detail { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 6px; min-height: 34px; font-size: 12.5px; color: #e6c27a; }
+.assistant-guide { margin-top: 8px; padding: 10px 12px 6px; border-radius: 14px; border: 1px solid rgba(230, 180, 92, .3); background: rgba(30, 22, 10, .85); }
+.assistant-guide-title { font-size: 13px; font-weight: 600; color: var(--gold-100); }
+.assistant-guide * { text-shadow: none; }

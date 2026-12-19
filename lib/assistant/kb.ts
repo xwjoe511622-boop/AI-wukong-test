@@ -48,8 +48,8 @@ export const KB: KbEntry[] = [
   // ───────── 入门 ─────────
   { id: 'what', q: ['AI 悟空是什么？', 'What is AI Wukong?'], keys: ['ai悟空是什么', '这是什么', '介绍一下', '怎么玩', '玩法', '新手', '入门', 'what is ai wukong', 'how to play', 'introduce', 'beginner'],
     a: [`AI 悟空是一款悟空养成 DApp：在仙境「召唤」一只悟空并向上一位持有人打款，悟空进洞府后每天修炼，修满后「传承」给下一位召唤者，由对方打款给你。全程用 BSC 链上的 USDT 和平台积分「蟠桃」结算。新手建议先看「悟空百科」。`, `AI Wukong is a Wukong-raising DApp: summon a Wukong in a realm and pay its previous holder, train it daily in your cave, then pass it on to the next summoner, who pays you. Everything settles in USDT on BSC and the platform points called IP (peaches). New here? Start with the Encyclopedia.`], links: [GO.wiki, GO.world] },
-  { id: 'flow', q: ['完整流程是怎样的？', 'What is the full flow?'], keys: ['流程', '步骤', '顺序', '全流程', '怎么操作', 'flow', 'steps', 'process'],
-    a: [`一只悟空的流程：① 参与召唤（开启前 ${RESERVATION_CUTOFF_MINUTES} 分钟截止）→ ② 开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」→ ③ 公布结果，成功的在本轮结束前打款 → ④ 悟空入洞府，每天修炼 → ⑤ 修满后等待传承 → ⑥ 承接人打款，你确认收款。`, `One Wukong's life: ① join a summon (closes ${RESERVATION_CUTOFF_MINUTES} min before opening) → ② tap Confirm summon within ${CAST_WINDOW_MINUTES} min of opening → ③ results; if matched, pay before the round ends → ④ the Wukong enters your cave; train daily → ⑤ once done it waits to be passed on → ⑥ the receiver pays and you confirm receipt.`], links: [GO.world] },
+  { id: 'flow', q: ['完整流程是怎样的？', 'What is the full flow?'], keys: ['新手流程', '流程', '步骤', '顺序', '全流程', '怎么操作', '怎么玩', 'getting started', 'flow', 'steps', 'process'],
+    a: [`从零开始 5 步：① 充值 USDT → ② 购买蟠桃（1 蟠桃 = 1 USDT）→ ③ 参与召唤（开启前 ${RESERVATION_CUTOFF_MINUTES} 分钟截止）→ ④ 开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」，召唤成功的在本轮结束前打款 → ⑤ 悟空入洞府，每天修炼。修满后等待传承，承接人打款、你确认收款，盈利记进战绩，可划转到乾坤袋。下面每一步都能直接点过去。`, `From zero in 5 steps: ① deposit USDT → ② buy IP (1 IP = 1 USDT) → ③ join a summon (closes ${RESERVATION_CUTOFF_MINUTES} min before opening) → ④ tap Confirm summon within ${CAST_WINDOW_MINUTES} min of opening; if matched, pay before the round ends → ⑤ your Wukong enters the cave; train daily. When done it passes on: the next summoner pays, you confirm, and the profit goes to My record, transferable to your bag. Tap any step below.`] },
   { id: 'start', q: ['新手第一步做什么？', 'What should a beginner do first?'], keys: ['第一步', '刚来', '刚注册', '怎么开始', '开始', 'get started', 'first step', 'new user'],
     a: ['先连接钱包，再到「我的」设置 6 位支付密码；然后充值 USDT、购买少量蟠桃，就可以去召唤页参与一轮召唤了。建议从石灵开始熟悉流程。', 'Connect your wallet, set a 6-digit payment PIN in Me, deposit USDT and buy a few IP, then join a summon. Stone Spirit is a good place to learn the flow.'], links: [GO.deposit, GO.world] },
   { id: 'connect', q: ['怎么连接钱包？', 'How do I connect my wallet?'], keys: ['连接钱包', '登录', '钱包连接', '连不上', '登陆', 'connect wallet', 'login', 'log in', 'sign in'],
@@ -348,6 +348,7 @@ export const INTENTS = {
 
 /** 第一次进来时的推荐问题 */
 export const STARTERS: Pair[] = [
+  ['新手流程', 'Getting started'],
   ['怎么参与召唤？', 'How do I join a summon?'],
   ['没点确认召唤会怎样？', 'What if I miss Confirm summon?'],
   ['逾期没打款会怎样？', 'What if I pay late?'],
