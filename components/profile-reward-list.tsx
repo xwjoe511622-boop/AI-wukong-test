@@ -1,6 +1,7 @@
 'use client'
 
 import { useProduct } from './product-provider'
+import { RewardClaimButton } from './reward-claim'
 import { UserName } from './user-name'
 import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
@@ -18,7 +19,7 @@ export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: s
   const nameBy = new Map(members.map(m => [m.uid, m.nickname]))
   return <div className="flex flex-col gap-5">
     <ProfilePageHeader title="奖励明细" />
-    <section className="profile-surface"><p className="mb-3 text-xs text-[var(--profile-muted)]">累计奖励</p>{summary ? <ProfileAmount cents={summary.totalCents} size="lg" currency="usdt" /> : <p role="status" className="text-xs">{summaryError ? '累计奖励暂不可用' : '正在读取…'}</p>}{summaryError && <ProfileButton size="small" onClick={() => mutate()}>重试</ProfileButton>}</section>
+    <section className="profile-surface"><div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs text-[var(--profile-muted)]">累计总奖励</p><RewardClaimButton /></div>{summary ? <ProfileAmount cents={summary.totalCents} size="lg" currency="usdt" /> : <p role="status" className="text-xs">{summaryError ? '累计总奖励暂不可用' : '正在读取…'}</p>}{summaryError && <ProfileButton size="small" onClick={() => mutate()}>重试</ProfileButton>}</section>
     <div role="group" aria-label="奖励类型" className="profile-tabs">{[['all','全部'],['companion','同行奖励'],['tribe','部族奖励']].map(([id,label]) => <ProfileButton key={id} size="small" aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0) }}>{label}</ProfileButton>)}</div>
     {error ? <div role="alert" className="profile-surface"><p className="text-sm">{error.message}</p><ProfileButton onClick={() => retry()}>重试读取</ProfileButton></div> : isLoading || !data ? <p role="status" className="py-6 text-center text-sm">正在读取奖励明细…</p> : data.rewards.length ? <ul className="flex flex-col gap-4">{data.rewards.map(r => <RewardItem key={r.id} record={r} nameBy={nameBy} />)}</ul> : <ProfileEmpty title="尚无此类记录">已完成的记录会显示在这里</ProfileEmpty>}
     <ProfilePager page={page} hasMore={data?.hasMore ?? false} onPage={setPage} />

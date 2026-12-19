@@ -20,7 +20,7 @@ export type DemoMember = MemberRecord & { generation: number }
  * peach、usdt：召唤和修炼用的资产（预热期是体验资产）；
  * real：真实蟠桃，预热期由团队转入，可以互转；real_usdt：真实 USDT，从钱包充值进来。
  */
-/** reward：记进战绩可划转的 USDT（同行、部族奖励），还没进乾坤袋 */
+/** reward：待领取的团队奖励 USDT（同行、部族奖励），领取后才进乾坤袋 */
 export type Currency = 'peach' | 'usdt' | 'real' | 'real_usdt' | 'reward'
 export const CURRENCY_LABEL: Record<Currency, string> = { peach: PEACH_NAME, usdt: USDT_NAME, real: '蟠桃', real_usdt: 'USDT', reward: 'USDT' }
 const balanceKey = (currency: Currency) => currency === 'usdt' ? 'usdt' as const : currency === 'real' ? 'realPeach' as const : currency === 'real_usdt' ? 'realUsdt' as const : currency === 'reward' ? 'rewardUsdt' as const : 'balance' as const
@@ -60,7 +60,7 @@ export type ProductState = {
   avatar?: string;
   /** balance = 蟠桃（分）；usdt = USDT 余额（分） */
   balance: number; usdt: number;
-  /** 战绩里还没划走的 USDT（分）：传承盈利 + 同行奖励 + 部族奖励先记在这里，划转到乾坤袋时收 2% 蟠桃手续费。旧存档没有，按 0 算 */
+  /** 待领取的团队奖励（USDT 分）：同行奖励、部族奖励先记在这里，领取时收 2% 蟠桃 Gas 才进乾坤袋。旧存档没有，按 0 算 */
   rewardUsdt?: number;
   /** 首页「新手指引」被用户手动关掉了 */
   guideHidden?: 1;
@@ -104,8 +104,8 @@ export type ProductAction =
   | { type: 'demo-receive'; currency: Currency; amountCents: number }
   | { type: 'withdraw'; amountCents: number; to: string }
   | { type: 'buy-peach'; amountCents: number }
-  /** 战绩可划转 → 乾坤袋 USDT，手续费 2% 用蟠桃付 */
-  | { type: 'reward-transfer'; amountCents: number }
+  /** 领取团队奖励：待领取的同行、部族奖励一次全部进乾坤袋，Gas 2% 用蟠桃付 */
+  | { type: 'reward-claim' }
   /** 关掉首页的新手指引 */
   | { type: 'hide-guide' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT */
@@ -192,7 +192,7 @@ function settleTribe(state: ProductState, now: number): ProductState {
     const at = Date.parse(r.settleAt ?? r.createdAt)
     const { settleAt: _s, lineRate, ...reward } = r
     next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
-    next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT，记入战绩可划转。`, at, 'reward')
+    next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
   }
   return next
 }
@@ -200,20 +200,11 @@ function settleTribe(state: ProductState, now: number): ProductState {
  * 收 Gas 费（平台对召唤收取的费用）：这只悟空传承利润的 GAS_FEE_PCT（2%），先扣蟠桃；蟠桃不够的部分从 USDT 扣（这时 USDT 里已经有这次到账的钱）。
  * 两部分各记一条资产明细。返回实际扣了多少。
  */
-/** 战绩划转手续费：划转数量的 2%，用蟠桃付（1 蟠桃 = 1 USDT），不足 0.01 按 0.01 收 */
-export const REWARD_TRANSFER_FEE_PCT = 2
-export const rewardTransferFee = (amountCents: number) => amountCents > 0 ? Math.ceil(amountCents * REWARD_TRANSFER_FEE_PCT / 100) : 0
-function chargeGas(state: ProductState, profitCents: number, label: string, at: number): { state: ProductState; peach: number; usdt: number } {
-  const gas = Math.round(profitCents * GAS_FEE_PCT / 100)
-  if (gas <= 0) return { state, peach: 0, usdt: 0 }
-  const peach = Math.min(state.balance, gas)
-  const usdt = Math.min(state.usdt, gas - peach)
-  let next: ProductState = { ...state, balance: state.balance - peach, usdt: state.usdt - usdt }
-  const base = `${label} · Gas 费：利润 ${money(profitCents)} USDT 的 ${GAS_FEE_PCT}%，共 ${money(gas)}`
-  if (peach > 0) next = record(next, 'gas', -peach, `${base}，扣 ${money(peach)} 蟠桃${usdt ? '（蟠桃不足，其余从 USDT 扣）' : ''}。`, at)
-  if (usdt > 0) next = record(next, 'gas', -usdt, `${base}，蟠桃不足的 ${money(usdt)} 从 USDT 扣。`, at, 'usdt')
-  return { state: next, peach, usdt }
-}
+/** 领取团队奖励的 Gas：领取金额的 2%，用蟠桃付（1 蟠桃 = 1 USDT），不足 0.01 按 0.01 收 */
+export const REWARD_CLAIM_FEE_PCT = 2
+export const rewardClaimFee = (amountCents: number) => amountCents > 0 ? Math.ceil(amountCents * REWARD_CLAIM_FEE_PCT / 100) : 0
+/** 确认收款的 Gas 费：盈利的 2%（蟠桃，1 蟠桃 = 1 USDT），没盈利不收 */
+export const gasFor = (profitCents: number) => profitCents > 0 ? Math.round(profitCents * GAS_FEE_PCT / 100) : 0
 /** 资产通知点了去「我的资产」 */
 const ASSET_HREF = '/me/wallet'
 function record(state: ProductState, kind: string, amountCents: number, description: string, now: number, currency: Currency = 'peach'): ProductState {
@@ -401,7 +392,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
       }
       // 同行奖励：成员付款结算完成就到账
       next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + part.amountCents, rewards: [reward, ...next.rewards] }
-      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼利润 ${money(profit)} USDT；${GEN_CN[member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} USDT，记入战绩可划转，不扣成员的修炼增长。`, now, 'reward')
+      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼利润 ${money(profit)} USDT；${GEN_CN[member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} USDT，待领取，不扣成员的修炼增长。`, now, 'reward')
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，本次没有部族奖励（演示数据）。' }
     return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }
@@ -493,17 +484,18 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, { type: 'claim', id: contract.id }, now)
     if (result.state === input) return { state, message: result.message }
     const amounts = settlement(contract)
-    // 修炼值（本金）回乾坤袋；盈利记进战绩，等用户自己划转
-    const gain = amounts.received - contract.principal
-    let next: ProductState = { ...state, usdt: state.usdt + contract.principal, rewardUsdt: (state.rewardUsdt ?? 0) + gain, contracts: result.state.contracts, history: result.state.history }
+    // Gas 费：盈利的 2%，只用蟠桃付；蟠桃不够就不能确认收款（不扣 USDT），钱也不会到账
+    const gasCents = gasFor(amounts.profit)
+    if (state.balance < gasCents) return { state, message: `${PEACH_NAME}不足：确认收款需要 ${money(gasCents)} ${PEACH_NAME} Gas，你现在有 ${money(state.balance)}。` }
+    let next: ProductState = { ...state, usdt: state.usdt + amounts.received, contracts: result.state.contracts, history: result.state.history }
     next = updateTrade(next, trade.id, { status: 'completed', confirmedAt: now })
-    next = notify(next, `settled-${trade.id}`, `${RULES[contract.stage].name} · 传承所得已到账`, `修炼值 ${money(contract.principal)} USDT 已回到乾坤袋，盈利 ${money(gain)} USDT 记入战绩，可随时划转。`, now, '/me/wallet')
-    next = record(next, 'inherit', contract.principal, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，${amounts.custodyFee ? `AI Agent 服务费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT：修炼值 ${money(contract.principal)} USDT 回到乾坤袋，盈利 ${money(gain)} USDT 记入战绩可划转。`, now, 'usdt')
-    // Gas 费：修炼利润的 5%，先扣蟠桃，不够的从刚到账的 USDT 扣；扣了多少记在这只悟空的传承记录上
-    const gas = chargeGas(next, amounts.profit, `${RULES[contract.stage].name}传承`, now)
-    next = gas.state
-    if (gas.peach || gas.usdt) next = { ...next, history: next.history.map(h => h.id === contract.id ? { ...h, gasPaid: { peach: gas.peach, usdt: gas.usdt } } : h) }
-    return { state: next, message: `已确认收款：修炼值 ${money(contract.principal)} USDT 回到乾坤袋，盈利 ${money(gain)} USDT 记入战绩，本次传承已归档。` }
+    next = notify(next, `settled-${trade.id}`, `${RULES[contract.stage].name} · 传承所得已到账`, `${money(amounts.received)} USDT 已转入乾坤袋。`, now, '/me/wallet')
+    next = record(next, 'inherit', amounts.received, `${RULES[contract.stage].name} · ${dateTime(contract.started)}召唤。已确认收到承接人的支付款：修炼值 ${money(contract.principal)} USDT，修炼增长 ${money(amounts.profit)} USDT，${amounts.custodyFee ? `AI Agent 服务费 ${money(amounts.custodyFee)} USDT，` : ''}本次传承所得 ${money(amounts.received)} USDT，已转入乾坤袋。`, now, 'usdt')
+    if (gasCents) {
+      next = { ...next, balance: next.balance - gasCents, history: next.history.map(h => h.id === contract.id ? { ...h, gasPaid: { peach: gasCents, usdt: 0 } } : h) }
+      next = record(next, 'gas', -gasCents, `${RULES[contract.stage].name}传承 · Gas 费：盈利 ${money(amounts.profit)} USDT 的 ${GAS_FEE_PCT}%，扣 ${money(gasCents)} ${PEACH_NAME}。`, now)
+    }
+    return { state: next, message: `已确认收款，传承所得 ${money(amounts.received)} USDT 已转入乾坤袋${gasCents ? `，扣 Gas ${money(gasCents)} ${PEACH_NAME}` : ''}。` }
   }
   if (action.type === 'demo-counterparty') {
     const trade = state.trades.find(t => t.id === action.id)
@@ -596,17 +588,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: next, message: '' }
   }
   if (action.type === 'hide-guide') return { state: state.guideHidden ? state : { ...state, guideHidden: 1 }, message: '' }
-  if (action.type === 'reward-transfer') {
-    const amount = action.amountCents
-    const available = state.rewardUsdt ?? 0
-    if (!Number.isSafeInteger(amount) || amount <= 0) return { state, message: '请输入有效的划转数量，最多两位小数。' }
-    if (amount > available) return { state, message: '超过可划转数量。' }
-    const fee = rewardTransferFee(amount)
-    if (state.balance < fee) return { state, message: `${PEACH_NAME}不足，手续费需要 ${money(fee)} ${PEACH_NAME}。` }
-    let next: ProductState = { ...state, rewardUsdt: available - amount, usdt: state.usdt + amount, balance: state.balance - fee }
-    next = record(next, 'reward_transfer', amount, `从战绩划转 ${money(amount)} USDT 到乾坤袋。`, now, 'usdt')
-    if (fee) next = record(next, 'transfer_fee', -fee, `战绩划转 ${money(amount)} USDT 的手续费 ${REWARD_TRANSFER_FEE_PCT}%，扣 ${money(fee)} ${PEACH_NAME}。`, now)
-    return { state: next, message: `已划转 ${money(amount)} USDT 到乾坤袋。` }
+  if (action.type === 'reward-claim') {
+    // 领取团队奖励：同行和部族的待领取奖励一次全部领到乾坤袋，Gas 是领取金额的 2%，只用蟠桃付
+    const amount = state.rewardUsdt ?? 0
+    if (amount <= 0) return { state, message: '暂无可领取的奖励。' }
+    const fee = rewardClaimFee(amount)
+    if (state.balance < fee) return { state, message: `${PEACH_NAME}不足：领取需要 ${money(fee)} ${PEACH_NAME} Gas，你现在有 ${money(state.balance)}。` }
+    let next: ProductState = { ...state, rewardUsdt: 0, usdt: state.usdt + amount, balance: state.balance - fee }
+    next = record(next, 'reward_claim', amount, `领取团队奖励 ${money(amount)} USDT 到乾坤袋。`, now, 'usdt')
+    if (fee) next = record(next, 'claim_fee', -fee, `领取团队奖励 ${money(amount)} USDT 的 Gas ${REWARD_CLAIM_FEE_PCT}%，扣 ${money(fee)} ${PEACH_NAME}。`, now)
+    return { state: next, message: `已领取 ${money(amount)} USDT 到乾坤袋。` }
   }
   if (action.type === 'buy-peach') {
     // 1 蟠桃 = 1 USDT：用 USDT 余额购买蟠桃，到账后显示在「我的资产」

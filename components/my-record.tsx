@@ -7,10 +7,9 @@ import { netProfit, money } from '@/lib/cultivation-preview'
 import { rankingPeriod } from '@/lib/ranking'
 import { useProduct } from './product-provider'
 import { RecordPoster } from './record-poster'
-import { RewardTransferDialog } from './reward-transfer'
 import { UsdtValue } from './peach-value'
 
-/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和部族总奖励（同行奖励 + 部族奖励），都是 USDT，各看今日与累计 */
+/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和团队总奖励（同行奖励 + 部族奖励，领取后进乾坤袋），都是 USDT，各看今日与累计 */
 export function useRecord() {
   const { state, now } = useProduct()
   const todayStart = rankingPeriod(now, false).from
@@ -28,7 +27,6 @@ export function MyRecord() {
   const { state } = useProduct()
   const r = useRecord()
   const [poster, setPoster] = useState(false)
-  const [transfer, setTransfer] = useState(false)
   if (!state) return null
   return <section aria-labelledby="me-record">
     <div className="mb-2 flex items-center justify-between">
@@ -41,19 +39,13 @@ export function MyRecord() {
         <p className="record-total"><UsdtValue cents={r.usdtTotal} size="lg" sign={r.usdtTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">今日已赚 <UsdtValue cents={r.usdtToday} size="xs" sign={r.usdtToday > 0 ? '+' : undefined} /></p>
       </Link>
-      <Link href="/me/rewards" className="record-half" aria-label="部族总奖励，查看奖励明细">
-        <p className="record-label">部族总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
+      <Link href="/me/rewards" className="record-half" aria-label="团队总奖励，查看奖励明细并领取">
+        <p className="record-label">团队总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">今日已赚 <UsdtValue cents={r.peachToday} size="xs" sign={r.peachToday > 0 ? '+' : undefined} /></p>
-        {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 到账</p>}
+        {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 可领取</p>}
       </Link>
-      {/* 可划转 = 战绩里还没划到乾坤袋的部分（召唤盈利 + 部族奖励），整行可点，弹框划转 */}
-      <button type="button" className="record-transfer" onClick={() => setTransfer(true)} aria-label="可划转，点击划转到乾坤袋">
-        <span className="record-label">可划转</span>
-        <span className="flex items-center gap-1.5"><UsdtValue cents={state.rewardUsdt ?? 0} size="md" /><ChevronRight className="record-transfer-chev size-4" aria-hidden /></span>
-      </button>
     </div>
-    {transfer && <RewardTransferDialog onClose={() => setTransfer(false)} />}
     {poster && <RecordPoster record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}
   </section>
 }

@@ -178,7 +178,7 @@ export function settlement(c: Contract) {
   // 传承不收平台手续费。只有交给 AI 托管过的悟空收 AI Agent 服务费：全部修炼增长的 5%
   const fee = 0
   const custodyFee = inCustody(c) ? Math.round(profit * AI_CUSTODY_FEE_PCT / 100) : 0
-  // Gas 费：修炼利润的 5%，扣蟠桃（蟠桃不够从到账的 USDT 扣，确认收款时才定）
+  // Gas 费：修炼利润的 5%，扣蟠桃（只扣蟠桃，确认收款时扣）
   const gas = Math.round(profit * GAS_FEE_PCT / 100)
   return { profit, fee, custodyFee, gas, received: c.principal + profit - fee - custodyFee }
 }

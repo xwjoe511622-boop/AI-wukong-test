@@ -130,7 +130,7 @@ async function drawPoster({ record, level }: { record: PosterRecord; level: Leve
   }
   const fmt = (v: number) => `${v > 0 ? '+' : ''}${money(v)}`
   box(70, '召唤总盈利', fmt(record.usdtTotal), fmt(record.usdtToday))
-  box(560, '部族总奖励', fmt(record.peachTotal), fmt(record.peachToday))
+  box(560, '团队总奖励', fmt(record.peachTotal), fmt(record.peachToday))
   // 底部
   g.textAlign = 'center'; g.fillStyle = '#f3dca8'; g.font = `700 50px ${serif}`; g.fillText('迈向 AGI，从召唤一只悟空开始', W / 2, 1772)
   g.fillStyle = '#a8977a'; g.font = `28px ${serif}`; g.fillText(`已传承 ${record.handed} 只悟空 · AI 悟空`, W / 2, 1842)

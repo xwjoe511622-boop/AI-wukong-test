@@ -377,6 +377,7 @@ export const ME: Record<string, string> = {
   '将从 USDT 余额向传承人': 'Pay keeper', '支付': '', '。支付后无法撤回，系统会通知传承人核实到账。': 'from your USDT balance. This cannot be undone.',
   '我的战绩': 'My record',
   '新手指引': 'Getting started', '买蟠桃': 'Buy IP', '确认打款': 'Pay', '下一步 · ': 'Next · ', '关闭新手指引': 'Close guide', '从零开始，五步养起第一只悟空。': 'From zero to your first Wukong in five steps.',
+  '团队总奖励（USDT）': 'Team rewards (USDT)', '累计总奖励': 'Total rewards', '领取': 'Claim', '暂无可领取': 'Nothing to claim', '领取团队奖励': 'Claim team rewards', '本次领取': 'Claiming', '确认领取': 'Confirm', '领取 Gas': 'Claim gas', '同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。': 'All companion and tribe rewards are claimed at once into your bag.', '到账': 'You get',
   '可划转': 'Transferable', '划转': 'Move', '划转到乾坤袋': 'Move to my bag', '划转金额': 'Amount', '手续费 2%': 'Fee 2%', '确认划转': 'Confirm', '战绩划转': 'Record transfer', '划转手续费': 'Transfer fee', '超过可划转数量。': 'More than transferable.', '蟠桃不够付手续费，先去买一点吧。': 'Not enough IP for the fee. Buy some first.', '蟠桃不足，去购买': 'Not enough IP · Buy',
   '体验': 'Trial',
   '生成战绩海报': 'Make a poster',

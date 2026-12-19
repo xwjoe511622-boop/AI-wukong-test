@@ -68,7 +68,8 @@ export type DailyTodo = {
   noticeId?: string
 }
 type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; members?: unknown[]; notifications?: { id: string; title: string; href: string; at: number; read?: boolean }[] }
-const tradeHref = (list: Trade[]) => list.length === 1 ? `/me/trades/${encodeURIComponent(list[0].id)}` : '/me/trades'
+/** 首页提醒点进去：直接打开最早到期的那一笔交易的详情 */
+const tradeHref = (list: Trade[]) => list.length ? `/me/trades/${encodeURIComponent([...list].sort((a, b) => a.deadline - b.deadline)[0].id)}` : '/me/trades'
 const names = (stages: Stage[]) => [...new Set(stages)].map(s => LEVEL_BY_ID[s].name).join('、')
 
 export function dailyTodos(state: DailyState, now: number): DailyTodo[] {

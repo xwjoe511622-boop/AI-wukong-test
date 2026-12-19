@@ -5,10 +5,11 @@ import { PEACH_NAME, USDT_NAME } from '@/lib/game-data'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import Link from 'next/link'
 import { useState } from 'react'
-import { strikeWarning } from '@/lib/product-state'
+import { gasFor, strikeWarning } from '@/lib/product-state'
+import { useRouter } from 'next/navigation'
 import { AlertTriangle, ShieldCheck, TriangleAlert } from 'lucide-react'
-import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES } from '@/lib/game-data'
-import { dateTime, money } from '@/lib/cultivation-preview'
+import { GAS_FEE_PCT, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES } from '@/lib/game-data'
+import { dateTime, money, settlement } from '@/lib/cultivation-preview'
 import { TRADE_ROLE_LABEL, tradeTitle } from '@/lib/trade'
 import { useProduct } from './product-provider'
 import { SettlementFacts } from './settlement-dialog'
@@ -21,6 +22,7 @@ export function TradeView({ id }: { id: string }) {
   const { state, ready, now, act, notice } = useProduct()
   const [confirming, setConfirming] = useState(false)
   const [paying, setPaying] = useState(false)
+  const router = useRouter()
   if (!ready || !state) return <p role="status" className="py-12 text-center text-sm text-[var(--profile-muted)]">正在读取交易…</p>
   const trade = state.trades.find(t => t.id === id)
   if (!trade) return <><PageBar title="交易详情" back="/me/trades" /><ProfileEmpty title="没有找到这笔交易">这笔交易可能已经归档。</ProfileEmpty></>
@@ -28,12 +30,15 @@ export function TradeView({ id }: { id: string }) {
   const payer = trade.role === 'payer'
   const contract = [...state.contracts, ...state.history].find(c => c.id === (trade.contractId ?? `summon-${trade.entryKey}`))
   const short = payer && state.usdt < trade.amountCents
+  // 确认收款的 Gas：盈利的 2%，只用蟠桃付；不够就不能确认
+  const gas = !payer && contract ? gasFor(settlement(contract).profit) : 0
+  const gasShort = gas > state.balance
   const left = trade.deadline - now
 
   return <div className="flex flex-col gap-5">
     <PageBar title="交易详情" back="/me/trades" />
     {trade.status === 'completed' && <section className="profile-surface trade-done-hero text-center" aria-label="交易完成">
-      <p className="flex items-center justify-center gap-2 font-display text-lg text-[var(--gold-100)]"><span className="trade-done-tick" aria-hidden>✓</span>{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，修炼值已回到乾坤袋，盈利已记入战绩`}</p>
+      <p className="flex items-center justify-center gap-2 font-display text-lg text-[var(--gold-100)]"><span className="trade-done-tick" aria-hidden>✓</span>{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，${money(trade.amountCents)} USDT 已转入乾坤袋`}</p>
       <div className="mt-4">{payer ? <Link href={`/house/room/${trade.stage}`} className="btn-gold profile-button inline-flex w-full items-center justify-center text-base">进入洞府修炼</Link> : <Link href="/house/history" className="btn-ghost-gold profile-button inline-flex w-full items-center justify-center">查看传承历史</Link>}</div>
     </section>}
 
@@ -74,8 +79,10 @@ export function TradeView({ id }: { id: string }) {
 
     {!payer && trade.status === 'awaiting_confirm' && <section className="profile-surface" aria-label="确认收款">
       <p className="flex items-start gap-2 text-xs leading-6 text-[var(--profile-muted)]"><ShieldCheck className="mt-1 size-4 shrink-0 text-[var(--gold-300)]" />请核实承接人的支付款已实际到账、金额无误后再确认。确认后交易完成，无法撤回；不得无故拖延或拒绝确认。</p>
+      {gas > 0 && <p className={`mt-3 flex items-center justify-between rounded-lg bg-black/30 px-3 py-2 text-xs ${gasShort ? 'text-[#f0a58a]' : 'text-[var(--profile-muted)]'}`}><span>确认收款扣 Gas（盈利的 {GAS_FEE_PCT}%）</span><strong className="text-[var(--gold-100)]">{money(gas)} {PEACH_NAME}</strong></p>}
+      {gasShort && <p role="alert" className="mt-2 text-xs leading-6 text-[#f0a58a]">{PEACH_NAME}不足：确认收款需要 {money(gas)} {PEACH_NAME} Gas，你现在有 {money(state.balance)}。买够蟠桃后再来确认，款项才会转入乾坤袋。</p>}
       {confirming ? <div className="trade-confirm mt-3"><p className="text-xs leading-6">确认已收到承接人的支付款 <strong className="text-[var(--gold-100)]">{money(trade.amountCents)} USDT</strong>？</p><div className="mt-3 grid grid-cols-2 gap-2"><ProfileButton secondary onClick={() => setConfirming(false)}>再核实一下</ProfileButton><ProfileButton onClick={() => { act({ type: 'trade-confirm', id: trade.id }); setConfirming(false) }}>确认已收到</ProfileButton></div></div>
-        : <div className="mt-3"><ProfileButton size="large" onClick={() => setConfirming(true)}>确认已收到 {money(trade.amountCents)} USDT</ProfileButton></div>}
+        : <div className="mt-3"><ProfileButton size="large" onClick={() => gasShort ? router.push('/me/wallet?mode=buy') : setConfirming(true)}>{gasShort ? `${PEACH_NAME}不足，去购买` : `确认已收到 ${money(trade.amountCents)} USDT`}</ProfileButton></div>}
     </section>}
 
     {trade.status === 'awaiting_confirm' && payer && <p className="profile-surface text-center text-xs leading-6 text-[var(--profile-muted)]">已支付，等待传承人核实到账并确认。确认后 {level.name} 自动进入洞府。</p>}
