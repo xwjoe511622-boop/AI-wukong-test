@@ -52,7 +52,7 @@ export const REALM_STATUS_LABEL: Record<RealmStatus, string> = { live: '匹配�
  * 每行四种状态：todo 待处理（可以现在做）、wait 等待中（等时间或等对方）、done 今日已完成、none 今日无。
  */import { isValidUser } from './valid-user'
 
-export type DailyKind = 'valid' | 'summon' | 'pay' | 'train' | 'receive'
+export type DailyKind = 'notice' | 'valid' | 'summon' | 'pay' | 'train' | 'receive'
 export type DailyStatus = 'todo' | 'wait' | 'done' | 'none'
 export type DailyTodo = {
   kind: DailyKind; label: string; status: DailyStatus; title: string; sub: string
@@ -64,8 +64,10 @@ export type DailyTodo = {
   live?: boolean
   /** 余额不足等需要提醒的情况 */
   warn?: boolean
+  /** 由一条通知生成的提醒（打款逾期、召唤未确认）：点开后把这条通知标为已读，这一行就消失 */
+  noticeId?: string
 }
-type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; members?: unknown[] }
+type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; members?: unknown[]; notifications?: { id: string; title: string; href: string; at: number; read?: boolean }[] }
 const tradeHref = (list: Trade[]) => list.length === 1 ? `/me/trades/${encodeURIComponent(list[0].id)}` : '/me/trades'
 const names = (stages: Stage[]) => [...new Set(stages)].map(s => LEVEL_BY_ID[s].name).join('、')
 
@@ -132,5 +134,10 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   const valid: DailyTodo[] = state.members?.length && !isValidUser(state.entries, state.contracts, now)
     ? [{ kind: 'valid', label: '有效用户', status: 'todo', warn: true, title: '你现在不是有效用户', sub: '请去召唤一次悟空，否则同行和部族奖励无法获得', href: '/world', cta: '去召唤' }]
     : []
-  return [...valid, summon, pay, train, receive]
+  // 打款逾期、召唤未确认：登录后在首页最上面提醒一次，点开看过就不再显示（最多两条，新的在前）
+  const notices: DailyTodo[] = (state.notifications ?? [])
+    .filter(n => !n.read && (n.id.startsWith('overdue-') || n.id.startsWith('missed-')))
+    .sort((a, b) => b.at - a.at).slice(0, 2)
+    .map(n => ({ kind: 'notice', label: '提醒', status: 'todo', title: n.title, sub: n.id.startsWith('overdue-') ? '暂扣的蟠桃已转给传承人' : '蟠桃被悟空当路费带走啦', href: n.href, cta: '查看', noticeId: n.id }))
+  return [...notices, ...valid, summon, pay, train, receive]
 }

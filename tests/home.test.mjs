@@ -126,3 +126,14 @@ test('不是有效用户、又有同行或部族成员：待办最前面提醒�
   // 洞府持有悟空就是有效用户，不再提醒
   assert.notEqual(dailyTodos({ ...base, members: [{ uid: 'x' }], contracts: [{ id: 'c', stage: 'stone_spirit', principal: 1000, started: t0 - 3600e3, completed: 0 }] }, t0)[0].kind, 'valid')
 })
+
+test('首页提醒：打款逾期、召唤未确认的未读通知排在最上面；点开看过就不显示', async () => {
+  const { dailyTodos } = require('../lib/home.ts')
+  const now = Date.parse('2026-09-19T13:00:00+08:00')
+  const base = { entries: [], trades: [], contracts: [], balance: 10_000, usdt: 0 }
+  const n = (id, at, read) => ({ id, title: id.startsWith('overdue') ? '灵猴 · 本轮打款已逾期' : '石灵 · 本轮召唤未确认', href: '/x', at, ...(read ? { read: true } : {}) })
+  const rows = dailyTodos({ ...base, notifications: [n('missed-a', now - 7200e3), n('overdue-b', now - 3600e3), n('remind10-c', now), n('overdue-old', now - 9e6, true)] }, now)
+  assert.deepEqual(rows.filter(r => r.kind === 'notice').map(r => r.noticeId), ['overdue-b', 'missed-a'])
+  assert.equal(rows[0].kind, 'notice'); assert.equal(rows[0].cta, '查看')
+  assert.equal(dailyTodos({ ...base, notifications: [n('overdue-b', now, true)] }, now).some(r => r.kind === 'notice'), false)
+})

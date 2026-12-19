@@ -2,18 +2,19 @@
 
 import { AnnounceBar } from './announce-bar'
 import Link from 'next/link'
-import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon, UserX } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon, UserX, AlarmClock } from 'lucide-react'
 import { contractDay, money } from '@/lib/cultivation-preview'
 import { durationText } from '@/lib/summon-preview'
+import { BanNotice } from './account-notices'
 import { dailyTodos, type DailyKind, type DailyTodo } from '@/lib/home'
 import { HomeHero } from './home-hero'
 import { monkeyLines } from '@/lib/home-voice'
 import { useProduct } from './product-provider'
 import { useWallet } from './wallet-gate'
 
-const GUEST_ROWS: Record<DailyKind, [string, string]> = { valid: ['有效用户', '本周期召唤过或洞府持有悟空即为有效用户'], summon: ['召唤悟空', '截止前报名，开启后 5 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 55 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
+const GUEST_ROWS: Record<DailyKind, [string, string]> = { notice: ['提醒', '打款逾期、召唤未确认会在这里提醒'], valid: ['有效用户', '本周期召唤过或洞府持有悟空即为有效用户'], summon: ['召唤悟空', '截止前报名，开启后 5 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 55 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
 
-const ICONS: Record<DailyKind, LucideIcon> = { valid: UserX, summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
+const ICONS: Record<DailyKind, LucideIcon> = { notice: AlarmClock, valid: UserX, summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 const weekday = (now: number) => WEEKDAYS[new Date(now + 8 * 3600000).getUTCDay()]
 
@@ -40,6 +41,8 @@ export function HomeView() {
         {ready && <p className="home-count">{guest ? '未连接钱包' : open ? <><strong>{open}</strong> 项待处理</> : '今日暂无待处理'}</p>}
       </header>
       <AnnounceBar />
+      {/* 被罚面壁（第 2 次打款逾期起）：首页也显示，一进来就知道 */}
+      {!guest && <BanNotice className="mx-3 mb-2" />}
       {!ready || !state ? <p role="status" className="py-10 text-center text-sm text-stone-400">正在读取…</p>
         : <ol className={`home-list ${guest ? 'is-guest' : ''}`}>{guest && <li className="home-connect"><button type="button" className="home-row" onClick={wallet.connect}><span className="home-node" aria-hidden><Wallet className="size-4" /></span><span className="min-w-0 flex-1"><span className="home-row-title">连接钱包后查看你的待办</span><span className="home-sub">召唤、支付结算、修炼、收款都在这里提醒你</span></span><span className="home-cta">连接钱包<ChevronRight className="size-3.5" /></span></button></li>}{todos.map(todo => <li key={todo.kind} className={`is-${todo.status} ${todo.live ? 'is-live' : ''}`}><Row todo={todo} now={now} /></li>)}</ol>}
     </section>
@@ -47,6 +50,7 @@ export function HomeView() {
 }
 
 function Row({ todo, now }: { todo: DailyTodo; now: number }) {
+  const { act } = useProduct()
   const Icon = ICONS[todo.kind]
   const left = todo.until === undefined ? null : Math.max(0, todo.until - now)
   const body = <>
@@ -63,5 +67,5 @@ function Row({ todo, now }: { todo: DailyTodo; now: number }) {
     </span>
   </>
   const label = `${todo.label}：${todo.title}`
-  return <Link href={todo.href} className="home-row" aria-label={label}>{body}</Link>
+  return <Link href={todo.href} className={`home-row ${todo.kind === 'notice' ? 'is-notice' : ''}`} aria-label={label} onClick={todo.noticeId ? () => act({ type: 'read-notification', id: todo.noticeId! }) : undefined}>{body}</Link>
 }

@@ -2098,3 +2098,6 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .notice-warm-card { border: 1px solid #e0b04a99 !important; background: linear-gradient(180deg, #e0b04a1c, #e0b04a08) !important; color: #f3d28a; }
 .notice-warm-card h2, .notice-warm-card .font-display { color: #ffe3a3; }
 .notice-warm-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: #f3c95a; color: #241503; font-weight: 600; font-size: 13px; text-shadow: none; }
+.home-row.is-notice { background: linear-gradient(90deg, #e0b04a1f, transparent 80%); }
+.home-row.is-notice .home-node { color: #f3c95a; border-color: #e0b04a99; }
+.home-row.is-notice .home-sub { color: #f3d28a; }

@@ -80,6 +80,8 @@ export type ProductAction =
   | { type: 'ack-bonus' }
   /** 把站内通知全部标为已读 */
   | { type: 'read-notifications' }
+  /** 只把一条通知标为已读（首页待办里点了「本轮打款已逾期」这类提醒） */
+  | { type: 'read-notification'; id: string }
   /** 设置头像；传 null 恢复默认图标 */
   | { type: 'set-avatar'; dataUrl: string | null }
   | { type: 'tick' }
@@ -484,6 +486,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!c || phase(c, now) !== '传承中' || now < maturedAt(c, now) || liveTradeFor(state.trades, c.id)) return { state, message: '这只悟空当前不在等待匹配。' }
     return { state: matchReceiver(state, c, now), message: `仅演示：${RULES[c.stage].name}已匹配到承接人，等待对方完成支付结算。` }
   }
+  if (action.type === 'read-notification') return state.notifications.some(n => n.id === action.id && !n.read) ? { state: { ...state, notifications: state.notifications.map(n => n.id === action.id ? { ...n, read: true } : n) }, message: '' } : { state, message: '' }
   if (action.type === 'read-notifications') return state.notifications.some(n => !n.read) ? { state: { ...state, notifications: state.notifications.map(n => n.read ? n : { ...n, read: true }) }, message: '' } : { state, message: '' }
   if (action.type === 'set-avatar') {
     if (action.dataUrl === null) { const { avatar: _removed, ...rest } = state; return { state: rest, message: '已恢复默认头像。' } }
