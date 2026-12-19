@@ -311,10 +311,10 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       const name = LEVEL_BY_ID[trade.stage].name, deadline = LEVEL_BY_ID[trade.stage].paymentDeadline
       const fun = !hours ? `下次留意打款时间，再迟到，悟空就要罚你面壁 ${banHoursFor(2)} 小时了。`
         : count >= 3 ? '悟空这回真有点生气了，要请客服来说情才肯原谅你。洞府里的悟空还在等你，快去找客服吧。'
-        : `又迟到啦！悟空决定罚你面壁 ${hours} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。完成一次打款，就能提前出关。恢复时间 ${dateTime(next.bannedUntil!)}。`
+        : `又迟到啦！悟空决定罚你面壁 ${hours} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。${dateTime(next.bannedUntil!)} 出关。`
       const plain = !hours ? `再次打款逾期将暂停召唤和修炼 ${banHoursFor(2)} 小时。`
         : count >= 3 ? `第 ${count} 次打款逾期，召唤和修炼已暂停，请联系客服恢复。`
-        : `第 ${count} 次打款逾期，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}；完成一次打款即可提前恢复。`
+        : `第 ${count} 次打款逾期，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}。`
       next = record(next, 'summon_forfeit', 0, `${name}召唤成功后未在 ${deadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，打款逾期，本轮召唤作废，暂扣的召唤蟠桃已转给传承人。${plain}`, trade.deadline)
       next = notify(next, `overdue-${trade.id}`, `${name} · 本轮打款已逾期`, `悟空都到门口了，你却没在 ${deadline} 前打款。这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。${fun}`, trade.deadline, tradeLink(trade.id))
       message = `${name}本轮打款已逾期，暂扣的蟠桃已转给传承人。`
@@ -514,7 +514,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
     if (isBanned(state, now) && (state.overdueCount ?? 0) >= 3) return { state, message: '召唤功能已暂停，请联系客服。' }
-    if (isBanned(state, now)) return { state, message: `悟空罚你面壁中，${dateTime(state.bannedUntil!)} 前不能召唤。完成一次打款，就能提前出关。` }
+    if (isBanned(state, now)) return { state, message: `悟空罚你面壁中，${dateTime(state.bannedUntil!)} 前不能召唤，到时自动出关。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
     if (result.state.entries === state.entries) return { state, message: result.message }

@@ -11,7 +11,7 @@ import { useProduct } from './product-provider'
 
 /** 剩余时间：按总小时数显示（可能超过 24 小时） */
 const left = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); const two = (n: number) => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}` }
-/** 违约停用提示（被停用时才出现：写本次停几小时、解除时间，可联系客服）：召唤和修炼一起暂停，收款、打款照常。完成一次打款立即解除。不在停用期就什么都不显示 */
+/** 违约停用提示（被停用时才出现：写本次停几小时、解除时间，可联系客服）：召唤和修炼一起暂停，期满自动恢复。即解除。不在停用期就什么都不显示 */
 export function BanNotice({ className = '' }: { className?: string }) {
   const { state, now } = useProduct()
   if (!isBanned(state, now)) return null
@@ -21,7 +21,7 @@ export function BanNotice({ className = '' }: { className?: string }) {
     <AlarmClock className="mt-0.5 size-4 shrink-0" aria-hidden />
     {count >= 3
       ? <div className="min-w-0"><p className="font-semibold">召唤和修炼已暂停</p><p className="mt-1">悟空这回真有点生气了，要请客服来说情才肯原谅你。洞府里的悟空还在等你，快去找客服吧。</p><p className="mt-2"><Link href="/me/support" className="notice-warm-btn">联系客服</Link></p></div>
-      : <div className="min-w-0"><p className="font-semibold">召唤和修炼暂停 {banHoursFor(count)} 小时</p><p className="mt-1">又迟到啦！悟空决定罚你面壁 {banHoursFor(count)} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。</p><p className="mt-1">完成一次打款，就能提前出关。</p><p className="mt-1">恢复时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p></div>}
+      : <div className="min-w-0"><p className="font-semibold">召唤和修炼暂停 {banHoursFor(count)} 小时</p><p className="mt-1">又迟到啦！悟空决定罚你面壁 {banHoursFor(count)} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。</p><p className="mt-1">恢复时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p></div>}
   </div>
 }
 
