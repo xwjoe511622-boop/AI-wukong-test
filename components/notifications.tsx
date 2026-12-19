@@ -1,5 +1,6 @@
 'use client'
 
+import { PeachText } from './peach-value'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Bell, ChevronRight, Wallet } from 'lucide-react'
@@ -41,7 +42,7 @@ export function NoticeToast() {
   return <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)]">
     {latest && <Link href={latest.href} tabIndex={visible ? 0 : -1} aria-hidden={!visible} onClick={() => setShown(null)} className={`notice-toast ${visible ? 'is-shown' : ''}`} role="status">
       {latest.kind === 'asset' ? <Wallet className="size-4 shrink-0 text-[var(--gold-300)]" aria-hidden /> : <Bell className="size-4 shrink-0 text-[var(--gold-300)]" aria-hidden />}
-      <span className="min-w-0 flex-1"><strong>{latest.title}</strong><span>{latest.body}</span></span>
+      <span className="min-w-0 flex-1"><strong>{latest.title}</strong><span><PeachText>{latest.body}</PeachText></span></span>
       <ChevronRight className="size-4 shrink-0 text-[var(--gold-400)]" aria-hidden />
     </Link>}
   </div>
@@ -75,7 +76,7 @@ export function NotificationList() {
         : <ProfileEmpty title="暂无通知">召唤出结果、需要支付结算或确认收款时，会在这里通知你。</ProfileEmpty>)
       : <ul className="flex flex-col gap-2">{list.map(n => <li key={n.id}><Link href={n.href} className={`trade-row notice-row ${fresh?.has(n.id) ? 'is-todo is-unread' : 'is-read'}`}>
         <span className="ornate-node" aria-hidden>{n.kind === 'asset' ? <Wallet className="size-4" /> : <Bell className="size-4" />}</span>
-        <div className="min-w-0 flex-1"><p className="font-display text-sm text-[var(--gold-100)]">{n.title}</p><p className="mt-1 text-xs leading-5 text-[var(--profile-muted)]">{n.body}</p><time className="mt-1.5 block text-[12px] text-[var(--profile-muted)]/80">{profileTime(new Date(n.at).toISOString())}</time></div>
+        <div className="min-w-0 flex-1"><p className="font-display text-sm text-[var(--gold-100)]">{n.title}</p><p className="mt-1 text-xs leading-5 text-[var(--profile-muted)]"><PeachText>{n.body}</PeachText></p><time className="mt-1.5 block text-[12px] text-[var(--profile-muted)]/80">{profileTime(new Date(n.at).toISOString())}</time></div>
         <ChevronRight className="size-4 shrink-0 text-[var(--gold-400)]" />
       </Link></li>)}</ul>}
   </div>

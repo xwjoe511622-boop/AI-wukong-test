@@ -1,5 +1,6 @@
 'use client'
 
+import { PeachText } from './peach-value'
 import Link from 'next/link'
 import { useState } from 'react'
 import { ChevronRight, Hourglass, ScrollText } from 'lucide-react'
@@ -56,7 +57,7 @@ function PendingRow({ contract: c, trade, now }: { contract: Contract; trade?: T
       <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs ${paid ? 'border-[#f0c46a99] text-[#ffd27a]' : 'border-[#c59b5255] text-[var(--gold-200)]'}`}>{status}</span>
     </div>
     <div className="mt-4 flex items-end justify-between gap-3">
-      <p className="flex items-center gap-1.5 text-xs leading-5 text-stone-300"><Hourglass className="size-3.5 shrink-0 text-[var(--gold-300)]" aria-hidden />{sub}</p>
+      <p className="flex items-center gap-1.5 text-xs leading-5 text-stone-300"><Hourglass className="size-3.5 shrink-0 text-[var(--gold-300)]" aria-hidden /><span><PeachText>{sub}</PeachText></span></p>
       <div className="shrink-0 text-right"><UsdtValue cents={settlement(c).received} size="sm" /><p className="text-[11px] text-stone-400">预计应收</p></div>
     </div>
     {paid && <span className="cultivation-primary ornate-short btn-compact mt-4 flex w-full items-center justify-center gap-1">去确认收款<ChevronRight className="size-4" aria-hidden /></span>}

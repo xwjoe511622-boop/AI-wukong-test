@@ -1,5 +1,6 @@
 'use client'
 
+import { PeachValue } from './peach-value'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
@@ -76,10 +77,10 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
       <div className="transfer-balance"><span>本次领取</span><ProfileAmount cents={amount} size="md" currency="usdt" /></div>
       <p className="mt-1 text-xs text-[var(--profile-muted)]">同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。</p>
       <dl className="reward-facts">
-        <div><dt>Gas {REWARD_CLAIM_FEE_PCT}%</dt><dd>{money(fee)} {PEACH_NAME}</dd></div>
+        <div><dt>Gas {REWARD_CLAIM_FEE_PCT}%</dt><dd><PeachValue cents={fee} size="xs" muted /></dd></div>
         <div><dt>到账</dt><dd className="text-[var(--gold-100)]">{money(amount)} USDT</dd></div>
       </dl>
-      {short && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PEACH_NAME}不够付 Gas：需要 {money(fee)}，你现在有 {money(state?.balance ?? 0)}。先去买一点吧。</p>}
+      {short && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PEACH_NAME}不够付 Gas：需要 <PeachValue cents={fee} size="xs" muted />，你现在有 <PeachValue cents={state?.balance ?? 0} size="xs" muted />。先去买一点吧。</p>}
       <div className="mt-5"><ProfileButton size="large" disabled={!ready || amount <= 0 || loading} onClick={submit}>{loading ? <span className="inline-flex items-center gap-1.5"><span className="claim-spinner" aria-hidden />领取中</span> : short ? `${PEACH_NAME}不足，去购买` : '确认领取'}</ProfileButton></div>
     </>}
   </dialog>

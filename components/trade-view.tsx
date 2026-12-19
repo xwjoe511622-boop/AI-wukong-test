@@ -1,5 +1,6 @@
 'use client'
 
+import { PeachValue } from './peach-value'
 import { UserName } from './user-name'
 import { PEACH_NAME, USDT_NAME } from '@/lib/game-data'
 import { shortAddress, uidOf } from '@/lib/wallet'
@@ -84,8 +85,8 @@ export function TradeView({ id }: { id: string }) {
 
     {!payer && trade.status === 'awaiting_confirm' && <section className="profile-surface" aria-label="确认收款">
       <p className="flex items-start gap-2 text-xs leading-6 text-[var(--profile-muted)]"><ShieldCheck className="mt-1 size-4 shrink-0 text-[var(--gold-300)]" />请核实承接人的支付款已实际到账、金额无误后再确认。确认后交易完成，无法撤回；不得无故拖延或拒绝确认。</p>
-      {gas > 0 && <p className={`mt-3 flex items-center justify-between rounded-lg bg-black/30 px-3 py-2 text-xs ${gasShort ? 'text-[#f0a58a]' : 'text-[var(--profile-muted)]'}`}><span>确认收款扣 Gas（盈利的 {GAS_FEE_PCT}%）</span><strong className="text-[var(--gold-100)]">{money(gas)} {PEACH_NAME}</strong></p>}
-      {gasShort && <p role="alert" className="mt-2 text-xs leading-6 text-[#f0a58a]">{PEACH_NAME}不足：确认收款需要 {money(gas)} {PEACH_NAME} Gas，你现在有 {money(state.balance)}。买够蟠桃后再来确认，款项才会转入乾坤袋。</p>}
+      {gas > 0 && <p className={`mt-3 flex items-center justify-between rounded-lg bg-black/30 px-3 py-2 text-xs ${gasShort ? 'text-[#f0a58a]' : 'text-[var(--profile-muted)]'}`}><span>确认收款扣 Gas（盈利的 {GAS_FEE_PCT}%）</span><strong className="text-[var(--gold-100)]"><PeachValue cents={gas} size="xs" muted /></strong></p>}
+      {gasShort && <p role="alert" className="mt-2 text-xs leading-6 text-[#f0a58a]">{PEACH_NAME}不足：确认收款需要 <PeachValue cents={gas} size="xs" muted /> Gas，你现在有 <PeachValue cents={state.balance} size="xs" muted />。买够蟠桃后再来确认，款项才会转入乾坤袋。</p>}
       {confirming ? <div className="trade-confirm mt-3"><p className="text-xs leading-6">确认已收到承接人的支付款 <strong className="text-[var(--gold-100)]">{money(trade.amountCents)} USDT</strong>？</p><div className="mt-3 grid grid-cols-2 gap-2"><ProfileButton secondary onClick={() => setConfirming(false)}>再核实一下</ProfileButton><ProfileButton disabled={receiving} onClick={() => { setReceiving(true); const cost = gas; setTimeout(() => { setReceiving(false); if (act({ type: 'trade-confirm', id: trade.id })) setBurst({ cents: trade.amountCents, cost }); setConfirming(false) }, 700) }}>{receiving ? <span className="inline-flex items-center gap-1.5"><span className="claim-spinner" aria-hidden />确认中</span> : '确认已收到'}</ProfileButton></div></div>
         : <div className="mt-3"><ProfileButton size="large" onClick={() => gasShort ? router.push('/me/wallet?mode=buy') : setConfirming(true)}>{gasShort ? `${PEACH_NAME}不足，去购买` : `确认已收到 ${money(trade.amountCents)} USDT`}</ProfileButton></div>}
     </section>}
