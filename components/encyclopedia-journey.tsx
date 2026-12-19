@@ -37,7 +37,7 @@ export function EncyclopediaJourney() {
     </LoreChapter>
     <LoreChapter id="inheritance" number="09" title="传承｜让他被不断训练" subtitle="传承不是结束，是下一轮训练的开始。">
       <p>一个人能教给他的，总有尽头。所以每个周期结束，他会去到下一位召唤者手里，接着被训练。你接过的不是一个新人，而是带着前面每一位召唤者痕迹的悟空；你交出去的，会成为下一个人的起点。</p>
-      <div className="hud-panel rounded-xl p-4 text-center text-[var(--gold-100)]">周期结束 · 进入传承</div><p>修炼天数走完，进入传承中：等下一轮同阶段召唤匹配到承接人，由承接人向你支付；你核实到账并确认收款后，传承完成，传承所得进入 USDT 余额。</p>
+      <div className="hud-panel rounded-xl p-4 text-center text-[var(--gold-100)]">周期结束 · 进入传承</div><p>修炼天数走完，进入传承中：等下一轮同阶段召唤匹配到承接人，由承接人向你支付；你核实到账并确认收款后，传承完成，修炼值回到乾坤袋，盈利记入「我的战绩」，可随时划转到乾坤袋（手续费 2%，用蟠桃付）。</p>
       <div className="hud-panel rounded-xl p-4"><h3 className="font-display text-base text-[var(--gold-100)]">齐天大圣 · 传承所得示例</h3><dl className="cultivation-facts mt-4"><div><dt>修炼值</dt><dd><UsdtValue cents={example.principal} size="sm" /></dd></div><div><dt>修炼加成</dt><dd>+{level.growthRate}%</dd></div><div><dt>修炼增长</dt><dd><UsdtValue cents={amounts.profit} sign="+" size="sm" /></dd></div><div className="border-t border-[var(--gold-600)]/30 pt-3"><dt>本次传承所得</dt><dd><UsdtValue cents={amounts.received} size="lg" /></dd></div></dl></div><p>传承所得 = 修炼值 + 修炼增长，以 USDT 计。用过「悟空分身」的悟空，传承时收修炼增长的 {AI_CUSTODY_FEE_PCT}% 作为 AI Agent 服务费。平台对召唤收取 Gas 费：传承有利润的，收利润的 {GAS_FEE_PCT}%，扣蟠桃，蟠桃不够的从到账的 USDT 扣。</p>
     </LoreChapter>
     <LoreChapter id="companions" number="10" title="同行者｜有人同行" subtitle="与君同行，共赴悟空世界。">

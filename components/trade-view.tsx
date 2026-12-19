@@ -32,7 +32,7 @@ export function TradeView({ id }: { id: string }) {
   return <div className="flex flex-col gap-5">
     <PageBar title="交易详情" back="/me/trades" />
     {trade.status === 'completed' && <section className="profile-surface trade-done-hero text-center" aria-label="交易完成">
-      <p className="flex items-center justify-center gap-2 font-display text-lg text-[var(--gold-100)]"><span className="trade-done-tick" aria-hidden>✓</span>{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，${money(trade.amountCents)} USDT 已转入 USDT 余额`}</p>
+      <p className="flex items-center justify-center gap-2 font-display text-lg text-[var(--gold-100)]"><span className="trade-done-tick" aria-hidden>✓</span>{payer ? `交易完成，${level.name}已进入洞府` : `传承完成，修炼值已回到乾坤袋，盈利已记入战绩`}</p>
       <div className="mt-4">{payer ? <Link href={`/house/room/${trade.stage}`} className="btn-gold profile-button inline-flex w-full items-center justify-center text-base">进入洞府修炼</Link> : <Link href="/house/history" className="btn-ghost-gold profile-button inline-flex w-full items-center justify-center">查看传承历史</Link>}</div>
     </section>}
 
