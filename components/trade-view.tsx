@@ -5,7 +5,8 @@ import { PEACH_NAME, USDT_NAME } from '@/lib/game-data'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import Link from 'next/link'
 import { useState } from 'react'
-import { AlertTriangle, ShieldCheck } from 'lucide-react'
+import { strikeWarning } from '@/lib/product-state'
+import { AlertTriangle, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES } from '@/lib/game-data'
 import { dateTime, money } from '@/lib/cultivation-preview'
 import { TRADE_ROLE_LABEL, tradeTitle } from '@/lib/trade'
@@ -85,9 +86,9 @@ export function TradeView({ id }: { id: string }) {
       <div className="mt-3 flex justify-center"><Link href="/me/ledger" className="btn-ghost-gold profile-button inline-flex items-center justify-center">查看资产明细</Link></div>
     </section>}
     {trade.status === 'overdue' && trade.role === 'payer' && <section className="profile-surface notice-warm-card text-center">
-      <p className="font-display text-[17px]">本轮打款已逾期</p>
-      <p className="mt-2 text-[13px] leading-6">悟空都到门口了，你却没在打款时间内打款。这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。</p>
-      <p className="mt-2 text-[12px] leading-5 opacity-80">下次留意打款时间，再迟到，悟空可是要罚你面壁的。</p>
+      <p className="flex items-center justify-center gap-1.5 font-display text-[17px]"><TriangleAlert className="size-4" aria-hidden />警告：本轮打款已逾期</p>
+      <p className="mt-2 text-[13px] leading-6">悟空等你打款等到天黑了～你没在打款时间内打款，这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。</p>
+      <p className="mt-2 text-[12px] leading-5 opacity-80">{strikeWarning(state, 'overdue', now)}</p>
       <div className="mt-3 flex justify-center"><Link href="/world" className="btn-ghost-gold profile-button inline-flex items-center justify-center">返回召唤</Link></div>
     </section>}
 

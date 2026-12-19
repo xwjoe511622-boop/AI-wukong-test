@@ -40,10 +40,14 @@ export type ProductState = {
   nickname?: string;
   /** 盈利排行榜：全站数据，由后端给；没有就是还没出榜 */
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
-  /** 召唤和修炼停用：第 2 次违约起，到这个时刻之前不能召唤、不能修炼（收款、打款照常）；完成一次打款立即解除 */
+  /** 召唤和修炼暂停到这个时刻：打款逾期第 2 次 48 小时；任一种第 3 次也设一个时限（真正何时恢复由后台客服决定）。暂停期间不能提前解除 */
   bannedUntil?: number;
-  /** 累计违约（逾期未打款）次数：第 2 次停召唤 48 小时，第 3 次起 72 小时；完成一次打款清零 */
+  /** 打款逾期次数：第 1 次扣蟠桃、第 2 次暂停 48 小时、第 3 次需联系客服。再次成为有效用户（确认召唤或打款成功）就清零 */
   overdueCount?: number;
+  /** 召唤未确认次数：第 1、2 次蟠桃不退并警告，第 3 次需联系客服。和逾期分开算，同样有效就清零 */
+  missedCount?: number;
+  /** 第 3 次（逾期或未确认）：召唤和修炼停用，要联系客服恢复 */
+  needSupport?: 'overdue' | 'missed';
   /** 累计召唤奖励：到手的悟空修炼值累计（USDT 分） */
   summonedCents?: number;
   /** 累计召唤奖励已发的时刻；pending 表示弹窗还没给用户看过 */
@@ -234,6 +238,26 @@ const maturedAt = (c: Contract, now: number) => Math.max(endsAt(c, now), c.penal
 /** 到手的悟空修炼值累计（USDT 分）：现在洞府里的和已经传承出去的都算，每只只算一次 */
 export const summonedTotal = (state: Pick<ProductState, 'contracts' | 'history'>) => [...state.contracts, ...state.history].reduce((sum, c) => sum + c.principal, 0)
 /** 账户是否在限制期内（召唤成功却逾期未支付） */
+/** 第几次起需要联系客服 */
+export const SUPPORT_STRIKE = 3
+/** 召唤和修炼一起暂停：洞府里还没修满的悟空记下暂停时段（漏掉的天只延期、不收罚款） */
+function pauseAll(next: ProductState, from: number, to: number): ProductState {
+  return { ...next, bannedUntil: Math.max(next.bannedUntil ?? 0, to), contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), { from, to: Math.max(next.bannedUntil ?? 0, to) }] }) }
+}
+/** 逾期、未确认提示卡片下面那句「接下来会怎样」：按现在的次数说 */
+export function strikeWarning(state: Pick<ProductState, 'overdueCount' | 'missedCount' | 'needSupport' | 'bannedUntil'> | null | undefined, kind: 'overdue' | 'missed', now: number) {
+  if (state?.needSupport && isBanned(state, now)) return '暂时无法召唤和修炼，请联系客服恢复。'
+  const n = (kind === 'overdue' ? state?.overdueCount : state?.missedCount) ?? 0
+  if (n >= SUPPORT_STRIKE - 1) return kind === 'overdue' ? '再逾期一次，将无法召唤和修炼，需联系客服。' : '再有一次未确认，将无法召唤和修炼，需联系客服。'
+  if (n === 1) return kind === 'overdue' ? `再逾期一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。` : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`
+  return kind === 'overdue' ? '下次留意打款时间哦～' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`
+}
+/** 再次成为有效用户（确认召唤或打款成功）：两种次数清零。正在暂停的不提前解除 */
+function clearStrikes(next: ProductState, at: number, key: string): ProductState {
+  if (!next.overdueCount && !next.missedCount) return next
+  next = { ...next, overdueCount: 0, missedCount: 0, ...(isBanned(next, at) ? {} : { needSupport: undefined }) }
+  return notify(next, `cleared-${key}`, '警告已清零', '表现不错！悟空把之前的警告一笔勾销啦。', at, '/world')
+}
 export const isBanned = (state: Pick<ProductState, 'bannedUntil'> | null | undefined, now: number) => !!state?.bannedUntil && now < state.bannedUntil
 function payeeConfirms(state: ProductState, trade: Trade, at: number): ProductState {
   const entry = state.entries.find(e => e.key === trade.entryKey)
@@ -310,25 +334,21 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
     if (trade.role === 'payer' && trade.status === 'awaiting_payment' && now >= trade.deadline) {
       next = updateTrade(next, trade.id, { status: 'overdue', overdueAt: trade.deadline })
       next = { ...next, entries: next.entries.map(e => e.key === trade.entryKey ? { ...e, status: 'forfeited' as const } : e) }
-      // 每次违约召唤蟠桃都转给对方；第 2 次起召唤和修炼一起暂停（48 / 72 小时，多次取最晚的），收款、打款照常
+      // 每次逾期召唤蟠桃都转给对方；第 2 次暂停召唤和修炼 48 小时；第 3 次需联系客服
       const count = (next.overdueCount ?? 0) + 1
       const hours = banHoursFor(count)
-      next = { ...next, overdueCount: count, ...(hours ? { bannedUntil: Math.max(next.bannedUntil ?? 0, trade.deadline + hours * 3_600_000) } : {}) }
-      // 第 2 次起修炼也一起暂停：洞府里还没修满的悟空记下暂停时段，漏掉的天只延期、不收延期罚款
-      if (hours) {
-        const pause = { from: trade.deadline, to: next.bannedUntil! }
-        next = { ...next, contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), pause] }) }
-      }
+      next = { ...next, overdueCount: count, ...(count >= SUPPORT_STRIKE ? { needSupport: 'overdue' as const } : {}) }
+      if (hours) next = pauseAll(next, trade.deadline, trade.deadline + hours * 3_600_000)
       // 提示用悟空的口吻，轻松一点；资产明细写得平实些
       const name = LEVEL_BY_ID[trade.stage].name, deadline = LEVEL_BY_ID[trade.stage].paymentDeadline
-      const fun = !hours ? `下次留意打款时间，再迟到，悟空就要罚你面壁 ${banHoursFor(2)} 小时了。`
-        : count >= 3 ? '悟空这回真有点生气了，要请客服来说情才肯原谅你。洞府里的悟空还在等你，快去找客服吧。'
-        : `又迟到啦！悟空决定罚你面壁 ${hours} 小时，期间不能召唤，也不能修炼。别担心，洞府里的悟空会乖乖等你回来。${dateTime(next.bannedUntil!)} 出关。`
-      const plain = !hours ? `再次打款逾期将暂停召唤和修炼 ${banHoursFor(2)} 小时。`
-        : count >= 3 ? `第 ${count} 次打款逾期，召唤和修炼已暂停，请联系客服恢复。`
-        : `第 ${count} 次打款逾期，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}。`
+      const fun = count >= SUPPORT_STRIKE ? '悟空这回真有点生气了，暂时无法召唤和修炼，请联系客服恢复。'
+        : hours ? `又迟到啦！悟空决定罚你面壁，召唤和修炼暂停 ${hours} 小时，${dateTime(next.bannedUntil!)} 恢复。再逾期一次，将无法召唤和修炼，需联系客服。`
+        : `再逾期一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`
+      const plain = count >= SUPPORT_STRIKE ? `第 ${count} 次打款逾期，暂时无法召唤和修炼，请联系客服恢复。`
+        : hours ? `第 ${count} 次打款逾期，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}。`
+        : `再次打款逾期将暂停召唤和修炼 ${banHoursFor(2)} 小时。`
       next = record(next, 'summon_forfeit', 0, `${name}召唤成功后未在 ${deadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，打款逾期，本轮召唤作废，暂扣的召唤蟠桃已转给传承人。${plain}`, trade.deadline)
-      next = notify(next, `overdue-${trade.id}`, `${name} · 本轮打款已逾期`, `悟空都到门口了，你却没在 ${deadline} 前打款。这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。${fun}`, trade.deadline, tradeLink(trade.id))
+      next = notify(next, `overdue-${trade.id}`, count >= SUPPORT_STRIKE ? '暂时无法召唤和修炼' : hours ? `${name} · 召唤和修炼暂停 ${hours} 小时` : `${name} · 警告：本轮打款已逾期`, `悟空等你打款等到天黑了～你没在 ${deadline} 前打款，这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。${fun}`, trade.deadline, tradeLink(trade.id))
       message = `${name}本轮打款已逾期，暂扣的蟠桃已转给传承人。`
     } else if (trade.role === 'payer' && trade.status === 'awaiting_confirm' && now >= (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS) {
       next = payeeConfirms(next, trade, (trade.paidAt ?? now) + COUNTERPARTY_DELAY_MS)
@@ -405,7 +425,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
         const at = castEnd(entry)
         next = { ...next, entries: next.entries.map(e => e.key === entry.key ? { ...e, status: 'missed' as const, settledAt: at } : e) }
         next = record(next, 'summon_missed', 0, `${level.name}开启后 ${CAST_WINDOW_MINUTES} 分钟内未点「确认召唤」，本轮自动放弃，投入的 ${money(entry.paid)} 蟠桃不退还。`, at)
-        next = notify(next, `missed-${entry.key}`, `${level.name} · 本轮召唤未确认`, `你报了名，却没点「确认召唤」，悟空在门口等了 ${CAST_WINDOW_MINUTES} 分钟，没等到你，先回花果山了。${entry.paid ? `投入的 ${money(entry.paid)} 蟠桃被悟空当路费带走啦，不退哦。` : ''}下一轮记得在开启后 ${CAST_WINDOW_MINUTES} 分钟内点确认，别再放悟空鸽子啦～`, at, `/world?stage=${entry.stage}`)
+        // 未确认计次数：第 1、2 次警告，第 3 次需联系客服（召唤和修炼停用，时限先按 72 小时，真正恢复由客服决定）
+        const strikes = (next.missedCount ?? 0) + 1
+        next = { ...next, missedCount: strikes }
+        if (strikes >= SUPPORT_STRIKE) next = pauseAll({ ...next, needSupport: 'missed' }, at, at + banHoursFor(3) * 3_600_000)
+        const lost = entry.paid ? `投入的 ${money(entry.paid)} 蟠桃被悟空当路费带走啦，不退哦。` : ''
+        next = strikes >= SUPPORT_STRIKE
+          ? notify(next, `missed-${entry.key}`, '暂时无法召唤和修炼', `悟空又在门口白等了 ${CAST_WINDOW_MINUTES} 分钟……${lost}这已经是第 ${strikes} 次未确认召唤，悟空这回真有点生气了，请联系客服恢复召唤和修炼。`, at, '/me/support')
+          : notify(next, `missed-${entry.key}`, strikes === 2 ? `${level.name} · 警告：第 2 次未确认召唤` : `${level.name} · 警告：本轮召唤未确认`, strikes === 2
+            ? `悟空又白跑一趟……${lost}再有一次未确认，将无法召唤和修炼，需联系客服。`
+            : `悟空等了你 ${CAST_WINDOW_MINUTES} 分钟，没等到人，先回花果山了。${lost}下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`, at, `/world?stage=${entry.stage}`)
         message = `${level.name}未在 ${CAST_WINDOW_MINUTES} 分钟内召唤，本轮未参与匹配。`
         continue
       }
@@ -439,7 +468,9 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (entry.summonedAt) return { state, message: '已确认召唤，等待结果公布。' }
     if (now < matchAt(entry)) return { state, message: `${LEVEL_BY_ID[entry.stage].summonStartTime} 开启后才能确认召唤。` }
     if (now >= castEnd(entry)) return { state, message: `已超过 ${CAST_WINDOW_MINUTES} 分钟，本轮无法召唤。` }
-    return { state: { ...state, entries: state.entries.map(e => e.key === entry.key ? { ...e, summonedAt: now } : e) }, message: '已确认召唤，正在为你寻找传承人。' }
+    const cleared = !!(state.overdueCount || state.missedCount)
+    const next = clearStrikes({ ...state, entries: state.entries.map(e => e.key === entry.key ? { ...e, summonedAt: now } : e) }, now, entry.key)
+    return { state: next, message: cleared ? '已确认召唤。表现不错！悟空把之前的警告一笔勾销啦。' : '已确认召唤，正在为你寻找传承人。' }
   }
   if (action.type === 'trade-pay') {
     const trade = state.trades.find(t => t.id === action.id)
@@ -447,15 +478,11 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (now >= trade.deadline) return { state, message: '已超过支付期限。' }
     if (state.usdt < trade.amountCents) return { state, message: 'USDT 余额不足，无法完成支付结算。请先补足 USDT。' }
     let next = payerPays({ ...state, usdt: state.usdt - trade.amountCents }, trade, now)
-    // 完成一次打款履约：立即解除召唤停用，违约次数清零
-    if (state.overdueCount || isBanned(state, now)) {
-      const wasBanned = isBanned(state, now)
-      // 修炼暂停也一起提前结束：还没结束的暂停时段截到现在
-      next = { ...next, overdueCount: 0, bannedUntil: undefined, contracts: next.contracts.map(c => c.pauses?.some(p => p.to > now) ? { ...c, pauses: c.pauses.map(p => p.to > now ? { ...p, to: Math.max(p.from, now) } : p) } : c) }
-      next = notify(next, `cleared-${trade.id}`, wasBanned ? '出关啦' : '逾期次数已清零', wasBanned ? '你完成了一次打款，悟空放你出关了：召唤和修炼都恢复了，逾期次数清零。' : '你完成了一次打款，此前的逾期次数已清零。', now, `/world?stage=${trade.stage}`)
-    }
+    // 打款成功＝有效：两种次数清零（正在暂停的不提前解除）
+    const cleared = !!(state.overdueCount || state.missedCount)
+    next = clearStrikes(next, now, trade.id)
     next = record(next, 'summon_pay', -trade.amountCents, `${LEVEL_BY_ID[trade.stage].name}召唤：向传承人 ${shortAddress(trade.counterparty.uid)} 支付修炼值 ${money(trade.amountCents)} USDT，等待传承人确认到账。`, now, 'usdt')
-    return { state: next, message: `已支付 ${money(trade.amountCents)} USDT，等待传承人确认到账。` }
+    return { state: next, message: `已支付 ${money(trade.amountCents)} USDT，等待传承人确认到账。${cleared ? '表现不错，之前的警告已清零。' : ''}` }
   }
   if (action.type === 'trade-confirm') {
     const trade = state.trades.find(t => t.id === action.id)
@@ -527,7 +554,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
   }
   if (action.type === 'summon') {
     if (action.action.type !== 'join') return { state, message: '当前操作不可用。' }
-    if (isBanned(state, now) && (state.overdueCount ?? 0) >= 3) return { state, message: '召唤功能已暂停，请联系客服。' }
+    if (isBanned(state, now) && state.needSupport) return { state, message: '暂时无法召唤和修炼，请联系客服恢复。' }
     if (isBanned(state, now)) return { state, message: `悟空罚你面壁中，${dateTime(state.bannedUntil!)} 前不能召唤，到时自动出关。` }
     if (LEVEL_BY_ID[action.action.stage].isOpen && state.usdt < costCents(action.action.stage)) return { state, message: 'USDT 余额不足以完成本轮修炼值的支付结算，暂不能召唤。' }
     const result = summon({ ...initialPreview(), balance: state.balance, entries: state.entries }, { ...action.action, now })
@@ -740,6 +767,8 @@ export function parseProduct(raw: string): ProductState {
   if (data.rewardUsdt !== undefined && !(Number.isSafeInteger(data.rewardUsdt) && data.rewardUsdt >= 0 && data.rewardUsdt <= 1e12)) delete data.rewardUsdt
   if (data.guideHidden !== undefined && data.guideHidden !== 1) delete data.guideHidden
   if (data.overdueCount !== undefined && !(Number.isSafeInteger(data.overdueCount) && data.overdueCount >= 0)) delete data.overdueCount
+  if (data.missedCount !== undefined && !(Number.isSafeInteger(data.missedCount) && data.missedCount >= 0)) delete data.missedCount
+  if (data.needSupport !== undefined && !['overdue', 'missed'].includes(data.needSupport)) delete data.needSupport
   if (data.summonedCents !== undefined && !(Number.isSafeInteger(data.summonedCents) && data.summonedCents >= 0)) delete data.summonedCents
   if (data.summonBonus !== undefined && !(data.summonBonus && Number.isFinite(data.summonBonus.at) && Number.isSafeInteger(data.summonBonus.cents))) delete data.summonBonus
   if (data.nickname !== undefined && !(typeof data.nickname === 'string' && [...data.nickname].length >= NICKNAME_MIN && [...data.nickname].length <= NICKNAME_MAX)) delete data.nickname

@@ -42,7 +42,7 @@ export function HomeView() {
         {ready && <p className="home-count">{guest ? '未连接钱包' : open ? <><strong>{open}</strong> 项待处理</> : '今日暂无待处理'}</p>}
       </header>
       <AnnounceBar />
-      {/* 被罚面壁（第 2 次打款逾期起）：首页也显示，一进来就知道 */}
+      {/* 被罚面壁（打款逾期第 2 次）或需联系客服（第 3 次）：首页也显示，一进来就知道 */}
       {!guest && <BanNotice className="mx-3 mb-2" />}
       {/* 新用户的新手指引：第一只悟空开始修炼后自动消失 */}
       <GuideCard />
