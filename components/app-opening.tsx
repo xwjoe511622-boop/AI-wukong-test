@@ -17,15 +17,17 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
   const finishing = useRef(false)
   const invitationEntry = useRef(pathname === '/me/join')
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // 开场动画一次访问只播一次：钱包内置浏览器里，返回、下拉刷新、从后台切回来都会重新加载页面，
-  // 不记下来的话每次都重播，播完还会把人带回首页。记在 sessionStorage 里——关掉再打开网站才会再播。
-  // （切换语言也会刷新页面，同样不重播。）
+  // 开场动画只给新用户看：这台设备上播过一次（或已经用过网站、有存档）就不再播。
+  // 记在 localStorage 里，关掉网站再打开也不重播；同一次访问里刷新、切语言也不会播（sessionStorage 兜底）。
+  // 换手机、清了浏览器数据，会被当成新用户再播一次。
   const skipped = useRef(false)
   const [checked, setChecked] = useState(false)
   useEffect(() => {
     try {
-      if (sessionStorage.getItem('wukong-opened') || sessionStorage.getItem('wukong-skip-opening')) { skipped.current = true; setPhase('done') }
+      const returning = localStorage.getItem('wukong-opening-seen') || Object.keys(localStorage).some(k => k.startsWith('wukong-official'))
+      if (returning || sessionStorage.getItem('wukong-opened') || sessionStorage.getItem('wukong-skip-opening')) { skipped.current = true; setPhase('done') }
       sessionStorage.removeItem('wukong-skip-opening'); sessionStorage.setItem('wukong-opened', '1')
+      localStorage.setItem('wukong-opening-seen', '1')
     } catch {}
     setChecked(true)
   }, [])
