@@ -22,7 +22,10 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
   // 换手机、清了浏览器数据，会被当成新用户再播一次。
   const skipped = useRef(false)
   const [checked, setChecked] = useState(false)
+  const sessionChecked = useRef(false)
   useEffect(() => {
+    if (sessionChecked.current) return
+    sessionChecked.current = true
     try {
       const returning = localStorage.getItem('wukong-opening-seen') || Object.keys(localStorage).some(k => k.startsWith('wukong-official'))
       if (returning || sessionStorage.getItem('wukong-opened') || sessionStorage.getItem('wukong-skip-opening')) { skipped.current = true; setPhase('done') }
@@ -52,7 +55,7 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
   }, [clearWatchdog, finish])
 
   useEffect(() => {
-    if (skipped.current) return
+    if (!checked || skipped.current) return
     router.prefetch('/')
     skipRef.current?.focus({ preventScroll: true })
     armWatchdog()
@@ -63,7 +66,7 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
       }
     }).catch(() => setNeedsPlay(true))
     return clearWatchdog
-  }, [armWatchdog, clearWatchdog, router])
+  }, [checked, armWatchdog, clearWatchdog, router])
 
   useEffect(() => {
     if (phase === 'done') return
@@ -95,11 +98,11 @@ export function AppOpening({ children }: { children: React.ReactNode }) {
       {(phase === 'done' || leaving) && (
         <div ref={contentRef} inert={phase !== 'done'}>{children}</div>
       )}
-      {phase !== 'done' && (
+      {/* 等待会话检查完成，避免刷新时浏览器提前下载开场视频。 */}
+      {checked && phase !== 'done' && (
         <section
           className={styles.opening}
           data-leaving={leaving}
-          style={checked ? undefined : { visibility: 'hidden' }}
           aria-label="AI 悟空开场动画"
           onKeyDown={(event) => { if (event.key === 'Escape') finish() }}
         >

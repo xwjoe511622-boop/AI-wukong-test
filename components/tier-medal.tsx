@@ -16,7 +16,7 @@ export function TierMedalArt({ level, size = 58, still, flat, className = '' }: 
   return <span aria-hidden className={`tier-medal is-l${l}${still ? ' is-still' : ''}${flat ? ' is-flat' : ''} ${className}`} style={{ width: size, height: Math.round(size * 216 / 198) }}>
     <svg viewBox="0 0 198 216">
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">{stops.map((c, i) => <stop key={i} offset={i / (stops.length - 1)} stopColor={c} />)}</linearGradient></defs>
-      <image href={`/assets/tier/medal-${l}.png`} width="198" height="216" />
+      <image href={`/assets/tier/medal-${l}.webp`} width="198" height="216" />
       {/* 数字高约 0.7 倍字号，基线下移半个字高就正好在圆心 */}
       <text x="99" y={87 + fs * 0.35} textAnchor="middle" fontSize={fs} className="tier-medal-num" style={{ fill: `url(#${id})` }} data-no-i18n>{l}</text>
     </svg>

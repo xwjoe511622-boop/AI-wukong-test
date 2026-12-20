@@ -102,7 +102,7 @@ async function drawPoster({ record, level }: { record: PosterRecord; level: Leve
   const g = c.getContext('2d')!
   const serif = '"Noto Serif SC", "Noto Serif CJK SC", "Songti SC", serif'
   const accent = level.accent || '#e6b45c'
-  const [bg, hero, logo] = await Promise.all([load(level.realmCover), load(level.characterImage), load('/assets/ai-wukong-logo.png'), load(PEACH_ICON).catch(() => null)])
+  const [bg, hero, logo] = await Promise.all([load(level.realmCover), load(level.characterImage), load('/assets/ai-wukong-logo.webp'), load(PEACH_ICON).catch(() => null)])
   // 背景：这一境界的仙境，铺满压暗
   const s = Math.max(W / bg.width, H / bg.height)
   g.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s)

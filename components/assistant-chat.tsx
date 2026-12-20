@@ -13,7 +13,7 @@ import { GuideList } from './guide-steps'
 import { GUIDE_FOR_ANSWER, type GuideStepId } from '@/lib/guide'
 
 type Msg = { id: number; from: 'me' | 'bot'; text: string; links?: KbLink[]; suggestions?: Pair[]; matched?: string | null; guide?: GuideStepId | null }
-const AVATAR = '/assets/avatars/default-monkey.jpg'
+const AVATAR = '/assets/avatars/default-monkey.webp'
 /** 这一次打开页面里的对话；换页再回来还在，关掉网页就清空 */
 let saved: Msg[] | null = null
 

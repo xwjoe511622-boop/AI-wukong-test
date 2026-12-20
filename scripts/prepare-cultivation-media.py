@@ -10,4 +10,4 @@ for stage in ('stone', 'young', 'adult', 'bimawen', 'qitian'):
     metadata = next(frames)
     print(stage, metadata)
     frames.close()
-    subprocess.run([ffmpeg, '-y', '-i', str(source), '-frames:v', '1', '-vf', 'scale=960:-2', '-q:v', '3', str(root / f'{stage}.jpg')], check=True, capture_output=True)
+    subprocess.run([ffmpeg, '-y', '-i', str(source), '-frames:v', '1', '-vf', 'scale=960:-2', '-c:v', 'libwebp', '-quality', '88', '-compression_level', '6', str(root / f'{stage}-poster.webp')], check=True, capture_output=True)

@@ -17,7 +17,7 @@ function SummonRing() {
 
 /** 本体 + 一道发光的分身，背后是金色法阵；跟着这只悟空的阶段换立绘 */
 function SummonArt({ stage, on = false }: { stage: Stage; on?: boolean }) {
-  const art = `/assets/characters/${stage}.png`
+  const art = `/assets/characters/${stage}.webp`
   return <div className={`agent-art ${on ? 'is-on' : ''}`} aria-hidden>
     <SummonRing />
     <span className="agent-art-body" style={{ backgroundImage: `url(${art})` }} />

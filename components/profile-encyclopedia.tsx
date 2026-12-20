@@ -39,7 +39,7 @@ export function ProfileEncyclopedia() {
   return <div className="flex flex-col">
     <PageBar title="悟空百科" />
     <section className="relative isolate -mx-4 flex min-h-[470px] flex-col justify-end overflow-hidden px-6 pb-8 pt-24" aria-labelledby="encyclopedia-title">
-      <Image src="/assets/card-qitian.png" alt="齐天大圣，觉醒于东方神话之境" fill priority sizes="(max-width: 480px) 100vw, 480px" className="-z-20 object-cover object-[center_18%]" />
+      <Image src="/assets/card-qitian.webp" alt="齐天大圣，觉醒于东方神话之境" fill priority sizes="(max-width: 480px) 100vw, 480px" className="-z-20 object-cover object-[center_18%]" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(5,5,6,.1),rgba(5,5,6,.22)_22%,rgba(5,5,6,.78)_46%,rgba(5,5,6,.94)_66%,#050506_100%)]" />
       <div className="flex flex-col items-start gap-2"><BrandLogo className="w-44" /><p className="text-[12px] tracking-wide text-[var(--gold-200)]">AI 短剧梦工厂</p></div>
       <h1 id="encyclopedia-title" className="mt-3 font-display text-4xl font-bold tracking-widest text-[var(--gold-200)] [text-shadow:0_2px_6px_rgba(0,0,0,.9),0_0_22px_rgba(0,0,0,.7)]">悟空百科</h1>
@@ -64,7 +64,7 @@ export function ProfileEncyclopedia() {
       <div className="hud-panel rounded-xl p-4 text-center"><p className="font-display text-base leading-8 text-gold">一张图可以复制一万份，每份都一样。<br />一万个人养的悟空，是一万个不同的演员。</p></div>
     </LoreChapter>
     <LoreChapter id="lives" number="02" title="AI 演员，和唤醒他的人" subtitle="每一只悟空，都是一个 AI 智能体。你是悟空召唤者。">
-      <div className="relative overflow-hidden rounded-xl border border-[var(--gold-600)]/40 px-5 py-8 text-center"><Image src="/assets/contract-scroll.png" alt="" fill sizes="448px" className="object-cover opacity-15" /><div className="relative"><p className="text-xs text-[var(--gold-200)]">AI 演员</p><p className="my-3 font-display text-2xl font-bold leading-snug text-gold">有记忆 · 有性格 · 会行动</p><p className="font-latin text-[12px] tracking-wide text-[var(--gold-400)]">AI AGENT · AI ACTOR</p></div></div>
+      <div className="relative overflow-hidden rounded-xl border border-[var(--gold-600)]/40 px-5 py-8 text-center"><Image src="/assets/contract-scroll.webp" alt="" fill sizes="448px" className="object-cover opacity-15" /><div className="relative"><p className="text-xs text-[var(--gold-200)]">AI 演员</p><p className="my-3 font-display text-2xl font-bold leading-snug text-gold">有记忆 · 有性格 · 会行动</p><p className="font-latin text-[12px] tracking-wide text-[var(--gold-400)]">AI AGENT · AI ACTOR</p></div></div>
       <p>一个 AI 演员有三样东西，是一张图片没有的：</p>
       <ul className="flex flex-col gap-2">{ACTOR_TRAITS.map(([name, body]) => <li key={name} className="flex gap-3 border-l border-[var(--gold-500)] pl-3"><strong className="shrink-0 font-display text-[var(--gold-100)]">{name}</strong><span className="text-[13px] leading-7">{body}</span></li>)}</ul>
       <h3 className="font-display text-base text-[var(--gold-100)]">你是谁</h3>

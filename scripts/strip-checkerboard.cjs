@@ -13,7 +13,7 @@ const isChecker = (r, g, b) => {
 
 async function strip(name) {
   const input = path.join(dir, `${name}.raw.png`)
-  const output = path.join(dir, `${name}.png`)
+  const output = path.join(dir, `${name}.webp`)
   const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: w, height: h } = info
   // 连通域：所有棋盘色像素分组；同时含白格与灰格且面积够大的区域才判定为背景，
@@ -53,7 +53,7 @@ async function strip(name) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (data[((y + dy) * w + x + dx) * 4 + 3] === 0) t++
     if (t) out[i + 3] = Math.round(255 * (1 - t / 6))
   }
-  await sharp(out, { raw: { width: w, height: h, channels: 4 } }).png({ compressionLevel: 9 }).toFile(output)
+  await sharp(out, { raw: { width: w, height: h, channels: 4 } }).webp({ lossless: true, effort: 6 }).toFile(output)
   console.log(`${name}: ${w}x${h}, removed ${(removed / (w * h) * 100).toFixed(1)}% pixels`)
 }
 

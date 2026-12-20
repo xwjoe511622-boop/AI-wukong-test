@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
-source = Image.open(root / 'public/assets/nav-source.png').convert('RGBA')
+source = Image.open(root / 'public/assets/nav-source.webp').convert('RGBA')
 print('Navigation source:', source.size)
 
 # The checkerboard is baked into the supplied image, so neutral background
@@ -30,7 +30,7 @@ names = ['home', 'world', 'house', 'me']
 for index, center in enumerate(centers):
     tile = source.crop((center - 137, 45, center + 137, 377))
     state = 'active' if index % 2 else 'default'
-    tile.save(root / f'public/assets/nav-{names[index // 2]}-{state}.png', optimize=True)
+    tile.save(root / f'public/assets/nav-{names[index // 2]}-{state}.webp', lossless=True, exact=True, quality=100, method=6)
 
 # Reuse the original cloud endcaps and an undecorated section of its rail;
 # do not keep the four baked-in icons/text underneath the clickable buttons.
@@ -39,4 +39,4 @@ center_strip = source.crop((610, 465, 670, 675))
 for x in range(275, 1900, 60):
     width = min(60, 1900 - x)
     rail.paste(center_strip.crop((0, 0, width, 210)), (x, 0))
-rail.save(root / 'public/assets/nav-rail.png', optimize=True)
+rail.save(root / 'public/assets/nav-rail.webp', lossless=True, exact=True, quality=100, method=6)

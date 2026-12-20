@@ -68,7 +68,7 @@ function ConnectDialog({ onClose, onDone }: { onClose: () => void; onDone: (sess
   async function copyLink() { try { await navigator.clipboard.writeText(location.href); setCopied(true) } catch { setCopied(false) } }
   return <dialog ref={ref} aria-labelledby="wallet-title" onCancel={e => { if (busy) e.preventDefault(); else onClose() }} className="cultivation-dialog wallet-dialog text-center">
     <button type="button" onClick={onClose} disabled={busy} aria-label="关闭" className="absolute right-2 top-2 flex size-11 items-center justify-center text-[var(--gold-200)]"><X className="size-5" /></button>
-    <Image src="/assets/player-seal.png" alt="" width={84} height={84} className="wallet-seal" />
+    <Image src="/assets/player-seal.webp" alt="" width={84} height={84} className="wallet-seal" />
     <h2 id="wallet-title" className="font-display text-xl font-bold tracking-widest text-gold">连接钱包</h2>
     <p className="mt-1.5 text-sm text-[var(--gold-200)]">钱包地址就是你在悟空世界的身份</p>
     <ol className="wallet-steps" aria-label="登录步骤">
@@ -123,7 +123,7 @@ export function ConnectCard({ title = '连接钱包，开启你的悟空之旅',
   if (loading) return <div role="status" className="py-16 text-center text-sm text-stone-400">正在读取…</div>
   return <div className="flex flex-col gap-4 pt-6">
     <section className="wallet-card">
-      <Image src="/assets/player-seal.png" alt="" width={96} height={96} className="wallet-seal" />
+      <Image src="/assets/player-seal.webp" alt="" width={96} height={96} className="wallet-seal" />
       <h1 className="font-display text-xl font-bold leading-8 text-gold">{title}</h1>
       <p className="mx-auto mt-2 max-w-[18rem] text-xs leading-6 text-[var(--gold-200)]">{note}</p>
       <button type="button" onClick={connect} className="btn-gold mt-5 w-full text-sm">连接钱包</button>

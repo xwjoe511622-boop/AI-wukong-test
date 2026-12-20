@@ -21,7 +21,7 @@ export function ProfileInvite({ code }: { code?: string }) {
     } catch { setNotice('没能自动复制，请长按上方文字手动复制。') }
   }
   return <section className="profile-invite !flex-col !items-stretch" aria-labelledby="invite-title">
-    <Image src="/assets/invite-journey.png" alt="" fill sizes="(max-width: 480px) 100vw, 448px" />
+    <Image src="/assets/invite-journey.webp" alt="" fill sizes="(max-width: 480px) 100vw, 448px" />
     <div className="mt-auto w-full p-4 pt-16">
       <h2 id="invite-title" className="font-display text-xl font-bold tracking-wider text-[var(--gold-100)]">邀请同行者</h2>
       <p className="mt-1 text-xs text-[var(--gold-200)]">与君同行，共赴悟空世界</p>

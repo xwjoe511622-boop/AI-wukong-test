@@ -5,7 +5,7 @@ from PIL import Image
 from scipy import ndimage
 
 assets = Path(__file__).resolve().parents[1] / 'public' / 'assets'
-source = Image.open(assets / 'action-buttons-source.png').convert('RGBA')
+source = Image.open(assets / 'action-buttons-source.webp').convert('RGBA')
 pixels = np.array(source)
 labels, _ = ndimage.label(pixels[:, :, 3] > 10)
 sizes = np.bincount(labels.ravel())
@@ -23,10 +23,10 @@ for variant, component in zip(('long', 'medium', 'short'), components):
     bounds = image.getbbox()
     image = image.crop(bounds)
     image.thumbnail((1200, 300), Image.Resampling.LANCZOS)
-    image.save(assets / f'action-button-{variant}.png', optimize=True)
+    image.save(assets / f'action-button-{variant}.webp', lossless=True, exact=True, quality=100, method=6)
     print(variant, bounds, image.size)
 
 for stage in ('stone', 'young', 'adult', 'bimawen', 'qitian'):
-    image = Image.open(assets / f'realm-{stage}.png')
+    image = Image.open(assets / f'realm-{stage}-source.webp')
     image.thumbnail((1200, 800), Image.Resampling.LANCZOS)
     image.save(assets / f'realm-{stage}.webp', quality=88, method=6)

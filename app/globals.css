@@ -268,7 +268,7 @@
   .btn-ghost-gold,
   .cultivation-primary,
   .cultivation-secondary {
-    --action-art: url('/assets/action-button-medium.png');
+    --action-art: url('/assets/action-button-medium.webp');
     --cap: 50px;
     --slice: 264;
     display: inline-flex;
@@ -297,21 +297,21 @@
     filter: saturate(.65) brightness(.88);
   }
   :is(.btn-gold, .btn-ghost-gold, .cultivation-primary, .cultivation-secondary).w-full {
-    --action-art: url('/assets/action-button-long.png');
+    --action-art: url('/assets/action-button-long.webp');
     --cap: 70px;
     display: flex;
     min-height: 64px;
     padding: 20px 48px 12px;
   }
   :is(.btn-gold, .btn-ghost-gold, .cultivation-primary, .cultivation-secondary).ornate-short {
-    --action-art: url('/assets/action-button-short.png');
+    --action-art: url('/assets/action-button-short.webp');
     --slice: 166;
     --cap: 42px;
     padding: 13px 40px 11px;
   }
   /* 行内小按钮：同一套花边，按高度等比缩小 */
   :is(.btn-gold, .btn-ghost-gold, .cultivation-primary, .cultivation-secondary).btn-compact {
-    --action-art: url('/assets/action-button-short.png');
+    --action-art: url('/assets/action-button-short.webp');
     --slice: 166;
     --cap: 35px;
     min-height: 40px;

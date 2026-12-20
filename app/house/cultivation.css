@@ -2,7 +2,7 @@
 .cultivation-preview button, .cultivation-preview a, .cultivation-preview summary { -webkit-tap-highlight-color: transparent; }
 .cultivation-preview :is(button,a,summary):focus-visible { outline: 2px solid #e4bd6a; outline-offset: 4px; }
 .cultivation-daily :is(.cultivation-primary, .cultivation-secondary) { font-size: 12px; }
-.cultivation-preview [aria-label="按悟空类型筛选历史"] button { --action-art: url('/assets/action-button-short.png'); }
+.cultivation-preview [aria-label="按悟空类型筛选历史"] button { --action-art: url('/assets/action-button-short.webp'); }
 .cultivation-preview button:disabled { cursor: not-allowed; opacity: .45; }
 .cultivation-daily { border: 1px solid #af8a443d; background: linear-gradient(135deg,rgba(22,21,19,.9),rgba(14,15,15,.94)); padding: 13px 12px; }
 .house-overview { --house-muted: #d2cbbf; }

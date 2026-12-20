@@ -33,7 +33,7 @@ export function ProfileMenu({ title, items }: { title: string; items: { label: s
   return <section className="profile-surface"><h2 className="profile-heading mb-2">{title}</h2><ul className="profile-menu">{items.map(({ label, href, icon: Icon }) => <li key={label}><Link href={href}><Icon className="size-4" /><span className="flex-1">{label}</span><ChevronRight className="size-3.5 opacity-50" /></Link></li>)}</ul></section>
 }
 export function ProfileEmpty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="profile-empty"><Image src="/assets/player-seal.png" alt="" width={44} height={44} className="opacity-50" /><h2 className="font-display text-base text-[var(--gold-100)]">{title}</h2><div className="text-xs leading-6 text-[var(--profile-muted)]">{children}</div></div>
+  return <div className="profile-empty"><Image src="/assets/player-seal.webp" alt="" width={44} height={44} className="opacity-50" /><h2 className="font-display text-base text-[var(--gold-100)]">{title}</h2><div className="text-xs leading-6 text-[var(--profile-muted)]">{children}</div></div>
 }
 export function ProfilePager({ page, hasMore, onPage }: { page: number; hasMore: boolean; onPage: (page: number) => void }) {
   if (!page && !hasMore) return null
