@@ -62,13 +62,13 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
 
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
-      <p className="mt-1 text-xs leading-6 text-[var(--profile-muted)]">只能转蟠桃，可以转给你部族里的人，也可以往上转给邀请你的人（一直往上都可以）。填对方的 UID，数量须为 {step / 100} 的倍数，转出时输入支付密码确认。USDT 不能转账。</p>
+      <ul className="transfer-rules"><li>仅支持蟠桃转账，USDT 不可转账</li><li>收款方：你的部族成员，或你的邀请人及其以上邀请人</li><li>数量须为 {step / 100} 的倍数，需验证支付密码，转出后不可撤回</li></ul>
       <div className="transfer-balance"><span>可转蟠桃</span><ProfileAmount cents={peach} size="md" /></div>
       <label htmlFor="transfer-uid" className="asset-label">对方的 UID</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} inputMode="numeric" placeholder="7 位数字 UID" autoComplete="off" className="num" data-no-i18n /></div>
       {target.length === 7 && !validTarget && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">UID 格式不对，请核对。</p>}
       {self && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">不能转给自己。</p>}
-      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">蟠桃只能转给你部族里的人，或往上转给邀请你的人，请核对 UID。</p>}
+      {notDownline && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">该 UID 不在可转账范围内，请核对。</p>}
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}

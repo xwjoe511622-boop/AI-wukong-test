@@ -661,7 +661,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     // 蟠桃：可以转给自己部族里的人，也可以往上转给整条线（邀请人、邀请人的邀请人……到顶）；数量必须是 10 的倍数（正式版由后端校验邀请关系）
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
-      if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '蟠桃只能转给你部族里的人，或往上转给邀请你的人，请核对 UID。' }
+      if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '该 UID 不在可转账范围内（仅限你的部族成员，或你的邀请人及其以上邀请人），请核对。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
