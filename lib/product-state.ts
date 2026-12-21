@@ -54,6 +54,8 @@ export type ProductState = {
   summonBonus?: { at: number; cents: number; pending?: boolean };
   /** 邀请我进来的人的钱包地址：用户凭邀请码进来时由后端记下，前端只显示 */
   inviterAddress?: string;
+  /** 往上整条线的 UID（邀请人、邀请人的邀请人……到顶），由后端下发；蟠桃可以转给这些人 */
+  uplines?: string[];
   /** 邀请人的用户名（后端给） */
   inviterName?: string;
   /** 自己设置的头像（缩小后的图片 data URL）；未设置时显示默认图标 */
@@ -248,6 +250,13 @@ function clearStrikes(next: ProductState, at: number, key: string): ProductState
   if (!next.overdueCount && !next.missedCount) return next
   next = { ...next, overdueCount: 0, missedCount: 0, ...(isBanned(next, at) ? {} : { needSupport: undefined }) }
   return notify(next, `cleared-${key}`, '警告已清零', '表现不错！悟空把之前的警告一笔勾销啦。', at, '/world')
+}
+/** 自己往上整条线的 UID：后端下发的 uplines，再加上直接邀请人（不管存的是 UID 还是地址） */
+export function uplineUids(s: Pick<ProductState, 'uplines' | 'inviter' | 'inviterAddress'>): string[] {
+  const list = [...(s.uplines ?? [])]
+  if (s.inviter) list.push(s.inviter)
+  if (s.inviterAddress) list.push(uidOf(s.inviterAddress))
+  return [...new Set(list)]
 }
 export const isBanned = (state: Pick<ProductState, 'bannedUntil'> | null | undefined, now: number) => !!state?.bannedUntil && now < state.bannedUntil
 function payeeConfirms(state: ProductState, trade: Trade, at: number): ProductState {
@@ -649,10 +658,10 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }
     if (uid === state.inviteCode || uid === uidOf(state.playerId)) return { state, message: '不能转给自己。' }
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的数量，最多两位小数。' }
-    // 蟠桃：只能转给自己部族里的人（不能转给邀请自己的人）；数量必须是 10 的倍数（正式版由后端校验邀请关系）
+    // 蟠桃：可以转给自己部族里的人，也可以往上转给整条线（邀请人、邀请人的邀请人……到顶）；数量必须是 10 的倍数（正式版由后端校验邀请关系）
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
-      if (!state.members.some(m => uidOf(m.uid) === uid)) return { state, message: '蟠桃只能转给你部族里的人，请核对 UID。' }
+      if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '蟠桃只能转给你部族里的人，或往上转给邀请你的人，请核对 UID。' }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
@@ -765,6 +774,7 @@ export function parseProduct(raw: string): ProductState {
   if (data.nickname !== undefined && !(typeof data.nickname === 'string' && [...data.nickname].length >= NICKNAME_MIN && [...data.nickname].length <= NICKNAME_MAX)) delete data.nickname
   if (data.avatar !== undefined && !isAvatar(data.avatar)) delete data.avatar
   if (data.inviterAddress !== undefined && !(typeof data.inviterAddress === 'string' && isAddress(data.inviterAddress))) delete data.inviterAddress
+  if (data.uplines !== undefined && !(Array.isArray(data.uplines) && data.uplines.length <= 200 && data.uplines.every((u: unknown) => typeof u === 'string' && isUid(u)))) delete data.uplines
   // 旧存档没有站内通知
   if (!Array.isArray(data.notifications) || !data.notifications.every((n: Notice) => n && typeof n.id === 'string' && typeof n.title === 'string' && typeof n.body === 'string' && Number.isFinite(n.at) && typeof n.href === 'string')) data.notifications = []
   // 旧版本存下的通知和记录里还有「预约」字样（现在召唤一步到位，不再预约），读出来时一并换掉
