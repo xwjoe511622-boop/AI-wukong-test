@@ -1,7 +1,7 @@
 export type Stage = 'stone_spirit' | 'spirit_monkey' | 'wukong' | 'battle_wukong' | 'great_sage' | 'destiny_sage' | 'infinite_sage'
 
-// 每个召唤周期开始前 5 分钟截止；截止前点过「召唤」的玩家，周期一开始由系统自动匹配并公布结果。
-export const RESERVATION_CUTOFF_MINUTES = 5
+// 每个召唤周期开始前 10 分钟截止；截止前点过「召唤」的玩家，周期一开始由系统自动匹配并公布结果。
+export const RESERVATION_CUTOFF_MINUTES = 10
 // 数值以《AI悟空进阶 · 蟠桃召唤与交易释放机制》正式执行版（2026-11-25）为准。契约功能已取消。
 export const PEACH_UNIT_TEXT = '1蟠桃 = 1 USDT'
 /** 页面上怎么称呼召唤、修炼用的那两种资产 */
@@ -86,7 +86,7 @@ export interface WukongLevel {
   paymentCutoff: string
   /** 召唤周期，例如 11:00–12:00 */
   summonWindow: string
-  /** 停止提交召唤时刻，例如 10:55（周期开始前 5 分钟） */
+  /** 停止提交召唤时刻，例如 10:50（周期开始前 10 分钟） */
   summonStopTime: string
   accent: string // css color for realm accent
   /** 难度星级 1–7 */

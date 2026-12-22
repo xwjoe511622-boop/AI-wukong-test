@@ -5,7 +5,7 @@ const { quote, DAY, settlement, phase } = require('../lib/cultivation-preview.ts
 const { roundFor, matchAt, resultAt } = require('../lib/summon-preview.ts')
 const { LEVELS } = require('../lib/game-data.ts')
 const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter, pendingTrades } = require('../lib/trade.ts')
-// 石灵召唤周期 11:00–12:00（北京时间）：10:55 停止提交，11:00 开始召唤并公布
+// 石灵召唤周期 11:00–12:00（北京时间）：10:50 停止提交，11:00 开始召唤并公布
 const now = Date.parse('2026-09-19T10:00:00+08:00')
 // 测试用带余额和预置悟空的存档；正式版新用户默认从零开始
 const initial = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef', { balance: 100_000, usdt: 1_000_000, starters: true })

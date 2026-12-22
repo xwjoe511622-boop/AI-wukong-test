@@ -13,16 +13,16 @@ const seed = initialPreview()
 const join = { type: 'join', stage: 'stone_spirit', now: before }
 const joined = apply(seed, join)
 check('七阶段名称、时间、范围、周期、成长比例、召唤与修炼消耗', () => assert.deepEqual(LEVELS.map(l => [l.id, l.name, l.summonStartTime, l.summonStopTime, l.summonEndTime, l.paymentDeadline, l.cultivationMin, l.cultivationMax, l.cycleDays, l.growthRate, l.summonCost, l.cultivationCost, l.isOpen]), [
-  ['stone_spirit', '石灵', '11:00', '10:55', '12:00', '12:00', 10, 50, 1, 5, 0.1, 0.1, true],
-  ['spirit_monkey', '灵猴', '12:00', '11:55', '13:00', '13:00', 50, 200, 3, 6, 0.5, 0.3, true],
-  ['wukong', '悟空', '13:00', '12:55', '14:00', '14:00', 200, 500, 5, 7, 2.5, 0.5, true],
-  ['battle_wukong', '斗战悟空', '14:00', '13:55', '15:00', '15:00', 500, 1200, 8, 12, 5, 1, true],
-  ['great_sage', '齐天大圣', '15:00', '14:55', '16:00', '16:00', 1200, 2500, 11, 15, 25, 3, true],
-  ['destiny_sage', '天命大圣', '16:00', '15:55', '17:00', '17:00', 2500, 5500, 15, 18, 50, 5, false],
-  ['infinite_sage', '无极大圣', '17:00', '16:55', '18:00', '18:00', 5500, 13000, 20, 25, 100, 10, false],
+  ['stone_spirit', '石灵', '11:00', '10:50', '12:00', '12:00', 10, 50, 1, 5, 0.1, 0.1, true],
+  ['spirit_monkey', '灵猴', '12:00', '11:50', '13:00', '13:00', 50, 200, 3, 6, 0.5, 0.3, true],
+  ['wukong', '悟空', '13:00', '12:50', '14:00', '14:00', 200, 500, 5, 7, 2.5, 0.5, true],
+  ['battle_wukong', '斗战悟空', '14:00', '13:50', '15:00', '15:00', 500, 1200, 8, 12, 5, 1, true],
+  ['great_sage', '齐天大圣', '15:00', '14:50', '16:00', '16:00', 1200, 2500, 11, 15, 25, 3, true],
+  ['destiny_sage', '天命大圣', '16:00', '15:50', '17:00', '17:00', 2500, 5500, 15, 18, 50, 5, false],
+  ['infinite_sage', '无极大圣', '17:00', '16:50', '18:00', '18:00', 5500, 13000, 20, 25, 100, 10, false],
 ]))
 check('契约功能已取消：阶段配置不再有契约消耗', () => assert.ok(LEVELS.every(l => !('contractCost' in l))))
-check('七境周期开始前5分钟停止提交，整点公布', () => { for (const level of LEVELS) { const r = roundFor(level.id, before); assert.equal(r.deadline - r.cutoff, 5 * 60000); assert.equal(roundFor(level.id, r.cutoff - 1).open, true); assert.equal(roundFor(level.id, r.cutoff).open, false) } })
+check('七境周期开始前10分钟停止提交，整点公布', () => { for (const level of LEVELS) { const r = roundFor(level.id, before); assert.equal(r.deadline - r.cutoff, 10 * 60000); assert.equal(roundFor(level.id, r.cutoff - 1).open, true); assert.equal(roundFor(level.id, r.cutoff).open, false) } })
 check('无极大圣未开放，不能发起召唤', () => assert.equal(apply(seed, { ...join, stage: 'infinite_sage', now: roundFor('infinite_sage', before).cutoff - 1 }), seed))
 check('天命大圣未开放，不能发起召唤', () => assert.equal(apply(seed, { ...join, stage: 'destiny_sage', now: roundFor('destiny_sage', before).cutoff - 1 }), seed))
 check('停止召唤瞬间不扣费不受理', () => assert.equal(apply(seed, { ...join, now: round.cutoff }), seed))

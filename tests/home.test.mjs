@@ -9,10 +9,10 @@ const at = time => Date.parse(`2026-09-19T${time}:00+08:00`)
 const initial = createProduct(at('09:00'), '01234567-89ab-cdef-0123-456789abcdef', { balance: 100_000, usdt: 1_000_000 })
 const reserve = (s, stage, time) => transition(s, { type: 'summon', action: { type: 'join', stage, now: at(time) } }, at(time)).state
 
-test('11:00 之前：即将召唤石灵；10:55 后不能再参与它，提示下一个可召唤的', () => {
+test('11:00 之前：即将召唤石灵；10:50 后不能再参与它，提示下一个可召唤的', () => {
   const early = currentSummon([], at('09:00'))
   assert.equal(early.kind, 'upcoming'); assert.equal(early.stage, 'stone_spirit'); assert.equal(early.until, at('11:00')); assert.equal(early.mine, 'none'); assert.equal(early.canReserve, true)
-  const cut = currentSummon([], at('10:57'))
+  const cut = currentSummon([], at('10:52'))
   assert.equal(cut.stage, 'stone_spirit'); assert.equal(cut.canReserve, false); assert.equal(cut.nextBookable, 'spirit_monkey')
 })
 test('召唤周期内：显示此刻轮到的仙境，以及我有没有参与', () => {
@@ -56,7 +56,7 @@ test('18:00 之后今日结束，等 19:00 开放明日的召唤；19:00 起可�
 })
 test('仙境状态：可召唤 → 召唤已截止 → 匹配中 → 今日已结束', () => {
   assert.equal(realmStatus('stone_spirit', [], at('09:00')), 'open')
-  assert.equal(realmStatus('stone_spirit', [], at('10:57')), 'cutoff')
+  assert.equal(realmStatus('stone_spirit', [], at('10:52')), 'cutoff')
   assert.equal(realmStatus('stone_spirit', [], at('11:30')), 'live')
   assert.equal(realmStatus('stone_spirit', [], at('12:00')), 'ended')
   const s = reserve(initial, 'stone_spirit', '09:00')
