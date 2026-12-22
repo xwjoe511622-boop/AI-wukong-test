@@ -10,7 +10,7 @@ import { LEVEL_BY_ID, PEACH_UNIT_TEXT, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, is
 import { roundFor, durationText, peachText, peachWhole, rangePosition, costCents, matchAt, lockCents as lockOf, matchStage, ROUND_LABEL, CAST_WINDOW_MINUTES } from '@/lib/summon-preview'
 import { SummonRitual } from './summon-ritual'
 
-/** '11:00' + 5 → '11:05' */
+/** '11:00' + 10 → '11:10' */
 const plusMinutes = (hhmm: string, add: number) => { const [h, m] = hhmm.split(':').map(Number); const t = h * 60 + m + add; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 import { useSummonPreview } from './summon-preview-provider'
 import { SummonPreviewConfirm, SummonReserved } from './summon-preview-confirm'

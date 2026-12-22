@@ -80,7 +80,7 @@ export interface WukongLevel {
   summonStartTime: string
   /** 召唤周期结束，例如 12:00 */
   summonEndTime: string
-  /** 结算截止 = 本轮开启后 1 小时，例如 12:00（召唤成功 11:05 起 50 分钟） */
+  /** 结算截止 = 本轮开启后 1 小时，例如 12:00（召唤成功 11:10 起 50 分钟） */
   paymentDeadline: string
   /** @deprecated 请使用 paymentDeadline */
   paymentCutoff: string
