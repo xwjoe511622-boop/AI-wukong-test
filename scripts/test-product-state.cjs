@@ -5,12 +5,12 @@ const { quote, DAY, settlement, phase } = require('../lib/cultivation-preview.ts
 const { roundFor, matchAt, resultAt } = require('../lib/summon-preview.ts')
 const { LEVELS } = require('../lib/game-data.ts')
 const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter, pendingTrades } = require('../lib/trade.ts')
-// 石灵召唤周期 11:00–12:00（北京时间）：10:30 停止提交，11:00 开始召唤并公布
+// 石灵召唤周期 11:00–12:00（北京时间）：10:55 停止提交，11:00 开始召唤并公布
 const now = Date.parse('2026-09-19T10:00:00+08:00')
 // 测试用带余额和预置悟空的存档；正式版新用户默认从零开始
 const initial = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef', { balance: 100_000, usdt: 1_000_000, starters: true })
 const round = roundFor('stone_spirit', now)
-// 11:00 开启，5 分钟内点「确认召唤」，11:05 公布结果；支付倒计时从公布起算
+// 11:00 开启，10 分钟内点「确认召唤」，11:10 公布结果；支付倒计时从公布起算
 const open = matchAt({ key: round.key, deadline: round.deadline })
 const pub = resultAt({ key: round.key, deadline: round.deadline })
 const join = { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now } }
@@ -30,7 +30,7 @@ test('七阶段消耗 = 召唤 + 每日修炼 × 天数：0.2、1.4、5、13、5
 test('正式版新用户从零开始：无余额、无悟空、无成员', () => { const fresh = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef'); assert.equal(fresh.balance, 0); assert.equal(fresh.usdt, 0); assert.equal(fresh.contracts.length, 0); assert.equal(fresh.members.length, 0); assert.equal(LEVELS[6].isOpen, false); assert.deepEqual(LEVELS.map(l => l.runDays), [1,3,5,8,11,15,20]) })
 test('初始洞府预置六只且无历史', () => { assert.equal(initial.contracts.length, 6); assert.equal(initial.history.length, 0); assert.equal(initial.records.length, 0); assert.equal(initial.rewards.length, 0); assert.equal(initial.members.length, 0); assert.equal(initial.balance, 100_000); assert.equal(initial.usdt, 1_000_000) })
 test('七阶段修炼范围为唯一最终版本', () => assert.deepEqual(LEVELS.map(l => [l.cultivationMin, l.cultivationMax]), [[10,50],[50,200],[200,500],[500,1200],[1200,2500],[2500,5500],[5500,13000]]))
-test('点召唤时只暂扣召唤 0.1 蟠桃，出结果前不结算', () => { assert.equal(joined.balance, initial.balance - 10); assert.equal(transition(casted, { type: 'tick' }, pub - 1).state, casted); assert.equal(shown, pub); assert.equal(pub - open, 5 * 60_000) })
+test('点召唤时只暂扣召唤 0.1 蟠桃，出结果前不结算', () => { assert.equal(joined.balance, initial.balance - 10); assert.equal(transition(casted, { type: 'tick' }, pub - 1).state, casted); assert.equal(shown, pub); assert.equal(pub - open, 10 * 60_000) })
 test('开启后 5 分钟内要点「确认召唤」：开启前不能点、开启后可以点、过了 5 分钟不能点；不分先后', () => {
   assert.equal(transition(joined, { type: 'summon-cast', key: round.key }, open - 1).state, joined)
   assert.equal(transition(joined, { type: 'summon-cast', key: round.key }, pub).state, joined)

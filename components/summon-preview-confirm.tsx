@@ -29,7 +29,7 @@ export function SummonPreviewConfirm({ level, cost, balance, usdt, expired, onCl
       <div><dt>我的余额</dt><dd className="flex flex-col items-end gap-1"><PeachValue cents={balance} size="sm" muted /><UsdtValue cents={usdt} size="sm" muted /></dd></div>
     </dl>
 
-    {/* 开启后 5 分钟内要再点一次「确认召唤」：没点的召唤蟠桃罚没，所以必须先讲清楚、勾选知晓 */}
+    {/* 开启后 10 分钟内要再点一次「确认召唤」：没点的召唤蟠桃罚没，所以必须先讲清楚、勾选知晓 */}
     <div className="cast-rule mt-4" role="note">
       <p><strong>{tomorrow ? '明日 ' : ''}{level.summonStartTime} 开启后，须在 {CAST_WINDOW_MINUTES} 分钟内点「确认召唤」</strong>才参与匹配。</p>
       <p className="mt-1">• 未确认召唤：未在规定时间内完成确认，将视为自动放弃本轮召唤资格，所投入的蟠桃自动失效，不予退还。</p>

@@ -413,14 +413,14 @@ export function productTransition(state: ProductState, action: ProductAction, no
       if (entry.status !== 'waiting') continue
       const level = LEVEL_BY_ID[entry.stage]
       const open = matchAt(entry)
-      // 开启前 10 分钟、1 分钟各提醒一次；开启那一刻再提醒「5 分钟内确认召唤」。过了时间就不再补发
+      // 开启前 10 分钟、1 分钟各提醒一次；开启那一刻再提醒「10 分钟内确认召唤」。过了时间就不再补发
       if (!entry.summonedAt && now < castEnd(entry)) {
         for (const m of REMIND_BEFORE_MINUTES) if (now >= open - m * 60_000 && now < open) next = notify(next, `remind${m}-${entry.key}`, `${level.name}召唤 ${m} 分钟后开启`, `${level.summonStartTime} 开启后，请在 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」，未确认将视为自动放弃本轮召唤资格，所投入的蟠桃自动失效，不予退还。`, open - m * 60_000, `/world?stage=${entry.stage}#summon-action`)
         if (now >= open) next = notify(next, `open-${entry.key}`, `${level.name}召唤已开启`, `请在 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」，未确认将视为自动放弃本轮召唤资格，所投入的蟠桃自动失效，不予退还。`, open, `/world?stage=${entry.stage}#summon-action`)
       }
-      // 5 分钟到统一揭晓；揭晓前一直是「待确认召唤 / 正在匹配」
+      // 10 分钟到统一揭晓；揭晓前一直是「待确认召唤 / 正在匹配」
       if (now < resultAt(entry)) continue
-      // 开启后 5 分钟内没点「确认召唤」：不参与匹配，召唤蟠桃罚没（点召唤时已暂扣，不再退还）
+      // 开启后 10 分钟内没点「确认召唤」：不参与匹配，召唤蟠桃罚没（点召唤时已暂扣，不再退还）
       if (!entry.summonedAt) {
         const at = castEnd(entry)
         next = { ...next, entries: next.entries.map(e => e.key === entry.key ? { ...e, status: 'missed' as const, settledAt: at } : e) }
@@ -438,7 +438,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
         message = `${level.name}未在 ${CAST_WINDOW_MINUTES} 分钟内召唤，本轮未参与匹配。`
         continue
       }
-      // 结果在 5 分钟到时公布；支付倒计时从这一刻起算
+      // 结果在 10 分钟到时公布；支付倒计时从这一刻起算
       const published = resultAt(entry)
       const result = summon({ ...initialPreview(), balance: next.balance, entries: next.entries }, { type: 'settle', key: entry.key, result: next.demoOutcome, now: published })
       const settled = result.state.entries.find(e => e.key === entry.key)!
@@ -461,7 +461,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: advanced.state, message: advanced.message || message }
   }
   // 召唤改为一步：截止前点一次，到点系统自动匹配，不需要再点
-  // 开启后 5 分钟内点「确认召唤」：参与本轮匹配，5 分钟到统一公布结果（不分先后）
+  // 开启后 10 分钟内点「确认召唤」：参与本轮匹配，10 分钟到统一公布结果（不分先后）
   if (action.type === 'summon-cast') {
     const entry = state.entries.find(e => e.key === action.key)
     if (!entry || entry.status !== 'waiting') return { state, message: '没有待召唤的场次。' }

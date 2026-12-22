@@ -63,7 +63,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
     : entry?.status === 'success' ? 'owned' : entry?.status === 'refunded' ? 'missed' : !round.open ? 'closed' : !free && state.balance < lockCents ? 'short' : 'idle'
   const steps = [
     ['召唤', `${level.summonStopTime} 前`],
-    ['确认召唤', `${level.summonStartTime} 起 ${CAST_WINDOW_MINUTES} 分钟`],
+    ['确认召唤', `${level.summonStartTime}–${plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)}`],
     ['公布结果', plusMinutes(level.summonStartTime, CAST_WINDOW_MINUTES)],
     ['支付结算', `${level.paymentDeadline} 前`],
     ['修炼', `${level.cycleDays} 天`],
@@ -76,7 +76,7 @@ export function SummonPreview({ stage }: { stage: Stage }) {
 
     <div className="stage-hero -mx-4 -mt-4"><RealmCardHero key={stage} level={level} state={realmState} /></div>
 
-    {/* 开启后的 5 分钟：上半屏是法阵，「确认召唤」→ 正在寻找传承人 */}
+    {/* 开启后的 10 分钟：上半屏是法阵，「确认召唤」→ 正在寻找传承人 */}
     {ready && entry && (matching === 'cast' || matching === 'matching') && <SummonRitual entry={entry} level={level} phase={matching} now={now} onCast={() => { play('nav'); product.act({ type: 'summon-cast', key: entry.key }) }} />}
 
     {/* 本轮已出结果：成功待支付 / 已入舍 / 失败 */}

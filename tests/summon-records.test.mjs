@@ -38,8 +38,8 @@ test('召唤记录：一次召唤一行，结果和召唤蟠桃的去向都说�
   const open = summonRecords(state, at + 3600e3 + 1).find(r => r.name === '石灵')
   assert.deepEqual([open.result, open.pending], ['waiting', true])
   const cast = summonRecords({ ...state, entries: [entry('stone_spirit', 'waiting', { enteredAt: at + 1, summonedAt: at + 3600e3 + 30e3 })] }, at + 3600e3 + 60e3)[0]
-  assert.deepEqual([cast.pending, cast.timeLabel, cast.time], [false, '结果时间', at + 3600e3 + 300e3])
-  // 5 分钟内没点：未召唤 · 已罚没
+  assert.deepEqual([cast.pending, cast.timeLabel, cast.time], [false, '结果时间', at + 3600e3 + 600e3])
+  // 10 分钟内没点：未召唤 · 已罚没
   const missed = summonRecords({ entries: [entry('stone_spirit', 'missed', { settledAt: at + 3900e3 })], trades: [] }, at + 4000e3)[0]
   assert.deepEqual([missed.result, missed.fate, RESULT_LABEL[missed.result]], ['absent', '不退还', '未确认召唤 · 蟠桃不退还'])
   // 已打款、等传承人确认：用户自己没事可做了，不再标待处理

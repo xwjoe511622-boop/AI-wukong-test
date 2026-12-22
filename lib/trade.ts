@@ -38,7 +38,7 @@ export type Trade = {
 }
 
 export const PAYMENT_WINDOW_MS = PAYMENT_WINDOW_HOURS * 3600_000
-/** 召唤成功后的支付时间（毫秒）：公布结果到本轮周期结束，例如 11:05–12:00 */
+/** 召唤成功后的支付时间（毫秒）：公布结果到本轮周期结束，例如 11:10–12:00 */
 export const PAY_AFTER_RESULT_MS = PAYMENT_MINUTES * 60_000
 /** 模拟对方完成操作（承接人支付结算 / 传承人确认到账）所需时间 */
 export const COUNTERPARTY_DELAY_MS = 2 * 60_000
@@ -64,7 +64,7 @@ export function demoCounterparty(seed: string) {
 export function nextMatchAfter(stage: Stage, t: number) {
   for (let day = 0; day < 3; day++) {
     const round = roundFor(stage, t + day * 86_400_000)
-    // 和召唤者同一时刻出结果：开启后 5 分钟
+    // 和召唤者同一时刻出结果：开启后 10 分钟
     const at = round.deadline + CAST_WINDOW_MS
     if (at >= t) return at
   }

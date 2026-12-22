@@ -31,7 +31,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     done: s => bought(s) || s.balance > 0 || s.entries.length > 0 || hasWukong(s) },
   { id: 'summon', short: '召唤', title: ['参与召唤', 'Join a summon'], text: ['到召唤页选一个阶段，截止前点「召唤」报名。建议从石灵开始熟悉流程。', 'Pick a stage on the Summon page and join before the cutoff. Stone Spirit is a good start.'], href: '/world', cta: ['去召唤', 'Summon'],
     done: s => s.entries.length > 0 || hasWukong(s) },
-  { id: 'pay', short: '确认打款', title: ['确认召唤并打款', 'Confirm and pay'], text: ['开启后 5 分钟内点「确认召唤」；召唤成功的，在本轮结束前给传承人打款，对方确认后悟空进洞府。', 'Tap Confirm summon within 5 minutes of opening. If matched, pay the keeper before the round ends; your Wukong enters the cave once they confirm.'], href: '/me/trades', cta: ['看交易', 'Trades'],
+  { id: 'pay', short: '确认打款', title: ['确认召唤并打款', 'Confirm and pay'], text: ['开启后 10 分钟内点「确认召唤」；召唤成功的，在本轮结束前给传承人打款，对方确认后悟空进洞府。', 'Tap Confirm summon within 10 minutes of opening. If matched, pay the keeper before the round ends; your Wukong enters the cave once they confirm.'], href: '/me/trades', cta: ['看交易', 'Trades'],
     done: hasWukong },
   { id: 'train', short: '修炼', title: ['每天修炼', 'Train daily'], text: ['到洞府给悟空修炼，每天一次，修炼越多盈利越多。', 'Train your Wukong in the cave once a day; more training, more growth.'], href: '/house', cta: ['去洞府', 'Cave'],
     done: s => s.contracts.some(c => c.completed > 0) || s.history.length > 0 },

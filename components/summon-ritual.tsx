@@ -9,7 +9,7 @@ const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); retu
 const clock = (t: number) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false }).format(t)
 
 /**
- * 开启后的 5 分钟：召唤页上半屏是金色法阵。
+ * 开启后的 10 分钟：召唤页上半屏是金色法阵。
  * cast：法阵缓转，中间倒计时，下面「确认召唤」大按钮，红字提醒未召唤罚没；
  * matching：点过之后法阵点亮加速，「正在为你寻找传承人」，倒计时走到统一公布结果。
  */

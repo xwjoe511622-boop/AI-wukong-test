@@ -99,11 +99,11 @@ const hh = (h: number) => `${String(h).padStart(2, '0')}:00`
 function stageReply(l: (typeof LEVELS)[number], lang: Lang): Reply {
   const cutoff = `${String(l.summonHour - 1).padStart(2, '0')}:${String(60 - RESERVATION_CUTOFF_MINUTES).padStart(2, '0')}`
   const zh = l.isOpen
-    ? `${l.name}（${l.realm}）：每天 ${hh(l.summonHour)} 开启召唤，${cutoff} 截止参与，开启后 5 分钟内确认召唤，${hh(l.summonHour + 1)} 前完成打款。修炼值 ${l.rangeMin}–${l.rangeMax} USDT，修炼 ${l.cycleDays} 天，修炼加成 ${l.growthRate}%；召唤蟠桃 ${l.summonCost}，每日修炼 ${l.cultivationCost} 蟠桃。`
+    ? `${l.name}（${l.realm}）：每天 ${hh(l.summonHour)} 开启召唤，${cutoff} 截止参与，开启后 10 分钟内确认召唤，${hh(l.summonHour + 1)} 前完成打款。修炼值 ${l.rangeMin}–${l.rangeMax} USDT，修炼 ${l.cycleDays} 天，修炼加成 ${l.growthRate}%；召唤蟠桃 ${l.summonCost}，每日修炼 ${l.cultivationCost} 蟠桃。`
     : `${l.name}（${l.realm}）暂未开放，开放时间以公告为准。开放后的参数：修炼值 ${l.rangeMin}–${l.rangeMax} USDT，修炼 ${l.cycleDays} 天，修炼加成 ${l.growthRate}%。`
   const name = titleCase(l.nameEn)
   const en = l.isOpen
-    ? `${name}: opens daily at ${hh(l.summonHour)} (UTC+8), joining closes at ${cutoff}, confirm within 5 min of opening, pay by ${hh(l.summonHour + 1)}. Value ${l.rangeMin}–${l.rangeMax} USDT, ${l.cycleDays} days of training, ${l.growthRate}% growth; ${l.summonCost} IP to summon, ${l.cultivationCost} IP per training day.`
+    ? `${name}: opens daily at ${hh(l.summonHour)} (UTC+8), joining closes at ${cutoff}, confirm within 10 min of opening, pay by ${hh(l.summonHour + 1)}. Value ${l.rangeMin}–${l.rangeMax} USDT, ${l.cycleDays} days of training, ${l.growthRate}% growth; ${l.summonCost} IP to summon, ${l.cultivationCost} IP per training day.`
     : `${name} is not open yet; watch the announcements. Once open: value ${l.rangeMin}–${l.rangeMax} USDT, ${l.cycleDays} days, ${l.growthRate}% growth.`
   return { text: lang === 'en' ? en : zh, links: l.isOpen ? [{ label: [`去${l.name}`, `Go to ${name}`], href: `/world?stage=${l.id}` }] : [GO.notice], suggestions: [], matched: `stage:${l.id}` }
 }

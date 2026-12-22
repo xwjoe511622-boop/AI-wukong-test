@@ -1,7 +1,7 @@
 export type Stage = 'stone_spirit' | 'spirit_monkey' | 'wukong' | 'battle_wukong' | 'great_sage' | 'destiny_sage' | 'infinite_sage'
 
-// 每个召唤周期开始前 30 分钟截止；截止前点过「召唤」的玩家，周期一开始由系统自动匹配并公布结果。
-export const RESERVATION_CUTOFF_MINUTES = 30
+// 每个召唤周期开始前 5 分钟截止；截止前点过「召唤」的玩家，周期一开始由系统自动匹配并公布结果。
+export const RESERVATION_CUTOFF_MINUTES = 5
 // 数值以《AI悟空进阶 · 蟠桃召唤与交易释放机制》正式执行版（2026-11-25）为准。契约功能已取消。
 export const PEACH_UNIT_TEXT = '1蟠桃 = 1 USDT'
 /** 页面上怎么称呼召唤、修炼用的那两种资产 */
@@ -41,11 +41,11 @@ export const TRIBE_REWARD = {
 export const AI_CUSTODY_FEE_PCT = 5
 /** Gas 费：平台对召唤收取的费用。召唤的悟空传承后有利润，就收利润的 5%，确认收款时只扣蟠桃（1 蟠桃 = 1 USDT）；蟠桃不够不能确认收款。同行、部族奖励不收 */
 export const GAS_FEE_PCT = 2
-/** 支付期：开启后 5 分钟公布结果，召唤成功后到本轮周期结束（开启后 1 小时，例如 12:00）前完成支付结算，共 55 分钟；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
+/** 支付期：开启后 10 分钟公布结果，召唤成功后到本轮周期结束（开启后 1 小时，例如 12:00）前完成支付结算，共 50 分钟；逾期判定违约，暂扣的召唤蟠桃全部转给传承人，传承人的悟空次日优先匹配 */
 export const PAYMENT_WINDOW_HOURS = 1
 /** 召唤开启后几分钟内要点「确认召唤」；到点统一公布结果 */
-export const CAST_WINDOW_MINUTES = 5
-/** 召唤成功（开启后 5 分钟公布）后的支付时间：到本轮召唤周期结束为止，例如 11:05–12:00 共 55 分钟 */
+export const CAST_WINDOW_MINUTES = 10
+/** 召唤成功（开启后 10 分钟公布）后的支付时间：到本轮召唤周期结束为止，例如 11:10–12:00 共 50 分钟 */
 export const PAYMENT_MINUTES = PAYMENT_WINDOW_HOURS * 60 - CAST_WINDOW_MINUTES
 
 export interface WukongLevel {
@@ -80,13 +80,13 @@ export interface WukongLevel {
   summonStartTime: string
   /** 召唤周期结束，例如 12:00 */
   summonEndTime: string
-  /** 结算截止 = 本轮开启后 1 小时，例如 12:00（召唤成功 11:05 起 55 分钟） */
+  /** 结算截止 = 本轮开启后 1 小时，例如 12:00（召唤成功 11:05 起 50 分钟） */
   paymentDeadline: string
   /** @deprecated 请使用 paymentDeadline */
   paymentCutoff: string
   /** 召唤周期，例如 11:00–12:00 */
   summonWindow: string
-  /** 停止提交召唤时刻，例如 10:30（周期开始前 30 分钟） */
+  /** 停止提交召唤时刻，例如 10:55（周期开始前 5 分钟） */
   summonStopTime: string
   accent: string // css color for realm accent
   /** 难度星级 1–7 */

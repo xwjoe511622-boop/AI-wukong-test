@@ -34,7 +34,7 @@ test('常见问法都能答到对的题', () => {
 test('问到某个阶段：给这个阶段的专属回答', () => {
   hit('灵猴几点开', 'stage:spirit_monkey')
   hit('齐天大圣修几天', 'stage:great_sage')
-  assert.match(answer('灵猴几点开', 'zh').text, /12:00 开启召唤，11:30 截止参与/)
+  assert.match(answer('灵猴几点开', 'zh').text, /12:00 开启召唤，11:55 截止参与/)
   assert.match(answer('天命大圣什么时候开', 'zh').text, /暂未开放/)
 })
 

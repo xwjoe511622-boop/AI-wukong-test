@@ -9,7 +9,7 @@ export const SUMMON_PREVIEW_KEY = 'wukong-summon-preview-v4'
  * 召唤失败全部退还；悟空进洞府时正式扣除；召唤成功却逾期未支付，全部转给传承人。
  * amount = 本轮修炼值（USDT 分），不占用蟠桃
  */
-export type Entry = { key: string; stage: Stage; date: string; deadline: number; paid: number; amount?: number; enteredAt: number; /** 召唤周期内玩家点下「召唤」的时刻 */ summonedAt?: number; /** missed：开启后 5 分钟内没点「确认召唤」，不参与匹配，召唤蟠桃罚没 */ status: 'waiting' | 'success' | 'refunded' | 'forfeited' | 'missed'; settledAt?: number; adoptedAt?: number; summonFee?: number }
+export type Entry = { key: string; stage: Stage; date: string; deadline: number; paid: number; amount?: number; enteredAt: number; /** 召唤周期内玩家点下「召唤」的时刻 */ summonedAt?: number; /** missed：开启后 10 分钟内没点「确认召唤」，不参与匹配，召唤蟠桃罚没 */ status: 'waiting' | 'success' | 'refunded' | 'forfeited' | 'missed'; settledAt?: number; adoptedAt?: number; summonFee?: number }
 export type PreviewState = { version: 2; balance: number; offset: number; entries: Entry[] }
 export type PreviewAction = { type: 'join'; stage: Stage; now: number } | { type: 'settle'; key: string; result: 'success' | 'refunded'; now: number } | { type: 'clock'; offset: number } | { type: 'poor' } | { type: 'reset' }
 export const initialPreview = (): PreviewState => ({ version: 2, balance: 128650, offset: 0, entries: [] })
@@ -45,8 +45,8 @@ export const WINDOW_MS = MATCH_WINDOW_HOURS * 3600_000
  */
 export const matchAt = (entry: Pick<Entry, 'deadline'>) => entry.deadline
 /**
- * 开启后的 5 分钟：已经报名（截止前点过「召唤」）的人要在这 5 分钟内再点一次「确认召唤」才参与匹配；
- * 5 分钟内什么时候点都一样，不分先后。5 分钟到统一公布结果；没点的不参与匹配，召唤蟠桃罚没。
+ * 开启后的 10 分钟：已经报名（截止前点过「召唤」）的人要在这 10 分钟内再点一次「确认召唤」才参与匹配；
+ * 10 分钟内什么时候点都一样，不分先后。10 分钟到统一公布结果；没点的不参与匹配，召唤蟠桃罚没。
  */
 export const CAST_WINDOW_MS = CAST_WINDOW_MINUTES * 60_000
 /** 「确认召唤」截止的时刻 = 结果揭晓的时刻 */
