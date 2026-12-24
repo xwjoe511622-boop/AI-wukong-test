@@ -22,7 +22,7 @@ export function RewardClaimCard() {
   const r = useRecord()
   const pending = state?.rewardUsdt ?? 0
   const claimed = (state?.records ?? []).filter(x => x.kind === 'reward_claim').reduce((sum, x) => sum + x.amountCents, 0)
-  const gasUsed = -(state?.records ?? []).filter(x => x.kind === 'claim_fee').reduce((sum, x) => sum + x.amountCents, 0)
+  const gasUsed = Math.abs((state?.records ?? []).filter(x => x.kind === 'claim_fee').reduce((sum, x) => sum + x.amountCents, 0))
   return <section className="profile-surface" aria-label="团队奖励">
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0"><p className="mb-2 text-xs text-[var(--profile-muted)]">待领取</p><ProfileAmount cents={pending} size="lg" currency="usdt" /></div>

@@ -14,7 +14,8 @@ export function useRecord() {
   const { state, now } = useProduct()
   const todayStart = rankingPeriod(now, false).from
   const history = state?.history ?? []
-  const rewards = state?.rewards ?? []
+  // 18:00 结算时不是有效用户而作废的奖励不算进累计
+  const rewards = (state?.rewards ?? []).filter(r => !r.voided)
   const usdtTotal = history.reduce((sum, c) => sum + netProfit(c), 0)
   const usdtToday = history.filter(c => (c.claimedAt ?? c.finishedAt ?? 0) >= todayStart).reduce((sum, c) => sum + netProfit(c), 0)
   const peachTotal = rewards.reduce((sum, r) => sum + r.amountCents, 0)
@@ -43,7 +44,7 @@ export function MyRecord() {
         <p className="record-label">团队总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">待领取 <UsdtValue cents={state.rewardUsdt ?? 0} size="xs" /></p>
-        {r.pending > 0 && <p className="record-foot">部族奖励 {money(r.pending)} 待结算 · 18:00 可领取</p>}
+        {r.pending > 0 && <p className="record-foot">今日团队奖励 {money(r.pending)} 待结算 · 18:00 时为有效用户可领取</p>}
       </Link>
     </div>
     {poster && <RecordPoster record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}

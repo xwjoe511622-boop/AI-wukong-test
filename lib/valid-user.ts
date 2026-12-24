@@ -42,4 +42,4 @@ export function isValidUser(entries: EntryLike[], contracts: ContractLike[], now
 }
 
 export const VALID_RULE_SHORT = '看你最近一轮召唤：确认召唤（没匹配上也算）、匹配成功后按时打款，是有效用户；参与后没点「确认召唤」，或匹配成功后逾期未打款，是无效用户。'
-export const VALID_RULE_CYCLE = '每一轮召唤都会更新：下一轮确认召唤，就恢复为有效。只养悟空、没有再参与召唤也算有效；逾期未打款时，洞府里有悟空也不算。奖励每天 18:00 按当时的状态结算。'
+export const VALID_RULE_CYCLE = '每一轮召唤都会更新：下一轮确认召唤，就恢复为有效。只养悟空、没有再参与召唤也算有效；逾期未打款时，洞府里有悟空也不算。团队奖励每天 18:00 统一结算：那一刻是有效用户才发进「待领取」，不是有效用户则当天的奖励不发放。'

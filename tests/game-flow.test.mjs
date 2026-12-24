@@ -117,13 +117,14 @@ test('有效用户：未达标成员不产生奖励，自己未达标不能拿�
   assert.equal(blocked.state.rewards.length, 0)
   assert.equal(blocked.state.usdt, poor.usdt); assert.equal(blocked.state.rewardUsdt ?? 0, poor.rewardUsdt ?? 0)
   assert.match(blocked.message, /无法获得/)
-  // 洞府里有悟空即达标：同行奖励马上到账，部族奖励等 18:00
+  // 洞府里有悟空即达标：同行奖励、部族奖励都等 18:00 结算，那时仍有效才进待领取
   const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
-  assert.equal(ok.rewards.length, 1)
-  assert.equal(ok.pendingRewards.length, 1)
-  // 奖励发的是 USDT（一代 10%），不收 Gas 费
-  assert.equal(ok.balance, 0)
-  assert.equal(ok.usdt, team.usdt); assert.equal(ok.rewardUsdt, 1_800)
+  assert.equal(ok.rewards.length, 0)
+  assert.equal(ok.pendingRewards.length, 2)
+  const paid = transition(ok, { type: 'tick' }, Date.parse(ok.pendingRewards[0].settleAt)).state
+  // 奖励发的是 USDT（一代 10% + 部族），产生时不收 Gas 费
+  assert.equal(paid.balance, 0)
+  assert.equal(paid.usdt, team.usdt); assert.equal(paid.rewardUsdt, 4_500)
 })
 
 test('我是传承人、承接人逾期未支付：对方的召唤蟠桃转给我，悟空次日优先匹配', () => {

@@ -75,7 +75,7 @@ export type ProductState = {
   entries: Entry[]; offset: number; demoOutcome: 'success' | 'refunded';
   contracts: ReturnType<typeof createPreview>['contracts']; history: ReturnType<typeof createPreview>['history'];
   records: AccountRecord[]; rewards: RewardRecord[]; members: DemoMember[]; demoSettlements: string[];
-  /** 部族奖励：成员传承后先记在这里，每天 18:00 统一结算到账。旧存档没有，按空算 */
+  /** 当天的团队奖励（同行 + 部族）：成员传承后先记在这里，每天 18:00 统一结算——那一刻你是有效用户才进「待领取」，否则当天这部分作废。旧存档没有，按空算 */
   pendingRewards?: RewardRecord[];
   /** 承接人与传承人交易：召唤成功后的支付结算（承接人）与传承时的收款（传承人） */
   trades: Trade[];
@@ -185,16 +185,32 @@ export const defaultSeed = (): ProductSeed => ({ balance: 0, usdt: 0 })
 export function createProduct(now: number, playerId: string, seed: ProductSeed = defaultSeed()): ProductState {
   return { version: 6, realCleared: 1, playerId, inviteCode: uidOf(playerId), balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
 }
-/** 18:00 到点：把待结算的部族奖励发到蟠桃余额，记一笔账 */
+/**
+ * 18:00 到点：结算当天的团队奖励（同行奖励 + 部族奖励）。
+ * 结算那一刻是有效用户才发进「待领取」；不是有效用户，当天这部分作废（不补发），并发一条通知。
+ */
 function settleTribe(state: ProductState, now: number): ProductState {
   const due = (state.pendingRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
   if (!due.length) return state
   let next: ProductState = { ...state, pendingRewards: (state.pendingRewards ?? []).filter(r => !due.includes(r)) }
-  for (const r of due) {
-    const at = Date.parse(r.settleAt ?? r.createdAt)
-    const { settleAt: _s, lineRate, ...reward } = r
-    next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
-    next = record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
+  // 按结算时刻分组：同一个 18:00 只判定一次有效
+  const groups = new Map<number, RewardRecord[]>()
+  for (const r of due) { const at = Date.parse(r.settleAt ?? r.createdAt); groups.set(at, [...(groups.get(at) ?? []), r]) }
+  for (const [at, list] of [...groups].sort((a, b) => a[0] - b[0])) {
+    const valid = isValidUser(next.entries, next.contracts, at)
+    if (!valid) {
+      const lost = list.reduce((sum, r) => sum + r.amountCents, 0)
+      next = { ...next, rewards: [...list.map(({ settleAt: _s, lineRate: _l, ...r }) => ({ ...r, createdAt: new Date(at).toISOString(), voided: true }) as RewardRecord), ...next.rewards] }
+      next = notify(next, `reward-void-${at}`, '今日团队奖励未发放', `今天 18:00 结算时你不是有效用户，今日 ${money(lost)} USDT 团队奖励未发放。最近一轮召唤点了「确认召唤」，就能重新成为有效用户。`, at, '/me/rewards')
+      continue
+    }
+    for (const r of list) {
+      const { settleAt: _s, lineRate, ...reward } = r
+      next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
+      next = r.rewardType === 'tribe'
+        ? record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
+        : record(next, 'companion', r.amountCents, `18:00 同行奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；${r.relationshipGeneration === 1 ? '一代' : '二代'}同行奖励 ${r.rewardRate}%，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
+    }
   }
   return next
 }
@@ -394,17 +410,11 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const parts = rewardParts(profit, member.generation, tier?.level ?? 0, member.lineLevel ?? 0)
     for (const part of parts) {
       const reward: RewardRecord = { id: `${eventId}-${part.type}`, rewardType: part.type, relationshipGeneration: member.generation, tribeLevel: part.type === 'tribe' ? tier!.level : null, rewardRate: part.rate, sourceUserId: member.uid, sourceProfitCents: profit, amountCents: part.amountCents, createdAt: new Date(now).toISOString() }
-      if (part.type === 'tribe') {
-        // 部族奖励不马上到账：记下来，等下一个 18:00 统一结算
-        next = { ...next, pendingRewards: [{ ...reward, settleAt: new Date(nextSettle(now)).toISOString(), lineRate: part.lineRate } as RewardRecord, ...(next.pendingRewards ?? [])] }
-        continue
-      }
-      // 同行奖励：成员付款结算完成就到账
-      next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + part.amountCents, rewards: [reward, ...next.rewards] }
-      next = record(next, part.type, part.amountCents, `成员 ${shortAddress(member.uid)} 传承完成，修炼利润 ${money(profit)} USDT；${GEN_CN[member.generation]}同行奖励 ${part.rate}%，发 ${money(part.amountCents)} USDT，待领取，不扣成员的修炼增长。`, now, 'reward')
+      // 同行奖励、部族奖励都不马上到账：记下来，等下一个 18:00 统一结算（那时是有效用户才发）
+      next = { ...next, pendingRewards: [{ ...reward, settleAt: new Date(nextSettle(now)).toISOString(), ...(part.type === 'tribe' ? { lineRate: part.lineRate } : {}) } as RewardRecord, ...(next.pendingRewards ?? [])] }
     }
     if (!parts.length) return { state: next, message: '示例成员已完成传承。这条线上已有同阶或更高阶的部族，本次没有部族奖励（演示数据）。' }
-    return { state: next, message: parts.some(p => p.type === 'tribe') ? '示例成员已完成传承：同行奖励已到账，部族奖励将在今天 18:00 统一结算（演示数据）。' : '示例成员已完成传承，同行奖励已到账（演示数据）。' }
+    return { state: next, message: parts.length ? '示例成员已完成传承：团队奖励将在 18:00 统一结算，届时你是有效用户才发放（演示数据）。' : '示例成员已完成传承（演示数据）。' }
   }
   if (action.type === 'tick') {
     let next = settleTribe(state, now)
@@ -756,8 +766,8 @@ export function parseProduct(raw: string): ProductState {
   if (!isPreview({ version: 2, balance: data.balance, contracts: data.contracts, history: data.history })) throw new Error('生命周期格式无效')
   parsePreview(JSON.stringify({ version: 2, balance: data.balance, offset: data.offset, entries: data.entries }))
   if (!Array.isArray(data.members) || !data.members.every((m: DemoMember) => typeof m.uid === 'string' && Number.isInteger(m.generation) && m.generation > 0 && Number.isFinite(Date.parse(m.joinedAt)))) throw new Error('成员格式无效')
-  if (!Array.isArray(data.rewards) || !data.rewards.every((r: RewardRecord) => typeof r.id === 'string' && ['companion', 'tribe'].includes(r.rewardType) && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isSafeInteger(r.sourceProfitCents) && Number.isFinite(r.rewardRate) && Number.isFinite(Date.parse(r.createdAt)))) throw new Error('奖励格式无效')
-  if (data.pendingRewards !== undefined && !(Array.isArray(data.pendingRewards) && data.pendingRewards.every((r: RewardRecord) => typeof r.id === 'string' && r.rewardType === 'tribe' && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isFinite(Date.parse(r.settleAt ?? r.createdAt))))) delete data.pendingRewards
+  if (!Array.isArray(data.rewards) || !data.rewards.every((r: RewardRecord) => typeof r.id === 'string' && ['companion', 'tribe'].includes(r.rewardType) && (r.voided === undefined || r.voided === true) && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isSafeInteger(r.sourceProfitCents) && Number.isFinite(r.rewardRate) && Number.isFinite(Date.parse(r.createdAt)))) throw new Error('奖励格式无效')
+  if (data.pendingRewards !== undefined && !(Array.isArray(data.pendingRewards) && data.pendingRewards.every((r: RewardRecord) => typeof r.id === 'string' && ['companion', 'tribe'].includes(r.rewardType) && Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && Number.isFinite(Date.parse(r.settleAt ?? r.createdAt))))) delete data.pendingRewards
   if (!Array.isArray(data.demoSettlements) || !data.demoSettlements.every((id: unknown) => typeof id === 'string')) throw new Error('结算格式无效')
   if (!Array.isArray(data.trades) || !data.trades.every(isTrade)) throw new Error('交易格式无效')
   // 旧存档里的真实蟠桃是早先测试功能留下的，不是真的：清零一次
