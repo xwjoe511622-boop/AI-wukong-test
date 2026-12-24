@@ -384,7 +384,7 @@ export const ME: Record<string, string> = {
   '领取成功': 'Claimed', '收款成功': 'Received', '领取中': 'Claiming', '本次消耗': 'Cost',
   'Gas 费': 'Gas fees', '已消耗蟠桃': 'IP spent',
   '领取记录': 'Claims', '还没有领取记录': 'No claims yet',
-  '今日团队奖励未发放': "Today's team rewards not paid", '未发放': "Not paid", '18:00 结算时你不是有效用户，这笔奖励未发放。确认召唤即可恢复为有效用户。': "You were not active at the 18:00 settlement, so this reward was not paid. Confirm a summon to become active again.",
+  '今日团队奖励未发放': "Today's team rewards not paid", '未发放': "Not paid", '18:00 结算时你不是有效用户，这笔奖励未发放。': "You were not active at the 18:00 settlement, so this reward was not paid.",
   '今日待结算': 'Pending today', '18:00 结算': 'settles at 18:00',
   '你还不是有效用户': "You are not active yet", '将无法领取今日团队奖励': "Today's team rewards can't be claimed", '将无法领取明日团队奖励': "Tomorrow's team rewards can't be claimed", '今日已无可参与的召唤，18:00 结算时今日团队奖励将无法领取。': "No summon left today; today's team rewards can't be claimed at the 18:00 settlement.",
   '可划转': 'Transferable', '划转': 'Move', '划转到乾坤袋': 'Move to my bag', '划转金额': 'Amount', '手续费 2%': 'Fee 2%', '确认划转': 'Confirm', '战绩划转': 'Record transfer', '划转手续费': 'Transfer fee', '超过可划转数量。': 'More than transferable.', '蟠桃不够付手续费，先去买一点吧。': 'Not enough IP for the fee. Buy some first.', '蟠桃不足，去购买': 'Not enough IP · Buy',
