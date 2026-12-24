@@ -17,8 +17,8 @@ export const DEPOSIT_MIN_CENTS = 1_000
 export const DEPOSIT_CONFIRMATIONS = 15
 /** 最低提现（分） */
 export const WITHDRAW_MIN_CENTS = 1_000
-/** 提现手续费（分）：暂不收 */
-export const WITHDRAW_FEE_CENTS = 0
+/** 提现手续费（分）：每笔 2 USDT，从余额里另外扣（提 100 到账 100，余额扣 102） */
+export const WITHDRAW_FEE_CENTS = 200
 /** 托管方接口是否已接入（接入后改为 true，并由接口返回真实地址） */
 export const CUSTODY_LIVE = false
 

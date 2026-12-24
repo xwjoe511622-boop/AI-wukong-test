@@ -579,10 +579,13 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的提现数量，最多两位小数。' }
     if (action.amountCents < WITHDRAW_MIN_CENTS) return { state, message: `最低提现 ${money(WITHDRAW_MIN_CENTS)} USDT。` }
     if (!isBscAddress(action.to ?? '')) return { state, message: '请填写正确的 BSC 收款地址（0x 开头的 42 位地址）。' }
-    if (state.usdt < action.amountCents + WITHDRAW_FEE_CENTS) return { state, message: 'USDT 余额不足，无法提现。' }
+    if (state.usdt < action.amountCents + WITHDRAW_FEE_CENTS) return { state, message: WITHDRAW_FEE_CENTS ? `USDT 余额不足：提现 ${money(action.amountCents)} 另需 ${money(WITHDRAW_FEE_CENTS)} 手续费。` : 'USDT 余额不足，无法提现。' }
     const id = `withdraw-${now}-${state.records.length}`
     const item: AccountRecord = { id, kind: 'withdraw', amountCents: -action.amountCents, description: `提现 ${money(action.amountCents)} USDT 到 BSC 地址 ${shortAddress(action.to)}，已提交，等待链上到账。`, createdAt: new Date(now).toISOString(), currency: 'usdt', status: 'processing', to: action.to }
-    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents - WITHDRAW_FEE_CENTS, records: [item, ...state.records] }
+    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents - WITHDRAW_FEE_CENTS }
+    // 手续费单独记一笔（排在提现记录下面），资产明细里余额对得上
+    if (WITHDRAW_FEE_CENTS) next = record(next, 'withdraw_fee', -WITHDRAW_FEE_CENTS, `提现 ${money(action.amountCents)} USDT 的手续费。`, now, 'usdt')
+    next = { ...next, records: [item, ...next.records] }
     next = notify(next, `${id}-processing`, '提现申请已提交', `${money(action.amountCents)} USDT 提现到 ${shortAddress(action.to)}，正在处理，转出后会再通知你。`, now, ASSET_HREF, 'asset')
     return { state: next, message: `已提交提现 ${money(action.amountCents)} USDT。` }
   }

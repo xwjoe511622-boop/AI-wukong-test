@@ -104,11 +104,15 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
         {to && !isBscAddress(to) && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">地址格式不对：应为 0x 开头的 42 位 BSC 地址。</p>}
         <p className="mt-2 text-[12px] leading-5 text-[#f0c27a]">只支持 BSC（BEP-20）网络。请确认收款方支持 BSC 网络的 USDT，地址填错资产无法找回。</p>
         <label htmlFor="wallet-amount" className="asset-label">提现数量</label>
-        <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder={`最低 ${money(WITHDRAW_MIN_CENTS)}`} className="num" /><span className="text-xs text-[var(--gold-200)]">USDT</span><button type="button" onClick={() => setAmount((usdt / 100).toFixed(2))}>全部</button></div>
-        {Number.isFinite(cents) && cents > usdt && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">USDT 余额不足。</p>}
+        <div className="asset-field"><input id="wallet-amount" value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder={`最低 ${money(WITHDRAW_MIN_CENTS)}`} className="num" /><span className="text-xs text-[var(--gold-200)]">USDT</span><button type="button" onClick={() => setAmount((Math.max(0, usdt - WITHDRAW_FEE_CENTS) / 100).toFixed(2))}>全部</button></div>
+        {Number.isFinite(cents) && cents + WITHDRAW_FEE_CENTS > usdt && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">USDT 余额不足{WITHDRAW_FEE_CENTS ? `（另需 ${money(WITHDRAW_FEE_CENTS)} 手续费）` : ''}。</p>}
         {Number.isFinite(cents) && cents > 0 && cents < WITHDRAW_MIN_CENTS && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">最低提现 {money(WITHDRAW_MIN_CENTS)} USDT。</p>}
-        <p className="mt-2 text-[12px] text-[var(--profile-muted)]">手续费：{WITHDRAW_FEE_CENTS ? `${money(WITHDRAW_FEE_CENTS)} USDT` : '暂不收取'}</p>
-        <div className="mt-5"><ProfileButton size="large" disabled={!ready || !isBscAddress(to) || !Number.isFinite(cents) || cents < WITHDRAW_MIN_CENTS || cents > usdt} onClick={() => setPinFor('withdraw')}>确认提现</ProfileButton></div>
+        <dl className="reward-facts">
+          <div><dt>手续费</dt><dd>{WITHDRAW_FEE_CENTS ? `${money(WITHDRAW_FEE_CENTS)} USDT / 笔` : '暂不收取'}</dd></div>
+          <div><dt>到账</dt><dd className="text-[var(--gold-100)]">{money(Number.isFinite(cents) && cents > 0 ? cents : 0)} USDT</dd></div>
+          <div><dt>余额扣除</dt><dd>{money(Number.isFinite(cents) && cents > 0 ? cents + WITHDRAW_FEE_CENTS : 0)} USDT</dd></div>
+        </dl>
+        <div className="mt-5"><ProfileButton size="large" disabled={!ready || !isBscAddress(to) || !Number.isFinite(cents) || cents < WITHDRAW_MIN_CENTS || cents + WITHDRAW_FEE_CENTS > usdt} onClick={() => setPinFor('withdraw')}>确认提现</ProfileButton></div>
         {pinFor === 'withdraw' && <PinConfirm player={state?.playerId ?? ''} title="确认提现" busyText="提交中…" onClose={() => setPinFor(null)} onConfirm={() => { setPinFor(null); if (act({ type: 'withdraw', amountCents: cents, to })) { setAmount(''); setTo('') } }}>
           <dl className="pay-sign-facts">
             <div><dt>提现数量</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(cents)} <small>USDT</small></dd></div>

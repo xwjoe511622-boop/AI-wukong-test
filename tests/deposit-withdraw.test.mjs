@@ -24,8 +24,12 @@ test('提现：要 BSC 地址、最低 10 USDT、余额够；资产明细记收�
   assert.equal(transition(s, { type: 'withdraw', amountCents: 999, to }, now).state, s)
   assert.equal(transition(s, { type: 'withdraw', amountCents: 60_000, to }, now).state, s)
   const next = transition(s, { type: 'withdraw', amountCents: 2_000, to }, now).state
-  assert.equal(next.usdt, 48_000)
+  // 提 20 到账 20，余额另扣 2 USDT 手续费，单独记一笔
+  assert.equal(next.usdt, 47_800)
   assert.equal(next.records[0].kind, 'withdraw')
+  assert.equal(next.records[1].kind, 'withdraw_fee'); assert.equal(next.records[1].amountCents, -200)
+  // 余额不够付手续费也不能提
+  assert.equal(transition(s, { type: 'withdraw', amountCents: 49_900, to }, now).state, s)
   assert.match(next.records[0].description, /BSC 地址 0x1212/)
 })
 
