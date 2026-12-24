@@ -120,9 +120,14 @@ test('不是有效用户、又有同行或部族成员：待办最前面提醒�
   assert.notEqual(dailyTodos(base, t0)[0].kind, 'valid')
   const todos = dailyTodos({ ...base, members: [{ uid: 'x' }] }, t0)
   assert.equal(todos[0].kind, 'valid')
-  assert.equal(todos[0].title, '你现在不是有效用户')
-  assert.match(todos[0].sub, /同行和部族奖励/)
+  assert.equal(todos[0].title, '你还不是有效用户')
+  assert.equal(todos[0].sub, '将无法领取今日团队奖励')
+  assert.equal(todos[0].cta, '去召唤')
+  // 12:30 还能报名 13:00 那一轮：去召唤直接打开那一轮
+  assert.equal(todos[0].href, '/world?stage=wukong')
   assert.doesNotMatch(todos[0].sub, /伞下/)
+  // 今天已经没有召唤能在 18:00 前参加：不提醒
+  assert.notEqual(dailyTodos({ ...base, members: [{ uid: 'x' }] }, at('17:00'))[0].kind, 'valid')
   // 洞府持有悟空就是有效用户，不再提醒
   assert.notEqual(dailyTodos({ ...base, members: [{ uid: 'x' }], contracts: [{ id: 'c', stage: 'stone_spirit', principal: 1000, started: t0 - 3600e3, completed: 0 }] }, t0)[0].kind, 'valid')
 })

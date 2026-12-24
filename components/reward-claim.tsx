@@ -11,6 +11,11 @@ import { useProduct } from './product-provider'
 import { ProfileAmount, ProfileButton } from './profile-ui'
 import { useRecord } from './my-record'
 import { IncomeBurst } from './income-burst'
+import Link from 'next/link'
+import { TriangleAlert } from 'lucide-react'
+import { isValidUser } from '@/lib/valid-user'
+import { validChance } from '@/lib/home'
+import { LEVEL_BY_ID } from '@/lib/game-data'
 import { PeachIcon } from './peach'
 
 /**
@@ -28,6 +33,7 @@ export function RewardClaimCard() {
       <div className="min-w-0"><p className="mb-2 text-xs text-[var(--profile-muted)]">待领取</p><ProfileAmount cents={pending} size="lg" currency="usdt" /></div>
       <div className="shrink-0"><RewardClaimButton /></div>
     </div>
+    <PendingLine />
     <p className="reward-record-line"><span>累计总奖励 <strong>{money(r.peachTotal)}</strong></span><span aria-hidden>·</span><span>已领取 <strong>{money(claimed)}</strong></span></p>
     {/* 领取时一共扣了多少蟠桃作 Gas */}
     <p className="reward-gas-line"><span>已消耗蟠桃<small>（按领取金额的 {REWARD_CLAIM_FEE_PCT}% 扣取）</small></span><strong className="num">{money(gasUsed)} <PeachIcon size={14} /></strong></p>
@@ -84,4 +90,23 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
       <div className="mt-5"><ProfileButton size="large" disabled={!ready || amount <= 0 || loading} onClick={submit}>{loading ? <span className="inline-flex items-center gap-1.5"><span className="claim-spinner" aria-hidden />领取中</span> : short ? `${PEACH_NAME}不足，去购买` : '确认领取'}</ProfileButton></div>
     </>}
   </dialog>
+}
+
+/**
+ * 待领取下面那一行：今天还有待结算的团队奖励时才出现，按现在是不是有效用户说三种话。
+ * 18:00 结算那一刻是有效用户才发进待领取；不是的话当天的团队奖励不发放。
+ */
+function PendingLine() {
+  const { state, now } = useProduct()
+  const pending = (state?.pendingRewards ?? []).reduce((sum, r) => sum + r.amountCents, 0)
+  if (!state || pending <= 0) return null
+  if (isValidUser(state.entries, state.contracts, now)) return <p className="reward-pending">今日 {money(pending)} 待结算，18:00 结算后可领取</p>
+  const chance = validChance(state, now)
+  if (!chance) return <p className="reward-pending is-warn"><TriangleAlert className="size-3.5 shrink-0" aria-hidden /><span>今日已无可参与的召唤，18:00 结算时今日团队奖励将无法领取。</span></p>
+  const level = LEVEL_BY_ID[chance.stage]
+  return <div className="reward-pending is-warn">
+    <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
+    <span className="min-w-0 flex-1">你目前不是有效用户，18:00 结算时仍不是，{chance.day === '今天' ? '今日' : '明日'}团队奖励将无法领取。参与{chance.day} {level.summonStartTime} {level.name}召唤并确认召唤，即可恢复。</span>
+    <Link href={`/world?stage=${chance.stage}`} className="reward-pending-go">去召唤</Link>
+  </div>
 }

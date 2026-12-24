@@ -44,7 +44,6 @@ export function MyRecord() {
         <p className="record-label">团队总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">待领取 <UsdtValue cents={state.rewardUsdt ?? 0} size="xs" /></p>
-        {r.pending > 0 && <p className="record-foot is-oneline">今日待结算 {money(r.pending)} · 18:00 结算</p>}
       </Link>
     </div>
     {poster && <RecordPoster record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}
