@@ -2247,3 +2247,4 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .reward-void { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .reward-void-amount { opacity: .5; text-decoration: line-through; }
 .reward-void small { font-size: 11px; color: #f0a58a; }
+.record-foot.is-oneline { white-space: nowrap; font-size: 11px; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; }

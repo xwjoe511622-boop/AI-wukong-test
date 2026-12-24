@@ -385,6 +385,7 @@ export const ME: Record<string, string> = {
   'Gas 费': 'Gas fees', '已消耗蟠桃': 'IP spent',
   '领取记录': 'Claims', '还没有领取记录': 'No claims yet',
   '今日团队奖励未发放': "Today's team rewards not paid", '未发放': "Not paid", '18:00 结算时你不是有效用户，这笔奖励未发放。': "You were not active at the 18:00 settlement, so this reward was not paid.",
+  '今日待结算': 'Pending today', '18:00 结算': 'settles at 18:00',
   '可划转': 'Transferable', '划转': 'Move', '划转到乾坤袋': 'Move to my bag', '划转金额': 'Amount', '手续费 2%': 'Fee 2%', '确认划转': 'Confirm', '战绩划转': 'Record transfer', '划转手续费': 'Transfer fee', '超过可划转数量。': 'More than transferable.', '蟠桃不够付手续费，先去买一点吧。': 'Not enough IP for the fee. Buy some first.', '蟠桃不足，去购买': 'Not enough IP · Buy',
   '体验': 'Trial',
   '生成战绩海报': 'Make a poster',
