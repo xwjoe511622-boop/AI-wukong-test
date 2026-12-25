@@ -49,21 +49,22 @@ test('蟠桃和 USDT 都按 UID 转，地址不转', () => {
   assert.equal(to(down).balance, s.balance - 5000)
 })
 
-test('USDT 转账：只转部族或往上；每笔另扣 2 USDT 手续费并单独记账；不限最低和倍数；余额要够付手续费', () => {
+test('USDT 转账：只转部族或往上；每笔 2 USDT 手续费从数量里扣并单独记账；数量须大于手续费', () => {
   const s = transition(createProduct(now, me, { balance: 100_000, usdt: 10_000 }), { type: 'demo-network' }, now).state
   const down = uidOf(s.members[0].uid)
   const send = (amountCents, to = down, from = s) => transition(from, { type: 'transfer-to', currency: 'usdt', amountCents, to }, now).state
   const sent = send(1_234)
-  assert.equal(sent.usdt, 10_000 - 1_234 - 200)
+  assert.equal(sent.usdt, 10_000 - 1_234)
   assert.equal(sent.balance, s.balance)
   assert.equal(sent.records[0].kind, 'transfer_out')
-  assert.equal(sent.records[0].amountCents, -1_234)
+  assert.equal(sent.records[0].amountCents, -1_034)
   assert.equal(sent.records[0].currency, 'usdt')
   assert.equal(sent.records[1].kind, 'usdt_transfer_fee')
   assert.equal(sent.records[1].amountCents, -200)
-  assert.equal(send(1).usdt, 10_000 - 201)
-  assert.equal(send(9_800).usdt, 0)
-  assert.equal(send(9_801), s)
+  assert.equal(send(200), s)
+  assert.equal(send(201).usdt, 10_000 - 201)
+  assert.equal(send(10_000).usdt, 0)
+  assert.equal(send(10_001), s)
   assert.equal(send(500, '1234567'), s)
   assert.equal(send(500, s.inviteCode), s)
 })

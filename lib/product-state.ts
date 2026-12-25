@@ -11,7 +11,7 @@ import { isValidUser, nextSettle } from './valid-user'
 export const PRODUCT_KEY = 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
 export const REAL_TRANSFER_STEP_CENTS = 1_000
-/** USDT 内部转账：每笔 2 USDT 手续费，从余额另扣 */
+/** USDT 内部转账：每笔 2 USDT 手续费，从转账数量里扣（转 100 到账 98） */
 export const USDT_TRANSFER_FEE_CENTS = 200
 /** 购买蟠桃：数量必须是 10 的倍数 */
 export const BUY_PEACH_STEP_CENTS = 1_000
@@ -581,15 +581,17 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!Number.isSafeInteger(action.amountCents) || action.amountCents <= 0) return { state, message: '请输入有效的提现数量，最多两位小数。' }
     if (action.amountCents < WITHDRAW_MIN_CENTS) return { state, message: `最低提现 ${money(WITHDRAW_MIN_CENTS)} USDT。` }
     if (!isBscAddress(action.to ?? '')) return { state, message: '请填写正确的 BSC 收款地址（0x 开头的 42 位地址）。' }
-    if (state.usdt < action.amountCents + WITHDRAW_FEE_CENTS) return { state, message: WITHDRAW_FEE_CENTS ? `USDT 余额不足：提现 ${money(action.amountCents)} 另需 ${money(WITHDRAW_FEE_CENTS)} 手续费。` : 'USDT 余额不足，无法提现。' }
+    if (state.usdt < action.amountCents) return { state, message: 'USDT 余额不足，无法提现。' }
+    // 手续费从提现数量里扣：提 100，余额扣 100，到账 98
+    const arrive = action.amountCents - WITHDRAW_FEE_CENTS
     const id = `withdraw-${now}-${state.records.length}`
-    const item: AccountRecord = { id, kind: 'withdraw', amountCents: -action.amountCents, description: `提现 ${money(action.amountCents)} USDT 到 BSC 地址 ${shortAddress(action.to)}，已提交，等待链上到账。`, createdAt: new Date(now).toISOString(), currency: 'usdt', status: 'processing', to: action.to }
-    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents - WITHDRAW_FEE_CENTS }
-    // 手续费单独记一笔（排在提现记录下面），资产明细里余额对得上
+    const item: AccountRecord = { id, kind: 'withdraw', amountCents: -arrive, description: `提现 ${money(action.amountCents)} USDT（扣 ${money(WITHDRAW_FEE_CENTS)} 手续费，到账 ${money(arrive)}）到 BSC 地址 ${shortAddress(action.to)}，已提交，等待链上到账。`, createdAt: new Date(now).toISOString(), currency: 'usdt', status: 'processing', to: action.to }
+    let next: ProductState = { ...state, usdt: state.usdt - action.amountCents }
+    // 手续费单独记一笔（排在提现记录下面），两笔加起来就是提现数量
     if (WITHDRAW_FEE_CENTS) next = record(next, 'withdraw_fee', -WITHDRAW_FEE_CENTS, `提现 ${money(action.amountCents)} USDT 的手续费。`, now, 'usdt')
     next = { ...next, records: [item, ...next.records] }
-    next = notify(next, `${id}-processing`, '提现申请已提交', `${money(action.amountCents)} USDT 提现到 ${shortAddress(action.to)}，正在处理，转出后会再通知你。`, now, ASSET_HREF, 'asset')
-    return { state: next, message: `已提交提现 ${money(action.amountCents)} USDT。` }
+    next = notify(next, `${id}-processing`, '提现申请已提交', `提现 ${money(action.amountCents)} USDT，到账 ${money(arrive)} USDT 到 ${shortAddress(action.to)}，正在处理，转出后会再通知你。`, now, ASSET_HREF, 'asset')
+    return { state: next, message: `已提交提现 ${money(action.amountCents)} USDT，到账 ${money(arrive)} USDT。` }
   }
   if (action.type === 'withdraw-update') {
     const item = state.records.find(r => r.id === action.id && r.kind === 'withdraw')
@@ -608,7 +610,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const reason = action.reason?.trim() || '链上处理失败'
     let next: ProductState = { ...state, usdt: state.usdt + cents + WITHDRAW_FEE_CENTS, records: replace({ status: 'failed', reason }) }
     next = record(next, 'withdraw_refund', cents + WITHDRAW_FEE_CENTS, `提现失败退回 ${money(cents + WITHDRAW_FEE_CENTS)} USDT：${reason}。`, now, 'usdt')
-    next = notify(next, `${item.id}-failed`, '提现失败，已退回', `${money(cents)} USDT 提现未成功（${reason}），已全额退回你的 USDT 余额。`, now, ASSET_HREF, 'asset')
+    next = notify(next, `${item.id}-failed`, '提现失败，已退回', `${money(cents + WITHDRAW_FEE_CENTS)} USDT 提现未成功（${reason}），已全额退回你的 USDT 余额（含手续费）。`, now, ASSET_HREF, 'asset')
     return { state: next, message: '' }
   }
   if (action.type === 'hide-guide') return { state: state.guideHidden ? state : { ...state, guideHidden: 1 }, message: '' }
@@ -677,15 +679,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
       if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '该 UID 不在可转账范围内（仅限你的部族成员，或你的邀请人及其以上邀请人），请核对。' }
     }
-    // USDT：同样只能转给部族成员或往上的邀请人；不限最低、不限倍数；每笔另收 2 USDT 手续费（余额另扣，单独记账）
+    // USDT：同样只能转给部族成员或往上的邀请人；不限倍数；每笔 2 USDT 手续费从转账数量里扣（转 100 对方到账 98），单独记账
     if (action.currency === 'usdt') {
       if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '该 UID 不在可转账范围内（仅限你的部族成员，或你的邀请人及其以上邀请人），请核对。' }
       const have = state.usdt ?? 0
-      const total = action.amountCents + USDT_TRANSFER_FEE_CENTS
-      if (have < total) return { state, message: `USDT 余额不足（另需 ${money(USDT_TRANSFER_FEE_CENTS)} 手续费）。` }
-      let next = record({ ...state, usdt: have - total }, 'usdt_transfer_fee', -USDT_TRANSFER_FEE_CENTS, `转账手续费 ${money(USDT_TRANSFER_FEE_CENTS)} USDT（转给 UID ${uid}）。`, now, 'usdt')
-      next = record(next, 'transfer_out', -action.amountCents, `转给 UID ${uid}：${money(action.amountCents)} USDT。`, now, 'usdt')
-      return { state: next, message: `已向 UID ${uid} 转出 ${money(action.amountCents)} USDT，手续费 ${money(USDT_TRANSFER_FEE_CENTS)} USDT。` }
+      if (action.amountCents <= USDT_TRANSFER_FEE_CENTS) return { state, message: `转账数量须大于手续费 ${money(USDT_TRANSFER_FEE_CENTS)} USDT。` }
+      if (have < action.amountCents) return { state, message: 'USDT 余额不足。' }
+      const arrive = action.amountCents - USDT_TRANSFER_FEE_CENTS
+      let next = record({ ...state, usdt: have - action.amountCents }, 'usdt_transfer_fee', -USDT_TRANSFER_FEE_CENTS, `转账手续费 ${money(USDT_TRANSFER_FEE_CENTS)} USDT（转给 UID ${uid}）。`, now, 'usdt')
+      next = record(next, 'transfer_out', -arrive, `转给 UID ${uid}：转出 ${money(action.amountCents)} USDT，扣 ${money(USDT_TRANSFER_FEE_CENTS)} 手续费，对方到账 ${money(arrive)} USDT。`, now, 'usdt')
+      return { state: next, message: `已向 UID ${uid} 转出 ${money(action.amountCents)} USDT，对方到账 ${money(arrive)} USDT。` }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }
