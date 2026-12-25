@@ -2240,6 +2240,8 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .wallet-sheet.is-hidden-under-burst { visibility: hidden; }
 .wallet-sheet.is-hidden-under-burst .income-burst { visibility: visible; }
 .ledger-filter-row.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ledger-filter-row.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ledger-filter-row.is-two button { font-size: 13px; }
 .ledger-filter-row.is-four button { padding-inline: 4px; font-size: 13px; white-space: nowrap; }
 .transfer-rules { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.6; color: var(--profile-muted); }
 .transfer-rules li { position: relative; padding-left: 12px; }

@@ -11,6 +11,8 @@ import { isValidUser, nextSettle } from './valid-user'
 export const PRODUCT_KEY = 'wukong-official-v10'
 /** 真实蟠桃转账的最小单位（分）：只能按 50 个的倍数转 */
 export const REAL_TRANSFER_STEP_CENTS = 1_000
+/** USDT 内部转账：每笔 2 USDT 手续费，从余额另扣 */
+export const USDT_TRANSFER_FEE_CENTS = 200
 /** 购买蟠桃：数量必须是 10 的倍数 */
 export const BUY_PEACH_STEP_CENTS = 1_000
 /** 用户名的长度（按字数算） */
@@ -664,9 +666,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const label = CURRENCY_LABEL[action.currency]
     const key = balanceKey(action.currency)
     if (!label) return { state, message: '不支持的资产类型。' }
-    // 只能转蟠桃，USDT 不能转账
-    if (action.currency === 'usdt' || action.currency === 'real_usdt') return { state, message: 'USDT 不能转账，只能转蟠桃。' }
-    // 蟠桃按对方的 7 位 UID 转
+    if (action.currency === 'real_usdt') return { state, message: '不支持的资产类型。' }
+    // 蟠桃和 USDT 都按对方的 7 位 UID 转
     const uid = action.to.trim()
     if (!isUid(uid)) return { state, message: '请输入对方的 7 位 UID。' }
     if (uid === state.inviteCode || uid === uidOf(state.playerId)) return { state, message: '不能转给自己。' }
@@ -675,6 +676,16 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (action.currency === 'real' || action.currency === 'peach') {
       if (action.amountCents % REAL_TRANSFER_STEP_CENTS !== 0) return { state, message: `转账数量必须是 ${REAL_TRANSFER_STEP_CENTS / 100} 的倍数。` }
       if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '该 UID 不在可转账范围内（仅限你的部族成员，或你的邀请人及其以上邀请人），请核对。' }
+    }
+    // USDT：同样只能转给部族成员或往上的邀请人；不限最低、不限倍数；每笔另收 2 USDT 手续费（余额另扣，单独记账）
+    if (action.currency === 'usdt') {
+      if (!state.members.some(m => uidOf(m.uid) === uid) && !uplineUids(state).includes(uid)) return { state, message: '该 UID 不在可转账范围内（仅限你的部族成员，或你的邀请人及其以上邀请人），请核对。' }
+      const have = state.usdt ?? 0
+      const total = action.amountCents + USDT_TRANSFER_FEE_CENTS
+      if (have < total) return { state, message: `USDT 余额不足（另需 ${money(USDT_TRANSFER_FEE_CENTS)} 手续费）。` }
+      let next = record({ ...state, usdt: have - total }, 'usdt_transfer_fee', -USDT_TRANSFER_FEE_CENTS, `转账手续费 ${money(USDT_TRANSFER_FEE_CENTS)} USDT（转给 UID ${uid}）。`, now, 'usdt')
+      next = record(next, 'transfer_out', -action.amountCents, `转给 UID ${uid}：${money(action.amountCents)} USDT。`, now, 'usdt')
+      return { state: next, message: `已向 UID ${uid} 转出 ${money(action.amountCents)} USDT，手续费 ${money(USDT_TRANSFER_FEE_CENTS)} USDT。` }
     }
     const have = state[key] ?? 0
     if (have < action.amountCents) return { state, message: `${label} 余额不足。` }

@@ -13,7 +13,7 @@ import { WALLET_MODES, type WalletMode } from './wallet-dialog'
  */
 export function ProfileWallet({ initialMode }: { initialMode?: string }) {
   const { state } = useProduct()
-  const records = (state?.records ?? []).filter(r => r.amountCents !== 0 && ['deposit', 'withdraw', 'withdraw_fee', 'withdraw_refund', 'recharge', 'buy_pay', 'transfer_out', 'transfer_in', 'reward_transfer', 'transfer_fee', 'reward_claim', 'claim_fee', 'gas'].includes(r.kind)).slice(0, 10)
+  const records = (state?.records ?? []).filter(r => r.amountCents !== 0 && ['deposit', 'withdraw', 'withdraw_fee', 'usdt_transfer_fee', 'withdraw_refund', 'recharge', 'buy_pay', 'transfer_out', 'transfer_in', 'reward_transfer', 'transfer_fee', 'reward_claim', 'claim_fee', 'gas'].includes(r.kind)).slice(0, 10)
   return <div className="flex flex-col gap-4">
     <ProfilePageHeader title="我的资产" />
     <AssetCard actions openMode={WALLET_MODES.some(([id]) => id === initialMode) ? initialMode as WalletMode : undefined} />
