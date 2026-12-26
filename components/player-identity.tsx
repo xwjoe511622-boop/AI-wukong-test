@@ -63,7 +63,7 @@ function ValidUserDialog({ onClose }: { onClose: () => void }) {
     <h2 id="valid-user-title" className="font-display text-xl text-gold">有效用户</h2>
     <p className="mt-3 text-sm leading-7 text-[var(--gold-200)]">{VALID_RULE_SHORT}</p>
     <p className="mt-2 text-sm leading-7 text-[var(--gold-200)]">{VALID_RULE_CYCLE}</p>
-    <p className="mt-2 text-sm leading-7 text-[var(--gold-200)]">有效用户才能获得同行奖励和部族奖励；你的同行者和部族成员也要是有效用户，才会给你带来奖励。</p>
+    <p className="mt-2 text-sm leading-7 text-[var(--gold-200)]">有效用户才能获得同行奖励和部族奖励，只看你自己：每天 18:00 结算时你是有效用户，当天的团队奖励就能领取，与同行者是否有效无关。</p>
     <button autoFocus type="button" className="btn-gold mt-5 w-full text-sm" onClick={onClose}>知道了</button>
   </dialog>
 }

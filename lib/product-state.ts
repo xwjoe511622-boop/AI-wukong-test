@@ -203,7 +203,7 @@ function settleTribe(state: ProductState, now: number): ProductState {
     if (!valid) {
       const lost = list.reduce((sum, r) => sum + r.amountCents, 0)
       next = { ...next, rewards: [...list.map(({ settleAt: _s, lineRate: _l, ...r }) => ({ ...r, createdAt: new Date(at).toISOString(), voided: true }) as RewardRecord), ...next.rewards] }
-      next = notify(next, `reward-void-${at}`, '今日团队奖励未发放', `今天 18:00 结算时你不是有效用户，今日 ${money(lost)} USDT 团队奖励未发放。最近一轮召唤点了「确认召唤」，就能重新成为有效用户。`, at, '/me/rewards')
+      next = notify(next, `reward-void-${at}`, '今日团队奖励已失效', `今天 18:00 结算时你不是有效用户，今日 ${money(lost)} USDT 团队奖励已按规则失效。最近一轮召唤点了「确认召唤」，就能重新成为有效用户。`, at, '/me/rewards')
       continue
     }
     for (const r of list) {
@@ -401,9 +401,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (!member) return { state, message: state.members.length ? '示例成员都已完成过传承。' : '请先载入演示部族。' }
     const eventId = `v2-demo-inheritance-${member.uid}`
     if (state.demoSettlements.includes(eventId)) return { state, message: '该成员的演示传承已结算，不会重复发奖。' }
-    // 有效用户规则：来源成员未达标不产生奖励；自己未达标不能拿奖励。两种情况本次传承都不补发
-    if (member.valid === false) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: `成员 ${member.uid} 本周期既没召唤过、洞府也没有悟空，不是有效用户，本次传承不产生奖励。` }
-    if (!isValidUser(state.entries, state.contracts, now)) return { state: { ...state, demoSettlements: [...state.demoSettlements, eventId] }, message: '你最近一轮召唤没点确认或逾期未打款（或还没召唤过、洞府里也没有悟空），不是有效用户，本次传承的同行与部族奖励无法获得。' }
+    // 有效用户规则：只看你自己，不看同行者是否有效；也不在传承这一刻判断，统一在 18:00 结算时看你是不是有效用户
     const source: Contract = { id: eventId, stage: 'great_sage', principal: LEVEL_BY_ID.great_sage.rangeMin * 100, started: now - RULES.great_sage.days * 86400000, completed: RULES.great_sage.days, finishedAt: now }
     const { profit } = settlement(source)
     const tier = tribeTier(state.members.filter(m => m.generation === 1 && m.valid !== false).length, state.members.filter(m => m.valid !== false).length)

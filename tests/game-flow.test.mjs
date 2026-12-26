@@ -102,21 +102,28 @@ test('各阶段蟠桃消耗', () => {
   assert.deepEqual(LEVELS.map(runCost), [0.2, 1.4, 5, 13, 58, 125, 300])
   assert.equal(LEVELS[0].notes, undefined)
 })
-test('有效用户：未达标成员不产生奖励，自己未达标不能拿奖励，且都不补发', () => {
+test('有效用户：同行者是否有效不影响奖励；只在 18:00 看自己，那时无效就按规则失效', () => {
   const team = transition(initial, { type: 'demo-network' }, now).state
   assert.equal(team.members.length, 320)
-  // 来源成员未达标
-  const fromInvalid = transition(team, { type: 'demo-reward', generation: 1, invalid: true }, now)
-  assert.equal(fromInvalid.state.rewards.length, 0)
-  assert.equal(fromInvalid.state.usdt, team.usdt); assert.equal(fromInvalid.state.rewardUsdt ?? 0, team.rewardUsdt ?? 0)
-  assert.match(fromInvalid.message, /不产生奖励/)
+  // 来源成员未达标：照样产生奖励，等 18:00 结算
+  const held = [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }]
+  const fromInvalid = transition({ ...team, contracts: held }, { type: 'demo-reward', generation: 1, invalid: true }, now)
+  assert.ok(fromInvalid.state.pendingRewards.length > 0)
   assert.equal(transition(fromInvalid.state, { type: 'demo-reward', generation: 1, invalid: true }, now).state, fromInvalid.state)
-  // 自己未达标：本周期没召唤过、洞府里也没有悟空（蟠桃再多也不算）
+  // 传承那一刻自己无效：不当场作废，也先记待结算
   const poor = { ...team, balance: 1_000_000, contracts: [], entries: [] }
-  const blocked = transition(poor, { type: 'demo-reward', generation: 1 }, now)
-  assert.equal(blocked.state.rewards.length, 0)
-  assert.equal(blocked.state.usdt, poor.usdt); assert.equal(blocked.state.rewardUsdt ?? 0, poor.rewardUsdt ?? 0)
-  assert.match(blocked.message, /无法获得/)
+  const queued = transition(poor, { type: 'demo-reward', generation: 1 }, now).state
+  assert.equal(queued.pendingRewards.length, 2)
+  const at = Date.parse(queued.pendingRewards[0].settleAt)
+  // 18:00 前成为有效用户：照常进待领取
+  const fixed = transition({ ...queued, contracts: held }, { type: 'tick' }, at).state
+  assert.equal(fixed.rewards.filter(r => r.voided).length, 0)
+  assert.ok((fixed.rewardUsdt ?? 0) > (poor.rewardUsdt ?? 0))
+  // 18:00 时仍无效：按规则失效，只留记录
+  const lost = transition(queued, { type: 'tick' }, at).state
+  assert.equal(lost.rewards.filter(r => r.voided).length, 2)
+  assert.equal(lost.rewardUsdt ?? 0, poor.rewardUsdt ?? 0)
+  assert.ok(lost.notifications.some(n => n.title === '今日团队奖励已失效'))
   // 洞府里有悟空即达标：同行奖励、部族奖励都等 18:00 结算，那时仍有效才进待领取
   const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
   assert.equal(ok.rewards.length, 0)

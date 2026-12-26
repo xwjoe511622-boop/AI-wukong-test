@@ -39,7 +39,7 @@ export type RewardRecord = {
   id: string; rewardType: 'companion' | 'tribe'; relationshipGeneration: number | null;
   tribeLevel: number | null; rewardRate: number; sourceUserId: string;
   sourceProfitCents: number; amountCents: number; createdAt: string;
-  /** 18:00 结算时不是有效用户：这笔作废未发放（只留记录，不计入累计） */
+  /** 18:00 结算时不是有效用户：这笔按规则失效（只留记录，不计入累计） */
   voided?: true;
   /** 部族奖励：待结算时记下的 18:00 到账时刻与级差扣减比例 */
   settleAt?: string;
