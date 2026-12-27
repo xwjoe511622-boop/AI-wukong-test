@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
-const { currentSummon, realmStatus, dailyTodos } = require('../lib/home.ts')
+const { currentSummon, realmStatus, dailyTodos: dailyTodosAll } = require('../lib/home.ts')
+// 固定四行的测试：先不看「有效用户」提醒（另有测试）
+const dailyTodos = (s, t) => dailyTodosAll(s, t).filter(r => r.kind !== 'valid')
 const { createProduct, productTransition: transition } = require('../lib/product-state.ts')
 const at = time => Date.parse(`2026-09-19T${time}:00+08:00`)
 const initial = createProduct(at('09:00'), '01234567-89ab-cdef-0123-456789abcdef', { balance: 100_000, usdt: 1_000_000 })
@@ -114,22 +116,28 @@ test('首页召唤状态和召唤记录一致：失败写「召唤失败」；�
   assert.match(both.title, /明日 灵猴 等待匹配/)
 })
 
-test('不是有效用户、又有同行或部族成员：待办最前面提醒去召唤', () => {
+test('不是有效用户：不管什么原因，待办最前面逐条写明原因和怎么恢复', () => {
   const t0 = at('12:30')
   const base = { ...initial, entries: [], trades: [], contracts: [] }
-  assert.notEqual(dailyTodos(base, t0)[0].kind, 'valid')
-  const todos = dailyTodos({ ...base, members: [{ uid: 'x' }] }, t0)
-  assert.equal(todos[0].kind, 'valid')
-  assert.equal(todos[0].title, '你还不是有效用户')
-  assert.equal(todos[0].sub, '将无法领取今日团队奖励')
-  assert.equal(todos[0].cta, '去召唤')
-  // 12:30 还能报名 13:00 那一轮：去召唤直接打开那一轮
-  assert.equal(todos[0].href, '/world?stage=wukong')
-  assert.doesNotMatch(todos[0].sub, /伞下/)
-  // 今天已经没有召唤能在 18:00 前参加：不提醒
-  assert.notEqual(dailyTodos({ ...base, members: [{ uid: 'x' }] }, at('17:00'))[0].kind, 'valid')
-  // 洞府持有悟空就是有效用户，不再提醒
-  assert.notEqual(dailyTodos({ ...base, members: [{ uid: 'x' }], contracts: [{ id: 'c', stage: 'stone_spirit', principal: 1000, started: t0 - 3600e3, completed: 0 }] }, t0)[0].kind, 'valid')
+  const valid = s => dailyTodosAll(s, t0).filter(r => r.kind === 'valid')
+  // 没参与过召唤、洞府也没有悟空
+  const none = valid(base)
+  assert.equal(none.length, 1); assert.equal(dailyTodosAll(base, t0)[0].kind, 'valid')
+  assert.equal(none[0].title, '本周期还没参与召唤'); assert.equal(none[0].label, '你还不是有效用户'); assert.equal(none[0].cta, '去召唤')
+  assert.equal(none[0].href, '/world?stage=wukong')
+  // 洞府持有悟空、没漏修：有效，不提醒
+  const held = { id: 'c', stage: 'stone_spirit', principal: 1000, started: t0 - 3600e3, completed: 0 }
+  assert.equal(valid({ ...base, contracts: [held] }).length, 0)
+  // 漏修：去修炼
+  const lazy = valid({ ...base, contracts: [{ ...held, started: t0 - 2 * 86_400_000 }] })
+  assert.deepEqual(lazy.map(r => r.cta), ['去修炼']); assert.equal(lazy[0].href, '/house'); assert.match(lazy[0].sub, /修炼一次即恢复/)
+  // 漏修又有逾期：两条都列出
+  const overdue = { id: 'p', role: 'payer', stage: 'stone_spirit', amountCents: 1000, matchedAt: t0 - 9e6, deadline: t0 - 6e6, status: 'overdue', overdueAt: t0 - 6e6, counterparty: { uid: 'x' } }
+  const both = valid({ ...base, contracts: [{ ...held, started: t0 - 2 * 86_400_000 }], trades: [overdue] })
+  assert.deepEqual(both.map(r => r.title), ['有悟空漏修了', '有一笔付款已逾期'])
+  assert.match(both[1].sub, /成功付款一笔/)
+  // 暂停期间不列原因（由暂停提示说明）
+  assert.equal(valid({ ...base, bannedUntil: t0 + 1000 }).length, 0)
 })
 
 test('首页提醒：打款逾期、召唤未确认的未读通知排在最上面；点开看过就不显示', async () => {

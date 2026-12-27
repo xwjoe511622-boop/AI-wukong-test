@@ -36,15 +36,15 @@ test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定逾
   // 第 1 次违约：召唤蟠桃转给对方，不停用
   const overdueAt = s.trades[0].deadline
   assert.equal(overdueAt, open + PAYMENT_WINDOW_MS)
-  assert.equal(s.overdueCount, 1)
+  assert.equal(s.strikes, 1)
   assert.equal(s.bannedUntil, undefined)
-  assert.match(s.records[0].description, /再次打款逾期将暂停召唤和修炼 48 小时/)
+  assert.match(s.records[0].description, /累计违规第 1 次。成功付款一笔才能恢复有效用户/)
   const miss = (st, id, at) => transition({ ...st, trades: [{ ...st.trades[0], id, status: 'awaiting_payment', deadline: at }, ...st.trades.slice(1)] }, { type: 'tick' }, at).state
   // 第 2 次：召唤和修炼一起暂停 48 小时；洞府里还没修满的悟空记下暂停时段，暂停期间漏修只延期、不收延期罚款
   s = miss({ ...s, contracts: [{ id: 'old', stage: 'stone_spirit', principal: 10_000, started: overdueAt - 1000, completed: 0 }] }, 't2', overdueAt)
-  assert.equal(s.overdueCount, 2)
+  assert.equal(s.strikes, 2)
   assert.equal(s.bannedUntil, overdueAt + 48 * 3_600_000)
-  assert.match(s.records[0].description, /第 2 次打款逾期，召唤和修炼暂停 48 小时/); assert.match(s.notifications[0].body, /暂停 48 小时/)
+  assert.match(s.records[0].description, /累计违规第 2 次，召唤和修炼暂停 48 小时/); assert.match(s.notifications[0].body, /暂停 48 小时/)
   assert.deepEqual(s.contracts[0].pauses, [{ from: overdueAt, to: overdueAt + 48 * 3_600_000 }])
   const held = { ...s, usdt: rich.usdt }
   const t1 = overdueAt + 60_000
@@ -59,16 +59,16 @@ test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定逾
   assert.match(again.message, /面壁中/)
   // 第 3 次：需联系客服
   let third = miss(s, 't3', overdueAt + 3_600_000)
-  assert.equal(third.overdueCount, 3)
+  assert.equal(third.strikes, 3)
   assert.equal(third.needSupport, 'overdue')
   assert.match(third.notifications[0].body, /请联系客服恢复/)
   assert.match(transition(third, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: overdueAt + 4e6 } }, overdueAt + 4e6).message, /联系客服/)
   // 打款成功：次数清零；暂停不提前解除
   const owed = { ...s, usdt: rich.usdt, trades: [{ ...s.trades[0], id: 'p5', status: 'awaiting_payment', deadline: overdueAt + 9e6 }, ...s.trades.slice(1)] }
   const paid = transition(owed, { type: 'trade-pay', id: 'p5' }, overdueAt + 8e6).state
-  assert.equal(paid.overdueCount, 0)
+  assert.equal(paid.strikes, 0)
   assert.equal(paid.bannedUntil, s.bannedUntil)
-  assert.equal(paid.notifications[0].title, '警告已清零')
+  assert.equal(paid.notifications[0].title, '违规次数已清零')
   assert.equal(transition(paid, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: overdueAt + 4 * 3_600_000 } }, overdueAt + 4 * 3_600_000).state, paid)
 })
 test('USDT 余额不足时不能提交召唤', () => {
@@ -202,24 +202,33 @@ test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气�
   assert.equal(parseProduct(JSON.stringify(answered)).contracts.find(item => item.id === c.id).answers[0], 1)
 })
 
-test('召唤未确认计次数：第 1、2 次警告，第 3 次需联系客服；确认召唤后清零', () => {
+test('违规合并累计：未确认召唤、未修炼、逾期都算；确认召唤恢复有效但不清零；第 3 次需联系客服；第 2 次只有逾期才暂停', () => {
   const missOnce = (st, i) => {
     const t = now + i * 2 * 86_400_000
     const round = roundFor('stone_spirit', t)
     let x = transition(st, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t } }, t).state
     return transition(x, { type: 'tick' }, resultAt({ key: round.key, deadline: round.deadline })).state
   }
-  let s = missOnce(rich, 0)
-  assert.equal(s.missedCount, 1); assert.equal(s.bannedUntil, undefined); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).title, /警告：本轮召唤未确认/)
+  const start = { ...rich, contracts: [] }
+  let s = missOnce(start, 0)
+  assert.equal(s.strikes, 1); assert.equal(s.bannedUntil, undefined); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).title, /警告：本轮召唤未确认/)
+  // 第 2 次是未确认：只警告，不暂停
   s = missOnce(s, 1)
-  assert.equal(s.missedCount, 2); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).body, /再有一次未确认，将无法召唤和修炼，需联系客服/)
-  // 第 2 次后确认召唤一次：清零
+  assert.equal(s.strikes, 2); assert.equal(s.bannedUntil, undefined); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).body, /再违规一次，将无法召唤和修炼，需联系客服/)
+  // 确认召唤：恢复有效，但次数不清零
   const t = now + 4 * 86_400_000, round = roundFor('stone_spirit', t)
   let ok = transition(s, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t } }, t).state
   ok = transition(ok, { type: 'summon-cast', key: round.key }, matchAt({ key: round.key, deadline: round.deadline })).state
-  assert.equal(ok.missedCount, 0); assert.equal(ok.notifications[0].title, '警告已清零')
-  // 不清零再错过第 3 次：需联系客服，召唤和修炼停用
-  s = missOnce(s, 3)
-  assert.equal(s.missedCount, 3); assert.equal(s.needSupport, 'missed'); assert.ok(s.bannedUntil > 0)
-  assert.equal(s.notifications.find(n => n.id.startsWith('missed-')).title, '暂时无法召唤和修炼')
+  assert.equal(ok.strikes, 2)
+  // 第 3 次（这次是漏修）：需联系客服，召唤和修炼停用
+  const c = { id: 'lazy', stage: 'stone_spirit', principal: 10_000, started: t, completed: 0 }
+  const lazy = transition({ ...s, contracts: [c] }, { type: 'tick' }, t + DAY + 1000).state
+  assert.equal(lazy.strikes, 3); assert.equal(lazy.needSupport, 'untrained'); assert.ok(lazy.bannedUntil > 0)
+  assert.equal(lazy.records[0].kind, 'untrained')
+  // 同一次漏修只记一次
+  assert.equal(transition(lazy, { type: 'tick' }, t + DAY + 5000).state.strikes, 3)
+  // 漏修只有 1 次时：警告，记违规，修炼后恢复有效
+  const once = transition({ ...start, contracts: [c] }, { type: 'tick' }, t + DAY + 1000).state
+  assert.equal(once.strikes, 1); assert.equal(once.bannedUntil, undefined)
+  assert.match(once.notifications.find(n => n.id.startsWith('untrained-')).body, /修炼后即恢复/)
 })

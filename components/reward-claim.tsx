@@ -13,9 +13,8 @@ import { useRecord } from './my-record'
 import { IncomeBurst } from './income-burst'
 import Link from 'next/link'
 import { TriangleAlert } from 'lucide-react'
-import { isValidUser } from '@/lib/valid-user'
-import { validChance } from '@/lib/home'
-import { LEVEL_BY_ID } from '@/lib/game-data'
+import { invalidReasons } from '@/lib/valid-user'
+import { INVALID_REASON, reasonHref } from '@/lib/home'
 import { PeachIcon } from './peach'
 
 /**
@@ -100,13 +99,12 @@ function PendingLine() {
   const { state, now } = useProduct()
   const pending = (state?.pendingRewards ?? []).reduce((sum, r) => sum + r.amountCents, 0)
   if (!state || pending <= 0) return null
-  if (isValidUser(state.entries, state.contracts, now)) return <p className="reward-pending">今日 {money(pending)} 待结算，18:00 结算后可领取</p>
-  const chance = validChance(state, now)
-  if (!chance) return <p className="reward-pending is-warn"><TriangleAlert className="size-3.5 shrink-0" aria-hidden /><span>今日已无可参与的召唤，18:00 结算时今日团队奖励将无法领取。</span></p>
-  const level = LEVEL_BY_ID[chance.stage]
+  const reasons = invalidReasons(state.entries, state.contracts, now, state.trades)
+  if (!reasons.length) return <p className="reward-pending">今日 {money(pending)} 待结算，18:00 结算后可领取</p>
+  const first = reasons[0]
   return <div className="reward-pending is-warn">
     <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
-    <span className="min-w-0 flex-1">你目前不是有效用户，18:00 结算时仍不是，{chance.day === '今天' ? '今日' : '明日'}团队奖励将无法领取。参与{chance.day} {level.summonStartTime} {level.name}召唤并确认召唤，即可恢复。</span>
-    <Link href={`/world?stage=${chance.stage}`} className="reward-pending-go">去召唤</Link>
+    <span className="min-w-0 flex-1">你目前不是有效用户（{reasons.map(r => INVALID_REASON[r].title).join('、')}），18:00 结算时仍不是，当天团队奖励将按规则失效。{INVALID_REASON[first].sub}。</span>
+    <Link href={reasonHref(first, state, now)} className="reward-pending-go">{INVALID_REASON[first].cta}</Link>
   </div>
 }

@@ -50,7 +50,7 @@ export const REALM_STATUS_LABEL: Record<RealmStatus, string> = { live: '匹配�
  * 召唤 → 支付结算 → 修炼 → 收款。
  * 召唤只点一次，到点系统自动匹配；修炼要每天自己点，没点的那天悟空停在原进度、晚一天完成；完成后按延期天数缴罚款才进入传承。
  * 每行四种状态：todo 待处理（可以现在做）、wait 等待中（等时间或等对方）、done 今日已完成、none 今日无。
- */import { isValidUser, nextSettle } from './valid-user'
+ */import { invalidReasons, nextSettle, type InvalidReason } from './valid-user'
 
 export type DailyKind = 'notice' | 'valid' | 'summon' | 'pay' | 'train' | 'receive'
 export type DailyStatus = 'todo' | 'wait' | 'done' | 'none'
@@ -67,7 +67,7 @@ export type DailyTodo = {
   /** 由一条通知生成的提醒（打款逾期、召唤未确认）：点开后把这条通知标为已读，这一行就消失 */
   noticeId?: string
 }
-type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; members?: unknown[]; pendingRewards?: unknown[]; notifications?: { id: string; title: string; href: string; at: number; read?: boolean }[] }
+type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; bannedUntil?: number; members?: unknown[]; pendingRewards?: unknown[]; notifications?: { id: string; title: string; href: string; at: number; read?: boolean }[] }
 /** 首页提醒点进去：直接打开最早到期的那一笔交易的详情 */
 const tradeHref = (list: Trade[]) => list.length ? `/me/trades/${encodeURIComponent([...list].sort((a, b) => a.deadline - b.deadline)[0].id)}` : '/me/trades'
 const names = (stages: Stage[]) => [...new Set(stages)].map(s => LEVEL_BY_ID[s].name).join('、')
@@ -77,6 +77,20 @@ const names = (stages: Stage[]) => [...new Set(stages)].map(s => LEVEL_BY_ID[s].
  * 已报名、还在确认时间里的那一轮（去点确认召唤），或者还没截止、能在 18:00 前开启的那一轮（去报名）。
  * 都没有就返回 null（今天已经来不及了）。
  */
+/** 无效原因：首页和团队奖励处共用的说法（原因 + 怎么恢复 + 去哪做） */
+export const INVALID_REASON: Record<InvalidReason, { title: string; sub: string; cta: string }> = {
+  untrained: { title: '有悟空漏修了', sub: '修炼一次即恢复有效用户', cta: '去修炼' },
+  missed: { title: '最近一轮召唤未确认', sub: '下一轮确认召唤即恢复有效用户', cta: '去召唤' },
+  overdue: { title: '有一笔付款已逾期', sub: '需成功付款一笔才能恢复有效用户', cta: '去召唤' },
+  none: { title: '本周期还没参与召唤', sub: '参与召唤并确认，即成为有效用户', cta: '去召唤' },
+}
+/** 无效原因对应去哪：修炼去洞府；召唤去下一轮能参加的境界 */
+export function reasonHref(reason: InvalidReason, state: Pick<DailyState, 'entries'>, now: number) {
+  if (reason === 'untrained') return '/house'
+  const chance = validChance(state, now)
+  return chance ? `/world?stage=${chance.stage}` : '/world'
+}
+
 export function validChance(state: Pick<DailyState, 'entries'>, now: number): { stage: Stage; settleAt: number; day: '今天' | '明天' } | null {
   const settleAt = nextSettle(now)
   const castable = state.entries.find(e => e.status === 'waiting' && !e.summonedAt && matchStage(e, now) === 'cast')
@@ -147,16 +161,14 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   else if (unmatched.length) receive = { kind: 'receive', label: '收款', status: 'wait', title: `${names(unmatched.map(c => c.stage))} · 待召唤`, sub: '等待下一轮召唤匹配承接人', until: Math.min(...unmatched.map(c => nextMatchAfter(c.stage, Math.max(endsAt(c, now), now)))), href: '/me/trades' }
   else receive = { kind: 'receive', label: '收款', status: 'none', title: '无待收款', sub: '悟空传承时，在这里确认收款', href: '/me/trades' }
 
-  // 有同行或部族成员（或有待结算的团队奖励）、自己却不是有效用户：排在最前面提醒去召唤。
-  // 只在下一次 18:00 结算前还有召唤能参加时才提醒；今天已经来不及了就不提醒（18:00 另有通知）
-  const chance = (state.members?.length || state.pendingRewards?.length) && !isValidUser(state.entries, state.contracts, now) ? validChance(state, now) : null
-  const valid: DailyTodo[] = chance
-    ? [{ kind: 'valid', label: '有效用户', status: 'todo', warn: true, title: '你还不是有效用户', sub: `将无法领取${beijingDate(chance.settleAt) === today ? '今日' : '明日'}团队奖励`, href: `/world?stage=${chance.stage}`, cta: '去召唤' }]
-    : []
-  // 打款逾期、召唤未确认：登录后在首页最上面提醒一次，点开看过就不再显示（最多两条，新的在前）
+  // 不是有效用户：不管什么原因，排在最前面逐条写明原因和怎么恢复（暂停期间由暂停提示说明，这里不重复）
+  const banned = (state.bannedUntil ?? 0) > now
+  const valid: DailyTodo[] = banned ? [] : invalidReasons(state.entries, state.contracts, now, state.trades)
+    .map(reason => ({ kind: 'valid', label: '你还不是有效用户', status: 'todo', warn: true, title: INVALID_REASON[reason].title, sub: INVALID_REASON[reason].sub, href: reasonHref(reason, state, now), cta: INVALID_REASON[reason].cta }))
+  // 打款逾期、召唤未确认、漏修：登录后在首页最上面提醒一次，点开看过就不再显示（最多两条，新的在前）
   const notices: DailyTodo[] = (state.notifications ?? [])
-    .filter(n => !n.read && (n.id.startsWith('overdue-') || n.id.startsWith('missed-')))
+    .filter(n => !n.read && (n.id.startsWith('overdue-') || n.id.startsWith('missed-') || n.id.startsWith('untrained-')))
     .sort((a, b) => b.at - a.at).slice(0, 2)
-    .map(n => ({ kind: 'notice', label: '提醒', status: 'todo', title: n.title, sub: n.id.startsWith('overdue-') ? '暂扣的蟠桃已转给传承人' : '蟠桃被悟空当路费带走啦', href: n.href, cta: '查看', noticeId: n.id }))
+    .map(n => ({ kind: 'notice', label: '提醒', status: 'todo', title: n.title, sub: n.id.startsWith('overdue-') ? '暂扣的蟠桃已转给传承人' : n.id.startsWith('untrained-') ? '记违规 1 次，修炼后即恢复有效' : '蟠桃被悟空当路费带走啦', href: n.href, cta: '查看', noticeId: n.id }))
   return [...notices, ...valid, summon, pay, train, receive]
 }

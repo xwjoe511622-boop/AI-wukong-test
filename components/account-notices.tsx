@@ -20,7 +20,7 @@ export function BanNotice({ className = '' }: { className?: string }) {
     <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
     {state!.needSupport
       ? <div className="min-w-0"><p className="font-semibold">暂时无法召唤和修炼</p><p className="mt-1">悟空这回真有点生气了，请联系客服恢复。</p><p className="mt-2"><Link href="/me/support" className="notice-warm-btn">联系客服</Link></p></div>
-      : <div className="min-w-0"><p className="font-semibold">召唤和修炼暂停 {banHoursFor(2)} 小时</p><p className="mt-1">又迟到啦！悟空决定罚你面壁，等你回来。</p><p className="mt-1">再逾期一次，将无法召唤和修炼，需联系客服。</p><p className="mt-1">恢复时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p></div>}
+      : <div className="min-w-0"><p className="font-semibold">召唤和修炼暂停 {banHoursFor(2)} 小时</p><p className="mt-1">又迟到啦！悟空决定罚你面壁，等你回来。</p><p className="mt-1">再违规一次，将无法召唤和修炼，需联系客服。成功付款一笔才能恢复有效用户。</p><p className="mt-1">恢复时间 <span className="num" data-no-i18n>{dateTime(until)}</span> · 还剩 <span className="num" data-no-i18n>{left(until - now)}</span></p></div>}
   </div>
 }
 

@@ -31,7 +31,7 @@ export function MeView() {
   const members = state?.members ?? []
   const tier = tribeTier(members.filter(m => m.generation === 1 && m.valid !== false).length, members.filter(m => m.valid !== false).length)
   return <div className="flex flex-col gap-5">
-    <PlayerIdentity playerId={playerId} settingsHref="/me/security" avatar={state?.avatar} name={state?.nickname} onRename={state ? () => setRenaming(true) : undefined} tier={state ? (tier ? { level: tier.level, name: tier.name } : null) : undefined} valid={state ? isValidUser(state.entries, state.contracts, now) : undefined} />
+    <PlayerIdentity playerId={playerId} settingsHref="/me/security" avatar={state?.avatar} name={state?.nickname} onRename={state ? () => setRenaming(true) : undefined} tier={state ? (tier ? { level: tier.level, name: tier.name } : null) : undefined} valid={state ? isValidUser(state.entries, state.contracts, now, state.trades) : undefined} />
 
     {renaming && <RenameDialog onClose={() => setRenaming(false)} />}
 
