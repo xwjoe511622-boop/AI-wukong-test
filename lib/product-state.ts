@@ -265,7 +265,7 @@ function addStrike(next: ProductState, kind: StrikeKind, at: number): { next: Pr
 const nextStrikeHint = (kind: StrikeKind, count: number) => kind === 'missed'
   ? (count >= SUPPORT_STRIKE - 1 ? '目前仍可正常召唤和修炼。下一轮确认召唤即清零；若再未确认，将暂停召唤和修炼，需联系客服恢复。' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`)
   : (count >= SUPPORT_STRIKE - 1 ? '暂停结束后再逾期一次，需联系客服恢复。' : `再逾期一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`)
-/** 召唤和修炼一起暂停：洞府里还没修满的悟空记下暂停时段（漏掉的天只延期、不收罚款） */
+/** 召唤和修炼一起暂停：洞府里还没修满的悟空记下暂停时段（漏掉的天照样算漏修、收延期罚款） */
 function pauseAll(next: ProductState, from: number, to: number): ProductState {
   return { ...next, bannedUntil: Math.max(next.bannedUntil ?? 0, to), contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), { from, to: Math.max(next.bannedUntil ?? 0, to) }] }) }
 }
@@ -742,7 +742,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const result = cultivate(input, operation, now)
     return result.state === input ? { state, message: '' } : { state: { ...state, contracts: result.state.contracts }, message: '' }
   }
-  // 违约第 2 次起召唤和修炼一起暂停（含召唤悟空分身）；暂停期间漏掉的天只延期、不收延期罚款
+  // 违约第 2 次起召唤和修炼一起暂停（含召唤悟空分身）；暂停期间漏掉的天照样算漏修、收延期罚款
   if (operation.type === 'custody') {
     const input = { version: 2 as const, balance: state.balance, contracts: state.contracts, history: state.history }
     const target = state.contracts.find(c => c.id === operation.id)

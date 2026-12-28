@@ -19,7 +19,7 @@ const initial = createProduct(now, '01234567-89ab-cdef-0123-456789abcdef', { bal
 const other = '0x' + 'ab'.repeat(20)
 const rich = { ...initial, balance: 100_000, usdt: 1_000_000 }
 
-test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定逾期：召唤蟠桃转给对方；第 2 次暂停 48 小时、第 3 次需联系客服；打款成功次数清零，但暂停不提前解除', () => {
+test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定逾期：召唤蟠桃转给对方；第 2 次暂停 48 小时、第 3 次需联系客服；打款成功次数清零，但暂停不提前解除；暂停期间漏修照收延期罚款', () => {
   const round = roundFor('great_sage', now)
   const open = matchAt({ key: round.key, deadline: round.deadline })
   const pub = resultAt({ key: round.key, deadline: round.deadline })
@@ -51,10 +51,11 @@ test('USDT 余额不足以打款，本轮结束（开启后 1 小时）判定逾
   const t1 = overdueAt + 60_000
   const blocked = transition(held, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(held.contracts, t1, false).total } }, t1)
   assert.equal(blocked.state, held); assert.match(blocked.message, /面壁中/)
-  // 暂停结束后再修：之前漏掉的两天延期，但不收延期罚款
+  // 暂停结束后再修：暂停期间漏掉的天也算漏修，延期并照收延期罚款
   const after = overdueAt + 49 * 3_600_000
   const trained = transition(held, { type: 'cultivate', action: { type: 'train', ids: ['old'], expected: quote(held.contracts, after, false).total } }, after).state
-  assert.ok(delaySlots(trained.contracts[0], after) >= 2); assert.equal(penaltyCents(trained.contracts[0], after), 0)
+  const late = delaySlots(trained.contracts[0], after)
+  assert.ok(late >= 2); assert.equal(penaltyCents(trained.contracts[0], after), late * RULES[trained.contracts[0].stage].daily)
   const again = transition(held, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t1 } }, t1)
   assert.equal(again.state, held)
   assert.match(again.message, /面壁中/)

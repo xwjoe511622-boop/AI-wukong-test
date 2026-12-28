@@ -4,7 +4,7 @@
  *
  * 有效用户：召唤和修炼都达标（见 invalidReasons）。
  */
-import { RULES, pausedSlot, slotAt, trainedDays, type Contract } from './cultivation-preview'
+import { RULES, slotAt, trainedDays, type Contract } from './cultivation-preview'
 
 export const SETTLE_HOUR = 18
 const CST = 8 * 3600000
@@ -28,8 +28,8 @@ type TradeLike = { role: string; status: string; paidAt?: number; overdueAt?: nu
 export type InvalidReason = 'untrained' | 'missed' | 'overdue' | 'none'
 
 /**
- * 这只悟空有没有「漏修还没补上」：某个修炼时段结束了却没修（违约暂停的时段不算），之后也没再修过，就算未修炼。
- * 已修满、已传承走的不算。返回最近一次漏修的时段（从 0 起），没有就是 null。
+ * 这只悟空有没有「漏修还没补上」：某个修炼时段结束了却没修，之后也没再修过，就算未修炼。
+ * 违约暂停期间没修也算漏修（暂停也是处罚）。已修满、已传承走的不算。返回最近一次漏修的时段（从 0 起），没有就是 null。
  */
 export function untrainedSlot(c: ContractLike, now: number): number | null {
   if (c.finishedAt || !c.stage || !RULES[c.stage] || !Number.isFinite(c.started)) return null
@@ -37,7 +37,7 @@ export function untrainedSlot(c: ContractLike, now: number): number | null {
   let count = 0, last = -1
   for (let i = 0; i < cur && count < need; i++) {
     if (done.has(i)) count++
-    else if (!pausedSlot(c as Contract, i)) last = i
+    else last = i
   }
   if (last < 0 || count >= need) return null
   return [...done].some(i => i > last) ? null : last

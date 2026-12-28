@@ -52,11 +52,11 @@ export function delaySlots(c: Contract, now: number = Date.now()) {
   const cur = slotAt(c, now)
   return Math.max(0, cur - t.filter(i => i < cur).length)
 }
-/** 这个修炼时段有没有碰上违约暂停（只要有重叠就算，暂停期间漏修不收罚款） */
+/** 这个修炼时段有没有碰上违约暂停（只要有重叠就算；暂停期间漏修照样算漏修、照收延期罚款，这里只用来显示「面壁」） */
 export const pausedSlot = (c: Contract, slot: number) => (c.pauses ?? []).some(p => Number.isFinite(p.from) && Number.isFinite(p.to) && p.from < c.started + (slot + 1) * DAY && p.to > c.started + slot * DAY)
 /** 现在是不是在违约暂停里（不能修炼） */
 export const pausedNow = (c: Contract, now: number) => (c.pauses ?? []).some(p => now >= p.from && now < p.to)
-/** 延期里因违约暂停漏掉、不收罚款的天数 */
+/** 延期里因违约暂停漏掉的天数（只用于显示；暂停也是处罚，这些天照收延期罚款） */
 export function waivedSlots(c: Contract, now: number = Date.now()) {
   const need = RULES[c.stage].days, t = new Set(trainedDays(c)), sorted = sortedTrained(c)
   const last = sorted.length >= need ? sorted[need - 1] : slotAt(c, now) - 1
@@ -64,8 +64,8 @@ export function waivedSlots(c: Contract, now: number = Date.now()) {
   for (let i = 0; i <= last; i++) if (!t.has(i) && pausedSlot(c, i)) n++
   return Math.min(n, delaySlots(c, now))
 }
-/** 延期罚款（蟠桃分）：延期几天罚几天的修炼蟠桃，违约暂停期间漏掉的天不罚。修炼完成后缴清才进入传承匹配 */
-export const penaltyCents = (c: Contract, now: number = Date.now()) => (delaySlots(c, now) - waivedSlots(c, now)) * RULES[c.stage].daily
+/** 延期罚款（蟠桃分）：延期几天罚几天的修炼蟠桃，违约暂停期间漏掉的天也照罚。修炼完成后缴清才进入传承匹配 */
+export const penaltyCents = (c: Contract, now: number = Date.now()) => delaySlots(c, now) * RULES[c.stage].daily
 /** 按正式周期显示：现在是修炼的第几天（1 起），以及 0–1 的进度 */
 export function progress(c: Contract, now: number) {
   const rule = RULES[c.stage], total = rule.cycleDays
@@ -107,7 +107,7 @@ export function journal(c: Contract, now: number) {
   return Array.from({ length: Math.round((last + 1) * factor) }, (_, i) => {
     const slot = Math.floor(i / factor)
     const ok = trained.has(slot)
-    return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current && !done ? (pausedNow(c, now) ? '面壁中 · 暂不能修炼' : '等待修炼') : pausedSlot(c, slot) ? '面壁 · 延期一天（不收罚款）' : '未修炼 · 延期一天' }
+    return { day: i + 1, missed: !ok, text: ok ? JOURNAL[i % JOURNAL.length] : slot === current && !done ? (pausedNow(c, now) ? '面壁中 · 暂不能修炼' : '等待修炼') : pausedSlot(c, slot) ? '面壁 · 漏修一天，延期并收延期罚款' : '未修炼 · 延期一天' }
   }).reverse()
 }
 /**
