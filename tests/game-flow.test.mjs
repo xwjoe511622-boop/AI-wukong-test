@@ -214,7 +214,7 @@ test('违规合并累计：未确认召唤、未修炼、逾期都算；确认�
   assert.equal(s.strikes, 1); assert.equal(s.bannedUntil, undefined); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).title, /警告：本轮召唤未确认/)
   // 第 2 次是未确认：只警告，不暂停
   s = missOnce(s, 1)
-  assert.equal(s.strikes, 2); assert.equal(s.bannedUntil, undefined); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).body, /再违规一次，将无法召唤和修炼，需联系客服/)
+  assert.equal(s.strikes, 2); assert.equal(s.bannedUntil, undefined); assert.match(s.notifications.find(n => n.id.startsWith('missed-')).body, /目前仍可正常召唤和修炼。再违规一次将暂停召唤和修炼，需联系客服恢复/)
   // 确认召唤：恢复有效，但次数不清零
   const t = now + 4 * 86_400_000, round = roundFor('stone_spirit', t)
   let ok = transition(s, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t } }, t).state

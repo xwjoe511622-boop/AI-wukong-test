@@ -261,7 +261,7 @@ function addStrike(next: ProductState, kind: StrikeKind, at: number): { next: Pr
   return { next, count, hours }
 }
 /** 第 1、2 次违规后提醒「接下来会怎样」 */
-const nextStrikeHint = (count: number) => count >= SUPPORT_STRIKE - 1 ? '再违规一次，将无法召唤和修炼，需联系客服。' : `再逾期付款一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`
+const nextStrikeHint = (count: number) => count >= SUPPORT_STRIKE - 1 ? '目前仍可正常召唤和修炼。再违规一次将暂停召唤和修炼，需联系客服恢复。' : `再逾期付款一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`
 /** 召唤和修炼一起暂停：洞府里还没修满的悟空记下暂停时段（漏掉的天只延期、不收罚款） */
 function pauseAll(next: ProductState, from: number, to: number): ProductState {
   return { ...next, bannedUntil: Math.max(next.bannedUntil ?? 0, to), contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), { from, to: Math.max(next.bannedUntil ?? 0, to) }] }) }
@@ -399,7 +399,7 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       // 提示用悟空的口吻，轻松一点；资产明细写得平实些
       const name = LEVEL_BY_ID[trade.stage].name, deadline = LEVEL_BY_ID[trade.stage].paymentDeadline
       const fun = count >= SUPPORT_STRIKE ? '悟空这回真有点生气了，暂时无法召唤和修炼，请联系客服恢复。'
-        : hours ? `又迟到啦！悟空决定罚你面壁，召唤和修炼暂停 ${hours} 小时，${dateTime(next.bannedUntil!)} 恢复。成功付款一笔才能恢复有效用户。再违规一次，将无法召唤和修炼，需联系客服。`
+        : hours ? `又迟到啦！悟空决定罚你面壁，召唤和修炼暂停 ${hours} 小时，${dateTime(next.bannedUntil!)} 恢复。成功付款一笔才能恢复有效用户。暂停结束后再违规一次，需联系客服恢复。`
         : `成功付款一笔才能恢复有效用户。已累计违规 ${count} 次，${nextStrikeHint(count)}`
       const plain = count >= SUPPORT_STRIKE ? `累计违规第 ${count} 次，暂时无法召唤和修炼，请联系客服恢复。`
         : hours ? `累计违规第 ${count} 次，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}。`
