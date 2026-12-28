@@ -4,7 +4,7 @@ import { isUid, uidOf } from '@/lib/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { PEACH_NAME, PEACH_UNIT_TEXT, USDT_NAME } from '@/lib/game-data'
-import { CURRENCY_LABEL, BUY_PEACH_STEP_CENTS, REAL_TRANSFER_STEP_CENTS, USDT_TRANSFER_FEE_CENTS, type Currency, uplineUids } from '@/lib/product-state'
+import { CURRENCY_LABEL, BUY_PEACH_STEP_CENTS, REAL_TRANSFER_STEP_CENTS, type Currency, uplineUids } from '@/lib/product-state'
 import { money } from '@/lib/cultivation-preview'
 import { useProduct } from './product-provider'
 import { DepositPanel } from './deposit-panel'
@@ -40,7 +40,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const available = mode === 'buy' ? payable : currency === 'usdt' ? usdt : peach
   // 蟠桃：可以转给自己部族里的人或往上整条线的人，数量是 10 的倍数
   // 购买蟠桃：数量是 10 的倍数
-  const stepped = mode === 'buy' || (mode === 'transfer' && (currency === 'real' || currency === 'peach'))
+  const stepped = mode === 'buy' || mode === 'transfer'
   const step = mode === 'buy' ? BUY_PEACH_STEP_CENTS : REAL_TRANSFER_STEP_CENTS
   const badStep = stepped && Number.isFinite(cents) && cents > 0 && cents % step !== 0
   const target = uid.trim()
@@ -50,10 +50,8 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
   const self = !!state && validTarget && (target === state.inviteCode || target === uidOf(state.playerId))
   const upline = !!state && validTarget && uplineUids(state).includes(target)
   const isUsdt = mode === 'transfer' && currency === 'usdt'
-  const fee = isUsdt ? USDT_TRANSFER_FEE_CENTS : 0
   const notDownlineAny = mode === 'transfer' && validTarget && !self && !receiver && !upline
-  const underFee = isUsdt && Number.isFinite(cents) && cents > 0 && cents <= fee
-  const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep || underFee
+  const badAmount = !Number.isFinite(cents) || cents <= 0 || cents > available || badStep
   function transfer() {
     if (!confirming) { setConfirming(true); return }
     // 核对无误后输入支付密码，密码对了才转出
@@ -66,7 +64,7 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
     {mode === 'transfer' && <div role="tabpanel">
       <h2 className="font-display text-base text-[var(--gold-100)]">转账</h2>
       <div className="ledger-filter mt-3"><div role="group" aria-label="转账币种" className="ledger-filter-row is-two">{([['peach', '蟠桃'], ['usdt', 'USDT']] as [Currency, string][]).map(([id, label]) => <button type="button" key={id} aria-pressed={currency === id} onClick={() => { setCurrency(id); setAmount(''); setConfirming(false) }}>{label}</button>)}</div></div>
-      <ul className="transfer-rules"><li>收款方：你的部族成员，或你的邀请人及其以上邀请人</li>{isUsdt ? <li>每笔收取 {money(USDT_TRANSFER_FEE_CENTS)} USDT 手续费，从转账数量中扣除</li> : <li>数量须为 {step / 100} 的倍数</li>}<li>需验证支付密码，转出后不可撤回；平台和客服不会要求你转账</li></ul>
+      <ul className="transfer-rules"><li>收款方：你的部族成员，或你的邀请人及其以上邀请人</li><li>数量须为 {step / 100} 的倍数{isUsdt ? '，不收手续费' : ''}</li><li>需验证支付密码，转出后不可撤回；平台和客服不会要求你转账</li></ul>
       <div className="transfer-balance"><span>{isUsdt ? '可用 USDT' : '可转蟠桃'}</span><ProfileAmount cents={isUsdt ? usdt : peach} size="md" {...(isUsdt ? { currency: 'usdt' as const } : {})} /></div>
       <label htmlFor="transfer-uid" className="asset-label">对方的 UID</label>
       <div className="asset-field"><input id="transfer-uid" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '').slice(0, 7)); setConfirming(false) }} inputMode="numeric" placeholder="7 位数字 UID" autoComplete="off" className="num" data-no-i18n /></div>
@@ -76,21 +74,13 @@ export function WalletDialog({ mode, onMode, onClose }: { mode: WalletMode; onMo
       <label htmlFor="transfer-amount" className="asset-label">转账数量</label>
       <div className="asset-field"><input id="transfer-amount" value={amount} onChange={e => { setAmount(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={stepped ? `${step / 100} 的倍数` : '0.00'} className="num" /><span className="unit">{CURRENCY_LABEL[currency]}</span><button type="button" onClick={() => { setAmount(stepped ? String(Math.floor(available / step) * step / 100) : (available / 100).toFixed(2)); setConfirming(false) }}>{stepped ? '最多' : '全部'}</button></div>
       {badStep && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量必须是 {step / 100} 的倍数。</p>}
-      {underFee && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">转账数量须大于手续费 {money(fee)} USDT。</p>}
       {isUsdt && Number.isFinite(cents) && cents > usdt && <p role="alert" className="mt-2 text-xs leading-5 text-[#f0a58a]">USDT 余额不足。</p>}
-      {isUsdt && <dl className="reward-facts">
-        <div><dt>手续费</dt><dd>{money(fee)} USDT / 笔</dd></div>
-        <div><dt>余额扣除</dt><dd>{money(Number.isFinite(cents) && cents > 0 ? cents : 0)} USDT</dd></div>
-        <div><dt>对方到账</dt><dd className="text-[var(--gold-100)]">{money(Number.isFinite(cents) && cents > fee ? cents - fee : 0)} USDT</dd></div>
-      </dl>}
-      {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 UID <code className="text-[var(--gold-100)]" data-no-i18n>{target}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>{isUsdt ? <>，扣 {money(fee)} 手续费后对方到账 <strong className="text-[var(--gold-100)]">{money(Math.max(0, cents - fee))} USDT</strong></> : null}。转出后无法撤回。</div>}
+      {confirming && <div role="alert" className="trade-confirm mt-4 text-xs leading-6">请核对：向 UID <code className="text-[var(--gold-100)]" data-no-i18n>{target}</code> 转出 <strong className="text-[var(--gold-100)]">{money(cents)} {CURRENCY_LABEL[currency]}</strong>。转出后无法撤回。</div>}
       <div className="mt-5 flex flex-col gap-2"><ProfileButton size="large" disabled={!ready || badAmount || notDownlineAny || !validTarget || self} onClick={transfer}>{confirming ? '确认无误，转出' : '转账'}</ProfileButton>{confirming && <ProfileButton size="large" secondary onClick={() => setConfirming(false)}>返回修改</ProfileButton>}</div>
       {pinFor === 'transfer' && <PinConfirm player={state?.playerId ?? ''} title="确认转账" busyText="转出中…" onClose={() => setPinFor(null)} onConfirm={() => { setPinFor(null); if (act({ type: 'transfer-to', currency, amountCents: cents, to: target })) { setAmount(''); setUid('') } setConfirming(false) }}>
         <dl className="pay-sign-facts">
           <div><dt>转账数量</dt><dd className="font-display text-2xl text-[var(--gold-100)]">{money(cents)} <small>{CURRENCY_LABEL[currency]}</small></dd></div>
           <div><dt>收款 UID</dt><dd className="font-mono" data-no-i18n>{target}</dd></div>
-          {isUsdt && <div><dt>手续费</dt><dd>{money(fee)} USDT</dd></div>}
-          {isUsdt && <div><dt>对方到账</dt><dd>{money(Math.max(0, cents - fee))} USDT</dd></div>}
         </dl>
       </PinConfirm>}
     </div>}
