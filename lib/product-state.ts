@@ -44,9 +44,9 @@ export type ProductState = {
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
   /** 召唤和修炼暂停到这个时刻：打款逾期第 2 次 48 小时；任一种第 3 次也设一个时限（真正何时恢复由后台客服决定）。暂停期间不能提前解除 */
   bannedUntil?: number;
-  /** 逾期付款次数：第 1 次警告、第 2 次暂停 48 小时、第 3 次需联系客服 */
+  /** 逾期付款次数：第 1 次警告、第 2 次暂停 48 小时、第 3 次需联系客服。只有成功付款一笔才清零 */
   overdueCount?: number;
-  /** 未确认召唤次数：第 1、2 次警告，第 3 次需联系客服。和逾期分开算；未修炼只是无效用户，不算违规 */
+  /** 未确认召唤次数：第 1、2 次警告，第 3 次需联系客服。和逾期分开算，下一轮确认召唤就清零（成功付款也清零）；未修炼只是无效用户，不算违规 */
   missedCount?: number;
   /** 第 3 次违规是哪一种：召唤和修炼停用，要联系客服恢复 */
   needSupport?: StrikeKind;
@@ -263,7 +263,7 @@ function addStrike(next: ProductState, kind: StrikeKind, at: number): { next: Pr
 }
 /** 第 1、2 次之后提醒「接下来会怎样」 */
 const nextStrikeHint = (kind: StrikeKind, count: number) => kind === 'missed'
-  ? (count >= SUPPORT_STRIKE - 1 ? '目前仍可正常召唤和修炼。再有一次未确认召唤，将暂停召唤和修炼，需联系客服恢复。' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`)
+  ? (count >= SUPPORT_STRIKE - 1 ? '目前仍可正常召唤和修炼。下一轮确认召唤即清零；若再未确认，将暂停召唤和修炼，需联系客服恢复。' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`)
   : (count >= SUPPORT_STRIKE - 1 ? '暂停结束后再逾期一次，需联系客服恢复。' : `再逾期一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`)
 /** 召唤和修炼一起暂停：洞府里还没修满的悟空记下暂停时段（漏掉的天只延期、不收罚款） */
 function pauseAll(next: ProductState, from: number, to: number): ProductState {
@@ -488,8 +488,14 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (entry.summonedAt) return { state, message: '已确认召唤，等待结果公布。' }
     if (now < matchAt(entry)) return { state, message: `${LEVEL_BY_ID[entry.stage].summonStartTime} 开启后才能确认召唤。` }
     if (now >= castEnd(entry)) return { state, message: `已超过 ${CAST_WINDOW_MINUTES} 分钟，本轮无法召唤。` }
-    const next = { ...state, entries: state.entries.map(e => e.key === entry.key ? { ...e, summonedAt: now } : e) }
-    return { state: next, message: '已确认召唤，正在为你寻找传承人。' }
+    let next: ProductState = { ...state, entries: state.entries.map(e => e.key === entry.key ? { ...e, summonedAt: now } : e) }
+    // 确认召唤：未确认召唤的次数清零（逾期次数要成功付款才清零）。正在暂停的不提前解除
+    const cleared = !!state.missedCount
+    if (cleared) {
+      next = { ...next, missedCount: 0, ...(next.needSupport === 'missed' && !isBanned(next, now) ? { needSupport: undefined } : {}) }
+      next = notify(next, `missed-cleared-${entry.key}`, '未确认次数已清零', '这轮按时确认召唤啦，之前的未确认召唤次数已清零。', now, '/world')
+    }
+    return { state: next, message: cleared ? '已确认召唤，之前的未确认召唤次数已清零。正在为你寻找传承人。' : '已确认召唤，正在为你寻找传承人。' }
   }
   if (action.type === 'trade-pay') {
     const trade = state.trades.find(t => t.id === action.id)

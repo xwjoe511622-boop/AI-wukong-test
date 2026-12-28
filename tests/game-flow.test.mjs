@@ -203,7 +203,7 @@ test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气�
   assert.equal(parseProduct(JSON.stringify(answered)).contracts.find(item => item.id === c.id).answers[0], 1)
 })
 
-test('未确认召唤单独计次：第 1、2 次警告，第 3 次需联系客服；确认召唤恢复有效但不清零；和逾期分开算；未修炼不算违规', () => {
+test('未确认召唤单独计次：第 1、2 次警告，第 3 次需联系客服；下一轮确认召唤清零；和逾期分开算；未修炼不算违规', () => {
   const missOnce = (st, i) => {
     const t = now + i * 2 * 86_400_000
     const round = roundFor('stone_spirit', t)
@@ -216,12 +216,13 @@ test('未确认召唤单独计次：第 1、2 次警告，第 3 次需联系客�
   assert.equal(s.missedCount, 1); assert.equal(s.overdueCount, 1); assert.equal(s.bannedUntil, undefined)
   s = missOnce(s, 1)
   assert.equal(s.missedCount, 2); assert.equal(s.bannedUntil, undefined)
-  assert.match(s.notifications.find(n => n.id.startsWith('missed-')).body, /目前仍可正常召唤和修炼。再有一次未确认召唤，将暂停召唤和修炼，需联系客服恢复/)
-  // 确认召唤：恢复有效，但次数不清零
+  assert.match(s.notifications.find(n => n.id.startsWith('missed-')).body, /目前仍可正常召唤和修炼。下一轮确认召唤即清零/)
+  // 确认召唤：恢复有效，未确认次数清零，逾期次数不变
   const t = now + 4 * 86_400_000, round = roundFor('stone_spirit', t)
   let ok = transition(s, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t } }, t).state
   ok = transition(ok, { type: 'summon-cast', key: round.key }, matchAt({ key: round.key, deadline: round.deadline })).state
-  assert.equal(ok.missedCount, 2)
+  assert.equal(ok.missedCount, 0); assert.equal(ok.overdueCount, 1)
+  assert.ok(ok.notifications.some(n => n.title === '未确认次数已清零'))
   // 漏修：只会变成无效用户，不算违规、不暂停
   const c = { id: 'lazy', stage: 'wukong', principal: 10_000, started: t, completed: 0 }
   const lazy = transition({ ...s, contracts: [c] }, { type: 'tick' }, t + DAY + 1000).state
