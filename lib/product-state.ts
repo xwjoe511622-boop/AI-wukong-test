@@ -44,8 +44,10 @@ export type ProductState = {
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
   /** 召唤和修炼暂停到这个时刻：打款逾期第 2 次 48 小时；任一种第 3 次也设一个时限（真正何时恢复由后台客服决定）。暂停期间不能提前解除 */
   bannedUntil?: number;
-  /** 违规次数（未确认召唤、逾期付款合在一起累计；未修炼只是无效用户，不算违规）：第 1 次警告；第 2 次是逾期付款则暂停 48 小时，其他警告；第 3 次需联系客服。只有成功付款一笔才清零 */
-  strikes?: number;
+  /** 逾期付款次数：第 1 次警告、第 2 次暂停 48 小时、第 3 次需联系客服 */
+  overdueCount?: number;
+  /** 未确认召唤次数：第 1、2 次警告，第 3 次需联系客服。和逾期分开算；未修炼只是无效用户，不算违规 */
+  missedCount?: number;
   /** 第 3 次违规是哪一种：召唤和修炼停用，要联系客服恢复 */
   needSupport?: StrikeKind;
   /** 累计召唤奖励：到手的悟空修炼值累计（USDT 分） */
@@ -250,31 +252,34 @@ export const summonedTotal = (state: Pick<ProductState, 'contracts' | 'history'>
 /** 第几次起需要联系客服 */
 export const SUPPORT_STRIKE = 3
 export type StrikeKind = 'overdue' | 'missed'
-/** 记一次违规（未确认召唤、逾期付款合在一起累计），按次数处罚：第 2 次只有逾期付款暂停 48 小时；第 3 次起任一种都要联系客服 */
+/** 记一次违规：未确认召唤和逾期付款各算各的次数，按次数处罚：第 2 次只有逾期付款暂停 48 小时；第 3 次起任一种都要联系客服 */
 function addStrike(next: ProductState, kind: StrikeKind, at: number): { next: ProductState; count: number; hours: number } {
-  const count = (next.strikes ?? 0) + 1
+  const field = kind === 'overdue' ? 'overdueCount' : 'missedCount'
+  const count = (next[field] ?? 0) + 1
   const hours = count >= SUPPORT_STRIKE ? banHoursFor(3) : count === 2 && kind === 'overdue' ? banHoursFor(2) : 0
-  next = { ...next, strikes: count, ...(count >= SUPPORT_STRIKE ? { needSupport: kind } : {}) }
+  next = { ...next, [field]: count, ...(count >= SUPPORT_STRIKE ? { needSupport: kind } : {}) }
   if (hours) next = pauseAll(next, at, at + hours * 3_600_000)
   return { next, count, hours }
 }
-/** 第 1、2 次违规后提醒「接下来会怎样」 */
-const nextStrikeHint = (count: number) => count >= SUPPORT_STRIKE - 1 ? '目前仍可正常召唤和修炼。再违规一次将暂停召唤和修炼，需联系客服恢复。' : `再逾期付款一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`
+/** 第 1、2 次之后提醒「接下来会怎样」 */
+const nextStrikeHint = (kind: StrikeKind, count: number) => kind === 'missed'
+  ? (count >= SUPPORT_STRIKE - 1 ? '目前仍可正常召唤和修炼。再有一次未确认召唤，将暂停召唤和修炼，需联系客服恢复。' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`)
+  : (count >= SUPPORT_STRIKE - 1 ? '暂停结束后再逾期一次，需联系客服恢复。' : `再逾期一次，召唤和修炼将暂停 ${banHoursFor(2)} 小时。`)
 /** 召唤和修炼一起暂停：洞府里还没修满的悟空记下暂停时段（漏掉的天只延期、不收罚款） */
 function pauseAll(next: ProductState, from: number, to: number): ProductState {
   return { ...next, bannedUntil: Math.max(next.bannedUntil ?? 0, to), contracts: next.contracts.map(c => c.finishedAt || trainedDays(c).length >= RULES[c.stage].days ? c : { ...c, pauses: [...(c.pauses ?? []), { from, to: Math.max(next.bannedUntil ?? 0, to) }] }) }
 }
 /** 逾期、未确认提示卡片下面那句「接下来会怎样」：按现在的次数说 */
-export function strikeWarning(state: Pick<ProductState, 'strikes' | 'needSupport' | 'bannedUntil'> | null | undefined, kind: StrikeKind, now: number) {
+export function strikeWarning(state: Pick<ProductState, 'overdueCount' | 'missedCount' | 'needSupport' | 'bannedUntil'> | null | undefined, kind: StrikeKind, now: number) {
   if (state?.needSupport && isBanned(state, now)) return '暂时无法召唤和修炼，请联系客服恢复。'
-  const n = state?.strikes ?? 0
-  if (n >= 1) return `已累计违规 ${n} 次。${nextStrikeHint(n)}`
+  const n = (kind === 'overdue' ? state?.overdueCount : state?.missedCount) ?? 0
+  if (n >= 1) return `已有 ${n} 次${kind === 'overdue' ? '逾期付款' : '未确认召唤'}。${nextStrikeHint(kind, n)}`
   return kind === 'overdue' ? '下次留意打款时间哦～' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`
 }
 /** 成功付款一笔：违规次数全部清零。正在暂停的不提前解除 */
 function clearStrikes(next: ProductState, at: number, key: string): ProductState {
-  if (!next.strikes) return next
-  next = { ...next, strikes: 0, ...(isBanned(next, at) ? {} : { needSupport: undefined }) }
+  if (!next.overdueCount && !next.missedCount) return next
+  next = { ...next, overdueCount: 0, missedCount: 0, ...(isBanned(next, at) ? {} : { needSupport: undefined }) }
   return notify(next, `cleared-${key}`, '违规次数已清零', '按时付款，表现不错！之前的违规次数已全部清零。', at, '/world')
 }
 /** 自己往上整条线的 UID：后端下发的 uplines，再加上直接邀请人（不管存的是 UID 还是地址） */
@@ -367,11 +372,11 @@ function advanceTrades(state: ProductState, now: number): { state: ProductState;
       // 提示用悟空的口吻，轻松一点；资产明细写得平实些
       const name = LEVEL_BY_ID[trade.stage].name, deadline = LEVEL_BY_ID[trade.stage].paymentDeadline
       const fun = count >= SUPPORT_STRIKE ? '悟空这回真有点生气了，暂时无法召唤和修炼，请联系客服恢复。'
-        : hours ? `又迟到啦！悟空决定罚你面壁，召唤和修炼暂停 ${hours} 小时，${dateTime(next.bannedUntil!)} 恢复。成功付款一笔才能恢复有效用户。暂停结束后再违规一次，需联系客服恢复。`
-        : `成功付款一笔才能恢复有效用户。已累计违规 ${count} 次，${nextStrikeHint(count)}`
-      const plain = count >= SUPPORT_STRIKE ? `累计违规第 ${count} 次，暂时无法召唤和修炼，请联系客服恢复。`
-        : hours ? `累计违规第 ${count} 次，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}。`
-        : `累计违规第 ${count} 次。成功付款一笔才能恢复有效用户。`
+        : hours ? `又迟到啦！悟空决定罚你面壁，召唤和修炼暂停 ${hours} 小时，${dateTime(next.bannedUntil!)} 恢复。成功付款一笔才能恢复有效用户。暂停结束后再逾期一次，需联系客服恢复。`
+        : `成功付款一笔才能恢复有效用户。${nextStrikeHint('overdue', count)}`
+      const plain = count >= SUPPORT_STRIKE ? `第 ${count} 次打款逾期，暂时无法召唤和修炼，请联系客服恢复。`
+        : hours ? `第 ${count} 次打款逾期，召唤和修炼暂停 ${hours} 小时，至 ${dateTime(next.bannedUntil!)}。`
+        : `第 ${count} 次打款逾期。成功付款一笔才能恢复有效用户，${nextStrikeHint('overdue', count)}`
       next = record(next, 'summon_forfeit', 0, `${name}召唤成功后未在 ${deadline} 前完成修炼值 ${money(trade.amountCents)} USDT 的打款，打款逾期，本轮召唤作废，暂扣的召唤蟠桃已转给传承人。${plain}`, trade.deadline)
       next = notify(next, `overdue-${trade.id}`, count >= SUPPORT_STRIKE ? '暂时无法召唤和修炼' : hours ? `${name} · 召唤和修炼暂停 ${hours} 小时` : `${name} · 警告：本轮打款已逾期`, `悟空等你打款等到天黑了～你没在 ${deadline} 前打款，这次召唤作废，暂扣的蟠桃已转给传承人，算是给人家的辛苦费。${fun}`, trade.deadline, tradeLink(trade.id))
       message = `${name}本轮打款已逾期，暂扣的蟠桃已转给传承人。`
@@ -448,8 +453,8 @@ export function productTransition(state: ProductState, action: ProductAction, no
         next = hit.next
         const lost = entry.paid ? `投入的 ${money(entry.paid)} 蟠桃被悟空当路费带走啦，不退哦。` : ''
         next = strikes >= SUPPORT_STRIKE
-          ? notify(next, `missed-${entry.key}`, '暂时无法召唤和修炼', `悟空又在门口白等了 ${CAST_WINDOW_MINUTES} 分钟……${lost}已累计违规 ${strikes} 次，悟空这回真有点生气了，请联系客服恢复召唤和修炼。`, at, '/me/support')
-          : notify(next, `missed-${entry.key}`, `${level.name} · 警告：本轮召唤未确认`, `悟空等了你 ${CAST_WINDOW_MINUTES} 分钟，没等到人，先回花果山了。${lost}下一轮确认召唤即恢复有效用户。已累计违规 ${strikes} 次，${nextStrikeHint(strikes)}`, at, `/world?stage=${entry.stage}`)
+          ? notify(next, `missed-${entry.key}`, '暂时无法召唤和修炼', `悟空又在门口白等了 ${CAST_WINDOW_MINUTES} 分钟……${lost}这已经是第 ${strikes} 次未确认召唤，悟空这回真有点生气了，请联系客服恢复召唤和修炼。`, at, '/me/support')
+          : notify(next, `missed-${entry.key}`, `${level.name} · 警告：本轮召唤未确认`, `悟空等了你 ${CAST_WINDOW_MINUTES} 分钟，没等到人，先回花果山了。${lost}下一轮确认召唤即恢复有效用户。这是第 ${strikes} 次未确认召唤，${nextStrikeHint('missed', strikes)}`, at, `/world?stage=${entry.stage}`)
         message = `${level.name}未在 ${CAST_WINDOW_MINUTES} 分钟内召唤，本轮未参与匹配。`
         continue
       }
@@ -493,7 +498,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     if (state.usdt < trade.amountCents) return { state, message: 'USDT 余额不足，无法完成支付结算。请先补足 USDT。' }
     let next = payerPays({ ...state, usdt: state.usdt - trade.amountCents }, trade, now)
     // 打款成功：违规次数全部清零（正在暂停的不提前解除）
-    const cleared = !!state.strikes
+    const cleared = !!(state.overdueCount || state.missedCount)
     next = clearStrikes(next, now, trade.id)
     next = record(next, 'summon_pay', -trade.amountCents, `${LEVEL_BY_ID[trade.stage].name}召唤：向传承人 ${shortAddress(trade.counterparty.uid)} 支付修炼值 ${money(trade.amountCents)} USDT，等待传承人确认到账。`, now, 'usdt')
     return { state: next, message: `已支付 ${money(trade.amountCents)} USDT，等待传承人确认到账。${cleared ? '表现不错，之前的违规次数已清零。' : ''}` }
@@ -795,10 +800,10 @@ export function parseProduct(raw: string): ProductState {
   if (data.bannedUntil !== undefined && !Number.isFinite(data.bannedUntil)) delete data.bannedUntil
   if (data.rewardUsdt !== undefined && !(Number.isSafeInteger(data.rewardUsdt) && data.rewardUsdt >= 0 && data.rewardUsdt <= 1e12)) delete data.rewardUsdt
   if (data.guideHidden !== undefined && data.guideHidden !== 1) delete data.guideHidden
-  // 旧存档分开记的逾期、未确认次数，合成一个违规次数
-  if (data.strikes === undefined && (data.overdueCount || data.missedCount)) data.strikes = (Number.isSafeInteger(data.overdueCount) ? data.overdueCount : 0) + (Number.isSafeInteger(data.missedCount) ? data.missedCount : 0)
-  delete data.overdueCount; delete data.missedCount
-  if (data.strikes !== undefined && !(Number.isSafeInteger(data.strikes) && data.strikes >= 0)) delete data.strikes
+  // 逾期和未确认分开计数；中间有一版合成过一个次数（strikes），无法拆回，丢弃
+  delete data.strikes
+  if (data.overdueCount !== undefined && !(Number.isSafeInteger(data.overdueCount) && data.overdueCount >= 0)) delete data.overdueCount
+  if (data.missedCount !== undefined && !(Number.isSafeInteger(data.missedCount) && data.missedCount >= 0)) delete data.missedCount
   delete data.untrainedSeen
   if (data.needSupport !== undefined && !['overdue', 'missed'].includes(data.needSupport)) delete data.needSupport
   if (data.summonedCents !== undefined && !(Number.isSafeInteger(data.summonedCents) && data.summonedCents >= 0)) delete data.summonedCents
