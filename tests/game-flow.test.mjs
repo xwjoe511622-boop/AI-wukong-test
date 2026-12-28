@@ -9,6 +9,7 @@ const { roundFor, matchAt, resultAt } = require('../lib/summon-preview.ts')
 const { createProduct, productTransition: transition, parseProduct, walletAddress } = require('../lib/product-state.ts')
 const { uidOf } = require('../lib/wallet.ts')
 const { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, nextMatchAfter } = require('../lib/trade.ts')
+const { invalidReasons } = require('../lib/valid-user.ts')
 // 承接人完成支付结算后，传承人（模拟）确认到账，悟空入舍
 const payAndEnter = (s, at) => transition(transition(s, { type: 'trade-pay', id: s.trades.find(t => t.role === 'payer' && t.status === 'awaiting_payment').id }, at).state, { type: 'tick' }, at + COUNTERPARTY_DELAY_MS).state
 // 进洞府后修炼一次（石灵周期 1 天，修一次就满）：修满才会进入传承
@@ -202,7 +203,7 @@ test('修炼后悟空会说一句话；召唤者回一个字只改它的脾气�
   assert.equal(parseProduct(JSON.stringify(answered)).contracts.find(item => item.id === c.id).answers[0], 1)
 })
 
-test('违规合并累计：未确认召唤、未修炼、逾期都算；确认召唤恢复有效但不清零；第 3 次需联系客服；第 2 次只有逾期才暂停', () => {
+test('违规合并累计：未确认召唤、逾期都算，未修炼不算；确认召唤恢复有效但不清零；第 2 次只有逾期才暂停', () => {
   const missOnce = (st, i) => {
     const t = now + i * 2 * 86_400_000
     const round = roundFor('stone_spirit', t)
@@ -220,15 +221,9 @@ test('违规合并累计：未确认召唤、未修炼、逾期都算；确认�
   let ok = transition(s, { type: 'summon', action: { type: 'join', stage: 'stone_spirit', now: t } }, t).state
   ok = transition(ok, { type: 'summon-cast', key: round.key }, matchAt({ key: round.key, deadline: round.deadline })).state
   assert.equal(ok.strikes, 2)
-  // 第 3 次（这次是漏修）：需联系客服，召唤和修炼停用
-  const c = { id: 'lazy', stage: 'stone_spirit', principal: 10_000, started: t, completed: 0 }
+  // 漏修：只会变成无效用户，不算违规、不暂停
+  const c = { id: 'lazy', stage: 'wukong', principal: 10_000, started: t, completed: 0 }
   const lazy = transition({ ...s, contracts: [c] }, { type: 'tick' }, t + DAY + 1000).state
-  assert.equal(lazy.strikes, 3); assert.equal(lazy.needSupport, 'untrained'); assert.ok(lazy.bannedUntil > 0)
-  assert.equal(lazy.records[0].kind, 'untrained')
-  // 同一次漏修只记一次
-  assert.equal(transition(lazy, { type: 'tick' }, t + DAY + 5000).state.strikes, 3)
-  // 漏修只有 1 次时：警告，记违规，修炼后恢复有效
-  const once = transition({ ...start, contracts: [c] }, { type: 'tick' }, t + DAY + 1000).state
-  assert.equal(once.strikes, 1); assert.equal(once.bannedUntil, undefined)
-  assert.match(once.notifications.find(n => n.id.startsWith('untrained-')).body, /修炼后即恢复/)
+  assert.equal(lazy.strikes, 2); assert.equal(lazy.bannedUntil, undefined)
+  assert.ok(invalidReasons(lazy.entries, lazy.contracts, t + DAY + 1000, lazy.trades).includes('untrained'))
 })

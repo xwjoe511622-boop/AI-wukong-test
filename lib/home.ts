@@ -165,10 +165,10 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
   const banned = (state.bannedUntil ?? 0) > now
   const valid: DailyTodo[] = banned ? [] : invalidReasons(state.entries, state.contracts, now, state.trades)
     .map(reason => ({ kind: 'valid', label: '你还不是有效用户', status: 'todo', warn: true, title: INVALID_REASON[reason].title, sub: INVALID_REASON[reason].sub, href: reasonHref(reason, state, now), cta: INVALID_REASON[reason].cta }))
-  // 打款逾期、召唤未确认、漏修：登录后在首页最上面提醒一次，点开看过就不再显示（最多两条，新的在前）
+  // 打款逾期、召唤未确认：登录后在首页最上面提醒一次，点开看过就不再显示（最多两条，新的在前）
   const notices: DailyTodo[] = (state.notifications ?? [])
-    .filter(n => !n.read && (n.id.startsWith('overdue-') || n.id.startsWith('missed-') || n.id.startsWith('untrained-')))
+    .filter(n => !n.read && (n.id.startsWith('overdue-') || n.id.startsWith('missed-')))
     .sort((a, b) => b.at - a.at).slice(0, 2)
-    .map(n => ({ kind: 'notice', label: '提醒', status: 'todo', title: n.title, sub: n.id.startsWith('overdue-') ? '暂扣的蟠桃已转给传承人' : n.id.startsWith('untrained-') ? '记违规 1 次，修炼后即恢复有效' : '蟠桃被悟空当路费带走啦', href: n.href, cta: '查看', noticeId: n.id }))
+    .map(n => ({ kind: 'notice', label: '提醒', status: 'todo', title: n.title, sub: n.id.startsWith('overdue-') ? '暂扣的蟠桃已转给传承人' : '蟠桃被悟空当路费带走啦', href: n.href, cta: '查看', noticeId: n.id }))
   return [...notices, ...valid, summon, pay, train, receive]
 }

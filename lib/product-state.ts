@@ -1,4 +1,4 @@
-import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, trainedDays, money, dateTime, RULES, slotAt, pausedSlot, DAY, type Action as CultivationAction, type Contract } from './cultivation-preview'
+import { createPreview, isPreview, transition as cultivate, endsAt, phase, quote, settlement, custodyQuote, shownDays, trainedDays, money, dateTime, RULES, type Action as CultivationAction, type Contract } from './cultivation-preview'
 import { initialPreview, parsePreview, transition as summon, costCents, lockCents, matchAt, resultAt, castEnd, CAST_WINDOW_MINUTES, REMIND_BEFORE_MINUTES, type PreviewAction, type Entry } from './summon-preview'
 import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID, PAYMENT_WINDOW_HOURS, PAYMENT_MINUTES, PEACH_NAME, PREVIEW_ONLY, USDT_NAME } from './game-data'
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
@@ -44,10 +44,8 @@ export type ProductState = {
   ranking?: { rank: number; uid: string; address: string; profitCents: number }[];
   /** 召唤和修炼暂停到这个时刻：打款逾期第 2 次 48 小时；任一种第 3 次也设一个时限（真正何时恢复由后台客服决定）。暂停期间不能提前解除 */
   bannedUntil?: number;
-  /** 违规次数（未修炼、未确认召唤、逾期付款合在一起累计）：第 1 次警告；第 2 次是逾期付款则暂停 48 小时，其他警告；第 3 次需联系客服。只有成功付款一笔才清零 */
+  /** 违规次数（未确认召唤、逾期付款合在一起累计；未修炼只是无效用户，不算违规）：第 1 次警告；第 2 次是逾期付款则暂停 48 小时，其他警告；第 3 次需联系客服。只有成功付款一笔才清零 */
   strikes?: number;
-  /** 已经记过违规的漏修时段（悟空 id:时段），同一次漏修只记一次 */
-  untrainedSeen?: string[];
   /** 第 3 次违规是哪一种：召唤和修炼停用，要联系客服恢复 */
   needSupport?: StrikeKind;
   /** 累计召唤奖励：到手的悟空修炼值累计（USDT 分） */
@@ -185,7 +183,7 @@ function sampleMembers(now: number): DemoMember[] {
 export type ProductSeed = { balance: number; usdt: number; starters?: boolean }
 export const defaultSeed = (): ProductSeed => ({ balance: 0, usdt: 0 })
 export function createProduct(now: number, playerId: string, seed: ProductSeed = defaultSeed()): ProductState {
-  return { version: 6, realCleared: 1, untrainedSeen: [], playerId, inviteCode: uidOf(playerId), balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
+  return { version: 6, realCleared: 1, playerId, inviteCode: uidOf(playerId), balance: seed.balance, usdt: seed.usdt, entries: [], contracts: seed.starters ? starterContracts(now) : [], history: [], records: [], rewards: [], members: [], demoSettlements: [], trades: [], notifications: [], offset: 0, demoOutcome: 'success' }
 }
 /**
  * 18:00 到点：结算当天的团队奖励（同行奖励 + 部族奖励）。
@@ -251,8 +249,8 @@ export const summonedTotal = (state: Pick<ProductState, 'contracts' | 'history'>
 /** 账户是否在限制期内（召唤成功却逾期未支付） */
 /** 第几次起需要联系客服 */
 export const SUPPORT_STRIKE = 3
-export type StrikeKind = 'overdue' | 'missed' | 'untrained'
-/** 记一次违规（三种合在一起累计），按次数处罚：第 2 次只有逾期付款暂停 48 小时；第 3 次起任一种都要联系客服 */
+export type StrikeKind = 'overdue' | 'missed'
+/** 记一次违规（未确认召唤、逾期付款合在一起累计），按次数处罚：第 2 次只有逾期付款暂停 48 小时；第 3 次起任一种都要联系客服 */
 function addStrike(next: ProductState, kind: StrikeKind, at: number): { next: ProductState; count: number; hours: number } {
   const count = (next.strikes ?? 0) + 1
   const hours = count >= SUPPORT_STRIKE ? banHoursFor(3) : count === 2 && kind === 'overdue' ? banHoursFor(2) : 0
@@ -271,43 +269,13 @@ export function strikeWarning(state: Pick<ProductState, 'strikes' | 'needSupport
   if (state?.needSupport && isBanned(state, now)) return '暂时无法召唤和修炼，请联系客服恢复。'
   const n = state?.strikes ?? 0
   if (n >= 1) return `已累计违规 ${n} 次。${nextStrikeHint(n)}`
-  return kind === 'overdue' ? '下次留意打款时间哦～' : kind === 'untrained' ? '记得每天修炼哦～' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`
+  return kind === 'overdue' ? '下次留意打款时间哦～' : `下次记得开启后 ${CAST_WINDOW_MINUTES} 分钟内点「确认召唤」～`
 }
 /** 成功付款一笔：违规次数全部清零。正在暂停的不提前解除 */
 function clearStrikes(next: ProductState, at: number, key: string): ProductState {
   if (!next.strikes) return next
   next = { ...next, strikes: 0, ...(isBanned(next, at) ? {} : { needSupport: undefined }) }
   return notify(next, `cleared-${key}`, '违规次数已清零', '按时付款，表现不错！之前的违规次数已全部清零。', at, '/world')
-}
-/** 漏修：修炼时段结束了却没修（暂停期间不算），记一次违规。旧存档第一次检查时，以前漏的只登记不计次 */
-function checkUntrained(state: ProductState, now: number): ProductState {
-  const first = state.untrainedSeen === undefined
-  const seen = new Set(state.untrainedSeen ?? [])
-  const found: { key: string; at: number; name: string }[] = []
-  for (const c of state.contracts) {
-    if (c.finishedAt) continue
-    const need = RULES[c.stage].days, done = new Set(trainedDays(c)), cur = slotAt(c, now)
-    let count = 0
-    for (let i = 0; i < cur && count < need; i++) {
-      if (done.has(i)) { count++; continue }
-      if (pausedSlot(c, i)) continue
-      const key = `${c.id}:${i}`
-      if (!seen.has(key)) found.push({ key, at: c.started + (i + 1) * DAY, name: RULES[c.stage].name })
-    }
-  }
-  if (!found.length) return state
-  let next: ProductState = { ...state, untrainedSeen: [...seen, ...found.map(f => f.key)].slice(-500) }
-  if (first) return next
-  for (const f of found.sort((a, b) => a.at - b.at)) {
-    if (next.needSupport && isBanned(next, f.at)) continue
-    const hit = addStrike(next, 'untrained', f.at)
-    next = hit.next
-    next = record(next, 'untrained', 0, `${f.name}有一天没有修炼，记违规 1 次（累计 ${hit.count} 次）。修炼后即恢复有效用户。`, f.at)
-    next = hit.count >= SUPPORT_STRIKE
-      ? notify(next, `untrained-${f.key}`, '暂时无法召唤和修炼', `${f.name}有一天没修炼，已累计违规 ${hit.count} 次，暂时无法召唤和修炼，请联系客服恢复。`, f.at, '/me/support')
-      : notify(next, `untrained-${f.key}`, `${f.name} · 警告：有一天没修炼`, `${f.name}有一天没修炼，你现在不是有效用户，修炼后即恢复。已累计违规 ${hit.count} 次，${nextStrikeHint(hit.count)}`, f.at, '/house')
-  }
-  return next
 }
 /** 自己往上整条线的 UID：后端下发的 uplines，再加上直接邀请人（不管存的是 UID 还是地址） */
 export function uplineUids(s: Pick<ProductState, 'uplines' | 'inviter' | 'inviterAddress'>): string[] {
@@ -504,7 +472,6 @@ export function productTransition(state: ProductState, action: ProductAction, no
         next = notify(next, `lost-${entry.key}`, `${level.name} · 本轮召唤失败`, '暂扣的蟠桃已全额退还，可继续参与后续召唤。', published, `/world?stage=${entry.stage}`)
       }
     }
-    next = checkUntrained(next, now)
     const advanced = advanceTrades(next, now)
     return { state: advanced.state, message: advanced.message || message }
   }
@@ -832,8 +799,8 @@ export function parseProduct(raw: string): ProductState {
   if (data.strikes === undefined && (data.overdueCount || data.missedCount)) data.strikes = (Number.isSafeInteger(data.overdueCount) ? data.overdueCount : 0) + (Number.isSafeInteger(data.missedCount) ? data.missedCount : 0)
   delete data.overdueCount; delete data.missedCount
   if (data.strikes !== undefined && !(Number.isSafeInteger(data.strikes) && data.strikes >= 0)) delete data.strikes
-  if (data.untrainedSeen !== undefined && !(Array.isArray(data.untrainedSeen) && data.untrainedSeen.every((k: unknown) => typeof k === 'string'))) delete data.untrainedSeen
-  if (data.needSupport !== undefined && !['overdue', 'missed', 'untrained'].includes(data.needSupport)) delete data.needSupport
+  delete data.untrainedSeen
+  if (data.needSupport !== undefined && !['overdue', 'missed'].includes(data.needSupport)) delete data.needSupport
   if (data.summonedCents !== undefined && !(Number.isSafeInteger(data.summonedCents) && data.summonedCents >= 0)) delete data.summonedCents
   if (data.summonBonus !== undefined && !(data.summonBonus && Number.isFinite(data.summonBonus.at) && Number.isSafeInteger(data.summonBonus.cents))) delete data.summonBonus
   if (data.nickname !== undefined && !(typeof data.nickname === 'string' && [...data.nickname].length >= NICKNAME_MIN && [...data.nickname].length <= NICKNAME_MAX)) delete data.nickname
