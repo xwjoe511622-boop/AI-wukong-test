@@ -200,13 +200,13 @@ function settleTribe(state: ProductState, now: number): ProductState {
     const valid = isValidUser(next.entries, next.contracts, at, next.trades)
     if (!valid) {
       const lost = list.reduce((sum, r) => sum + r.amountCents, 0)
-      next = { ...next, rewards: [...list.map(({ settleAt: _s, lineRate: _l, ...r }) => ({ ...r, createdAt: new Date(at).toISOString(), voided: true }) as RewardRecord), ...next.rewards] }
+      next = { ...next, rewards: [...list.map(({ settleAt: _s, lineRate: _l, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), voided: true }) as RewardRecord), ...next.rewards] }
       next = notify(next, `reward-void-${at}`, '今日团队奖励已失效', `今天 18:00 结算时你不是有效用户，今日 ${money(lost)} USDT 团队奖励已按规则失效。最近一轮召唤点了「确认召唤」，就能重新成为有效用户。`, at, '/me/rewards')
       continue
     }
     for (const r of list) {
       const { settleAt: _s, lineRate, ...reward } = r
-      next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + r.amountCents, rewards: [{ ...reward, createdAt: new Date(at).toISOString() }, ...next.rewards] }
+      next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + r.amountCents, rewards: [{ ...reward, earnedAt: r.createdAt, createdAt: new Date(at).toISOString() }, ...next.rewards] }
       next = r.rewardType === 'tribe'
         ? record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
         : record(next, 'companion', r.amountCents, `18:00 同行奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；${r.relationshipGeneration === 1 ? '一代' : '二代'}同行奖励 ${r.rewardRate}%，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
