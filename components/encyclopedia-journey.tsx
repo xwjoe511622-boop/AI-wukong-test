@@ -59,7 +59,7 @@ export function EncyclopediaJourney() {
       <div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{BUY_REWARD_TIERS.map(([need, pct]) => <div key={need}><dt>部族有效人数 {need.toLocaleString('en-US')} 人</dt><dd className="font-display text-[var(--gold-100)]">{pct}%</dd></div>)}</dl></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">三、差额发放</h3>
       <ul className="list-disc pl-5"><li>每笔购买沿推荐关系向上计算。每位成员获得的比例 = 本人比例 − 下方团队内已奖励的比例。</li><li>本人比例不高于下方团队内已奖励比例的，该笔不获得。</li><li>单笔购买累计奖励比例最高 {BUY_REWARD_CAP}%，未发放的部分不再分配。</li></ul>
-      <p className="flex flex-wrap items-center gap-1">例如，部族成员购买 <UsdtValue cents={10000} size="xs" /> 蟠桃，向上依次为比例 20%、30%、40%、50% 的成员：</p>
+      <p>例如，部族成员购买 100 个蟠桃（100 USDT），向上依次为比例 20%、30%、40%、50% 的成员：</p>
       <div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{buyRewardSplit([20, 30, 40, 50]).map((got, i) => <div key={i}><dt>比例 {[20, 30, 40, 50][i]}%{i ? `（团队内已奖励 ${[20, 30, 40][i - 1]}%）` : ''}</dt><dd><UsdtValue cents={got * 100} size="xs" sign="+" /></dd></div>)}<div><dt>合计</dt><dd><UsdtValue cents={5000} size="xs" /></dd></div></dl></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">四、结算与领取</h3>
       <ul className="list-disc pl-5"><li>每日 18:00 统一结算。结算时你是有效用户，计入「部族购桃奖励 · 待领取」；不是有效用户，当日奖励按规则失效。</li><li>结算后不直接计入 USDT 余额，需在「奖励明细」中手动领取；领取免手续费，到账至 USDT 余额。</li><li>每笔奖励的来源、比例和金额，以及每次领取，均可在「奖励明细」中查看。</li></ul>
