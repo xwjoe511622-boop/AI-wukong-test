@@ -5,8 +5,8 @@ import { PeachValue } from './peach-value'
 import { REWARD_CLAIM_FEE_PCT, type BuyRewardRecord } from '@/lib/product-state'
 import { RewardClaimCard } from './reward-claim'
 import { UserName } from './user-name'
-import { CopyIcon } from './copy-icon'
 import { uidOf } from '@/lib/wallet'
+import { nameFor } from '@/lib/names'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { beijingDate } from '@/lib/summon-preview'
@@ -59,7 +59,7 @@ export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: s
     {/* 五个标签：用和资产明细一样的圆角小按钮，一行放得下、字不挤 */}
     <div className="ledger-filter"><div role="group" aria-label="奖励类型" className="ledger-filter-row is-five">{[['all','全部'],['companion','同行'],['tribe','部族'],['buy','购桃'],['claims','领取']].map(([id,label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0) }}>{label}</button>)}</div></div>
     {filter === 'claims' ? <ClaimList records={state?.records ?? []} /> : <>
-    {!ready ? <p role="status" className="py-6 text-center text-sm">正在读取奖励明细…</p> : shown.length ? <ul className="flex flex-col gap-3">{shown.map(d => <RewardDayItem key={d.key} day={d} now={now} open={isOpen(d)} onToggle={() => setOpen(o => ({ ...o, [d.key]: !isOpen(d) }))} nameBy={nameBy} lineBy={lineBy} />)}</ul> : <ProfileEmpty title="尚无此类记录">每天 18:00 结算后，当天的奖励会显示在这里</ProfileEmpty>}
+    {!ready ? <p role="status" className="py-6 text-center text-sm">正在读取奖励明细…</p> : shown.length ? <ul className="flex flex-col gap-3">{shown.map(d => <RewardDayItem key={d.key} day={d} now={now} open={isOpen(d)} onToggle={() => setOpen(o => ({ ...o, [d.key]: !isOpen(d) }))} showTag={filter === 'all'} nameBy={nameBy} lineBy={lineBy} />)}</ul> : <ProfileEmpty title="尚无此类记录">每天 18:00 结算后，当天的奖励会显示在这里</ProfileEmpty>}
     <ProfilePager page={page} hasMore={days.length > (page + 1) * DAYS_PER_PAGE} onPage={setPage} />
     </>}
     <ProfileButtonLink href="/me/encyclopedia#rewards" size="large" secondary>了解奖励计算规则</ProfileButtonLink>
@@ -68,7 +68,7 @@ export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: s
 
 /** 一天一行：日期、总数、状态、几笔；点开看当天每一笔 */
 type Names = { nameBy: Map<string, string | undefined>; lineBy: Map<string, string | undefined> }
-function RewardDayItem({ day: d, now, open, onToggle, nameBy, lineBy }: { day: RewardDay; now: number; open: boolean; onToggle: () => void } & Names) {
+function RewardDayItem({ day: d, now, open, onToggle, showTag, nameBy, lineBy }: { day: RewardDay; now: number; open: boolean; onToggle: () => void; showTag: boolean } & Names) {
   const today = d.pending && beijingDate(d.settleAt) === beijingDate(now)
   const title = d.pending ? (today ? '今日待结算' : '待结算') : dayLabel(d.settleAt)
   const counts = [d.companion && `同行 ${d.companion} 笔`, d.tribe && `部族 ${d.tribe} 笔`, d.buy && `购桃 ${d.buy} 笔`].filter(Boolean) as string[]
@@ -84,60 +84,53 @@ function RewardDayItem({ day: d, now, open, onToggle, nameBy, lineBy }: { day: R
       <ChevronDown className={`size-4 shrink-0 text-[var(--profile-muted)] transition-transform${open ? ' rotate-180' : ''}`} aria-hidden />
     </button>
     {d.voided && <p className="mt-2 text-xs text-[var(--profile-muted)]">18:00 结算时你不是有效用户，当天奖励已按规则失效。</p>}
-    {open && <ul className="reward-day-list">{d.items.map(r => r.buy ? <BuyRow key={r.id} record={r.buy} nameBy={nameBy} lineBy={lineBy} /> : <RewardRow key={r.id} record={r.reward!} nameBy={nameBy} lineBy={lineBy} />)}</ul>}
+    {open && <ul className="reward-day-list">{d.items.map(r => r.buy ? <BuyRow key={r.id} record={r.buy} showTag={showTag} nameBy={nameBy} lineBy={lineBy} /> : <RewardRow key={r.id} record={r.reward!} showTag={showTag} nameBy={nameBy} lineBy={lineBy} />)}</ul>}
   </li>
 }
 
-/** 来源：谁做了什么 · 来自哪位一代同行者的团队 */
-function Source({ uid, action, names }: { uid: string; action: string; names: Names }) {
-  const line = names.lineBy.get(uid)
-  return <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-[var(--profile-muted)]">
-    <UserName address={uid} nickname={names.nameBy.get(uid)} /><span className="inline-flex items-center gap-1 font-mono" data-no-i18n>UID {uidOf(uid)}<CopyIcon value={uidOf(uid)} label="UID" /></span><span>{action}</span>
-    {line && <span>· 来自 <UserName address={line} nickname={names.nameBy.get(line)} /> 的团队</span>}
-  </p>
-}
+const usdt = (cents: number) => `${money(cents)} USDT`
 
-/** 有差额的一笔：你的比例 → 团队内已奖励 → 你得，比例和金额都写，从上往下就能对上 */
+/** 有差额的一笔：你的比例 → 团队内已奖励（减） → 你得；比例和金额都带单位，上下对得上 */
 function DiffLines({ base, rate, paid, got }: { base: number; rate: number; paid: number; got: number }) {
   return <dl className="reward-diff">
-    <div><dt>你的比例 {rate}%</dt><dd>应得 {money(Math.round(base * rate / 100))}</dd></div>
-    <div><dt>团队内已奖励 {paid}%</dt><dd>{money(Math.round(base * paid / 100))}</dd></div>
-    <div className="is-got"><dt>你得 {got}%</dt><dd>{money(Math.round(base * got / 100))}</dd></div>
+    <div><dt>你的比例 {rate}%</dt><dd>{usdt(Math.round(base * rate / 100))}</dd></div>
+    <div><dt>团队内已奖励 {paid}%</dt><dd>−{usdt(Math.round(base * paid / 100))}</dd></div>
+    <div className="is-got"><dt>你得 {got}%</dt><dd>{usdt(Math.round(base * got / 100))}</dd></div>
   </dl>
 }
 
-/** 当天的一笔团队奖励：同行奖励写代数和比例；部族奖励按差额写清楚 */
-function RewardRow({ record: r, ...names }: { record: RewardRecord } & Names) {
-  const companion = r.rewardType === 'companion'
-  return <li className={`reward-day-row${r.voided ? ' is-void' : ''}`}>
+const TAG = { companion: '同行', tribe: '部族', buy: '购桃' } as const
+
+/**
+ * 当天的一笔（三种奖励同一个写法）：
+ * 第一行：[类型] 谁 · 做了什么　　　　+金额 USDT
+ * 第二行：和你的关系（一代同行者 / 来自谁的团队）· 你得 X% · 时间
+ * 中间有人已拿过的（差额）：第二行不写比例，下面三行写清楚怎么算的
+ */
+function DetailRow({ kind, uid, action, relation, got, diff, amount, voided, at, showTag, names }: { kind: keyof typeof TAG; uid: string; action: string; relation: string; got: number; diff?: { base: number; rate: number; paid: number }; amount: number; voided?: boolean; at: string; showTag: boolean; names: Names }) {
+  return <li className={`reward-day-row${voided ? ' is-void' : ''}`}>
     <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
-        <p className="text-[13px] text-[var(--gold-100)]">{companion ? `同行奖励 · ${generationName(r.relationshipGeneration ?? 0)}` : `部族奖励 · ${['', '一阶部族', '二阶部族', '三阶部族'][r.tribeLevel ?? 0]}`}</p>
-        <Source uid={r.sourceUserId} action={`传承完成 · 修炼利润 ${money(r.sourceProfitCents)}`} names={names} />
-      </div>
-      <ProfileAmount cents={r.amountCents} signed={!r.voided} size="sm" currency="usdt" />
+      <p className="min-w-0 text-[13px] leading-6 text-[var(--gold-100)]">{showTag && <span className={`reward-tag is-${kind}`}>{TAG[kind]}</span>}<UserName address={uid} nickname={names.nameBy.get(uid)} /> · {action}</p>
+      <span className="shrink-0"><ProfileAmount cents={amount} signed={!voided} size="sm" currency="usdt" /></span>
     </div>
-    {companion
-      ? <p className="mt-1 text-[12px] text-[var(--profile-muted)]">比例 {r.rewardRate}% · {clock(r.earnedAt ?? r.createdAt)}</p>
-      : r.lineRate ? <><DiffLines base={r.sourceProfitCents} rate={r.rewardRate + r.lineRate} paid={r.lineRate} got={r.rewardRate} /><p className="mt-1 text-[12px] text-[var(--profile-muted)]">{clock(r.earnedAt ?? r.createdAt)}</p></>
-      : <p className="mt-1 text-[12px] text-[var(--profile-muted)]">比例 {r.rewardRate}% · {clock(r.earnedAt ?? r.createdAt)}</p>}
+    <p className="mt-0.5 text-[12px] text-[var(--profile-muted)]">{relation}{diff ? '' : ` · 你得 ${got}%`} · {clock(at)}</p>
+    {diff && <DiffLines base={diff.base} rate={diff.rate} paid={diff.paid} got={got} />}
   </li>
 }
 
-/** 当天的一笔部族购桃奖励：谁买了多少、来自谁的团队，再按差额写清楚 */
-function BuyRow({ record: r, ...names }: { record: BuyRewardRecord } & Names) {
-  return <li className={`reward-day-row${r.voided ? ' is-void' : ''}`}>
-    <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
-        <p className="text-[13px] text-[var(--gold-100)]">部族购桃奖励</p>
-        <Source uid={r.sourceUserId} action={`购买 ${money(r.buyCents)} 蟠桃`} names={names} />
-      </div>
-      <ProfileAmount cents={r.amountCents} signed={!r.voided} size="sm" currency="usdt" />
-    </div>
-    {r.belowRate > 0
-      ? <><DiffLines base={r.buyCents} rate={r.rate} paid={r.belowRate} got={r.diffRate} /><p className="mt-1 text-[12px] text-[var(--profile-muted)]">{clock(r.earnedAt ?? r.createdAt)}</p></>
-      : <p className="mt-1 text-[12px] text-[var(--profile-muted)]">比例 {r.diffRate}% · {clock(r.earnedAt ?? r.createdAt)}</p>}
-  </li>
+/** 和你的关系：来自哪位一代同行者的团队；他自己就是一代同行者时写代数 */
+const relationOf = (uid: string, gen: number | null | undefined, names: Names) => {
+  const line = names.lineBy.get(uid)
+  return line ? `来自 ${nameFor(line, names.nameBy.get(line)) || `UID ${uidOf(line)}`} 的团队` : generationName(gen ?? 1)
+}
+
+function RewardRow({ record: r, showTag, ...names }: { record: RewardRecord; showTag: boolean } & Names) {
+  const paid = r.rewardType === 'tribe' ? r.lineRate ?? 0 : 0
+  return <DetailRow kind={r.rewardType} uid={r.sourceUserId} action={`修炼利润 ${usdt(r.sourceProfitCents)}`} relation={r.rewardType === 'companion' ? generationName(r.relationshipGeneration ?? 0) : relationOf(r.sourceUserId, r.relationshipGeneration, names)} got={r.rewardRate} diff={paid ? { base: r.sourceProfitCents, rate: r.rewardRate + paid, paid } : undefined} amount={r.amountCents} voided={r.voided} at={r.earnedAt ?? r.createdAt} showTag={showTag} names={names} />
+}
+
+function BuyRow({ record: r, showTag, ...names }: { record: BuyRewardRecord; showTag: boolean } & Names) {
+  return <DetailRow kind="buy" uid={r.sourceUserId} action={`购买 ${money(r.buyCents)} 蟠桃`} relation={relationOf(r.sourceUserId, 1, names)} got={r.diffRate} diff={r.belowRate > 0 ? { base: r.buyCents, rate: r.rate, paid: r.belowRate } : undefined} amount={r.amountCents} voided={r.voided} at={r.earnedAt ?? r.createdAt} showTag={showTag} names={names} />
 }
 
 /** 领取记录：每次领取一条，领了多少 USDT、扣了多少蟠桃 Gas（领取和 Gas 是同一时刻记的两笔） */

@@ -1,14 +1,16 @@
 'use client'
 
+import Link from 'next/link'
 import { UserName } from './user-name'
 import { CopyIcon } from './copy-icon'
 import { shortAddress, uidOf } from '@/lib/wallet'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpDown, ChevronDown, ChevronRight, Flag, Search, Users, X } from 'lucide-react'
+import { ArrowUpDown, ChevronDown, ChevronRight, Flag, Search, Users, X, Info } from 'lucide-react'
 import { Avatar } from './avatar'
 import { MEMBER_SORTS, useProfile, useProfileList, type MemberSort } from '@/lib/use-profile'
 import { nameFor } from '@/lib/names'
 import { COMPANION_DEPTH, GEN_CN, TRIBE_TIERS, generationName } from '@/lib/profile-rules'
+import { buyRewardRate } from '@/lib/buy-reward'
 import { TierMedalArt } from './tier-medal'
 import { COMPANION_REWARD, PREVIEW_ONLY } from '@/lib/game-data'
 import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
@@ -104,6 +106,14 @@ export function ProfileRelations({ initial = 'companions' }: { initial?: Section
           <Progress label="部族有效成员" value={data.members} target={next.members} />
           <p className="text-[12px] text-[var(--profile-muted)]">两个条件同时满足后自动晋升。</p>
         </div> : <p className="mt-4 border-t border-[var(--profile-border)] pt-3 text-xs leading-6 text-[var(--gold-200)]">已达最高阶。部族奖励比例 {TRIBE_TIERS[2].rate}%，每天 18:00 结算。</p>}
+        {/* 部族购桃奖励比例：按整个部族有效人数实时变化；每笔实际所得按差额，以奖励明细为准 */}
+        <details className="buy-rate mt-4 border-t border-[var(--profile-border)] pt-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[12px] text-[var(--profile-muted)]">部族购桃奖励比例<Info className="size-3.5" aria-label="说明" /></span>
+            <strong className="font-display text-lg text-[var(--gold-100)]">{buyRewardRate(data.members) ? `${buyRewardRate(data.members)}%` : '未达 10 人'}</strong>
+          </summary>
+          <p className="mt-2 text-[12px] leading-5 text-[var(--profile-muted)]">按部族有效人数（{data.members} 人）实时计算。每笔按购买时的比例、以差额发放，实际所得以奖励明细为准。<Link href="/me/encyclopedia#buy-rewards" className="ml-1 text-[var(--gold-200)] underline underline-offset-2">查看规则</Link></p>
+        </details>
         <div className="mt-4 flex items-end justify-between gap-3 border-t border-[var(--profile-border)] pt-3"><div><p className="mb-1.5 text-[12px] text-[var(--profile-muted)]">累计部族奖励</p><ProfileAmount cents={data.tribeCents} currency="usdt" /></div><ProfileButtonLink href="/me/rewards?filter=tribe" size="small" secondary>部族奖励明细</ProfileButtonLink></div>
       </section>}
     </>}
