@@ -46,8 +46,8 @@ export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: s
   const pick = (list: RewardRecord[]) => list.filter(r => filter === 'all' || r.rewardType === filter)
   const days = groupByDay(pick(state?.rewards ?? []), pick(state?.pendingRewards ?? []))
   const shown = days.slice(page * DAYS_PER_PAGE, (page + 1) * DAYS_PER_PAGE)
-  // 最近一天默认展开，其余收起；点过的按点过的来
-  const isOpen = (d: RewardDay) => open[d.key] ?? d.key === days[0]?.key
+  // 每天默认收起（待结算也是），点开才看当天每一笔
+  const isOpen = (d: RewardDay) => open[d.key] ?? false
   return <div className="flex flex-col gap-5">
     <ProfilePageHeader title="奖励明细" />
     <RewardClaimCard />
