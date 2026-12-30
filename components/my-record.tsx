@@ -9,7 +9,7 @@ import { useProduct } from './product-provider'
 import { RecordPoster } from './record-poster'
 import { UsdtValue } from './peach-value'
 
-/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和总奖励（同行奖励 + 部族奖励 + 部族购桃奖励，领取后进乾坤袋），都是 USDT，各看今日与累计 */
+/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和部族总奖励（同行奖励 + 部族奖励 + 部族购桃奖励，领取后进乾坤袋），都是 USDT，各看今日与累计 */
 export function useRecord() {
   const { state, now } = useProduct()
   const todayStart = rankingPeriod(now, false).from
@@ -40,8 +40,8 @@ export function MyRecord() {
         <p className="record-total"><UsdtValue cents={r.usdtTotal} size="lg" sign={r.usdtTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">今日已赚 <UsdtValue cents={r.usdtToday} size="xs" sign={r.usdtToday > 0 ? '+' : undefined} /></p>
       </Link>
-      <Link href="/me/rewards" className="record-half" aria-label="总奖励，查看奖励明细并领取">
-        <p className="record-label">总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
+      <Link href="/me/rewards" className="record-half" aria-label="部族总奖励，查看奖励明细并领取">
+        <p className="record-label">部族总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">待领取 <UsdtValue cents={(state.rewardUsdt ?? 0) + (state.buyRewardUsdt ?? 0)} size="xs" /></p>
       </Link>
