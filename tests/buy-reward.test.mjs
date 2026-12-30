@@ -55,5 +55,5 @@ test('流程：成员购桃 → 待结算 → 18:00 有效则进待领取 → �
   // 18:00 无效：按规则失效，只留记录
   const lost = transition({ ...s, contracts: [], entries: [] }, { type: 'tick' }, at).state
   assert.equal(lost.buyRewardUsdt ?? 0, 0); assert.ok(lost.buyRewards.every(x => x.voided))
-  assert.ok(lost.notifications.some(n => n.title === '今日部族购桃奖励已失效'))
+  assert.ok(lost.notifications.some(n => n.title === '今日奖励已失效'))
 })

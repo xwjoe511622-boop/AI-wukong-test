@@ -2,7 +2,7 @@
 
 import { AnnounceBar } from './announce-bar'
 import Link from 'next/link'
-import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon, UserX, AlarmClock } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Flame, Sparkles, Wallet, type LucideIcon, UserX, AlarmClock, HandCoins } from 'lucide-react'
 import { contractDay, money } from '@/lib/cultivation-preview'
 import { durationText } from '@/lib/summon-preview'
 import { BanNotice } from './account-notices'
@@ -13,9 +13,9 @@ import { monkeyLines } from '@/lib/home-voice'
 import { useProduct } from './product-provider'
 import { useWallet } from './wallet-gate'
 
-const GUEST_ROWS: Record<DailyKind, [string, string]> = { notice: ['提醒', '打款逾期、召唤未确认会在这里提醒'], valid: ['有效用户', '本周期召唤过或洞府持有悟空即为有效用户'], summon: ['召唤悟空', '截止前报名，开启后 10 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 50 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
+const GUEST_ROWS: Record<DailyKind, [string, string]> = { notice: ['提醒', '打款逾期、召唤未确认会在这里提醒'], valid: ['有效用户', '召唤和修炼都达标即为有效用户'], claim: ['奖励', '有可领取的部族购桃奖励时在这里提醒'], summon: ['召唤悟空', '截止前报名，开启后 10 分钟内确认召唤'], pay: ['支付结算', '召唤成功后 50 分钟内完成'], train: ['每日修炼', '每天点一次，才有当天的修炼加成'], receive: ['传承收款', '悟空传承时确认收款'] }
 
-const ICONS: Record<DailyKind, LucideIcon> = { notice: AlarmClock, valid: UserX, summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
+const ICONS: Record<DailyKind, LucideIcon> = { notice: AlarmClock, valid: UserX, claim: HandCoins, summon: Sparkles, pay: ArrowUpRight, train: Flame, receive: ArrowDownLeft }
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 const weekday = (now: number) => WEEKDAYS[new Date(now + 8 * 3600000).getUTCDay()]
 

@@ -52,7 +52,7 @@ export const REALM_STATUS_LABEL: Record<RealmStatus, string> = { live: '匹配�
  * 每行四种状态：todo 待处理（可以现在做）、wait 等待中（等时间或等对方）、done 今日已完成、none 今日无。
  */import { invalidReasons, nextSettle, type InvalidReason } from './valid-user'
 
-export type DailyKind = 'notice' | 'valid' | 'summon' | 'pay' | 'train' | 'receive'
+export type DailyKind = 'notice' | 'valid' | 'claim' | 'summon' | 'pay' | 'train' | 'receive'
 export type DailyStatus = 'todo' | 'wait' | 'done' | 'none'
 export type DailyTodo = {
   kind: DailyKind; label: string; status: DailyStatus; title: string; sub: string
@@ -67,7 +67,7 @@ export type DailyTodo = {
   /** 由一条通知生成的提醒（打款逾期、召唤未确认）：点开后把这条通知标为已读，这一行就消失 */
   noticeId?: string
 }
-type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; bannedUntil?: number; members?: unknown[]; pendingRewards?: unknown[]; notifications?: { id: string; title: string; href: string; at: number; read?: boolean }[] }
+type DailyState = { entries: Entry[]; trades: Trade[]; contracts: Contract[]; balance: number; usdt: number; bannedUntil?: number; buyRewardUsdt?: number; members?: unknown[]; pendingRewards?: unknown[]; notifications?: { id: string; title: string; href: string; at: number; read?: boolean }[] }
 /** 首页提醒点进去：直接打开最早到期的那一笔交易的详情 */
 const tradeHref = (list: Trade[]) => list.length ? `/me/trades/${encodeURIComponent([...list].sort((a, b) => a.deadline - b.deadline)[0].id)}` : '/me/trades'
 const names = (stages: Stage[]) => [...new Set(stages)].map(s => LEVEL_BY_ID[s].name).join('、')
@@ -170,5 +170,7 @@ export function dailyTodos(state: DailyState, now: number): DailyTodo[] {
     .filter(n => !n.read && (n.id.startsWith('overdue-') || n.id.startsWith('missed-')))
     .sort((a, b) => b.at - a.at).slice(0, 2)
     .map(n => ({ kind: 'notice', label: '提醒', status: 'todo', title: n.title, sub: n.id.startsWith('overdue-') ? '暂扣的蟠桃已转给传承人' : '蟠桃被悟空当路费带走啦', href: n.href, cta: '查看', noticeId: n.id }))
-  return [...notices, ...valid, summon, pay, train, receive]
+  // 部族购桃奖励有可领的：提醒去领（免手续费）。团队奖励领取要扣 Gas，不在首页催
+  const claim: DailyTodo[] = (state.buyRewardUsdt ?? 0) > 0 ? [{ kind: 'claim', label: '奖励', status: 'todo', title: '部族购桃奖励待领取', sub: '免手续费', amountCents: state.buyRewardUsdt, href: '/me/rewards', cta: '去领取' }] : []
+  return [...notices, ...valid, ...claim, summon, pay, train, receive]
 }

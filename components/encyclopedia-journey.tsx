@@ -5,6 +5,7 @@ import { VALID_RULE_CYCLE, VALID_RULE_SHORT } from '@/lib/valid-user'
 import { settlement } from '@/lib/cultivation-preview'
 import { LoreChapter } from './lore-chapter'
 import { PeachValue, UsdtValue } from './peach-value'
+import { BUY_REWARD_CAP, BUY_REWARD_TIERS, buyRewardSplit } from '@/lib/buy-reward'
 
 export function EncyclopediaJourney() {
   const level = LEVEL_BY_ID.great_sage
@@ -49,6 +50,19 @@ export function EncyclopediaJourney() {
     </LoreChapter>
     <LoreChapter id="rewards" number="12" title="奖励机制｜每份同行，分别记录" subtitle="同行奖励与部族奖励可以叠加，不能混成一条。">
       <p className="flex flex-wrap items-center gap-1">例如二阶部族，一位一代同行者修炼增长 <UsdtValue cents={10000} size="xs" />：</p><div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{stacked.map(part => <div key={part.type}><dt>{part.type === 'companion' ? '同行奖励' : '部族奖励'} · {part.rate}%</dt><dd><PeachValue cents={part.amountCents} size="sm" /></dd></div>)}</dl></div><p>同一成员、同一次传承，同行和部族分别记录来源、部族等级、实际修炼增长、比例、金额和时间。奖励发到蟠桃余额，可在「我的资产」查看，不从成员的修炼增长扣除。</p>
+    </LoreChapter>
+    <LoreChapter id="buy-rewards" number="13" title="部族购桃奖励｜部族成员购买蟠桃时获得" subtitle="按你部族的有效人数确定比例，沿推荐关系按差额发放。">
+      <h3 className="font-display text-base text-[var(--gold-100)]">一、获得条件</h3>
+      <ul className="list-disc pl-5"><li>你的部族成员通过购买入口购买蟠桃（1 USDT / 个），按实际支付金额计算。</li><li>购买人本人不获得部族购桃奖励。</li><li>你的部族有效人数须达到 10 人。部族有效人数，指你整个部族（所有层级）中的有效用户人数。</li></ul>
+      <h3 className="font-display text-base text-[var(--gold-100)]">二、奖励比例</h3>
+      <p>按你的部族有效人数确定比例；介于两档之间的，按较低一档计算。</p>
+      <div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{BUY_REWARD_TIERS.map(([need, pct]) => <div key={need}><dt>部族有效人数 {need.toLocaleString('en-US')} 人</dt><dd className="font-display text-[var(--gold-100)]">{pct}%</dd></div>)}</dl></div>
+      <h3 className="font-display text-base text-[var(--gold-100)]">三、差额发放</h3>
+      <ul className="list-disc pl-5"><li>每笔购买沿推荐关系向上计算。每位成员获得的比例 = 本人比例 − 下方团队内已奖励的比例。</li><li>本人比例不高于下方团队内已奖励比例的，该笔不获得。</li><li>单笔购买累计奖励比例最高 {BUY_REWARD_CAP}%，未发放的部分不再分配。</li></ul>
+      <p className="flex flex-wrap items-center gap-1">例如，部族成员购买 <UsdtValue cents={10000} size="xs" /> 蟠桃，向上依次为比例 20%、30%、40%、50% 的成员：</p>
+      <div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{buyRewardSplit([20, 30, 40, 50]).map((got, i) => <div key={i}><dt>比例 {[20, 30, 40, 50][i]}%{i ? `（团队内已奖励 ${[20, 30, 40][i - 1]}%）` : ''}</dt><dd><UsdtValue cents={got * 100} size="xs" sign="+" /></dd></div>)}<div><dt>合计</dt><dd><UsdtValue cents={5000} size="xs" /></dd></div></dl></div>
+      <h3 className="font-display text-base text-[var(--gold-100)]">四、结算与领取</h3>
+      <ul className="list-disc pl-5"><li>每日 18:00 统一结算。结算时你是有效用户，计入「部族购桃奖励 · 待领取」；不是有效用户，当日奖励按规则失效。</li><li>结算后不直接计入 USDT 余额，需在「奖励明细」中手动领取；领取免手续费，到账至 USDT 余额。</li><li>每笔奖励的来源、比例和金额，以及每次领取，均可在「奖励明细」中查看。</li></ul>
     </LoreChapter>
   </>
 }

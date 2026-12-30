@@ -125,7 +125,7 @@ test('有效用户：同行者是否有效不影响奖励；只在 18:00 看自�
   const lost = transition(queued, { type: 'tick' }, at).state
   assert.equal(lost.rewards.filter(r => r.voided).length, 2)
   assert.equal(lost.rewardUsdt ?? 0, poor.rewardUsdt ?? 0)
-  assert.ok(lost.notifications.some(n => n.title === '今日团队奖励已失效'))
+  assert.ok(lost.notifications.some(n => n.title === '今日奖励已失效'))
   // 洞府里有悟空即达标：同行奖励、部族奖励都等 18:00 结算，那时仍有效才进待领取
   const ok = transition({ ...team, balance: 0, contracts: [{ id: 'held', stage: 'wukong', principal: 20_000, started: now, completed: 0 }] }, { type: 'demo-reward', generation: 1 }, now).state
   assert.equal(ok.rewards.length, 0)

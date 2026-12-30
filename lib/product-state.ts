@@ -201,7 +201,9 @@ export function createProduct(now: number, playerId: string, seed: ProductSeed =
  * 结算那一刻是有效用户才发进「待领取」；不是有效用户，当天这部分作废（不补发），并发一条通知。
  */
 /** 部族购桃奖励 18:00 结算：那一刻是有效用户 → 进「部族购桃奖励 · 待领取」；不是 → 当天按规则失效（只留记录） */
-function settleBuy(state: ProductState, now: number): ProductState {
+type Lost = Map<number, { team: number; buy: number }>
+const addLost = (lost: Lost, at: number, part: 'team' | 'buy', cents: number) => { const v = lost.get(at) ?? { team: 0, buy: 0 }; v[part] += cents; lost.set(at, v) }
+function settleBuy(state: ProductState, now: number, lost: Lost): ProductState {
   const due = (state.pendingBuyRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
   if (!due.length) return state
   let next: ProductState = { ...state, pendingBuyRewards: (state.pendingBuyRewards ?? []).filter(r => !due.includes(r)) }
@@ -212,13 +214,12 @@ function settleBuy(state: ProductState, now: number): ProductState {
     const total = list.reduce((sum, r) => sum + r.amountCents, 0)
     const settled = list.map(({ settleAt: _s, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), ...(valid ? {} : { voided: true as const }) }))
     next = { ...next, buyRewards: [...settled, ...(next.buyRewards ?? [])].slice(0, 2_000) }
-    next = valid
-      ? { ...next, buyRewardUsdt: (next.buyRewardUsdt ?? 0) + total }
-      : notify(next, `buy-void-${at}`, '今日部族购桃奖励已失效', `今天 18:00 结算时你不是有效用户，今日 ${money(total)} USDT 部族购桃奖励已按规则失效。`, at, '/me/rewards?filter=buy')
+    if (valid) next = { ...next, buyRewardUsdt: (next.buyRewardUsdt ?? 0) + total }
+    else addLost(lost, at, 'buy', total)
   }
   return next
 }
-function settleTribe(state: ProductState, now: number): ProductState {
+function settleTribe(state: ProductState, now: number, lost: Lost): ProductState {
   const due = (state.pendingRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
   if (!due.length) return state
   let next: ProductState = { ...state, pendingRewards: (state.pendingRewards ?? []).filter(r => !due.includes(r)) }
@@ -228,13 +229,14 @@ function settleTribe(state: ProductState, now: number): ProductState {
   for (const [at, list] of [...groups].sort((a, b) => a[0] - b[0])) {
     const valid = isValidUser(next.entries, next.contracts, at, next.trades)
     if (!valid) {
-      const lost = list.reduce((sum, r) => sum + r.amountCents, 0)
-      next = { ...next, rewards: [...list.map(({ settleAt: _s, lineRate: _l, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), voided: true }) as RewardRecord), ...next.rewards] }
-      next = notify(next, `reward-void-${at}`, '今日团队奖励已失效', `今天 18:00 结算时你不是有效用户，今日 ${money(lost)} USDT 团队奖励已按规则失效。最近一轮召唤点了「确认召唤」，就能重新成为有效用户。`, at, '/me/rewards')
+      const lost_ = list.reduce((sum, r) => sum + r.amountCents, 0)
+      next = { ...next, rewards: [...list.map(({ settleAt: _s, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), voided: true }) as RewardRecord), ...next.rewards] }
+      addLost(lost, at, 'team', lost_)
       continue
     }
     for (const r of list) {
-      const { settleAt: _s, lineRate, ...reward } = r
+      const { settleAt: _s, ...reward } = r
+      const lineRate = r.lineRate
       next = { ...next, rewardUsdt: (next.rewardUsdt ?? 0) + r.amountCents, rewards: [{ ...reward, earnedAt: r.createdAt, createdAt: new Date(at).toISOString() }, ...next.rewards] }
       next = r.rewardType === 'tribe'
         ? record(next, 'tribe', r.amountCents, `18:00 部族奖励结算：成员 ${shortAddress(r.sourceUserId)} 传承完成，修炼利润 ${money(r.sourceProfitCents)} USDT；部族奖励比例 ${r.rewardRate}%${lineRate ? `（本阶 ${r.rewardRate + lineRate}% − 线上已发 ${lineRate}%）` : ''}，发 ${money(r.amountCents)} USDT，待领取。`, at, 'reward')
@@ -456,7 +458,13 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: next, message: parts.length ? '示例成员已完成传承：团队奖励将在 18:00 统一结算，届时你是有效用户才发放（演示数据）。' : '示例成员已完成传承（演示数据）。' }
   }
   if (action.type === 'tick') {
-    let next = settleBuy(settleTribe(state, now), now)
+    // 18:00 结算：团队奖励和部族购桃奖励同一时刻结算；不是有效用户时只发一条合并的失效通知
+    const lost: Lost = new Map()
+    let next = settleBuy(settleTribe(state, now, lost), now, lost)
+    for (const [at, v] of [...lost].sort((a, b) => a[0] - b[0])) {
+      const parts = [v.team && `团队 ${money(v.team)}`, v.buy && `部族购桃 ${money(v.buy)}`].filter(Boolean).join(' · ')
+      next = notify(next, `reward-void-${at}`, '今日奖励已失效', `今天 18:00 结算时你不是有效用户，今日奖励已按规则失效：${parts} USDT。`, at, '/me/rewards')
+    }
     let message = ''
     for (const entry of state.entries) {
       if (entry.status !== 'waiting') continue

@@ -33,7 +33,7 @@ const ROADMAP = [
   ['远景', 'AI 短剧梦工厂', '持续产出 AI 短剧的梦工厂：养成的 AI 演员在这里一部接一部地出演。'],
 ] as const
 
-const chapters = [['begin','为什么是现在'],['lives','AI 演员'],['awakening','七重境界'],['realms','七大仙境'],['peach','蟠桃'],['summon','召唤'],['cultivation','修炼'],['completion','周期'],['inheritance','传承'],['companions','同行者'],['tribe','部族'],['rewards','奖励机制'],['future','梦工厂']]
+const chapters = [['begin','为什么是现在'],['lives','AI 演员'],['awakening','七重境界'],['realms','七大仙境'],['peach','蟠桃'],['summon','召唤'],['cultivation','修炼'],['completion','周期'],['inheritance','传承'],['companions','同行者'],['tribe','部族'],['rewards','奖励机制'],['buy-rewards','部族购桃奖励'],['future','梦工厂']]
 
 export function ProfileEncyclopedia() {
   return <div className="flex flex-col">

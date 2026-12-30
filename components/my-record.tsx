@@ -9,18 +9,18 @@ import { useProduct } from './product-provider'
 import { RecordPoster } from './record-poster'
 import { UsdtValue } from './peach-value'
 
-/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和团队总奖励（同行奖励 + 部族奖励，领取后进乾坤袋），都是 USDT，各看今日与累计 */
+/** 我的战绩：召唤总盈利（自己召唤的修炼盈利）和总奖励（同行奖励 + 部族奖励 + 部族购桃奖励，领取后进乾坤袋），都是 USDT，各看今日与累计 */
 export function useRecord() {
   const { state, now } = useProduct()
   const todayStart = rankingPeriod(now, false).from
   const history = state?.history ?? []
   // 18:00 结算时不是有效用户而作废的奖励不算进累计
-  const rewards = (state?.rewards ?? []).filter(r => !r.voided)
+  const rewards = [...(state?.rewards ?? []), ...(state?.buyRewards ?? [])].filter(r => !r.voided)
   const usdtTotal = history.reduce((sum, c) => sum + netProfit(c), 0)
   const usdtToday = history.filter(c => (c.claimedAt ?? c.finishedAt ?? 0) >= todayStart).reduce((sum, c) => sum + netProfit(c), 0)
   const peachTotal = rewards.reduce((sum, r) => sum + r.amountCents, 0)
   const peachToday = rewards.filter(r => Date.parse(r.createdAt) >= todayStart).reduce((sum, r) => sum + r.amountCents, 0)
-  const pending = (state?.pendingRewards ?? []).reduce((sum, r) => sum + r.amountCents, 0)
+  const pending = [...(state?.pendingRewards ?? []), ...(state?.pendingBuyRewards ?? [])].reduce((sum, r) => sum + r.amountCents, 0)
   return { usdtTotal, usdtToday, peachTotal, peachToday, pending, handed: history.length }
 }
 
@@ -40,10 +40,10 @@ export function MyRecord() {
         <p className="record-total"><UsdtValue cents={r.usdtTotal} size="lg" sign={r.usdtTotal > 0 ? '+' : undefined} /></p>
         <p className="record-today">今日已赚 <UsdtValue cents={r.usdtToday} size="xs" sign={r.usdtToday > 0 ? '+' : undefined} /></p>
       </Link>
-      <Link href="/me/rewards" className="record-half" aria-label="团队总奖励，查看奖励明细并领取">
-        <p className="record-label">团队总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
+      <Link href="/me/rewards" className="record-half" aria-label="总奖励，查看奖励明细并领取">
+        <p className="record-label">总奖励（USDT）<ChevronRight className="size-3.5" aria-hidden /></p>
         <p className="record-total"><UsdtValue cents={r.peachTotal} size="lg" sign={r.peachTotal > 0 ? '+' : undefined} /></p>
-        <p className="record-today">待领取 <UsdtValue cents={state.rewardUsdt ?? 0} size="xs" /></p>
+        <p className="record-today">待领取 <UsdtValue cents={(state.rewardUsdt ?? 0) + (state.buyRewardUsdt ?? 0)} size="xs" /></p>
       </Link>
     </div>
     {poster && <RecordPoster record={r} reached={[...new Set([...state.contracts, ...state.history].map(c => c.stage))]} onClose={() => setPoster(false)} />}
