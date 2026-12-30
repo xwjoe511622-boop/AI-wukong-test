@@ -55,16 +55,16 @@ export function EncyclopediaJourney() {
       <h3 className="font-display text-base text-[var(--gold-100)]">一、获得条件</h3>
       <ul className="list-disc pl-5"><li>你的部族成员通过购买入口购买蟠桃（1 USDT / 个），按实际支付金额计算。</li><li>购买人本人不获得部族购桃奖励。</li><li>你的部族有效人数须达到 10 人。部族有效人数，指你整个部族（所有层级）中的有效用户人数。</li></ul>
       <h3 className="font-display text-base text-[var(--gold-100)]">二、奖励比例</h3>
-      <p>按你的部族有效人数确定比例；介于两档之间的，按较低一档计算。</p>
+      <p>比例按你当前的部族有效人数确定，以每笔购买发生时的人数为准；介于两档之间的，按较低一档计算。</p>
       <div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{BUY_REWARD_TIERS.map(([need, pct]) => <div key={need}><dt>部族有效人数 {need.toLocaleString('en-US')} 人</dt><dd className="font-display text-[var(--gold-100)]">{pct}%</dd></div>)}</dl></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">三、差额发放</h3>
       <ul className="list-disc pl-5"><li>每笔购买沿推荐关系向上计算。每位成员获得的比例 = 本人比例 − 下方团队内已奖励的比例。</li><li>本人比例不高于下方团队内已奖励比例的，该笔不获得。</li><li>单笔购买累计奖励比例最高 {BUY_REWARD_CAP}%，未发放的部分不再分配。</li></ul>
       <p>举个例子：紫霞买了 100 个蟠桃（100 USDT），从她的邀请人开始，一级一级往上算：</p>
       <div className="hud-panel rounded-xl p-4"><ol className="buy-example">
-        <li><span>青云<small>紫霞的邀请人 · 比例 20%</small></span><span>得 20%<strong>20 USDT</strong></span></li>
-        <li><span>玄武<small>青云的邀请人 · 比例 30%</small></span><span>30% − 20% = 10%<strong>10 USDT</strong></span></li>
-        <li><span>赤焰<small>玄武的邀请人 · 比例 30%</small></span><span>和下方一样高，不得<strong>0 USDT</strong></span></li>
-        <li><span>烈阳<small>赤焰的邀请人 · 比例 50%</small></span><span>50% − 30% = 20%<strong>20 USDT</strong></span></li>
+        <li><span>青云<small>紫霞的邀请人 · 部族有效 200 人 → 比例 20%</small></span><span>得 20%<strong>20 USDT</strong></span></li>
+        <li><span>玄武<small>青云的邀请人 · 部族有效 500 人 → 比例 30%</small></span><span>30% − 20% = 10%<strong>10 USDT</strong></span></li>
+        <li><span>赤焰<small>玄武的邀请人 · 部族有效 600 人 → 比例 30%</small></span><span>和下方一样高，不得<strong>0 USDT</strong></span></li>
+        <li><span>烈阳<small>赤焰的邀请人 · 部族有效 2,000 人 → 比例 50%</small></span><span>50% − 30% = 20%<strong>20 USDT</strong></span></li>
       </ol><p className="mt-3 border-t border-[var(--profile-border)] pt-3 text-[12px] text-[var(--gold-200)]">四人合计 50 USDT，已到 50% 上限，再往上不再发放。</p></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">四、结算与领取</h3>
       <ul className="list-disc pl-5"><li>每日 18:00 统一结算。结算时你是有效用户，计入「部族购桃奖励 · 待领取」；不是有效用户，当日奖励按规则失效。</li><li>结算后不直接计入 USDT 余额，需在「奖励明细」中手动领取；领取免手续费，到账至 USDT 余额。</li><li>每笔奖励的来源、比例和金额，以及每次领取，均可在「奖励明细」中查看。</li></ul>
