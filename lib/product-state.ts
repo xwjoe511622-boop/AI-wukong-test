@@ -5,6 +5,7 @@ import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { COMPANION_DEPTH, GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
+import { buyRewardRate, buyRewardSplit, buyRewardCents, BUY_REWARD_CAP } from './buy-reward'
 import { isValidUser, nextSettle } from './valid-user'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
@@ -16,6 +17,8 @@ export const BUY_PEACH_STEP_CENTS = 1_000
 /** 用户名的长度（按字数算） */
 export const NICKNAME_MIN = 2, NICKNAME_MAX = 12
 export type DemoMember = MemberRecord & { generation: number }
+/** 一笔部族购桃奖励：来自哪位成员的哪笔购买、你的比例、下面已发的最高比例、你拿到的差额 */
+export type BuyRewardRecord = { id: string; sourceUserId: string; buyCents: number; rate: number; belowRate: number; diffRate: number; amountCents: number; createdAt: string; settleAt?: string; earnedAt?: string; voided?: true }
 /**
  * peach、usdt：召唤和修炼用的资产（预热期是体验资产）；
  * real：真实蟠桃，预热期由团队转入，可以互转；real_usdt：真实 USDT，从钱包充值进来。
@@ -77,6 +80,12 @@ export type ProductState = {
   records: AccountRecord[]; rewards: RewardRecord[]; members: DemoMember[]; demoSettlements: string[];
   /** 当天的团队奖励（同行 + 部族）：成员传承后先记在这里，每天 18:00 统一结算——那一刻你是有效用户才进「待领取」，否则当天这部分作废。旧存档没有，按空算 */
   pendingRewards?: RewardRecord[];
+  /** 部族购桃奖励：待领取（分）。18:00 结算后进这里，点领取才进 USDT 余额；领取不收费 */
+  buyRewardUsdt?: number;
+  /** 部族购桃奖励：今天待结算的（成员买蟠桃时产生，带 settleAt） */
+  pendingBuyRewards?: BuyRewardRecord[];
+  /** 部族购桃奖励：已结算的（含按规则失效的） */
+  buyRewards?: BuyRewardRecord[];
   /** 承接人与传承人交易：召唤成功后的支付结算（承接人）与传承时的收款（传承人） */
   trades: Trade[];
   notifications: Notice[];
@@ -108,6 +117,8 @@ export type ProductAction =
   | { type: 'buy-peach'; amountCents: number }
   /** 领取团队奖励：待领取的同行、部族奖励一次全部进乾坤袋，Gas 2% 用蟠桃付 */
   | { type: 'reward-claim' }
+  | { type: 'buy-reward-claim' }
+  | { type: 'demo-buy-reward' }
   /** 关掉首页的新手指引 */
   | { type: 'hide-guide' }
   /** 平台内转账：按对方钱包地址转蟠桃或 USDT */
@@ -189,6 +200,24 @@ export function createProduct(now: number, playerId: string, seed: ProductSeed =
  * 18:00 到点：结算当天的团队奖励（同行奖励 + 部族奖励）。
  * 结算那一刻是有效用户才发进「待领取」；不是有效用户，当天这部分作废（不补发），并发一条通知。
  */
+/** 部族购桃奖励 18:00 结算：那一刻是有效用户 → 进「部族购桃奖励 · 待领取」；不是 → 当天按规则失效（只留记录） */
+function settleBuy(state: ProductState, now: number): ProductState {
+  const due = (state.pendingBuyRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
+  if (!due.length) return state
+  let next: ProductState = { ...state, pendingBuyRewards: (state.pendingBuyRewards ?? []).filter(r => !due.includes(r)) }
+  const groups = new Map<number, BuyRewardRecord[]>()
+  for (const r of due) { const at = Date.parse(r.settleAt ?? r.createdAt); groups.set(at, [...(groups.get(at) ?? []), r]) }
+  for (const [at, list] of [...groups].sort((a, b) => a[0] - b[0])) {
+    const valid = isValidUser(next.entries, next.contracts, at, next.trades)
+    const total = list.reduce((sum, r) => sum + r.amountCents, 0)
+    const settled = list.map(({ settleAt: _s, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), ...(valid ? {} : { voided: true as const }) }))
+    next = { ...next, buyRewards: [...settled, ...(next.buyRewards ?? [])].slice(0, 2_000) }
+    next = valid
+      ? { ...next, buyRewardUsdt: (next.buyRewardUsdt ?? 0) + total }
+      : notify(next, `buy-void-${at}`, '今日部族购桃奖励已失效', `今天 18:00 结算时你不是有效用户，今日 ${money(total)} USDT 部族购桃奖励已按规则失效。`, at, '/me/rewards?filter=buy')
+  }
+  return next
+}
 function settleTribe(state: ProductState, now: number): ProductState {
   const due = (state.pendingRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
   if (!due.length) return state
@@ -427,7 +456,7 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: next, message: parts.length ? '示例成员已完成传承：团队奖励将在 18:00 统一结算，届时你是有效用户才发放（演示数据）。' : '示例成员已完成传承（演示数据）。' }
   }
   if (action.type === 'tick') {
-    let next = settleTribe(state, now)
+    let next = settleBuy(settleTribe(state, now), now)
     let message = ''
     for (const entry of state.entries) {
       if (entry.status !== 'waiting') continue
@@ -625,6 +654,31 @@ export function productTransition(state: ProductState, action: ProductAction, no
     return { state: next, message: '' }
   }
   if (action.type === 'hide-guide') return { state: state.guideHidden ? state : { ...state, guideHidden: 1 }, message: '' }
+  if (action.type === 'buy-reward-claim') {
+    // 领取部族购桃奖励：待领取一次全部进 USDT 余额，不收任何费用
+    const amount = state.buyRewardUsdt ?? 0
+    if (amount <= 0) return { state, message: '暂无可领取的部族购桃奖励。' }
+    const next = record({ ...state, buyRewardUsdt: 0, usdt: state.usdt + amount }, 'buy_reward_claim', amount, `领取部族购桃奖励 ${money(amount)} USDT 到乾坤袋。`, now, 'usdt')
+    return { state: next, message: `已领取部族购桃奖励 ${money(amount)} USDT 到乾坤袋。` }
+  }
+  if (action.type === 'demo-buy-reward') {
+    // 演示：随机一位部族成员买蟠桃，沿他往上到你这里按差额算你的部分，记为待结算（18:00 结算）
+    if (!state.members.length) return { state, message: '请先载入演示部族。' }
+    const n = (state.pendingBuyRewards?.length ?? 0) + (state.buyRewards?.length ?? 0)
+    const buyer = state.members[(n * 37) % state.members.length]
+    const buyCents = (((n % 5) + 1) * 100) * 100
+    const byUid = new Map(state.members.map(m => [m.uid, m]))
+    const chain: number[] = []
+    for (let p = buyer.parent ? byUid.get(buyer.parent) : undefined, guard = 0; p && guard < 50; p = p.parent ? byUid.get(p.parent) : undefined, guard++) chain.push(buyRewardRate(p.validTribeSize ?? Math.round((p.tribeSize ?? 0) * 0.8)))
+    const mine = buyRewardRate(state.members.filter(m => m.valid !== false).length)
+    const split = buyRewardSplit([...chain, mine])
+    const below = Math.max(0, ...chain.map(r => Math.min(r, BUY_REWARD_CAP)))
+    const diff = split.at(-1) ?? 0
+    const id = `buy-${now}-${n}`
+    if (!diff) return { state: { ...state, demoSettlements: [...state.demoSettlements, id] }, message: mine ? `示例成员买了 ${money(buyCents)} 蟠桃：线上已有比例不低于你（${mine}%）的上级，本笔你没有差额（演示数据）。` : `示例成员买了 ${money(buyCents)} 蟠桃：你的部族有效人数不足 10 人，暂无部族购桃奖励（演示数据）。` }
+    const reward: BuyRewardRecord = { id, sourceUserId: buyer.uid, buyCents, rate: mine, belowRate: below, diffRate: diff, amountCents: buyRewardCents(buyCents, diff), createdAt: new Date(now).toISOString(), settleAt: new Date(nextSettle(now)).toISOString() }
+    return { state: { ...state, pendingBuyRewards: [reward, ...(state.pendingBuyRewards ?? [])] }, message: `示例成员买了 ${money(buyCents)} 蟠桃，你得部族购桃奖励 ${money(reward.amountCents)} USDT（差额 ${diff}%），18:00 结算（演示数据）。` }
+  }
   if (action.type === 'reward-claim') {
     // 领取团队奖励：同行和部族的待领取奖励一次全部领到乾坤袋，Gas 是领取金额的 2%，只用蟠桃付
     const amount = state.rewardUsdt ?? 0
@@ -800,6 +854,10 @@ export function parseProduct(raw: string): ProductState {
   if (data.realCleared !== 1) { delete data.realPeach; data.realCleared = 1 }
   for (const key of ['realPeach', 'realUsdt']) if (data[key] !== undefined && !(Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 1e12)) delete data[key]
   if (data.bannedUntil !== undefined && !Number.isFinite(data.bannedUntil)) delete data.bannedUntil
+  const okBuy = (r: BuyRewardRecord) => !!r && typeof r.id === 'string' && typeof r.sourceUserId === 'string' && Number.isSafeInteger(r.amountCents) && r.amountCents >= 0 && Number.isSafeInteger(r.buyCents) && typeof r.createdAt === 'string' && Number.isFinite(Date.parse(r.createdAt))
+  if (data.pendingBuyRewards !== undefined && !(Array.isArray(data.pendingBuyRewards) && data.pendingBuyRewards.every(okBuy))) delete data.pendingBuyRewards
+  if (data.buyRewards !== undefined && !(Array.isArray(data.buyRewards) && data.buyRewards.every(okBuy))) delete data.buyRewards
+  if (data.buyRewardUsdt !== undefined && !(Number.isSafeInteger(data.buyRewardUsdt) && data.buyRewardUsdt >= 0 && data.buyRewardUsdt <= 1e12)) delete data.buyRewardUsdt
   if (data.rewardUsdt !== undefined && !(Number.isSafeInteger(data.rewardUsdt) && data.rewardUsdt >= 0 && data.rewardUsdt <= 1e12)) delete data.rewardUsdt
   if (data.guideHidden !== undefined && data.guideHidden !== 1) delete data.guideHidden
   // 逾期和未确认分开计数；中间有一版合成过一个次数（strikes），无法拆回，丢弃

@@ -16,6 +16,7 @@ import { TriangleAlert } from 'lucide-react'
 import { invalidReasons } from '@/lib/valid-user'
 import { INVALID_REASON, reasonHref } from '@/lib/home'
 import { PeachIcon } from './peach'
+import { buyRewardRate, nextBuyTier } from '@/lib/buy-reward'
 
 /**
  * 奖励页顶部卡片：待领取（大字，右边是领取按钮）；下面一行小字是记录：累计总奖励 · 已领取。
@@ -107,4 +108,26 @@ function PendingLine() {
     <span className="min-w-0 flex-1">你目前不是有效用户（{reasons.map(r => INVALID_REASON[r].title).join('、')}），18:00 结算时仍不是，当天团队奖励将按规则失效。{INVALID_REASON[first].sub}。</span>
     <Link href={reasonHref(first, state, now)} className="reward-pending-go">{INVALID_REASON[first].cta}</Link>
   </div>
+}
+
+/**
+ * 部族购桃奖励：单独的待领取和领取按钮（领取不收费，所以不和团队奖励一起领）。
+ * 下面写明这是部族成员买蟠桃带来的、当前比例，以及今天待结算多少。
+ */
+export function BuyRewardClaimCard() {
+  const { state, ready, act } = useProduct()
+  const pending = state?.buyRewardUsdt ?? 0
+  const today = (state?.pendingBuyRewards ?? []).reduce((sum, r) => sum + r.amountCents, 0)
+  const claimedBefore = (state?.records ?? []).some(x => x.kind === 'buy_reward_claim')
+  const team = (state?.members ?? []).filter(m => m.valid !== false).length
+  const rate = buyRewardRate(team), next = nextBuyTier(team)
+  return <section className="profile-surface" aria-label="部族购桃奖励">
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0"><p className="mb-2 text-xs text-[var(--profile-muted)]">部族购桃奖励 · 待领取</p><ProfileAmount cents={pending} size="lg" currency="usdt" /></div>
+      <div className="shrink-0"><ProfileButton size="small" disabled={!ready || pending <= 0} onClick={() => act({ type: 'buy-reward-claim' })}>{pending > 0 ? '领取' : claimedBefore ? '已领取' : '暂无可领取'}</ProfileButton></div>
+    </div>
+    <p className="mt-3 text-xs leading-5 text-[var(--profile-muted)]">部族成员购买蟠桃时，按你的比例获得，每天 18:00 结算；领取不收费。</p>
+    {today > 0 && <p className="reward-pending">今日 {money(today)} 待结算，18:00 结算后可领取</p>}
+    <p className="reward-record-line"><span>部族有效人数 <strong>{team}</strong></span><span aria-hidden>·</span><span>{rate ? <>当前比例 <strong>{rate}%</strong></> : '不足 10 人，暂无资格'}</span>{next && <><span aria-hidden>·</span><span>再 {next.need} 人升至 {next.rate}%</span></>}</p>
+  </section>
 }
