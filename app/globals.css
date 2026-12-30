@@ -2275,3 +2275,8 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .reward-pending.is-warn { padding: 8px 10px; border-radius: 10px; border: 1px solid #e8b04a66; background: rgba(232, 176, 74, .1); color: #f3d38a; }
 .reward-pending.is-warn svg { margin-top: 3px; color: #f0b44a; }
 .reward-pending-go { flex: none; align-self: center; padding: 4px 12px; border-radius: 999px; background: #f3c95a; color: #2b1c05; font-size: 12px; font-weight: 600; }
+
+.info-tip { position: relative; display: inline-flex; }
+.info-tip-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -5px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 999px; }
+.info-tip-btn[aria-expanded="true"] { color: var(--gold-200); }
+.info-tip-bubble { position: absolute; left: -8px; top: calc(100% + 8px); z-index: 30; width: min(228px, 60vw); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--profile-border); background: #1b1712; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-size: 12px; line-height: 1.6; color: var(--profile-muted); text-align: left; white-space: normal; }
