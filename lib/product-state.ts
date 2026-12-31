@@ -5,7 +5,7 @@ import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
 import { COMPANION_DEPTH, GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
-import { buyRewardRate, buyRewardSplit, buyRewardCents, BUY_REWARD_CAP } from './buy-reward'
+import { buyRewardRate, buyRewardSettleSplit, buyRewardCents } from './buy-reward'
 import { isValidUser, nextSettle } from './valid-user'
 
 // 换键：契约功能取消后旧存档不再载入，新存档以预置洞府开始。
@@ -18,7 +18,7 @@ export const BUY_PEACH_STEP_CENTS = 1_000
 export const NICKNAME_MIN = 2, NICKNAME_MAX = 12
 export type DemoMember = MemberRecord & { generation: number }
 /** 一笔部族购桃奖励：来自哪位成员的哪笔购买、你的比例、下面已发的最高比例、你拿到的差额 */
-export type BuyRewardRecord = { id: string; sourceUserId: string; buyCents: number; rate: number; belowRate: number; diffRate: number; amountCents: number; createdAt: string; settleAt?: string; earnedAt?: string; voided?: true }
+export type BuyRewardRecord = { id: string; sourceUserId: string; buyCents: number; rate: number; belowRate: number; diffRate: number; amountCents: number; createdAt: string; settleAt?: string; earnedAt?: string; voided?: true; below?: { uid: string; rate: number }[] }
 /**
  * peach、usdt：召唤和修炼用的资产（预热期是体验资产）；
  * real：真实蟠桃，预热期由团队转入，可以互转；real_usdt：真实 USDT，从钱包充值进来。
@@ -203,6 +203,15 @@ export function createProduct(now: number, playerId: string, seed: ProductSeed =
 /** 部族购桃奖励 18:00 结算：那一刻是有效用户 → 进「部族购桃奖励 · 待领取」；不是 → 当天按规则失效（只留记录） */
 type Lost = Map<number, { team: number; buy: number }>
 const addLost = (lost: Lost, at: number, part: 'team' | 'buy', cents: number) => { const v = lost.get(at) ?? { team: 0, buy: 0 }; v[part] += cents; lost.set(at, v) }
+/** 按此刻部族成员是否有效，重算你这一笔的差额（下面的人无效就不占比例） */
+function final(state: ProductState, r: BuyRewardRecord): BuyRewardRecord {
+  if (!r.below) return r
+  const validBy = new Map(state.members.map(m => [m.uid, m.valid !== false]))
+  const split = buyRewardSettleSplit([...r.below.map(b => b.rate), r.rate], [...r.below.map(b => validBy.get(b.uid) ?? true), true])
+  const diff = split.at(-1)!.diff
+  const belowRate = Math.min(r.rate, r.rate - diff)
+  return { ...r, belowRate, diffRate: diff, amountCents: buyRewardCents(r.buyCents, diff) }
+}
 function settleBuy(state: ProductState, now: number, lost: Lost): ProductState {
   const due = (state.pendingBuyRewards ?? []).filter(r => Date.parse(r.settleAt ?? r.createdAt) <= now)
   if (!due.length) return state
@@ -211,8 +220,9 @@ function settleBuy(state: ProductState, now: number, lost: Lost): ProductState {
   for (const r of due) { const at = Date.parse(r.settleAt ?? r.createdAt); groups.set(at, [...(groups.get(at) ?? []), r]) }
   for (const [at, list] of [...groups].sort((a, b) => a[0] - b[0])) {
     const valid = isValidUser(next.entries, next.contracts, at, next.trades)
-    const total = list.reduce((sum, r) => sum + r.amountCents, 0)
-    const settled = list.map(({ settleAt: _s, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), ...(valid ? {} : { voided: true as const }) }))
+    // 按 18:00 那一刻的有效用户重算差额：下面无效的人不占比例；重算后为 0 的不留记录
+    const settled = list.map(r => final(next, r)).filter(r => r.amountCents > 0).map(({ settleAt: _s, below: _b, ...r }) => ({ ...r, earnedAt: r.createdAt, createdAt: new Date(at).toISOString(), ...(valid ? {} : { voided: true as const }) }))
+    const total = settled.reduce((sum, r) => sum + r.amountCents, 0)
     next = { ...next, buyRewards: [...settled, ...(next.buyRewards ?? [])].slice(0, 2_000) }
     if (valid) next = { ...next, buyRewardUsdt: (next.buyRewardUsdt ?? 0) + total }
     else addLost(lost, at, 'buy', total)
@@ -676,16 +686,15 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const buyer = state.members[(n * 37) % state.members.length]
     const buyCents = (((n % 5) + 1) * 100) * 100
     const byUid = new Map(state.members.map(m => [m.uid, m]))
-    const chain: number[] = []
-    for (let p = buyer.parent ? byUid.get(buyer.parent) : undefined, guard = 0; p && guard < 50; p = p.parent ? byUid.get(p.parent) : undefined, guard++) chain.push(buyRewardRate(p.validTribeSize ?? Math.round((p.tribeSize ?? 0) * 0.8)))
+    // 从购买人的邀请人往上到你下面一级：每一级的比例（按此刻部族有效人数）
+    const below: { uid: string; rate: number }[] = []
+    for (let p = buyer.parent ? byUid.get(buyer.parent) : undefined, guard = 0; p && guard < 50; p = p.parent ? byUid.get(p.parent) : undefined, guard++) below.push({ uid: p.uid, rate: buyRewardRate(p.validTribeSize ?? Math.round((p.tribeSize ?? 0) * 0.8)) })
     const mine = buyRewardRate(state.members.filter(m => m.valid !== false).length)
-    const split = buyRewardSplit([...chain, mine])
-    const below = Math.max(0, ...chain.map(r => Math.min(r, BUY_REWARD_CAP)))
-    const diff = split.at(-1) ?? 0
     const id = `buy-${now}-${n}`
-    if (!diff) return { state: { ...state, demoSettlements: [...state.demoSettlements, id] }, message: mine ? `示例成员买了 ${money(buyCents)} 蟠桃：线上已有比例不低于你（${mine}%）的上级，本笔你没有差额（演示数据）。` : `示例成员买了 ${money(buyCents)} 蟠桃：你的部族有效人数不足 10 人，暂无部族购桃奖励（演示数据）。` }
-    const reward: BuyRewardRecord = { id, sourceUserId: buyer.uid, buyCents, rate: mine, belowRate: below, diffRate: diff, amountCents: buyRewardCents(buyCents, diff), createdAt: new Date(now).toISOString(), settleAt: new Date(nextSettle(now)).toISOString() }
-    return { state: { ...state, pendingBuyRewards: [reward, ...(state.pendingBuyRewards ?? [])] }, message: `示例成员买了 ${money(buyCents)} 蟠桃，你得部族购桃奖励 ${money(reward.amountCents)} USDT（差额 ${diff}%），18:00 结算（演示数据）。` }
+    if (!mine) return { state: { ...state, demoSettlements: [...state.demoSettlements, id] }, message: `示例成员买了 ${money(buyCents)} 蟠桃：你的部族有效人数不足 10 人，暂无部族购桃奖励（演示数据）。` }
+    // 先按现在谁有效预估；18:00 按那一刻的有效用户最终计算（差额为 0 的也先留着，下面有人失效时可能变成有）
+    const reward = final(state, { id, sourceUserId: buyer.uid, buyCents, rate: mine, belowRate: 0, diffRate: 0, amountCents: 0, createdAt: new Date(now).toISOString(), settleAt: new Date(nextSettle(now)).toISOString(), below })
+    return { state: { ...state, pendingBuyRewards: [reward, ...(state.pendingBuyRewards ?? [])] }, message: reward.amountCents ? `示例成员买了 ${money(buyCents)} 蟠桃，你预计得部族购桃奖励 ${money(reward.amountCents)} USDT（差额 ${reward.diffRate}%），18:00 按当时的有效用户结算（演示数据）。` : `示例成员买了 ${money(buyCents)} 蟠桃：你下面已有比例不低于你（${mine}%）的有效用户，预计本笔你没有差额；18:00 按当时的有效用户结算（演示数据）。` }
   }
   if (action.type === 'reward-claim') {
     // 领取团队奖励：同行和部族的待领取奖励一次全部领到乾坤袋，Gas 是领取金额的 2%，只用蟠桃付

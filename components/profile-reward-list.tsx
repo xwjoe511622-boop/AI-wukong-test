@@ -49,7 +49,7 @@ export function ProfileRewardList({ initialFilter = 'all' }: { initialFilter?: s
   // 来自谁的团队：购买人或传承人所在那条线的一代同行者（他自己就是一代同行者时为空）
   const lineBy = new Map(members.map(m => [m.uid, m.generation === 1 ? undefined : m.line]))
   const pick = (list: DayItem[]) => list.filter(r => filter === 'all' || r.kind === filter)
-  const days = groupByDay(pick([...(state?.rewards ?? []).map(fromReward), ...(state?.buyRewards ?? []).map(fromBuy)]), pick([...(state?.pendingRewards ?? []).map(fromReward), ...(state?.pendingBuyRewards ?? []).map(fromBuy)]))
+  const days = groupByDay(pick([...(state?.rewards ?? []).map(fromReward), ...(state?.buyRewards ?? []).map(fromBuy)]), pick([...(state?.pendingRewards ?? []).map(fromReward), ...(state?.pendingBuyRewards ?? []).filter(r => r.amountCents > 0).map(fromBuy)]))
   const shown = days.slice(page * DAYS_PER_PAGE, (page + 1) * DAYS_PER_PAGE)
   // 每天默认收起（待结算也是），点开才看当天每一笔
   const isOpen = (d: RewardDay) => open[d.key] ?? false
@@ -84,6 +84,7 @@ function RewardDayItem({ day: d, now, open, onToggle, showTag, nameBy, lineBy }:
       <ChevronDown className={`size-4 shrink-0 text-[var(--profile-muted)] transition-transform${open ? ' rotate-180' : ''}`} aria-hidden />
     </button>
     {d.voided && <p className="mt-2 text-xs text-[var(--profile-muted)]">18:00 结算时你不是有效用户，当天奖励已按规则失效。</p>}
+    {d.pending && d.buy > 0 && <p className="mt-2 text-xs text-[var(--profile-muted)]">购桃奖励为预计金额，18:00 按当时的有效用户最终计算。</p>}
     {open && <ul className="reward-day-list">{d.items.map(r => r.buy ? <BuyRow key={r.id} record={r.buy} showTag={showTag} nameBy={nameBy} lineBy={lineBy} /> : <RewardRow key={r.id} record={r.reward!} showTag={showTag} nameBy={nameBy} lineBy={lineBy} />)}</ul>}
   </li>
 }

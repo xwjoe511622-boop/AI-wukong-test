@@ -5,7 +5,7 @@
  * 1. 边界情况：比例分档、差额拆分的固定例子
  * 2. 随机比对：几十万条随机邀请链，前端 lib/buy-reward.ts 和核对程序的独立算法逐条比对
  * 3. 模拟部族：生成几千人的部族和几千笔购桃，按前端规则导出成和后台一样格式的 CSV，用核对程序检查应当全部一致
- * 4. 故意出错：在导出里埋 7 类错误，检查核对程序是不是都能抓出来
+ * 4. 故意出错：在导出里埋 8 类错误，检查核对程序是不是都能抓出来
  *
  * 用法：node scripts/buy-reward-check/simulate.mjs [输出目录]
  */
@@ -16,7 +16,7 @@ import { check, report } from './check.mjs'
 
 const require = createRequire(import.meta.url)
 require('../register-typescript.cjs')
-const { buyRewardRate, buyRewardSplit, buyRewardCents, BUY_REWARD_CAP } = require('../../lib/buy-reward.ts')
+const { buyRewardRate, buyRewardSplit, buyRewardSettleSplit, buyRewardCents, BUY_REWARD_CAP } = require('../../lib/buy-reward.ts')
 
 const OUT = process.argv[2] ?? '/tmp/buy-reward-sim'
 fs.mkdirSync(OUT, { recursive: true })
@@ -95,17 +95,18 @@ for (let k = 0; k < ORDERS; k++) {
   for (let p = parent[buyer]; p !== null; p = parent[p]) chain.push(p)
   maxDepth = Math.max(maxDepth, chain.length)
   const rates = chain.map(p => buyRewardRate(team[d][p]))
-  const split = buyRewardSplit(rates)
+  // 规则 B：18:00 时谁有效先定下来，只在有效用户之间算差额
+  const sAt = settleAtOf(d)
+  const ok = chain.map(p => { const key = `${sAt}|${uid(p)}`; if (!settleValid.has(key)) { settleValid.set(key, rnd() < 0.9); st.push(`${new Date(sAt).toISOString()},${uid(p)},${settleValid.get(key) ? 1 : 0}`) } return settleValid.get(key) })
+  const split = buyRewardSettleSplit(rates, ok)
   let paid = 0
   for (let i = 0; i < chain.length; i++) {
-    const p = chain[i], amt = buyRewardCents(amount, split[i])
+    const p = chain[i], amt = buyRewardCents(amount, split[i].diff)
     tierHit.set(rates[i], (tierHit.get(rates[i]) ?? 0) + 1)
-    const sAt = settleAtOf(d), key = `${sAt}|${uid(p)}`
-    if (!settleValid.has(key)) { settleValid.set(key, rnd() < 0.9); st.push(`${new Date(sAt).toISOString()},${uid(p)},${settleValid.get(key) ? 1 : 0}`) }
-    const status = split[i] === 0 ? 'none' : settleValid.get(key) ? 'settled' : 'void'
-    rl.push(`${id},${i + 1},${uid(p)},${team[d][p]},${rates[i]},${split[i]},${(amt / 100).toFixed(2)},${status},${new Date(sAt).toISOString()}`)
+    const status = split[i].diff === 0 ? 'none' : ok[i] ? 'settled' : 'void'
+    rl.push(`${id},${i + 1},${uid(p)},${team[d][p]},${rates[i]},${split[i].diff},${(amt / 100).toFixed(2)},${status},${new Date(sAt).toISOString()}`)
     if (status === 'settled') paidTotal += amt
-    paid = Math.max(paid, Math.min(rates[i], BUY_REWARD_CAP))
+    if (ok[i]) paid = Math.max(paid, Math.min(rates[i], BUY_REWARD_CAP))
     if (paid >= BUY_REWARD_CAP) { cappedOrders++; break }
   }
   platform += amount * (BUY_REWARD_CAP - paid) / 100
@@ -140,7 +141,20 @@ const planted = []
 // ⑥ 购买人自己也拿了
 { const k = 7; const id = `O${String(k).padStart(5, '0')}`; const o = orders[k + 1].split(','); const rows = rowsOf(id); bad.splice(rows.at(-1)[1] + 1, 0, `${id},${rows.length + 1},${o[1]},50,10,5,1.00,settled,${rows[0][0].split(',')[8]}`); planted.push(['购买人拿了奖励', id]) }
 // ⑦ 到 50% 后还往上发
-{ const [id, rows] = pickOrder(r => Number(r.at(-1)[0].split(',')[4]) === 50 && r.length >= 2); const last = rows.at(-1)[0].split(','); bad.splice(rows.at(-1)[1] + 1, 0, `${id},${Number(last[1]) + 1},U99999,3000,50,5,1.00,settled,${last[8]}`); planted.push(['超过上限', id]) }
+{ const [id, rows] = pickOrder(r => Number(r.at(-1)[0].split(',')[4]) === 50 && r.at(-1)[0].split(',')[7] !== 'void' && r.length >= 2 && !planted.some(([, x]) => x === r[0][0].split(',')[0])); const last = rows.at(-1)[0].split(','); bad.splice(rows.at(-1)[1] + 1, 0, `${id},${Number(last[1]) + 1},U99999,3000,50,5,1.00,settled,${last[8]}`); planted.push(['超过上限', id]) }
+// ⑧ 下面有人失效，上面的人没补上（按旧规则 A：失效的人也占比例）
+{ let done = false
+  for (let k = 0; k < ORDERS && !done; k++) {
+    const id = `O${String(k).padStart(5, '0')}`, rows = rowsOf(id)
+    if (planted.some(([, x]) => x === id)) continue
+    for (let j = 0; j < rows.length && !done; j++) {
+      const c = rows[j][0].split(','); if (c[7] !== 'settled') continue
+      const below = Math.max(0, ...rows.slice(0, j).map(([x]) => Math.min(Number(x.split(',')[4]), 50)))
+      const oldRule = Math.max(0, Math.min(Number(c[4]), 50) - below)
+      if (oldRule !== Number(c[5])) { setCol(rows[j][1], 5, String(oldRule)); planted.push(['差额不对', id]); done = true }
+    }
+  }
+  expect(done, '没找到能埋「下面失效上面没补」的订单') }
 const badDir = path.join(OUT, 'bad')
 write(badDir, { 'users.csv': users, 'orders.csv': orders, 'reward_lines.csv': bad.filter(Boolean), 'settlements.csv': st })
 const r2 = check(badDir)
@@ -151,6 +165,6 @@ for (const [type, id] of planted) {
 }
 say(`  埋了 ${planted.length} 类错误，核对程序共报 ${r2.errors.length} 处：${[...new Set(r2.errors.map(e => e.type))].join('、')}`)
 
-say(`\n## 结论\n${failed ? `✗ 有 ${failed} 项没通过` : '✓ 全部通过：前端规则和独立算法一致，核对程序能抓出全部 7 类错误'}`)
+say(`\n## 结论\n${failed ? `✗ 有 ${failed} 项没通过` : '✓ 全部通过：前端规则和独立算法一致，核对程序能抓出全部 8 类错误'}`)
 fs.writeFileSync(path.join(OUT, 'simulation-report.md'), '# 部族购桃奖励 · 模拟测试报告\n\n' + lines.join('\n') + '\n\n---\n\n' + report(r2) + '\n')
 process.exit(failed ? 1 : 0)

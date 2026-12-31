@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 require('../scripts/register-typescript.cjs')
-const { buyRewardRate, buyRewardSplit, buyRewardCents, nextBuyTier } = require('../lib/buy-reward.ts')
+const { buyRewardRate, buyRewardSplit, buyRewardSettleSplit, buyRewardCents, nextBuyTier } = require('../lib/buy-reward.ts')
 const { createProduct, productTransition: transition } = require('../lib/product-state.ts')
 
 test('比例按整个部族有效人数：不足 10 人为 0，两档之间按低档，最高 50%', () => {
@@ -35,7 +35,7 @@ test('流程：成员购桃 → 待结算 → 18:00 有效则进待领取 → �
   const team = transition(createProduct(now, me, { balance: 100_000, usdt: 0 }), { type: 'demo-network' }, now).state
   const held = [{ id: 'held', stage: 'wukong', principal: 20_000, started: now - 3600e3, completed: 0, trainedDays: [0] }]
   let s = { ...team, contracts: held }
-  for (let i = 0; i < 6 && !(s.pendingBuyRewards ?? []).length; i++) s = transition(s, { type: 'demo-buy-reward' }, now + i).state
+  for (let i = 0; i < 12 && !(s.pendingBuyRewards ?? []).some(x => x.amountCents > 0); i++) s = transition(s, { type: 'demo-buy-reward' }, now + i).state
   const pending = s.pendingBuyRewards ?? []
   assert.ok(pending.length > 0)
   const r = pending[0]
@@ -56,4 +56,30 @@ test('流程：成员购桃 → 待结算 → 18:00 有效则进待领取 → �
   const lost = transition({ ...s, contracts: [], entries: [] }, { type: 'tick' }, at).state
   assert.equal(lost.buyRewardUsdt ?? 0, 0); assert.ok(lost.buyRewards.every(x => x.voided))
   assert.ok(lost.notifications.some(n => n.title === '今日奖励已失效'))
+})
+
+test('18:00 结算按当时的有效用户算差额：下面失效的人不占比例，上面的人补到自己的比例', () => {
+  // staging 的例子：5%（失效）→ 10%：上面的人拿满 10%
+  assert.deepEqual(buyRewardSettleSplit([5, 10], [false, true]), [{ diff: 5, valid: false }, { diff: 10, valid: true }])
+  // 规则页的例子：玄武失效 → 赤焰 30% − 20% = 10%，烈阳仍 20%
+  assert.deepEqual(buyRewardSettleSplit([20, 30, 30, 50], [true, false, true, true]).map(x => x.diff), [20, 10, 10, 20])
+  // 都有效时和原来的差额一样
+  assert.deepEqual(buyRewardSettleSplit([20, 30, 40, 50], [true, true, true, true]).map(x => x.diff), buyRewardSplit([20, 30, 40, 50]))
+})
+
+test('演示：下面的成员 18:00 时变成无效，结算时你的差额变大', () => {
+  const now = Date.parse('2026-12-31T02:00:00Z')
+  const me = '0x2222222222222222222222222222222222222222'
+  const team = transition(createProduct(now, me, { balance: 100_000, usdt: 0 }), { type: 'demo-network' }, now).state
+  const held = [{ id: 'held', stage: 'wukong', principal: 20_000, started: now - 3600e3, completed: 0, trainedDays: [0] }]
+  let s = { ...team, contracts: held }
+  for (let i = 0; i < 40 && !(s.pendingBuyRewards ?? []).some(x => x.below?.some(b => b.rate > 0)); i++) s = transition(s, { type: 'demo-buy-reward' }, now + i).state
+  const r = s.pendingBuyRewards.find(x => x.below?.some(b => b.rate > 0))
+  assert.ok(r, '需要一笔下面有人有比例的订单')
+  const off = new Set(r.below.map(b => b.uid))
+  const later = { ...s, pendingBuyRewards: [r], members: s.members.map(m => off.has(m.uid) ? { ...m, valid: false } : m) }
+  const done = transition(later, { type: 'tick' }, Date.parse(r.settleAt)).state
+  const got = done.buyRewards.find(x => x.id === r.id)
+  assert.equal(got.diffRate, r.rate); assert.equal(got.belowRate, 0)
+  assert.equal(got.amountCents, buyRewardCents(r.buyCents, r.rate)); assert.equal(got.below, undefined)
 })

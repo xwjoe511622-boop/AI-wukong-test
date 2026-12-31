@@ -4,6 +4,7 @@
  *
  * 读后台导出的 CSV，按规则独立重算每一笔，列出所有对不上的地方。
  * 这里的算法是单独写的，不引用前端 lib/buy-reward.ts，两边互相印证。
+ * 规则 B：差额按 18:00 结算时的有效用户计算，失效的人不占比例。
  *
  * 用法：node scripts/buy-reward-check/check.mjs <导出目录> [--out report.md]
  * 目录里需要：users.csv、orders.csv、reward_lines.csv；可选 settlements.csv
@@ -83,10 +84,14 @@ export function check(dir) {
       const wantRate = rateFor(team)
       if (rate !== wantRate) err('比例不对', o.order_id, `${l.uid} 部族有效 ${team} 人应为 ${wantRate}%，记录 ${rate}%`)
       const capped = Math.min(wantRate, CAP), wantDiff = capped > paid ? capped - paid : 0
-      if (diff !== wantDiff) err('差额不对', o.order_id, `${l.uid} 比例 ${wantRate}%，下方已发 ${paid}%，应得差额 ${wantDiff}%，记录 ${diff}%`)
+      if (diff !== wantDiff) err('差额不对', o.order_id, `${l.uid} 比例 ${wantRate}%，下方有效用户最高 ${paid}%，差额应为 ${wantDiff}%，记录 ${diff}%`)
+      // 18:00 那一刻是否有效：有 settlements.csv 用它，没有就看这一行是不是 void
+      const vAt = validAt?.get(`${nextSettle(paidAt)}|${l.uid}`)
+      const isValid = vAt ?? l.status !== 'void'
       const wantAmt = Math.round(buy * wantDiff / 100)
       if (Math.abs(cents(l.amount_usdt) - wantAmt) > 1) err('金额不对', o.order_id, `${l.uid} 应得 ${(wantAmt / 100).toFixed(2)}，记录 ${l.amount_usdt}`)
-      paid = Math.max(paid, capped); sum += diff
+      // 规则 B：18:00 不是有效用户的人不占比例，也不计入合计
+      if (isValid) { paid = Math.max(paid, capped); sum += diff }
       // 结算：下一个 18:00；那一刻有效才发，否则失效
       if (l.settle_at && Number.isFinite(paidAt) && Date.parse(l.settle_at) !== nextSettle(paidAt)) err('结算时间不对', o.order_id, `${l.uid} 应在 ${new Date(nextSettle(paidAt)).toISOString()} 结算，记录 ${l.settle_at}`)
       if (validAt && wantDiff > 0 && l.status) {

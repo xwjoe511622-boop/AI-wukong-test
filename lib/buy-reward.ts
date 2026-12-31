@@ -3,7 +3,9 @@
  * - 比例看每个上级自己「整个部族的有效用户人数」：不足 10 人没有资格；两档之间按低的那档。
  * - 差额：从购买人的邀请人开始往上，每人拿「自己的比例 − 下面已发过的最高比例」；相同或更低的拿 0。
  * - 单笔订单累计最多 50%；没分完的部分不发（归平台）。
- * - 每天 18:00 结算：那一刻是有效用户才进「部族购桃奖励 · 待领取」，否则当天按规则失效。领取不收费。
+ * - 每天 18:00 统一结算：只在那一刻是有效用户的人之间算差额。
+ *   不是有效用户的人这笔失效，也不占比例：上面的有效用户按「自己的比例 − 下面有效用户中最高的比例」拿。
+ * - 比例（档位）按购买那一刻的部族有效人数；领取不收费。
  */
 
 /** [整个部族有效人数门槛, 比例 %]，从低到高 */
@@ -37,6 +39,21 @@ export function buyRewardSplit(chain: readonly number[]): number[] {
     const diff = capped > paid ? capped - paid : 0
     paid = Math.max(paid, capped)
     return diff
+  })
+}
+
+/**
+ * 18:00 结算时的差额拆分：valid[i] = 第 i 级那一刻是否有效用户。
+ * 无效的人返回「如果有效本该拿的差额」（记为失效），但不计入下面已发的比例；有效的人按下面有效用户中的最高比例算差额。
+ */
+export function buyRewardSettleSplit(chain: readonly number[], valid: readonly boolean[]): { diff: number; valid: boolean }[] {
+  let paid = 0
+  return chain.map((rate, i) => {
+    const capped = Math.min(Math.max(rate, 0), BUY_REWARD_CAP)
+    const diff = capped > paid ? capped - paid : 0
+    const ok = valid[i] !== false
+    if (ok) paid = Math.max(paid, capped)
+    return { diff, valid: ok }
   })
 }
 
