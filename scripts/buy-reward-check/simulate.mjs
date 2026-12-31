@@ -5,7 +5,7 @@
  * 1. 边界情况：比例分档、差额拆分的固定例子
  * 2. 随机比对：几十万条随机邀请链，前端 lib/buy-reward.ts 和核对程序的独立算法逐条比对
  * 3. 模拟部族：生成几千人的部族和几千笔购桃，按前端规则导出成和后台一样格式的 CSV，用核对程序检查应当全部一致
- * 4. 故意出错：在导出里埋 8 类错误，检查核对程序是不是都能抓出来
+ * 4. 故意出错：在导出里埋 9 类错误，检查核对程序是不是都能抓出来
  *
  * 用法：node scripts/buy-reward-check/simulate.mjs [输出目录]
  */
@@ -66,14 +66,12 @@ for (let i = 1; i < N; i++) parent.push(Math.floor(rnd() ** 1.8 * i))   // 越�
 const uid = i => `U${String(i).padStart(5, '0')}`
 const children = Array.from({ length: N }, () => [])
 for (let i = 1; i < N; i++) children[parent[i]].push(i)
-// 每天各人是否有效（大约 80%，每天有一部分人变化）
+// 每天 18:00 结算那一刻各人是否有效（大约 80%，每天有一部分人变化）
 const valid = []
 let base = Array.from({ length: N }, () => rnd() < 0.8)
 for (let d = 0; d < DAYS; d++) { base = base.map(v => (rnd() < 0.1 ? !v : v)); valid.push(base) }
-// 每天每个人整个部族（所有层级，不含自己）的有效人数
+// 每天 18:00 每个人整个部族（所有层级，不含自己）的有效人数：比例按它定
 const team = valid.map(v => { const t = new Array(N).fill(0); for (let i = N - 1; i >= 1; i--) t[parent[i]] += t[i] + (v[i] ? 1 : 0); return t })
-// 18:00 结算时是否有效（大约 90%）
-const settleValid = new Map()
 const day0 = Date.parse('2026-12-28T10:00:00Z')    // 北京时间 12-28 18:00
 const settleAtOf = d => day0 + (d + 1) * 86400e3
 
@@ -81,6 +79,7 @@ const users = ['uid,inviter_uid', ...Array.from({ length: N }, (_, i) => `${uid(
 const orders = ['order_id,buyer_uid,amount_usdt,paid_at']
 const rl = ['order_id,level,uid,team_valid_count,rate_pct,diff_pct,amount_usdt,status,settle_at']
 const st = ['settle_at,uid,is_valid']
+for (let d = 0; d < DAYS; d++) for (let i = 0; i < N; i++) st.push(`${new Date(settleAtOf(d)).toISOString()},${uid(i)},${valid[d][i] ? 1 : 0}`)
 let maxDepth = 0, cappedOrders = 0, platform = 0, buyTotal = 0, paidTotal = 0
 const tierHit = new Map()
 for (let k = 0; k < ORDERS; k++) {
@@ -97,7 +96,7 @@ for (let k = 0; k < ORDERS; k++) {
   const rates = chain.map(p => buyRewardRate(team[d][p]))
   // 规则 B：18:00 时谁有效先定下来，只在有效用户之间算差额
   const sAt = settleAtOf(d)
-  const ok = chain.map(p => { const key = `${sAt}|${uid(p)}`; if (!settleValid.has(key)) { settleValid.set(key, rnd() < 0.9); st.push(`${new Date(sAt).toISOString()},${uid(p)},${settleValid.get(key) ? 1 : 0}`) } return settleValid.get(key) })
+  const ok = chain.map(p => valid[d][p])
   const split = buyRewardSettleSplit(rates, ok)
   let paid = 0
   for (let i = 0; i < chain.length; i++) {
@@ -155,6 +154,8 @@ const planted = []
     }
   }
   expect(done, '没找到能埋「下面失效上面没补」的订单') }
+// ⑨ 部族有效人数用了下单时的，不是 18:00 的（比例跟着人数填，看起来自洽）
+{ const [id, rows] = pickOrder(r => r.length >= 1 && !planted.some(([, x]) => x === r[0][0].split(',')[0])); const c = rows[0][0].split(','); setCol(rows[0][1], 3, String(Number(c[3]) + 1)); setCol(rows[0][1], 4, String(buyRewardRate(Number(c[3]) + 1))); planted.push(['部族人数不对', id]) }
 const badDir = path.join(OUT, 'bad')
 write(badDir, { 'users.csv': users, 'orders.csv': orders, 'reward_lines.csv': bad.filter(Boolean), 'settlements.csv': st })
 const r2 = check(badDir)
@@ -165,6 +166,6 @@ for (const [type, id] of planted) {
 }
 say(`  埋了 ${planted.length} 类错误，核对程序共报 ${r2.errors.length} 处：${[...new Set(r2.errors.map(e => e.type))].join('、')}`)
 
-say(`\n## 结论\n${failed ? `✗ 有 ${failed} 项没通过` : '✓ 全部通过：前端规则和独立算法一致，核对程序能抓出全部 8 类错误'}`)
+say(`\n## 结论\n${failed ? `✗ 有 ${failed} 项没通过` : '✓ 全部通过：前端规则和独立算法一致，核对程序能抓出全部 9 类错误'}`)
 fs.writeFileSync(path.join(OUT, 'simulation-report.md'), '# 部族购桃奖励 · 模拟测试报告\n\n' + lines.join('\n') + '\n\n---\n\n' + report(r2) + '\n')
 process.exit(failed ? 1 : 0)

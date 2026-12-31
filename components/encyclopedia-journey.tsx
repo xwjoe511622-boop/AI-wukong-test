@@ -51,14 +51,14 @@ export function EncyclopediaJourney() {
     <LoreChapter id="rewards" number="12" title="奖励机制｜每份同行，分别记录" subtitle="同行奖励与部族奖励可以叠加，不能混成一条。">
       <p className="flex flex-wrap items-center gap-1">例如二阶部族，一位一代同行者修炼增长 <UsdtValue cents={10000} size="xs" />：</p><div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{stacked.map(part => <div key={part.type}><dt>{part.type === 'companion' ? '同行奖励' : '部族奖励'} · {part.rate}%</dt><dd><PeachValue cents={part.amountCents} size="sm" /></dd></div>)}</dl></div><p>同一成员、同一次传承，同行和部族分别记录来源、部族等级、实际修炼增长、比例、金额和时间。奖励发到蟠桃余额，可在「我的资产」查看，不从成员的修炼增长扣除。</p>
     </LoreChapter>
-    <LoreChapter id="buy-rewards" number="13" title="部族购桃奖励｜部族成员购买蟠桃时获得" subtitle="按你部族的有效人数确定比例，沿推荐关系按差额发放。">
+    <LoreChapter id="buy-rewards" number="13" title="部族购桃奖励｜部族成员购买蟠桃时获得" subtitle="按 18:00 结算时你部族的有效人数确定比例，沿推荐关系按差额发放。">
       <h3 className="font-display text-base text-[var(--gold-100)]">一、获得条件</h3>
       <ul className="list-disc pl-5"><li>你的部族成员通过购买入口购买蟠桃（1 USDT / 个），按实际支付金额计算。</li><li>购买人本人不获得部族购桃奖励。</li><li>你的部族有效人数须达到 10 人。部族有效人数，指你整个部族（所有层级）中的有效用户人数。</li></ul>
       <h3 className="font-display text-base text-[var(--gold-100)]">二、奖励比例</h3>
-      <p>比例按你当前的部族有效人数确定，以每笔购买发生时的人数为准；介于两档之间的，按较低一档计算。</p>
+      <p>比例按每日 18:00 结算时你的部族有效人数确定；介于两档之间的，按较低一档计算。</p>
       <div className="hud-panel rounded-xl p-4"><dl className="cultivation-facts">{BUY_REWARD_TIERS.map(([need, pct]) => <div key={need}><dt>部族有效人数 {need.toLocaleString('en-US')} 人</dt><dd className="font-display text-[var(--gold-100)]">{pct}%</dd></div>)}</dl></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">三、差额发放</h3>
-      <ul className="list-disc pl-5"><li>每笔购买沿推荐关系向上计算。每位成员获得的比例 = 本人比例 − 下方团队内已奖励的比例。</li><li>本人比例不高于下方团队内已奖励比例的，该笔不获得。</li><li>差额在每日 18:00 结算时，按那一刻的有效用户统一计算：结算时不是有效用户的成员，该笔奖励失效，也不计入「下方团队内已奖励」。</li><li>单笔购买累计奖励比例最高 {BUY_REWARD_CAP}%，未发放的部分不再分配。</li></ul>
+      <ul className="list-disc pl-5"><li>每笔购买沿推荐关系向上计算。每位成员获得的比例 = 本人比例 − 下方团队内已奖励的比例。</li><li>本人比例不高于下方团队内已奖励比例的，该笔不获得。</li><li>比例和差额都在每日 18:00 结算时，按那一刻统一计算：结算时不是有效用户的成员，该笔奖励失效，也不计入「下方团队内已奖励」。</li><li>单笔购买累计奖励比例最高 {BUY_REWARD_CAP}%，未发放的部分不再分配。</li></ul>
       <p>举个例子：紫霞买了 100 个蟠桃（100 USDT），从她的邀请人开始，一级一级往上算：</p>
       <div className="hud-panel rounded-xl p-4"><ol className="buy-example">
         <li><span>青云<small>紫霞的邀请人 · 部族有效 200 人 → 比例 20%</small></span><span>得 20%<strong>20 USDT</strong></span></li>
@@ -68,7 +68,7 @@ export function EncyclopediaJourney() {
       </ol><p className="mt-3 border-t border-[var(--profile-border)] pt-3 text-[12px] text-[var(--gold-200)]">四人合计 50 USDT，已到 50% 上限，再往上不再发放。</p>
         <p className="mt-2 text-[12px] text-[var(--gold-200)]">如果 18:00 结算时玄武不是有效用户：玄武的 10 USDT 失效；赤焰按 30% − 20% = 10% 得 10 USDT；烈阳仍是 50% − 30% = 20%，得 20 USDT。</p></div>
       <h3 className="font-display text-base text-[var(--gold-100)]">四、结算与领取</h3>
-      <ul className="list-disc pl-5"><li>每日 18:00 统一结算。结算时你是有效用户，计入「部族购桃奖励 · 待领取」；不是有效用户，当日奖励按规则失效。</li><li>结算前显示的是预计金额；下方成员 18:00 时是否有效会影响你的差额，以结算后的金额为准。</li><li>结算后不直接计入 USDT 余额，需在「奖励明细」中手动领取；领取免手续费，到账至 USDT 余额。</li><li>每笔奖励的来源、比例和金额，以及每次领取，均可在「奖励明细」中查看。</li></ul>
+      <ul className="list-disc pl-5"><li>每日 18:00 统一结算。结算时你是有效用户，计入「部族购桃奖励 · 待领取」；不是有效用户，当日奖励按规则失效。</li><li>结算前显示的是按当前人数的预计金额；18:00 时你的部族有效人数、下方成员是否有效都会影响结果，以结算后的金额为准。</li><li>结算后不直接计入 USDT 余额，需在「奖励明细」中手动领取；领取免手续费，到账至 USDT 余额。</li><li>每笔奖励的来源、比例和金额，以及每次领取，均可在「奖励明细」中查看。</li></ul>
     </LoreChapter>
   </>
 }

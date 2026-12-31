@@ -4,7 +4,7 @@
  *
  * 读后台导出的 CSV，按规则独立重算每一笔，列出所有对不上的地方。
  * 这里的算法是单独写的，不引用前端 lib/buy-reward.ts，两边互相印证。
- * 规则 B：差额按 18:00 结算时的有效用户计算，失效的人不占比例。
+ * 规则 B：比例按 18:00 结算时的部族有效人数；差额按那一刻的有效用户计算，失效的人不占比例。
  *
  * 用法：node scripts/buy-reward-check/check.mjs <导出目录> [--out report.md]
  * 目录里需要：users.csv、orders.csv、reward_lines.csv；可选 settlements.csv
@@ -52,6 +52,18 @@ export function check(dir) {
 
   const inviter = new Map(users.map(u => [u.uid, u.inviter_uid || null]))
   const validAt = settle ? new Map(settle.map(s => [`${Date.parse(s.settle_at)}|${s.uid}`, /^(1|true|yes|是)$/i.test(s.is_valid)])) : null
+  // settlements.csv 覆盖了某个 18:00 的全部用户时，按邀请关系算出每人那一刻整个部族的有效人数，核对 team_valid_count
+  const teamAt = new Map()
+  if (settle) {
+    const bySettle = new Map()
+    for (const s of settle) { const at = Date.parse(s.settle_at); if (!bySettle.has(at)) bySettle.set(at, new Map()); bySettle.get(at).set(s.uid, /^(1|true|yes|是)$/i.test(s.is_valid)) }
+    for (const [at, v] of bySettle) {
+      if (users.some(u => !v.has(u.uid))) continue
+      const t = new Map(users.map(u => [u.uid, 0]))
+      for (const u of users) if (v.get(u.uid)) for (let p = inviter.get(u.uid), g = 0; p && g < 10_000; p = inviter.get(p), g++) t.set(p, (t.get(p) ?? 0) + 1)
+      teamAt.set(at, t)
+    }
+  }
   const byOrder = new Map()
   for (const l of lines) { if (!byOrder.has(l.order_id)) byOrder.set(l.order_id, []); byOrder.get(l.order_id).push(l) }
 
@@ -81,6 +93,8 @@ export function check(dir) {
       if (Number(l.level) !== k + 1) err('层级不连续', o.order_id, `第 ${k + 1} 条记录的 level 是 ${l.level}`)
       if (l.uid !== chain[k]) { err('邀请链不对', o.order_id, `第 ${k + 1} 级应是 ${chain[k]}，记录是 ${l.uid}`); break }
       const team = Number(l.team_valid_count), rate = Number(l.rate_pct), diff = Number(l.diff_pct)
+      const realTeam = teamAt.get(nextSettle(paidAt))?.get(l.uid)
+      if (realTeam !== undefined && realTeam !== team) err('部族人数不对', o.order_id, `${l.uid} 18:00 结算时部族有效 ${realTeam} 人（应为 ${rateFor(realTeam)}%），记录 ${team} 人`)
       const wantRate = rateFor(team)
       if (rate !== wantRate) err('比例不对', o.order_id, `${l.uid} 部族有效 ${team} 人应为 ${wantRate}%，记录 ${rate}%`)
       const capped = Math.min(wantRate, CAP), wantDiff = capped > paid ? capped - paid : 0

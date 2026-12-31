@@ -67,7 +67,7 @@ test('18:00 结算按当时的有效用户算差额：下面失效的人不占�
   assert.deepEqual(buyRewardSettleSplit([20, 30, 40, 50], [true, true, true, true]).map(x => x.diff), buyRewardSplit([20, 30, 40, 50]))
 })
 
-test('演示：下面的成员 18:00 时变成无效，结算时你的差额变大', () => {
+test('演示：18:00 时按当时的部族重算——下面的成员变成无效，不占比例，比例按当时人数', () => {
   const now = Date.parse('2026-12-31T02:00:00Z')
   const me = '0x2222222222222222222222222222222222222222'
   const team = transition(createProduct(now, me, { balance: 100_000, usdt: 0 }), { type: 'demo-network' }, now).state
@@ -80,6 +80,8 @@ test('演示：下面的成员 18:00 时变成无效，结算时你的差额变�
   const later = { ...s, pendingBuyRewards: [r], members: s.members.map(m => off.has(m.uid) ? { ...m, valid: false } : m) }
   const done = transition(later, { type: 'tick' }, Date.parse(r.settleAt)).state
   const got = done.buyRewards.find(x => x.id === r.id)
-  assert.equal(got.diffRate, r.rate); assert.equal(got.belowRate, 0)
-  assert.equal(got.amountCents, buyRewardCents(r.buyCents, r.rate)); assert.equal(got.below, undefined)
+  // 比例按 18:00 那一刻自己的部族有效人数重新定档
+  assert.equal(got.rate, buyRewardRate(later.members.filter(m => m.valid !== false).length))
+  assert.equal(got.diffRate, got.rate); assert.equal(got.belowRate, 0)
+  assert.equal(got.amountCents, buyRewardCents(r.buyCents, got.rate)); assert.equal(got.below, undefined)
 })
