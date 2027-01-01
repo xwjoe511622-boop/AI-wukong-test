@@ -145,6 +145,7 @@ function ClaimList({ records }: { records: AccountRecord[] }) {
     return <li key={c.id} className="profile-surface">
       <div className="flex items-baseline justify-between gap-2"><h2 className="font-display text-base text-[var(--gold-100)]">{buy ? '领取部族购桃奖励' : '领取团队奖励'}</h2><ProfileAmount cents={c.amountCents} signed currency="usdt" /></div>
       {buy && <p className="mt-2 text-xs text-[var(--profile-muted)]">免手续费</p>}
+      {c.parts && <p className="mt-2 text-xs text-[var(--profile-muted)]">同行 {money(c.parts.companion)} · 部族 {money(c.parts.tribe)} USDT</p>}
       {fee && <div className="mt-2 flex items-center justify-between text-xs text-[var(--profile-muted)]"><span>Gas {REWARD_CLAIM_FEE_PCT}%</span><PeachValue cents={Math.abs(fee.amountCents)} size="xs" muted sign="-" /></div>}
       <p className="mt-2 text-xs text-[var(--profile-muted)]">{profileTime(c.createdAt)}</p>
     </li>

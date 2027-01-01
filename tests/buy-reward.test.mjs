@@ -85,3 +85,14 @@ test('演示：18:00 时按当时的部族重算——下面的成员变成无�
   assert.equal(got.diffRate, got.rate); assert.equal(got.belowRate, 0)
   assert.equal(got.amountCents, buyRewardCents(r.buyCents, got.rate)); assert.equal(got.below, undefined)
 })
+
+test('团队奖励待领取拆成同行 / 部族；累计领取 Gas', () => {
+  const { teamRewardParts, claimGasTotal } = require('../lib/profile-rules.ts')
+  const recs = [
+    { kind: 'companion', amountCents: 10_000 }, { kind: 'tribe', amountCents: 5_000 }, { kind: 'claim_fee', amountCents: -300 },
+    { kind: 'reward_claim', amountCents: 20_000 }, { kind: 'companion', amountCents: 99_999 }, { kind: 'claim_fee', amountCents: -400 },
+  ]
+  assert.deepEqual(teamRewardParts(recs, 15_000), { companion: 10_000, tribe: 5_000 })
+  assert.deepEqual(teamRewardParts(recs, 8_000), { companion: 8_000, tribe: 0 })
+  assert.equal(claimGasTotal(recs), 700)
+})

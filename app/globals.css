@@ -2253,6 +2253,8 @@ html[lang=en] .btn-compact { font-size: 11px; letter-spacing: 0; white-space: no
 .reward-void small { font-size: 11px; color: var(--profile-muted); }
 .claim-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--profile-border); }
 .claim-row:last-of-type { border-bottom: 0; }
+.claim-row-sub { margin-top: 2px; font-size: 12px; color: var(--profile-muted); }
+.claim-gas-total { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--profile-border); font-size: 12px; color: var(--profile-muted); }
 .claim-row-name { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; color: var(--gold-100); }
 .claim-tag { flex-shrink: 0; font-size: 11px; line-height: 1.4; border-radius: 999px; padding: 1px 8px; }
 .claim-tag.is-gas { color: #f0c78a; background: rgba(240, 199, 138, .12); }

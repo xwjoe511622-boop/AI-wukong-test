@@ -16,6 +16,7 @@ import { TriangleAlert } from 'lucide-react'
 import { invalidReasons } from '@/lib/valid-user'
 import { INVALID_REASON, reasonHref } from '@/lib/home'
 import { PeachIcon } from './peach'
+import { claimGasTotal, teamRewardParts } from '@/lib/profile-rules'
 
 /**
  * 奖励页顶部：一张「待领取」卡，两行各自领取——团队奖励（领取收 2% 蟠桃 Gas）、部族购桃奖励（免手续费）。
@@ -26,12 +27,15 @@ export function RewardClaimCard() {
   const team = state?.rewardUsdt ?? 0
   const buy = state?.buyRewardUsdt ?? 0
   const buyClaimedBefore = (state?.records ?? []).some(x => x.kind === 'buy_reward_claim')
+  const parts = teamRewardParts(state?.records ?? [], team)
+  const gas = claimGasTotal(state?.records ?? [])
   return <section className="profile-surface" aria-label="待领取">
     <p className="mb-1 text-xs text-[var(--profile-muted)]">待领取</p>
     <div className="claim-row">
       <div className="min-w-0 flex-1">
         <p className="claim-row-name">团队奖励<span className="claim-tag is-gas">Gas {REWARD_CLAIM_FEE_PCT}%</span></p>
         <ProfileAmount cents={team} size="md" currency="usdt" />
+        {team > 0 && <p className="claim-row-sub">同行 {money(parts.companion)} · 部族 {money(parts.tribe)} USDT</p>}
       </div>
       <div className="shrink-0"><RewardClaimButton /></div>
     </div>
@@ -42,6 +46,7 @@ export function RewardClaimCard() {
       </div>
       <div className="shrink-0"><ProfileButton size="small" disabled={!ready || buy <= 0} onClick={() => act({ type: 'buy-reward-claim' })}>{buy > 0 ? '领取' : buyClaimedBefore ? '已领取' : '暂无'}</ProfileButton></div>
     </div>
+    {gas > 0 && <p className="claim-gas-total"><span>累计领取 Gas</span><PeachValue cents={gas} size="xs" muted /></p>}
     <PendingLine />
   </section>
 }
@@ -70,6 +75,7 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
   const [paid, setPaid] = useState(0)
   const amount = state?.rewardUsdt ?? 0
   const fee = rewardClaimFee(amount)
+  const parts = teamRewardParts(state?.records ?? [], amount)
   const short = fee > (state?.balance ?? 0)
   // 点确认：按钮先转「领取中」一小会儿，再播到账动画；动画结束直接关掉弹框，回到奖励页
   function submit() {
@@ -87,10 +93,10 @@ function RewardClaimDialog({ onClose }: { onClose: () => void }) {
     {burst && <IncomeBurst cents={done} title="领取成功" costCents={paid} onDone={onClose} />}
     {done ? null : <>
       <div className="transfer-balance"><span>本次领取</span><ProfileAmount cents={amount} size="md" currency="usdt" /></div>
-      <p className="mt-1 text-xs text-[var(--profile-muted)]">同行奖励和部族奖励一次全部领取，领取后进入乾坤袋。</p>
       <dl className="reward-facts">
+        <div><dt>同行奖励</dt><dd>{money(parts.companion)} USDT</dd></div>
+        <div><dt>部族奖励</dt><dd>{money(parts.tribe)} USDT</dd></div>
         <div><dt>Gas {REWARD_CLAIM_FEE_PCT}%</dt><dd><PeachValue cents={fee} size="xs" muted /></dd></div>
-        <div><dt>到账</dt><dd className="text-[var(--gold-100)]">{money(amount)} USDT</dd></div>
       </dl>
       {short && <p role="alert" className="mt-2 text-xs text-[#f0a58a]">{PEACH_NAME}不够付 Gas：需要 <PeachValue cents={fee} size="xs" muted />，你现在有 <PeachValue cents={state?.balance ?? 0} size="xs" muted />。先去买一点吧。</p>}
       <div className="mt-5"><ProfileButton size="large" disabled={!ready || amount <= 0 || loading} onClick={submit}>{loading ? <span className="inline-flex items-center gap-1.5"><span className="claim-spinner" aria-hidden />领取中</span> : short ? `${PEACH_NAME}不足，去购买` : '确认领取'}</ProfileButton></div>

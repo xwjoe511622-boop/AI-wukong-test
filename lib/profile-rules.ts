@@ -57,5 +57,23 @@ export const ASSET_STATUS: Record<AssetStatus, { label: string; tone: 'wait' | '
   confirming: { label: '确认中', tone: 'wait' }, credited: { label: '已到账', tone: 'ok' }, rejected: { label: '未入账', tone: 'bad' },
   processing: { label: '处理中', tone: 'wait' }, sent: { label: '已转出', tone: 'wait' }, done: { label: '已到账', tone: 'ok' }, failed: { label: '失败 · 已退回', tone: 'bad' },
 }
-export type AccountRecord = { id: string; kind: string; amountCents: number; createdAt: string; description: string; currency?: 'peach' | 'usdt' | 'real' | 'real_usdt' | 'reward'; status?: AssetStatus; txHash?: string; to?: string; confirmations?: number; reason?: string }
+export type AccountRecord = { id: string; kind: string; amountCents: number; createdAt: string; description: string; currency?: 'peach' | 'usdt' | 'real' | 'real_usdt' | 'reward'; status?: AssetStatus; txHash?: string; to?: string; confirmations?: number; reason?: string; parts?: { companion: number; tribe: number } }
 export type ProfileList = { rewards: RewardRecord[]; members: MemberRecord[]; records: AccountRecord[]; hasMore: boolean }
+
+/**
+ * 团队奖励待领取里，同行和部族各多少：上次领取之后结算进来的同行 / 部族奖励（记录从新到旧）。
+ * 同行按记录相加（不超过总数），剩下的算部族，两者加起来一定等于待领取总数。
+ */
+export function teamRewardParts(records: readonly AccountRecord[], total: number): { companion: number; tribe: number } {
+  let companion = 0
+  for (const r of records) {
+    if (r.kind === 'reward_claim') break
+    if (r.kind === 'companion' && r.amountCents > 0) companion += r.amountCents
+  }
+  companion = Math.min(Math.max(companion, 0), Math.max(total, 0))
+  return { companion, tribe: Math.max(total, 0) - companion }
+}
+/** 领取团队奖励累计付了多少蟠桃 Gas（分） */
+export function claimGasTotal(records: readonly AccountRecord[]): number {
+  return records.reduce((sum, r) => r.kind === 'claim_fee' ? sum + Math.abs(r.amountCents) : sum, 0)
+}

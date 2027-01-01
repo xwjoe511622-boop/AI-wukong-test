@@ -4,7 +4,7 @@ import { AI_CUSTODY_FEE_PCT, GAS_FEE_PCT, banHoursFor, SUMMON_BONUS, LEVEL_BY_ID
 import { DEPOSIT_CONFIRMATIONS, DEPOSIT_MIN_CENTS, WITHDRAW_FEE_CENTS, WITHDRAW_MIN_CENTS, isBscAddress } from './deposit'
 import { COUNTERPARTY_DELAY_MS, PAYMENT_WINDOW_MS, PAY_AFTER_RESULT_MS, demoCounterparty, isTrade, liveTradeFor, nextMatchAfter, type Trade } from './trade'
 import { demoAddress, isAddress, isUid, shortAddress, uidOf } from './wallet'
-import { COMPANION_DEPTH, GEN_CN, rewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
+import { COMPANION_DEPTH, GEN_CN, rewardParts, teamRewardParts, tribeTier, type AccountRecord, type MemberRecord, type RewardRecord } from './profile-rules'
 import { buyRewardRate, buyRewardSettleSplit, buyRewardCents } from './buy-reward'
 import { isValidUser, nextSettle } from './valid-user'
 
@@ -703,7 +703,9 @@ export function productTransition(state: ProductState, action: ProductAction, no
     const fee = rewardClaimFee(amount)
     if (state.balance < fee) return { state, message: `${PEACH_NAME}不足：领取需要 ${money(fee)} ${PEACH_NAME} Gas，你现在有 ${money(state.balance)}。` }
     let next: ProductState = { ...state, rewardUsdt: 0, usdt: state.usdt + amount, balance: state.balance - fee }
-    next = record(next, 'reward_claim', amount, `领取团队奖励 ${money(amount)} USDT 到乾坤袋。`, now, 'usdt')
+    const parts = teamRewardParts(state.records, amount)
+    next = record(next, 'reward_claim', amount, `领取团队奖励 ${money(amount)} USDT（同行 ${money(parts.companion)} · 部族 ${money(parts.tribe)}）到乾坤袋。`, now, 'usdt')
+    next = { ...next, records: [{ ...next.records[0], parts }, ...next.records.slice(1)] }
     if (fee) next = record(next, 'claim_fee', -fee, `领取团队奖励 ${money(amount)} USDT 的 Gas ${REWARD_CLAIM_FEE_PCT}%，扣 ${money(fee)} ${PEACH_NAME}。`, now)
     return { state: next, message: `已领取 ${money(amount)} USDT 到乾坤袋。` }
   }
